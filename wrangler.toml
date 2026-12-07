@@ -19,4 +19,4 @@ new_sqlite_classes = ["RoomDurableObject"]
 [[d1_databases]]
 binding = "DB"
 database_name = "playroom-db"
-database_id = "REPLACE_WITH_D1_DATABASE_ID"
+database_id = "6f686f3e-dd6d-42cc-aaef-ba88b4917bdc"
