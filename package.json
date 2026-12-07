@@ -1,0 +1,9 @@
+{
+  "name": "playroom-live",
+  "private": true,
+  "version": "0.1.0",
+  "type": "module",
+  "scripts": {"dev": "vite", "build": "tsc -b && vite build", "deploy": "npm run build && wrangler deploy", "cf-typegen": "wrangler types"},
+  "dependencies": {"@vitejs/plugin-react": "latest", "vite": "latest", "react": "latest", "react-dom": "latest", "lucide-react": "^0.468.0"},
+  "devDependencies": {"@cloudflare/workers-types": "latest", "@types/react": "latest", "@types/react-dom": "latest", "typescript": "latest", "wrangler": "latest"}
+}
