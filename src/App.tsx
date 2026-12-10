@@ -7,10 +7,59 @@ const api=async(path:string,body?:unknown)=>{const r=await fetch(path,{method:bo
 export default function App(){
  const [screen,setScreen]=useState<'home'|'host'|'player'>('home');const [session,setSession]=useState<Session|null>(null);const [room,setRoom]=useState<PublicRoom|null>(null);const [title,setTitle]=useState('우리 가족 레크리에이션');const [code,setCode]=useState('');const [name,setName]=useState('');const [error,setError]=useState('');const [connected,setConnected]=useState(false);const [seconds,setSeconds]=useState(0);const [selected,setSelected]=useState<number|null>(null);const [submitted,setSubmitted]=useState(false);const socketRef=useRef<WebSocket|null>(null);
  const isHost=session?.role==='host';
- useEffect(()=>{if(!session)return;const protocol=location.protocol==='https:'?'wss:':'ws:';const ws=new WebSocket(`${protocol}//${location.host}/api/rooms/${session.code}/ws?token=${encodeURIComponent(session.token)}`);socketRef.current=ws;ws.onopen=()=>setConnected(true);ws.onclose=()=>setConnected(false);ws.onerror=()=>setConnected(false);ws.onmessage=e=>{const m=JSON.parse(e.data);if(m.type==='STATE'){setRoom(m.room);if(m.room.phase!=='QUESTION')setSubmitted(false);}};return()=>{ws.close();socketRef.current=null;setConnected(false);};},[session]);
+ const pendingMessagesRef=useRef<string[]>([]);
+ useEffect(()=>{
+  if(!session)return;
+  let disposed=false;
+  let retryTimer:number|undefined;
+  const connect=()=>{
+   if(disposed)return;
+   const protocol=location.protocol==='https:'?'wss:':'ws:';
+   const ws=new WebSocket(`${protocol}//${location.host}/api/rooms/${session.code}/ws?token=${encodeURIComponent(session.token)}`);
+   socketRef.current=ws;
+   ws.onopen=()=>{
+    if(disposed){ws.close();return;}
+    setConnected(true);
+    setError('');
+    const queued=pendingMessagesRef.current.splice(0);
+    for(let i=0;i<queued.length;i++){
+     if(ws.readyState===WebSocket.OPEN)ws.send(queued[i]);
+     else {pendingMessagesRef.current.unshift(...queued.slice(i));break;}
+    }
+   };
+   ws.onclose=()=>{
+    if(socketRef.current===ws)socketRef.current=null;
+    setConnected(false);
+    if(!disposed)retryTimer=window.setTimeout(connect,1500);
+   };
+   ws.onerror=()=>{setConnected(false);ws.close();};
+   ws.onmessage=e=>{
+    try{
+     const m=JSON.parse(e.data);
+     if(m.type==='STATE'){setRoom(m.room);if(m.room.phase!=='QUESTION')setSubmitted(false);}
+     else if(m.type==='ERROR')setError(m.message||'게임 명령을 처리하지 못했습니다.');
+    }catch{setError('서버 응답을 읽지 못했습니다. 연결을 다시 확인해주세요.');}
+   };
+  };
+  connect();
+  return()=>{
+   disposed=true;
+   if(retryTimer!==undefined)window.clearTimeout(retryTimer);
+   const ws=socketRef.current;
+   socketRef.current=null;
+   ws?.close();
+   setConnected(false);
+  };
+ },[session]);
  useEffect(()=>{setSelected(null);setSubmitted(false);},[room?.questionIndex]);
  useEffect(()=>{if(!room?.endsAt||room.phase!=='QUESTION'){setSeconds(0);return;}const tick=()=>setSeconds(Math.max(0,Math.ceil((room.endsAt!-Date.now())/1000)));tick();const id=window.setInterval(tick,250);return()=>clearInterval(id);},[room?.endsAt,room?.phase]);
- const send=(type:string,extra:object={})=>{if(socketRef.current?.readyState===WebSocket.OPEN)socketRef.current.send(JSON.stringify({type,...extra}));};
+ const send=(type:string,extra:object={})=>{
+  const message=JSON.stringify({type,...extra});
+  const ws=socketRef.current;
+  if(ws?.readyState===WebSocket.OPEN){ws.send(message);return;}
+  pendingMessagesRef.current.push(message);
+  setError('실시간 연결 복구 중입니다. 연결되면 명령을 자동으로 전송합니다.');
+ };
  const createRoom=async()=>{try{setError('');const data=await api('/api/rooms',{title});setSession({role:'host',code:data.code,token:data.hostToken});setScreen('host');}catch(e){setError((e as Error).message);}};
  const joinRoom=async()=>{try{setError('');const data=await api(`/api/rooms/${code}/join`,{name});setSession({role:'player',code,token:data.token,participantId:data.participantId,name});setRoom(data.room);setScreen('player');}catch(e){setError((e as Error).message);}};
  const leave=()=>{socketRef.current?.close();setSession(null);setRoom(null);setScreen('home');setSelected(null);setSubmitted(false);};
