@@ -24,6 +24,8 @@ export default {
     const url = new URL(request.url);
     if (request.method === 'OPTIONS') return new Response(null, {headers:{'access-control-allow-origin':'*','access-control-allow-methods':'GET,POST,OPTIONS','access-control-allow-headers':'content-type'}});
     if (url.pathname === '/api/rooms' && request.method === 'GET') {
+      const expiry = Date.now() - 24 * 60 * 60 * 1000;
+      await env.DB.prepare('UPDATE rooms SET status=? WHERE status=? AND created_at < ?').bind('ended','active',expiry).run();
       const rows = await env.DB.prepare('SELECT code FROM rooms WHERE status=? ORDER BY created_at DESC LIMIT 30').bind('active').all<{code:string}>();
       const rooms = await Promise.all((rows.results || []).map(async row => {
         const response = await env.ROOMS.get(env.ROOMS.idFromName(row.code)).fetch('https://room.internal/summary');
