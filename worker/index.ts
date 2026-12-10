@@ -59,10 +59,12 @@ export default {
 
 export class RoomDurableObject {
   private state: DurableObjectState;
+  // Standard WebSocket API connections are tracked in-memory (getWebSockets is for hibernation sockets).
+  private sockets = new Set<WebSocket>();
   constructor(state: DurableObjectState) { this.state=state; }
   private async getState():Promise<RoomState|null>{ return await this.state.storage.get<RoomState>('room') ?? null; }
   private async save(room:RoomState){ await this.state.storage.put('room',room); }
-  private broadcast(room:RoomState){ const message=JSON.stringify({type:'STATE',room:this.publicState(room)}); for(const socket of this.state.getWebSockets()){ try{socket.send(message);}catch{} } }
+  private broadcast(room:RoomState){ const message=JSON.stringify({type:'STATE',room:this.publicState(room)}); for(const socket of this.sockets){ try{if(socket.readyState===WebSocket.OPEN)socket.send(message);}catch{} } }
   private publicState(room:RoomState){ return {code:room.code,title:room.title,status:room.status,phase:room.phase,questionIndex:room.questionIndex,startedAt:room.startedAt,endsAt:room.endsAt,participants:room.participants.map(({id,name,joinedAt,connected,score})=>({id,name,joinedAt,connected,score})),answersCount:Object.keys(room.answers).length,question:room.questions[room.questionIndex] ? {...room.questions[room.questionIndex],answer:undefined} : null,answer:room.phase==='REVEALED'?room.questions[room.questionIndex]?.answer:undefined}; }
   async fetch(request:Request):Promise<Response>{
     const url=new URL(request.url);
@@ -86,9 +88,9 @@ export class RoomDurableObject {
       const room=await this.getState(); if(!room) return json({error:'게임방이 없습니다.'},404);
       const token=url.searchParams.get('token'); const role=token===room.hostToken?'host':room.participants.some(p=>p.token===token)?'player':null;
       if(!role) return json({error:'인증 정보가 올바르지 않습니다.'},401);
-      const pair=new WebSocketPair(); const client=pair[0],server=pair[1]; server.accept(); server.serializeAttachment({role,participantId:room.participants.find(p=>p.token===token)?.id||null});
+      const pair=new WebSocketPair(); const client=pair[0],server=pair[1]; server.accept(); this.sockets.add(server); server.serializeAttachment({role,participantId:room.participants.find(p=>p.token===token)?.id||null});
       server.addEventListener('message',async event=>{try{const data=JSON.parse(String(event.data)); await this.handleMessage(server,role,data);}catch{server.send(JSON.stringify({type:'ERROR',message:'요청을 처리하지 못했습니다.'}));}});
-      server.addEventListener('close',()=>{void this.setConnected(server,false);}); server.addEventListener('error',()=>{void this.setConnected(server,false);});
+      server.addEventListener('close',()=>{this.sockets.delete(server);void this.setConnected(server,false);}); server.addEventListener('error',()=>{this.sockets.delete(server);void this.setConnected(server,false);});
       await this.setConnected(server,true); const latest=await this.getState(); if(latest) server.send(JSON.stringify({type:'STATE',room:this.publicState(latest)}));
       return new Response(null,{status:101,webSocket:client});
     }
