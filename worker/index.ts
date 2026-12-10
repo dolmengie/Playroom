@@ -33,6 +33,7 @@ export default {
         const data = await response.json<{room:any}>();
         return data.room;
       }));
+      for(const room of rooms){if(room?.status==='ENDED')await env.DB.prepare('UPDATE rooms SET status=? WHERE code=?').bind('ended',room.code).run();}
       return json({rooms:rooms.filter((room):room is NonNullable<typeof room> => !!room && room.status !== 'ENDED')});
     }
     if (url.pathname === '/api/rooms' && request.method === 'POST') {
@@ -103,17 +104,18 @@ export class RoomDurableObject {
       if(!role) return json({error:'인증 정보가 올바르지 않습니다.'},401);
       const pair=new WebSocketPair(); const client=pair[0],server=pair[1]; server.accept(); this.sockets.add(server); server.serializeAttachment({role,participantId:room.participants.find(p=>p.token===token)?.id||null});
       server.addEventListener('message',async event=>{try{const data=JSON.parse(String(event.data)); await this.handleMessage(server,role,data);}catch{server.send(JSON.stringify({type:'ERROR',message:'요청을 처리하지 못했습니다.'}));}});
-      server.addEventListener('close',()=>{this.sockets.delete(server);void this.setConnected(server,false);}); server.addEventListener('error',()=>{this.sockets.delete(server);void this.setConnected(server,false);});
+      server.addEventListener('close',()=>{this.sockets.delete(server);if(role==='host')void this.endRoom();else void this.setConnected(server,false);}); server.addEventListener('error',()=>{this.sockets.delete(server);if(role==='host')void this.endRoom();else void this.setConnected(server,false);});
       await this.setConnected(server,true); const latest=await this.getState(); if(latest) server.send(JSON.stringify({type:'STATE',room:this.publicState(latest)}));
       return new Response(null,{status:101,webSocket:client});
     }
     if(url.pathname==='/end' && request.method==='POST'){
       const room=await this.getState(); if(!room) return json({error:'게임방이 없습니다.'},404);
       if(request.headers.get('authorization')!==`Bearer ${room.hostToken}`) return json({error:'권한이 없습니다.'},401);
-      room.status='ENDED'; await this.save(room); this.broadcast(room); return json({ok:true});
+      await this.endRoom(); return json({ok:true});
     }
     return json({error:'Not found'},404);
   }
+  private async endRoom(){const room=await this.getState();if(!room||room.status==='ENDED')return;room.status='ENDED';await this.save(room);this.broadcast(room);for(const socket of this.sockets){try{socket.close(1000,'Room ended');}catch{}}this.sockets.clear();}
   private async setConnected(socket:WebSocket,connected:boolean){const attachment=socket.deserializeAttachment() as {participantId?:string}|null; if(!attachment?.participantId)return; const room=await this.getState(); if(!room)return; const p=room.participants.find(x=>x.id===attachment.participantId); if(p){p.connected=connected;await this.save(room);this.broadcast(room);}}
   private async handleMessage(socket:WebSocket,role:string,data:any){
     const room=await this.getState(); if(!room)return;
