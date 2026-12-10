@@ -23,6 +23,16 @@ export default {
   async fetch(request: Request, env: Env): Promise<Response> {
     const url = new URL(request.url);
     if (request.method === 'OPTIONS') return new Response(null, {headers:{'access-control-allow-origin':'*','access-control-allow-methods':'GET,POST,OPTIONS','access-control-allow-headers':'content-type'}});
+    if (url.pathname === '/api/rooms' && request.method === 'GET') {
+      const rows = await env.DB.prepare('SELECT code FROM rooms WHERE status=? ORDER BY created_at DESC LIMIT 30').bind('active').all<{code:string}>();
+      const rooms = await Promise.all((rows.results || []).map(async row => {
+        const response = await env.ROOMS.get(env.ROOMS.idFromName(row.code)).fetch('https://room.internal/summary');
+        if (!response.ok) return null;
+        const data = await response.json<{room:any}>();
+        return data.room;
+      }));
+      return json({rooms:rooms.filter((room):room is NonNullable<typeof room> => !!room && room.status !== 'ENDED')});
+    }
     if (url.pathname === '/api/rooms' && request.method === 'POST') {
       const body = await request.json<{title?:string}>().catch(()=>({}));
       let code = '';
@@ -68,6 +78,7 @@ export class RoomDurableObject {
   private publicState(room:RoomState){ return {code:room.code,title:room.title,status:room.status,phase:room.phase,questionIndex:room.questionIndex,startedAt:room.startedAt,endsAt:room.endsAt,participants:room.participants.map(({id,name,joinedAt,connected,score})=>({id,name,joinedAt,connected,score})),answersCount:Object.keys(room.answers).length,question:room.questions[room.questionIndex] ? {...room.questions[room.questionIndex],answer:undefined} : null,answer:room.phase==='REVEALED'?room.questions[room.questionIndex]?.answer:undefined}; }
   async fetch(request:Request):Promise<Response>{
     const url=new URL(request.url);
+    if(url.pathname==='/summary' && request.method==='GET'){ const room=await this.getState(); if(!room)return json({error:'게임방이 없습니다.'},404); return json({room:this.publicState(room)}); }
     if(url.pathname==='/create' && request.method==='POST'){
       const body=await request.json<{code:string;title:string}>();
       const room:RoomState={code:body.code,title:body.title,hostToken:crypto.randomUUID(),status:'LOBBY',phase:'WAITING',questionIndex:0,startedAt:null,endsAt:null,participants:[],answers:{},questions:DEFAULT_QUESTIONS};
