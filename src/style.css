@@ -38,3 +38,5 @@
 .room-list-empty{padding:20px 10px;text-align:center;border:1px dashed #dedfea;border-radius:12px;color:#9699a8;font-size:11px;line-height:1.8}
 
 .memory-play{height:34px;padding:0 11px;border:1px solid #e4e2ff;border-radius:9px;background:#f3f2ff;color:#5e55dc;display:inline-flex;align-items:center;justify-content:center;gap:6px;font-size:11px;font-weight:800}.memory-play:hover{background:#e9e7ff}
+
+.memory-progress{height:3px;width:100%;background:#eeeef5;border-radius:99px;overflow:hidden;margin:16px 0 8px}.memory-progress i{display:block;height:100%;background:linear-gradient(90deg,#9288ef,#d5a8c9);transition:width .6s ease}.memory-stage{position:relative;overflow:hidden}.memory-stage .story-image{animation:memoryImageIn 1.1s ease both}.memory-caption{min-height:42px;transition:opacity .5s ease}.memory-footer{display:flex;align-items:center;justify-content:flex-start;gap:14px}.memory-footer span{font-size:11px;color:#999bad}
