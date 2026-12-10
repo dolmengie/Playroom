@@ -1,4 +1,4 @@
-name = "playroom-live"
+name = "playroom"
 main = "worker/index.ts"
 compatibility_date = "2026-12-07"
 compatibility_flags = ["nodejs_compat"]
