@@ -32,7 +32,7 @@ const randomHex=(length:number)=>bytesToHex(crypto.getRandomValues(new Uint8Arra
 async function passwordHash(password:string,saltHex:string){
   const salt=new Uint8Array(saltHex.match(/.{2}/g)?.map(v=>parseInt(v,16))??[]);
   const key=await crypto.subtle.importKey('raw',new TextEncoder().encode(password),'PBKDF2',false,['deriveBits']);
-  const bits=await crypto.subtle.deriveBits({name:'PBKDF2',salt,iterations:120000,hash:'SHA-256'},key,256);
+  const bits=await crypto.subtle.deriveBits({name:'PBKDF2',salt,iterations:100000,hash:'SHA-256'},key,256);
   return bytesToHex(bits);
 }
 async function sha256(value:string){return bytesToHex(await crypto.subtle.digest('SHA-256',new TextEncoder().encode(value)));}
