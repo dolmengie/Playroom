@@ -23,7 +23,7 @@ export default function MemoryDocumentary({open,onClose}:Props){
  const rafRef=useRef<number>(0);
  const startRef=useRef(0);
  const elapsedRef=useRef(0);
- const audioRef=useRef<{ctx:AudioContext;master:GainNode;osc:OscillatorNode[]}|null>(null);
+ const audioRef=useRef<{ctx:AudioContext;master:GainNode;osc:OscillatorNode[];timer:number}|null>(null);
  const wakeRef=useRef<any>(null);
  const [started,setStarted]=useState(false);
  const [paused,setPaused]=useState(false);
@@ -35,8 +35,8 @@ export default function MemoryDocumentary({open,onClose}:Props){
 
  useEffect(()=>{if(!open)return;setStarted(false);setPaused(false);setElapsed(0);elapsedRef.current=0;},[open]);
 
- const stopAudio=useCallback(()=>{const a=audioRef.current;if(a){try{a.master.gain.setTargetAtTime(0,a.ctx.currentTime,.2);window.setTimeout(()=>{void a.ctx.close();},700);}catch{}audioRef.current=null;}},[]);
- const startAudio=useCallback(()=>{if(audioRef.current)return;const Ctx=window.AudioContext||(window as any).webkitAudioContext;if(!Ctx)return;const ctx:AudioContext=new Ctx();const master=ctx.createGain();master.gain.value=.0001;master.connect(ctx.destination);master.gain.setTargetAtTime(.13,ctx.currentTime,2);const osc:OscillatorNode[]=[];[130.81,164.81,196,261.63].forEach((f,i)=>{const o=ctx.createOscillator();const g=ctx.createGain();o.type='sine';o.frequency.value=f;o.detune.value=(i-1.5)*3;g.gain.value=i===0?.24:.12;o.connect(g);g.connect(master);o.start();osc.push(o);});audioRef.current={ctx,master,osc};},[]);
+ const stopAudio=useCallback(()=>{const a=audioRef.current;if(a){try{window.clearInterval(a.timer);a.master.gain.setTargetAtTime(0,a.ctx.currentTime,.2);window.setTimeout(()=>{void a.ctx.close();},700);}catch{}audioRef.current=null;}},[]);
+ const startAudio=useCallback(()=>{if(audioRef.current)return;const Ctx=window.AudioContext||(window as any).webkitAudioContext;if(!Ctx)return;const ctx:AudioContext=new Ctx();void ctx.resume();const master=ctx.createGain();master.gain.value=.0001;master.connect(ctx.destination);master.gain.setTargetAtTime(.16,ctx.currentTime,2.4);const osc:OscillatorNode[]=[];const gains=[.2,.12,.1,.075,.035];const chords=[[130.81,164.81,196,261.63,65.41],[110,130.81,164.81,220,55],[87.31,110,130.81,174.61,43.65],[98,123.47,146.83,196,49]];chords[0].forEach((f,i)=>{const o=ctx.createOscillator(),g=ctx.createGain();o.type=i===4?'triangle':'sine';o.frequency.value=f;o.detune.value=(i-2)*2.5;g.gain.value=gains[i];o.connect(g);g.connect(master);o.start();osc.push(o);});let step=0;const timer=window.setInterval(()=>{step=(step+1)%chords.length;chords[step].forEach((f,i)=>osc[i]?.frequency.setTargetAtTime(f,ctx.currentTime,1.7));},7000);audioRef.current={ctx,master,osc,timer};},[]);
  useEffect(()=>{const onFilmStart=()=>startAudio();window.addEventListener('memory-film-start',onFilmStart);return()=>window.removeEventListener('memory-film-start',onFilmStart);},[startAudio]);
  useEffect(()=>{if(!open)return;setStarted(true);setPaused(false);elapsedRef.current=0;startRef.current=performance.now();startAudio();try{(navigator as any).wakeLock?.request('screen').then((w:any)=>wakeRef.current=w).catch(()=>{});}catch{}},[open,startAudio]);
  const begin=()=>{startAudio();try{document.documentElement.requestFullscreen?.().catch(()=>{});}catch{}setStarted(true);setPaused(false);startRef.current=performance.now()-elapsedRef.current*1000;try{(navigator as any).wakeLock?.request('screen').then((w:any)=>wakeRef.current=w).catch(()=>{});}catch{}};
