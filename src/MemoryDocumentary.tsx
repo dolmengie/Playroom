@@ -4,18 +4,12 @@ type Props = { open: boolean; onClose: () => void };
 type Scene = { act: string; title: string; line: string; duration: number };
 
 const scenes: Scene[] = [
- {act:'OUR LITTLE UNIVERSE · 01',title:'세 개의 별, 하나의 집',line:'종범, 민주, 소은. 세 사람의 빛에 작은 별 하나가 더해집니다.',duration:7},
- {act:'기 · 우리라는 우주',title:'우리의 작은 세계',line:'익숙한 창가의 불빛, 그 안에 우리의 계절이 쌓였습니다.',duration:7},
- {act:'승 · 함께 쌓아온 날들',title:'손을 잡고 걷는 아침',line:'작은 손을 잡고 걷던 길. 평범한 아침이 오래 남는 추억이 됩니다.',duration:8},
- {act:'승 · 함께 쌓아온 날들',title:'엄마가 안아주는 저녁',line:'하루 끝, 엄마의 품은 소은이에게 가장 따뜻한 집입니다.',duration:8},
- {act:'승 · 함께 쌓아온 날들',title:'소은이의 계절',line:'노래하고 춤추며, 소은이는 자기만의 빛으로 자라났습니다.',duration:7},
- {act:'승 · 함께 쌓아온 날들',title:'평범해서 더 빛나는 순간',line:'함께 둘러앉은 저녁. 이런 순간이 우리를 가족으로 만듭니다.',duration:7},
- {act:'전 · 넷째 별의 약속',title:'우리에게 온 작은 소식',line:'아직 만나지 못한 작은 생명이, 우리의 내일에 빛을 더했습니다.',duration:8},
- {act:'전 · 넷째 별의 약속',title:'기다림도 사랑이 되어',line:'세 사람은 같은 곳을 바라보며, 새로운 만남을 기다립니다.',duration:7},
- {act:'전 · 넷째 별의 약속',title:'서로를 지켜준 한 해',line:'기쁜 날도 걱정스러운 날도, 우리는 서로의 곁에 있었습니다.',duration:8},
- {act:'결 · 더 넓어질 우리의 우주',title:'세 사람에게 건네는 말',line:'종범, 민주, 소은. 올 한 해 참 잘해냈어요.',duration:8},
- {act:'결 · 더 넓어질 우리의 우주',title:'기다리는 네 번째 별',line:'함께 살아가는 사람은 셋. 네 번째 별은 만날 날을 기다립니다.',duration:8},
- {act:'결 · 더 넓어질 우리의 우주',title:'우리의 이야기는 계속됩니다',line:'세 사람의 오늘과 네 번째 별의 내일. 우리의 이야기는 계속됩니다.',duration:7}
+ {act:'A FAMILY FILM · 01',title:'우리라는 이름으로',line:'종범, 민주, 소은. 세 사람의 빛으로 시작된 이야기.',duration:5},
+ {act:'CHAPTER 01 · OUR HOME',title:'우리의 작은 세계',line:'익숙한 창가의 불빛 아래, 평범한 날들이 추억이 되었습니다.',duration:5},
+ {act:'CHAPTER 02 · LITTLE MOMENTS',title:'너의 손을 잡고',line:'작은 손을 잡고 걷고, 함께 웃으며 계절을 건넜습니다.',duration:5},
+ {act:'CHAPTER 03 · THE WARMEST PLACE',title:'엄마의 품, 아빠의 미소',line:'소은이가 자라는 동안 우리도 함께 자랐습니다.',duration:5},
+ {act:'CHAPTER 04 · A NEW LIGHT',title:'기다림도 사랑이 되어',line:'아직 만나지 못한 작은 별 하나. 우리의 내일을 조용히 밝혀줍니다.',duration:5},
+ {act:'EPILOGUE · TOGETHER',title:'우리의 이야기는 계속됩니다',line:'함께 살아가는 사람은 셋. 그리고 만날 날을 기다리는 네 번째 별.',duration:5}
 ];
 
 export default function MemoryDocumentary({open,onClose}:Props){
@@ -88,14 +82,14 @@ export default function MemoryDocumentary({open,onClose}:Props){
  const tree=(x:number,y:number,size:number,alpha=1)=>{ctx.save();ctx.globalAlpha=alpha;ctx.fillStyle='#080f1a';ctx.fillRect(x-size*.035,y-size*.34,size*.07,size*.36);for(let i=0;i<4;i++){ctx.beginPath();ctx.moveTo(x,y-size*(.98-i*.16));ctx.lineTo(x-size*(.28-i*.035),y-size*(.42-i*.09));ctx.lineTo(x+size*(.28-i*.035),y-size*(.42-i*.09));ctx.closePath();ctx.fill();}ctx.restore();};
  const draw=(now:number)=>{if(!alive)return;if(now-lastFrame<28){rafRef.current=requestAnimationFrame(draw);return;}lastFrame=now;const dpr=Math.min(2,window.devicePixelRatio||1),portrait=window.matchMedia('(orientation: portrait)').matches,w=portrait?window.innerHeight:window.innerWidth,h=portrait?window.innerWidth:window.innerHeight;if(canvas.width!==Math.round(w*dpr)||canvas.height!==Math.round(h*dpr)){canvas.width=Math.round(w*dpr);canvas.height=Math.round(h*dpr);}ctx.setTransform(dpr,0,0,dpr,0,0);
  const time=Math.min(total-.001,elapsedRef.current),cx=w*.5,cy=h*.43,u=Math.min(w,h),fadeIn=ease(time/1.7),fadeOut=ease((total-time)/1.4);
- let index=0,local=time;for(let i=0;i<scenes.length;i++){if(local<scenes[i].duration){index=i;break;}local-=scenes[i].duration;}const p=clamp(local/scenes[index].duration);ctx.save();ctx.translate(cx+Math.sin(p*Math.PI)*u*.006,cy+Math.cos(p*Math.PI)*u*.004);ctx.scale(1+.022*p,1+.022*p);ctx.translate(-cx,-cy);const sceneFade=ease(local/.52);
+ let index=0,local=time;for(let i=0;i<scenes.length;i++){if(local<scenes[i].duration){index=i;break;}local-=scenes[i].duration;}const p=clamp(local/scenes[index].duration);ctx.save();ctx.translate(cx+Math.sin(p*Math.PI)*u*.006,cy+Math.cos(p*Math.PI)*u*.004);ctx.scale(1+.045*p,1+.045*p);ctx.translate(-cx,-cy);const sceneFade=ease(local/.52);
  // Scene-specific color script: night indigo -> intimate amber -> sunrise gold.
- const palettes=[['#030713','#101b34'],['#090d1a','#422d36'],['#17283a','#e5a77d'],['#171322','#68424b'],['#152235','#b66f61'],['#101a2a','#7e5c53'],['#101a2a','#704b56'],['#101a2a','#57465a'],['#111b2c','#b17b69'],['#0d1728','#b98268'],['#071020','#263b62'],['#111d30','#e6ad7c']];
+ const palettes=[['#030713','#101b34'],['#090d1a','#422d36'],['#17283a','#e5a77e'],['#171322','#68424b'],['#101a2a','#57465a'],['#111d30','#e6ad7c']];
  const pal=palettes[index],bg=ctx.createLinearGradient(0,0,0,h);bg.addColorStop(0,pal[0]);bg.addColorStop(.62,pal[1]);bg.addColorStop(1,'#050812');ctx.fillStyle=bg;ctx.fillRect(0,0,w,h);
  // Atmospheric depth, distant haze and subtle volumetric light
  for(let i=0;i<5;i++){const x=w*(.12+i*.19)+Math.sin(now*.00009+i*1.7)*u*.08,y=h*(.22+(i%3)*.16);const g=ctx.createRadialGradient(x,y,0,x,y,u*(.27+i*.035));g.addColorStop(0,index===0||index===10?'rgba(115,150,220,.09)':'rgba(255,190,135,.075)');g.addColorStop(1,'rgba(0,0,0,0)');ctx.fillStyle=g;ctx.fillRect(0,0,w,h);}
  // Background stars are restrained once the story moves into the home.
- for(let i=0;i<stars.length;i++){const s=stars[i],visibility=index===0||index===10||index===11?1:index===6||index===7?.32:.12;star(s.x*w,s.y*h,s.size*(.5+s.z),visibility*(.12+.5*(.5+.5*Math.sin(now*.001+s.phase)))*fadeOut,'#dce9ff');}
+ for(let i=0;i<stars.length;i++){const s=stars[i],visibility=index===0||index===5?1:index===4?.32:.12;star(s.x*w,s.y*h,s.size*(.5+s.z),visibility*(.12+.5*(.5+.5*Math.sin(now*.001+s.phase)))*fadeOut,'#dce9ff');}
  if(index===0){
   // Opening composition: deep-space layers, a restrained nebula, three close family lights and one distant waiting light.
   const nebula=(x:number,y:number,r:number,color:string,alpha:number)=>{const g=ctx.createRadialGradient(x,y,0,x,y,r);g.addColorStop(0,color.replace('ALPHA',String(alpha)));g.addColorStop(.42,color.replace('ALPHA',String(alpha*.34)));g.addColorStop(1,'rgba(0,0,0,0)');ctx.fillStyle=g;ctx.fillRect(x-r,y-r,r*2,r*2);};
@@ -131,17 +125,18 @@ export default function MemoryDocumentary({open,onClose}:Props){
   // Foreground curtain frames the embrace.
   const curtain=ctx.createLinearGradient(0,0,w*.18,0);curtain.addColorStop(0,'rgba(5,8,16,.95)');curtain.addColorStop(1,'rgba(5,8,16,0)');ctx.fillStyle=curtain;ctx.fillRect(0,0,w*.18,h);
  }else if(index===4){
-  // Soyeun dancing: a child-sized pool of light, room details held in soft focus.
-  ctx.fillStyle='#182131';ctx.fillRect(0,h*.65,w,h*.35);windowGlow(w*.12,h*.2,w*.2,h*.34);glow(cx,h*.61,u*.48,'rgba(255,225,177,.2)','rgba(240,153,123,.12)');
-  ctx.fillStyle='rgba(255,222,173,.12)';ctx.beginPath();ctx.ellipse(cx,h*.88,u*.26,u*.045,0,0,Math.PI*2);ctx.fill();
-  person(cx,h*.9,u*.31,'child','dance',now*.004);
-  for(let i=0;i<8;i++){const a=now*.0007+i*Math.PI/4;star(cx+Math.cos(a)*u*.22,h*.56+Math.sin(a)*u*.12,u*.004,.45,'#ffe6bb');}
+  // A quiet waiting moment: mother by the window, the new life shown only as a distant star.
+  ctx.fillStyle='#0b1422';ctx.fillRect(0,0,w,h);windowGlow(w*.62,h*.12,w*.24,h*.55);
+  const beam=ctx.createLinearGradient(w*.72,h*.18,w*.42,h*.88);beam.addColorStop(0,'rgba(255,215,166,.22)');beam.addColorStop(1,'rgba(255,215,166,0)');ctx.fillStyle=beam;ctx.beginPath();ctx.moveTo(w*.62,h*.2);ctx.lineTo(w*.86,h*.2);ctx.lineTo(w*.62,h*.92);ctx.lineTo(w*.3,h*.92);ctx.closePath();ctx.fill();
+  person(cx-u*.08,h*.92,u*.37,'mom','stand',now*.0006);glow(cx-u*.08,h*.68,u*.11,'rgba(255,211,164,.2)','rgba(255,173,120,.1)');
+  const fourth=ease((p-.16)/.5);heroStar(w*.75,h*.29,u*.016,fourth,'rgba(155,193,255,.82)',4.2,now);
  }else if(index===5){
-  // Everyday family moment around a table, with layered room and practical lights.
-  ctx.fillStyle='#171d2a';ctx.fillRect(0,h*.68,w,h*.32);windowGlow(w*.12,h*.16,w*.19,h*.27);windowGlow(w*.7,h*.2,w*.16,h*.23);
-  ctx.fillStyle='#33272a';ctx.beginPath();ctx.ellipse(cx,h*.78,u*.32,u*.065,0,0,Math.PI*2);ctx.fill();ctx.fillStyle='#100f18';ctx.fillRect(cx-u*.29,h*.78,u*.58,h*.17);
-  person(cx-u*.17,h*.77,u*.25,'dad','stand',now*.0007);person(cx,h*.74,u*.2,'child','stand',now*.0008);person(cx+u*.17,h*.77,u*.24,'mom','stand',now*.0007);
-  glow(cx,h*.54,u*.17,'rgba(255,216,158,.24)','rgba(255,174,120,.08)');
+  // Finale: the family walks into a warm dawn; the fourth light remains in the sky.
+  const horizon=h*.57;const sky=ctx.createLinearGradient(0,0,0,horizon);sky.addColorStop(0,'#101b31');sky.addColorStop(.62,'#c28b79');sky.addColorStop(1,'#f0c59a');ctx.fillStyle=sky;ctx.fillRect(0,0,w,horizon);glow(cx,horizon-u*.02,u*.34,'rgba(255,238,207,.78)','rgba(255,171,125,.22)');hill(horizon,u*.04,'#4b4650',now*.0001);hill(horizon+u*.08,u*.045,'#172536',now*.00014);
+  const path=ctx.createLinearGradient(0,horizon,0,h);path.addColorStop(0,'#34313a');path.addColorStop(1,'#0b1421');ctx.fillStyle=path;ctx.beginPath();ctx.moveTo(cx-u*.12,horizon);ctx.lineTo(cx+u*.12,horizon);ctx.lineTo(w,h);ctx.lineTo(0,h);ctx.closePath();ctx.fill();
+  tree(w*.12,h*.91,u*.38,.9);tree(w*.88,h*.91,u*.38,.9);
+  person(cx-u*.13,h*.92,u*.32,'dad','walk',now*.002);person(cx,h*.92,u*.21,'child','walk',now*.0025);person(cx+u*.13,h*.92,u*.3,'mom','walk',now*.002);
+  const fourth=ease(1-p*.78);heroStar(cx+u*.29,h*.17,u*.012,fourth,'rgba(155,193,255,.82)',4.2,now);
  }else if(index===6){
   // The news arrives quietly: a close, intimate maternal silhouette by a lit window.
   ctx.fillStyle='#0b1422';ctx.fillRect(0,0,w,h);windowGlow(w*.62,h*.12,w*.24,h*.55);const light=ctx.createLinearGradient(w*.62,h*.2,w*.34,h*.85);light.addColorStop(0,'rgba(255,207,154,.2)');light.addColorStop(1,'rgba(255,207,154,0)');ctx.fillStyle=light;ctx.beginPath();ctx.moveTo(w*.62,h*.2);ctx.lineTo(w*.86,h*.2);ctx.lineTo(w*.58,h*.9);ctx.lineTo(w*.28,h*.9);ctx.closePath();ctx.fill();
@@ -181,12 +176,12 @@ export default function MemoryDocumentary({open,onClose}:Props){
  // Fixed, deterministic film grain avoids random flicker between frames.
  ctx.fillStyle='rgba(255,255,255,.025)';for(const g of grain){const x=(g.x*w+now*.002)%w,y=(g.y*h+now*.001)%h;ctx.fillRect(x,y,1,1);}
  // Restrained widescreen matte.
- ctx.fillStyle='rgba(0,0,0,.38)';ctx.fillRect(0,0,w,h*.035);ctx.fillRect(0,h*.965,w,h*.035);
+ ctx.fillStyle='rgba(0,0,0,.94)';ctx.fillRect(0,0,w,h*.045);ctx.fillRect(0,h*.955,w,h*.045);
  ctx.restore();if(sceneFade<1){ctx.fillStyle='rgba(0,0,0,'+(1-sceneFade)+')';ctx.fillRect(0,0,w,h);}if(time<1.5){ctx.fillStyle='rgba(0,0,0,'+(1-fadeIn)+')';ctx.fillRect(0,0,w,h);}if(time>total-1.5){ctx.fillStyle='rgba(0,0,0,'+(1-fadeOut)+')';ctx.fillRect(0,0,w,h);}
  rafRef.current=requestAnimationFrame(draw);};
  let lastFrame=0;rafRef.current=requestAnimationFrame(draw);return()=>{alive=false;cancelAnimationFrame(rafRef.current);};
  },[open,started,total]);
  useEffect(()=>()=>{stopAudio();try{wakeRef.current?.release();}catch{}},[stopAudio]);
  if(!open)return null;
- return <div className="doc-root" role="dialog" aria-modal="true" aria-label="우리라는 이름으로"><canvas ref={canvasRef} className="doc-canvas"/>{!started?<div className="doc-intro"><div className="doc-stars">✦　✧　✦　✧</div><div className="doc-overline">A FAMILY STORY · 2026</div><h1>우리라는 이름으로</h1><p>종범 · 민주 · 소은</p><div className="doc-rule"/><span className="doc-note">세 사람의 오늘, 그리고 태어날 아기를 기다리는 네 번째 별.</span><button className="doc-start" onClick={begin}>▶　이야기 시작하기</button><button className="doc-exit" onClick={close}>돌아가기</button><small>90초 시네마틱 애니메이션</small></div>:<><div className="doc-top"><span>2026 · OUR FAMILY STORY</span><button onClick={close} aria-label="닫기">✕</button></div><div className={`doc-copy doc-copy-minimal ${sceneIndex===0?'doc-opening-caption':''}`} style={{position:'absolute',left:'10%',right:'10%',top:'auto',bottom:'17%',pointerEvents:'none',textShadow:'0 2px 18px rgba(0,0,0,.9)'}}><div className="doc-act" style={{letterSpacing:'.22em',fontSize:'clamp(10px,1.3vw,13px)',color:'#e8c99b',marginBottom:'14px'}}>{scene.act}</div><h2 key={scene.title} style={{fontFamily:'Georgia,serif',fontWeight:500,fontSize:'clamp(27px,4.2vw,50px)',lineHeight:1.2,color:'#fff7e9',margin:'0 0 14px',animation:'docFadeIn 1.2s ease both'}}>{scene.title}</h2><p key={scene.line} style={{fontSize:'clamp(13px,1.55vw,17px)',lineHeight:1.8,color:'rgba(255,245,230,.88)',maxWidth:'760px',margin:'0',animation:'docFadeIn 1.8s ease both'}}>{scene.line}</p></div><div className="doc-controls"><div className="doc-progress"><i style={{width:(elapsed/total*100)+'%'}}/></div><div className="doc-control-row"><span>{fmt(elapsed)} / {fmt(total)}</span><div><button onClick={()=>{if(elapsed>=total){elapsedRef.current=0;startRef.current=performance.now();setElapsed(0);setPaused(false);startAudio();}else togglePause();}}>{paused?(elapsed>=total?'처음부터 다시 보기':'계속 재생'):'일시정지'}</button><button onClick={close}>끝내기</button></div></div></div>{elapsed>=total&&<div className="doc-end"><div>✦</div><h2>세 사람의 오늘, 네 번째 별의 내일.</h2><p>우리의 우주는 조금 더 넓어집니다.</p><button onClick={close}>플레이룸으로 돌아가기</button></div>}</>}</div>;
+ return <div className="doc-root" role="dialog" aria-modal="true" aria-label="우리라는 이름으로"><canvas ref={canvasRef} className="doc-canvas"/>{!started?<div className="doc-intro"><div className="doc-stars">✦　✧　✦　✧</div><div className="doc-overline">A FAMILY STORY · 2026</div><h1>우리라는 이름으로</h1><p>종범 · 민주 · 소은</p><div className="doc-rule"/><span className="doc-note">세 사람의 오늘, 그리고 태어날 아기를 기다리는 네 번째 별.</span><button className="doc-start" onClick={begin}>▶　이야기 시작하기</button><button className="doc-exit" onClick={close}>돌아가기</button><small>30초 시네마틱 단편영화</small></div>:<><div className="doc-top"><span>2026 · OUR FAMILY FILM</span><button onClick={close} aria-label="닫기">✕</button></div><div className={`doc-copy doc-copy-minimal ${sceneIndex===0?'doc-opening-caption':''}`} style={{position:'absolute',left:'10%',right:'10%',top:'auto',bottom:'17%',pointerEvents:'none',textShadow:'0 2px 18px rgba(0,0,0,.9)'}}><div className="doc-act" style={{letterSpacing:'.22em',fontSize:'clamp(10px,1.3vw,13px)',color:'#e8c99b',marginBottom:'14px'}}>{scene.act}</div><h2 key={scene.title} style={{fontFamily:'Georgia,serif',fontWeight:500,fontSize:'clamp(27px,4.2vw,50px)',lineHeight:1.2,color:'#fff7e9',margin:'0 0 14px',animation:'docFadeIn 1.2s ease both'}}>{scene.title}</h2><p key={scene.line} style={{fontSize:'clamp(13px,1.55vw,17px)',lineHeight:1.8,color:'rgba(255,245,230,.88)',maxWidth:'760px',margin:'0',animation:'docFadeIn 1.8s ease both'}}>{scene.line}</p></div><div className="doc-controls"><div className="doc-progress"><i style={{width:(elapsed/total*100)+'%'}}/></div><div className="doc-control-row"><span>{fmt(elapsed)} / {fmt(total)}</span><div><button onClick={()=>{if(elapsed>=total){elapsedRef.current=0;startRef.current=performance.now();setElapsed(0);setPaused(false);startAudio();}else togglePause();}}>{paused?(elapsed>=total?'처음부터 다시 보기':'계속 재생'):'일시정지'}</button><button onClick={close}>끝내기</button></div></div></div>{elapsed>=total&&<div className="doc-end"><div>✦</div><h2>세 사람의 오늘, 네 번째 별의 내일.</h2><p>우리의 우주는 조금 더 넓어집니다.</p><button onClick={close}>플레이룸으로 돌아가기</button></div>}</>}</div>;
 }
