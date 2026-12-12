@@ -13,7 +13,7 @@ type Participant = {
 };
 type RoomState = {
   code: string; title: string; hostToken: string;
-  status: 'LOBBY'|'PLAYING'|'PAUSED'|'ENDED';
+  status: 'LOBBY'|'PLAYING'|'PAUSED'|'ENDED'; hostConnected?:boolean; hostDisconnectedPause?:boolean;
   startedAt: number|null; endsAt: number|null;
   participants: Participant[]; pausedRemaining?: number|null;
   teamNames: string[]; memberRoster: string[];
@@ -86,7 +86,7 @@ export class RoomDurableObject {
   private async getState():Promise<RoomState|null>{
     const room=await this.state.storage.get<RoomState>('room')??null;
     if(!room)return null;
-    room.teamNames=room.teamNames??['A팀','B팀','C팀','D팀'];room.memberRoster=room.memberRoster??[];
+    room.teamNames=room.teamNames??['A팀','B팀','C팀','D팀'];room.memberRoster=room.memberRoster??[];room.hostConnected=room.hostConnected??false;
     room.participants=(room.participants??[]).map((p:any)=>({...p,teamId:p.teamId??p.id,teamName:p.teamName??p.name??'참가팀',members:p.members??[p.name??'참가자']}));
     room.gameId=room.gameId??null;room.gamePhase=room.gamePhase??'WAITING';room.roundIndex=room.roundIndex??0;room.gameAnswers=room.gameAnswers??{};room.scoredRounds=room.scoredRounds??[];
     return room;
@@ -104,19 +104,19 @@ export class RoomDurableObject {
   private publicState(room:RoomState){
     const c=room.gameId?getChallenge(room.gameId,room.roundIndex):null;
     const challenge=this.challenge(room);
-    return {code:room.code,title:room.title,status:room.status,startedAt:room.startedAt,endsAt:room.endsAt,teamNames:room.teamNames,memberRoster:room.memberRoster,
+    return {code:room.code,title:room.title,status:room.status,hostConnected:room.hostConnected??false,startedAt:room.startedAt,endsAt:room.endsAt,teamNames:room.teamNames,memberRoster:room.memberRoster,
       participants:room.participants.map(p=>({id:p.id,teamId:p.teamId,name:p.teamName,teamName:p.teamName,members:p.members,joinedAt:p.joinedAt,connected:p.connected,score:p.score})),
       gameId:room.gameId,gamePhase:room.gamePhase,roundIndex:room.roundIndex,roundCount:3,game:challenge,
       correctSlot:room.gamePhase==='REVEALED'&&room.gameId==='rice-thief'?c?.answer:undefined,
       gameAnswersCount:Object.keys(room.gameAnswers).length,
-      gameResults:room.gamePhase==='REVEALED'?room.participants.map(p=>({id:p.id,name:p.teamName,members:p.members,choice:room.gameAnswers[p.teamId]??null,correct:room.gameAnswers[p.teamId]===c?.answer})):undefined};
+      gameResults:room.gamePhase==='REVEALED'?room.participants.map(p=>({id:p.id,teamId:p.teamId,name:p.teamName,members:p.members,choice:room.gameAnswers[p.teamId]??null,correct:room.gameAnswers[p.teamId]===c?.answer})):undefined};
   }
   async fetch(request:Request):Promise<Response>{
     const url=new URL(request.url);
     if(url.pathname==='/summary'&&request.method==='GET'){const room=await this.getState();if(!room)return json({error:'게임방이 없습니다.'},404);return json({room:this.publicState(room)});}
     if(url.pathname==='/create'&&request.method==='POST'){
       const body=await request.json<{code:string;title:string;teamNames?:string[];memberRoster?:string[]}>();
-      const room:RoomState={code:body.code,title:body.title,hostToken:crypto.randomUUID(),status:'LOBBY',startedAt:null,endsAt:null,participants:[],teamNames:body.teamNames?.length?body.teamNames:['A팀','B팀','C팀','D팀'],memberRoster:cleanNames(body.memberRoster),gameId:null,gamePhase:'WAITING',roundIndex:0,gameAnswers:{},scoredRounds:[]};
+      const room:RoomState={code:body.code,title:body.title,hostToken:crypto.randomUUID(),status:'LOBBY',hostConnected:false,startedAt:null,endsAt:null,participants:[],teamNames:body.teamNames?.length?body.teamNames:['A팀','B팀','C팀','D팀'],memberRoster:cleanNames(body.memberRoster),gameId:null,gamePhase:'WAITING',roundIndex:0,gameAnswers:{},scoredRounds:[]};
       await this.save(room);return json({code:room.code,title:room.title,hostToken:room.hostToken,teamNames:room.teamNames});
     }
     if(url.pathname==='/join'&&request.method==='POST'){
@@ -140,9 +140,9 @@ export class RoomDurableObject {
       const pair=new WebSocketPair();const client=pair[0],server=pair[1];server.accept();this.sockets.add(server);
       server.serializeAttachment({role,participantId:room.participants.find(p=>p.token===token)?.id||null});
       server.addEventListener('message',async event=>{try{const data=JSON.parse(String(event.data));await this.handleMessage(server,role,data);}catch{try{server.send(JSON.stringify({type:'ERROR',message:'요청을 처리하지 못했습니다.'}));}catch{}}});
-      server.addEventListener('close',()=>{this.sockets.delete(server);if(role==='player')void this.setConnected(server,false);});
-      server.addEventListener('error',()=>{this.sockets.delete(server);if(role==='player')void this.setConnected(server,false);});
-      await this.setConnected(server,true);const latest=await this.getState();if(latest)server.send(JSON.stringify({type:'STATE',room:this.publicState(latest)}));
+      server.addEventListener('close',()=>{this.sockets.delete(server);if(role==='player')void this.setConnected(server,false);else void this.setHostConnected(false);});
+      server.addEventListener('error',()=>{this.sockets.delete(server);if(role==='player')void this.setConnected(server,false);else void this.setHostConnected(false);});
+      if(role==='player')await this.setConnected(server,true);else await this.setHostConnected(true);const latest=await this.getState();if(latest)server.send(JSON.stringify({type:'STATE',room:this.publicState(latest)}));
       return new Response(null,{status:101,webSocket:client});
     }
     if(url.pathname==='/end'&&request.method==='POST'){
@@ -166,6 +166,15 @@ export class RoomDurableObject {
     }
   }
   private async endRoom(){const room=await this.getState();if(!room||room.status==='ENDED')return;room.status='ENDED';await this.save(room);this.broadcast(room);}
+  private async setHostConnected(connected:boolean){
+    const room=await this.getState();if(!room)return;room.hostConnected=connected;
+    if(!connected&&room.status==='PLAYING'){
+      room.pausedRemaining=room.endsAt?Math.max(0,room.endsAt-Date.now()):null;room.endsAt=null;room.status='PAUSED';room.hostDisconnectedPause=true;await this.state.storage.deleteAlarm();
+    }else if(connected&&room.hostDisconnectedPause){
+      room.status='PLAYING';if(room.pausedRemaining!==null&&room.pausedRemaining!==undefined){room.endsAt=Date.now()+room.pausedRemaining;await this.state.storage.setAlarm(room.endsAt);}room.pausedRemaining=null;room.hostDisconnectedPause=false;
+    }
+    await this.save(room);this.broadcast(room);
+  }
   private async setConnected(socket:WebSocket,connected:boolean){
     const a=socket.deserializeAttachment() as {participantId?:string}|null;if(!a?.participantId)return;
     const room=await this.getState();if(!room)return;const p=room.participants.find(x=>x.id===a.participantId);if(p){p.connected=connected;await this.save(room);this.broadcast(room);}
