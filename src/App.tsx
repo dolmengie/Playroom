@@ -5,7 +5,7 @@ import { BRAIN_GAMES } from './brainGames';
 
 type PublicRoom = {
   code:string; title:string; status:'LOBBY'|'PLAYING'|'PAUSED'|'ENDED';
-  phase:string; participants:{id:string;name:string;connected:boolean;score:number}[];
+  participants:{id:string;name:string;connected:boolean;score:number}[];
   gameId:string|null; gamePhase:'WAITING'|'MEMORIZE'|'ANSWERING'|'REVEALED';
   roundIndex:number; roundCount:number; endsAt:number|null;
   game:{title:string;description:string;characters:string[];startSlot:number;swaps:[number,number][];seconds:number}|null;
