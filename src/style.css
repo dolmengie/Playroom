@@ -320,3 +320,28 @@ button{touch-action:manipulation}
 @media(max-width:390px){.home-promise{gap:6px;font-size:8px}.home-promise svg{width:12px}.brain-game-grid{gap:7px}.brain-game-card{min-height:128px}.game-heading-right .connection{max-width:84px}.room-code span{font-size:7px}}
 @media(orientation:landscape) and (max-height:520px){.brain-home{margin-top:8px}.brain-home h1{font-size:clamp(34px,6vh,52px)}.home-promise{margin:12px auto 18px}.app.brain-app{padding-top:12px}.game-layout{margin-top:4px}}
 @media(prefers-reduced-motion:reduce){*,*:before,*:after{scroll-behavior:auto!important;transition:none!important;animation:none!important}}
+
+/* Admin access and secure modal */
+.brain-home{padding-top:18px}
+.admin-toolbar{position:absolute;top:0;right:0;z-index:5;display:flex;align-items:center;gap:8px}
+.admin-access,.admin-logout{min-height:40px;display:inline-flex;align-items:center;justify-content:center;gap:8px;padding:0 14px;border:1px solid #ffffff24;border-radius:12px;background:#111a2dcc;color:#cbd5ed;font-size:11px;font-weight:800;backdrop-filter:blur(16px);transition:.2s}
+.admin-access:hover,.admin-logout:hover{border-color:#a394ff88;background:#25284a;color:#fff}
+.admin-access.logged-in{border-color:#4fd8b177;background:#0f3437;color:#8ff0db}
+.admin-logout{min-height:34px;padding:0 10px;color:#8d9bb6;font-size:10px}
+.home-grid.player-grid{grid-template-columns:minmax(0,680px);justify-content:center}
+.home-grid.admin-grid{grid-template-columns:repeat(2,minmax(0,1fr))}
+.admin-modal-backdrop{position:fixed;inset:0;z-index:50;display:flex;align-items:center;justify-content:center;padding:18px;background:#030611c9;backdrop-filter:blur(12px);animation:adminFade .18s ease-out}
+.admin-modal{width:min(100%,420px);padding:28px;border:1px solid #ffffff24;border-radius:24px;background:linear-gradient(145deg,#1d2540,#101729);box-shadow:0 28px 100px #000b,0 0 60px #7c70ff20;color:#f5f7ff;animation:adminRise .22s ease-out}
+.admin-modal-head{display:flex;align-items:center;justify-content:space-between;margin-bottom:20px}
+.admin-modal-icon{width:46px;height:46px;display:grid;place-items:center;border:1px solid #8c80ff55;border-radius:15px;background:#8172ff20;color:#c2b7ff}
+.admin-modal-close{width:36px;height:36px;display:grid;place-items:center;border:1px solid #ffffff1c;border-radius:11px;background:#ffffff08;color:#aab5ce}
+.admin-modal .eyebrow{color:#9e91ff;font-size:9px;letter-spacing:.22em}
+.admin-modal h2{margin:10px 0 8px;color:#fff;font-size:25px;letter-spacing:-.05em}
+.admin-modal p{margin:0 0 23px;color:#9da9c3;font-size:12px;line-height:1.7}
+.admin-modal label{display:block;margin:14px 0 7px;color:#c1cbe0;font-size:11px;font-weight:750}
+.admin-modal input{width:100%;height:50px;padding:0 14px;border:1px solid #ffffff24;border-radius:12px;outline:none;background:#090f20;color:#fff;font-size:14px}
+.admin-modal input:focus{border-color:#9d8eff;box-shadow:0 0 0 4px #8c7cff20}
+.admin-modal .primary{margin-top:20px}
+@keyframes adminFade{from{opacity:0}to{opacity:1}}
+@keyframes adminRise{from{opacity:0;transform:translateY(12px) scale(.98)}to{opacity:1;transform:translateY(0) scale(1)}}
+@media(max-width:700px){.brain-home{padding-top:46px}.admin-toolbar{top:0;right:0}.admin-access{min-height:36px;padding:0 11px;font-size:10px}.home-grid.player-grid{grid-template-columns:minmax(0,1fr)}.home-grid.admin-grid{grid-template-columns:minmax(0,1fr)}.admin-modal{padding:23px;border-radius:20px}}
