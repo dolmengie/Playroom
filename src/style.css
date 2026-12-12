@@ -165,3 +165,34 @@
 .brain-shuffling .brain-character:nth-child(4){animation-delay:.24s}
 @keyframes brainShuffle{0%{transform:translateY(0) rotate(0) scale(1)}22%{transform:translateY(-17px) rotate(-7deg) scale(1.04)}48%{transform:translateY(8px) rotate(8deg) scale(.96)}72%{transform:translateY(-5px) rotate(-3deg)}100%{transform:translateY(0) rotate(0) scale(1)}}
 @media(prefers-reduced-motion:reduce){.brain-shuffling .brain-character{animation:none}}
+
+
+/* Team-based Brain Survivor */
+.team-join-fields{margin-top:14px;padding-top:13px;border-top:1px solid #ececf3;display:flex;flex-direction:column;gap:8px}
+.team-join-fields label{margin:0}
+.team-join-fields select{width:100%;height:43px;border:1px solid #e5e6ef;border-radius:10px;padding:0 11px;background:#fff;color:#303449;font:inherit}
+.public-room-item.selected{border-color:#7066e8;background:#f6f5ff}
+.team-person .person-name{display:flex;flex-direction:column;gap:3px}
+.team-person .person-name strong{font-size:12px}
+.team-person .person-name small{font-size:10px;color:#969bad;font-weight:500}
+.team-video-grid{display:grid;grid-template-columns:1fr 1fr;gap:9px;margin-top:20px}
+.team-video-card{position:relative;min-width:0;aspect-ratio:4/3;overflow:hidden;border-radius:12px;background:#171a27;color:#fff}
+.team-video-card video{width:100%;height:100%;object-fit:cover;display:block}
+.team-video-card>div{position:absolute;left:0;right:0;bottom:0;padding:22px 8px 8px;background:linear-gradient(transparent,#000b);font-size:10px;font-weight:700;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.camera-wait{position:absolute;inset:0;display:flex;align-items:center;justify-content:center;gap:6px;color:#aeb3c5;font-size:10px}
+.game-visual{white-space:pre-line;text-align:center;font-size:clamp(25px,4vw,42px);line-height:1.7;letter-spacing:.08em;padding:20px 12px;margin:12px 0;border-radius:16px;background:linear-gradient(135deg,#f5f4ff,#eef6ff);color:#292d42;font-weight:800}
+.challenge-prompt{text-align:center;font-size:clamp(16px,2vw,21px);line-height:1.5;margin:14px 0;color:#292d42}
+.answer-options{display:grid;grid-template-columns:1fr 1fr;gap:9px;margin-top:18px}
+.answer-options .choice{min-height:54px}
+.brain-stage{padding:18px 12px}
+.brain-stage-label{text-align:center;color:#7e8295;font-size:11px;font-weight:800;margin-bottom:8px}
+.player-visual{font-size:clamp(24px,7vw,36px);margin:12px 0}
+.player-card .challenge-prompt{font-size:18px}
+.player-characters{margin:16px 0}
+@media(max-width:700px){
+ .team-video-grid{grid-template-columns:1fr 1fr;gap:7px}
+ .team-video-card{border-radius:9px}
+ .answer-options{grid-template-columns:1fr}
+ .game-visual{font-size:clamp(23px,7vw,32px);padding:16px 8px}
+ .challenge-prompt{font-size:16px}
+}
