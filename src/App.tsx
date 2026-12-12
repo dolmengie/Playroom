@@ -11,7 +11,7 @@ type PublicRoom={
   gameAnswersCount:number;gameResults?:{id:string;teamId:string;name:string;members:string[];choice:number|null;correct:boolean}[];
 };
 type Session={role:'host'|'player';code:string;token:string;teamId?:string;teamName?:string;members?:string[]};
-const api=async(path:string,body?:unknown,token?:string)=>{const headers:Record<string,string>={'content-type':'application/json'};if(token)headers.authorization=`Bearer ${token}`;const r=await fetch(path,{method:body?'POST':'GET',headers,body:body?JSON.stringify(body):undefined});const data=await r.json();if(!r.ok)throw new Error(data.error||'요청에 실패했습니다.');return data;};
+const api=async(path:string,body?:unknown,token?:string)=>{const headers:Record<string,string>={'content-type':'application/json'};if(token)headers.authorization=`Bearer ${token}`;const r=await fetch(path,{method:body?'POST':'GET',headers,body:body?JSON.stringify(body):undefined});const raw=await r.text();let data:any;try{data=raw?JSON.parse(raw):{};}catch{throw new Error(r.headers.get('content-type')?.includes('text/html')?'서버에 최신 관리자 API가 배포되지 않았습니다. Cloudflare Worker 배포를 확인해주세요.':'서버 응답을 해석하지 못했습니다. 잠시 후 다시 시도해주세요.');}if(!r.ok)throw new Error(data.error||'요청에 실패했습니다.');return data;};
 const mascots=['🐻','🐼','🐻‍❄️','🐨'];
 function finalPositions(swaps:[number,number][]){const slots=[0,1,2,3];for(const [a,b] of swaps){[slots[a],slots[b]]=[slots[b],slots[a]];}return slots;}
 function waitIce(pc:RTCPeerConnection){return new Promise<void>(resolve=>{if(pc.iceGatheringState==='complete')return resolve();const done=()=>{if(pc.iceGatheringState==='complete'){pc.removeEventListener('icegatheringstatechange',done);resolve();}};pc.addEventListener('icegatheringstatechange',done);window.setTimeout(resolve,5000);});}
