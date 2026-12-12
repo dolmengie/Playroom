@@ -28,7 +28,7 @@ const [publicRooms,setPublicRooms]=useState<PublicRoom[]>([]);const [roomsLoadin
  useEffect(()=>{if(!error)return;const timer=window.setTimeout(()=>setError(''),2000);return()=>window.clearTimeout(timer);},[error]);
  const [cameraStreams,setCameraStreams]=useState<Record<string,MediaStream>>({});
  const socketRef=useRef<WebSocket|null>(null);const peerConnections=useRef<Record<string,RTCPeerConnection>>({});const playerPeer=useRef<RTCPeerConnection|null>(null);const localStream=useRef<MediaStream|null>(null);const cameraStarted=useRef(false);
- const isHost=session?.role==='host';
+ const isHost=session?.role==='host';const showTeamCameras=room?.gamePhase==='TEAM_REVEAL'||room?.gamePhase==='TEAM_CONFIRMED';
  useEffect(()=>{const saved=sessionStorage.getItem('brain-admin-token');if(saved)setAdminToken(saved);},[]);
 
  useEffect(()=>{if(!session)return;let disposed=false;let retryTimer:number|undefined;
@@ -59,7 +59,7 @@ const [publicRooms,setPublicRooms]=useState<PublicRoom[]>([]);const [roomsLoadin
  useEffect(()=>{if(!room?.endsAt||room.gamePhase!=='ANSWERING'){setSeconds(0);return;}const tick=()=>setSeconds(Math.max(0,Math.ceil((room.endsAt!-Date.now())/1000)));tick();const id=window.setInterval(tick,250);return()=>window.clearInterval(id);},[room?.endsAt,room?.gamePhase]);
  useEffect(()=>{if(!isHost)return;for(const [id,stream] of Object.entries(cameraStreams)){const el=document.getElementById(`team-video-${id}`) as HTMLVideoElement|null;if(el&&el.srcObject!==stream)el.srcObject=stream;}},[cameraStreams,room?.participants,room?.gamePhase,isHost]);
  useEffect(()=>()=>{if(isHost){Object.values(peerConnections.current).forEach(pc=>pc.close());peerConnections.current={};}},[isHost]);
- useEffect(()=>{if(!session||session.role!=='player'||!room?.hostConnected||!connected||!localStream.current||!['TEAM_REVEAL','TEAM_CONFIRMED'].includes(room.gamePhase))return;
+ useEffect(()=>{if(!session||session.role!=='player'||!room?.hostConnected||!connected||!localStream.current||!showTeamCameras)return;
   if(cameraStarted.current)return;
   cameraStarted.current=true;let cancelled=false;
   const start=async()=>{try{const stream=localStream.current;if(!stream)throw new Error('카메라 스트림이 없습니다.');const pc=new RTCPeerConnection({iceServers:[{urls:'stun:stun.l.google.com:19302'}]});playerPeer.current=pc;stream.getTracks().forEach(t=>pc.addTrack(t,stream));
@@ -68,7 +68,7 @@ const [publicRooms,setPublicRooms]=useState<PublicRoom[]>([]);const [roomsLoadin
    }catch(e){if(!cancelled){cameraStarted.current=false;setError('카메라 연결에 실패했습니다. 연결을 확인해주세요.');}}};
   void start();
   return()=>{cancelled=true;playerPeer.current?.close();playerPeer.current=null;cameraStarted.current=false;};
- },[session,room?.hostConnected,room?.gamePhase,connected]);
+ },[session,room?.hostConnected,showTeamCameras,connected]);
  const send=(type:string,extra:object={})=>{const ws=socketRef.current;if(ws?.readyState===WebSocket.OPEN)ws.send(JSON.stringify({type,...extra}));else setError('실시간 연결이 복구되면 다시 시도해주세요.');};
  const createRoom=async()=>{try{setError('');if(!adminToken){setError('관리자 로그인 후 게임방을 만들 수 있습니다.');return;}const names=teamSetup.split(',').map(x=>x.trim()).filter(Boolean);if(names.length<2){setError('팀은 2개 이상 등록해주세요.');return;}const data=await api('/api/rooms',{title,teamNames:names,memberRoster:memberRosterInput.split(',').map(x=>x.trim()).filter(Boolean)},adminToken);setSession({role:'host',code:data.code,token:data.hostToken});setRoom(null);setScreen('host');}catch(e){setError((e as Error).message);}};
 
