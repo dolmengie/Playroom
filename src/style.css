@@ -196,3 +196,15 @@
  .game-visual{font-size:clamp(23px,7vw,32px);padding:16px 8px}
  .challenge-prompt{font-size:16px}
 }
+
+.member-picker{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:7px;padding:9px;border:1px solid #e8e9f1;border-radius:11px;background:#fafaff}
+.member-picker label{display:flex;align-items:center;gap:8px;margin:0;padding:8px;border-radius:8px;background:#fff;font-size:12px;font-weight:700;cursor:pointer}
+.member-picker input{width:16px;height:16px;accent-color:#655be8}
+.rice-tracking{position:relative;display:block;height:118px;margin:18px 0}
+.rice-tracking .brain-character{position:absolute;top:0;width:25%;height:108px;left:0;transition:left .72s cubic-bezier(.2,.8,.2,1);display:flex;align-items:center;justify-content:center}
+.rice-tracking .brain-character span{font-size:clamp(35px,6vw,54px)}
+.rice-tracking .brain-character b{position:absolute;top:-4px;right:10%;font-size:20px}
+.rice-tracking .brain-character em{position:absolute;bottom:0;font-style:normal;font-size:11px;color:#85899a}
+.rice-tracking .brain-character small{position:absolute;bottom:16px;font-size:10px;font-weight:900;color:#138a60}
+.rice-tracking .brain-character.correct{background:#e9fbf3;border:1px solid #20b981;border-radius:14px}
+@media(max-width:600px){.rice-tracking{height:104px}.rice-tracking .brain-character{height:98px}}
