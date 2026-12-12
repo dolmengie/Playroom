@@ -82,7 +82,7 @@ export default function MemoryDocumentary({open,onClose}:Props){
  const tree=(x:number,y:number,size:number,alpha=1)=>{ctx.save();ctx.globalAlpha=alpha;ctx.fillStyle='#080f1a';ctx.fillRect(x-size*.035,y-size*.34,size*.07,size*.36);for(let i=0;i<4;i++){ctx.beginPath();ctx.moveTo(x,y-size*(.98-i*.16));ctx.lineTo(x-size*(.28-i*.035),y-size*(.42-i*.09));ctx.lineTo(x+size*(.28-i*.035),y-size*(.42-i*.09));ctx.closePath();ctx.fill();}ctx.restore();};
  const draw=(now:number)=>{if(!alive)return;if(now-lastFrame<28){rafRef.current=requestAnimationFrame(draw);return;}lastFrame=now;const dpr=Math.min(2,window.devicePixelRatio||1),portrait=window.matchMedia('(orientation: portrait)').matches,w=portrait?window.innerHeight:window.innerWidth,h=portrait?window.innerWidth:window.innerHeight;if(canvas.width!==Math.round(w*dpr)||canvas.height!==Math.round(h*dpr)){canvas.width=Math.round(w*dpr);canvas.height=Math.round(h*dpr);}if(transitionCanvas.width!==canvas.width||transitionCanvas.height!==canvas.height){transitionCanvas.width=canvas.width;transitionCanvas.height=canvas.height;previousScene=-1;}ctx.setTransform(dpr,0,0,dpr,0,0);
  const time=Math.min(total-.001,elapsedRef.current),cx=w*.5,cy=h*.43,u=Math.min(w,h),fadeIn=ease(time/1.7),fadeOut=ease((total-time)/1.4);
- let index=0,local=time;for(let i=0;i<scenes.length;i++){if(local<scenes[i].duration){index=i;break;}local-=scenes[i].duration;}const p=clamp(local/scenes[index].duration);if(index!==previousScene){if(previousScene>=0&&transitionCtx&&transitionCanvas.width===canvas.width){transitionCtx.setTransform(1,0,0,1,0,0);transitionCtx.clearRect(0,0,transitionCanvas.width,transitionCanvas.height);transitionCtx.drawImage(canvas,0,0);}previousScene=index;transitionStart=now;}ctx.save();ctx.translate(cx+Math.sin(p*Math.PI)*u*.006,cy+Math.cos(p*Math.PI)*u*.004);ctx.scale(1+.045*p,1+.045*p);ctx.translate(-cx,-cy);const sceneFade=ease(local/.52);
+ let index=0,local=time;for(let i=0;i<scenes.length;i++){if(local<scenes[i].duration){index=i;break;}local-=scenes[i].duration;}const p=clamp(local/scenes[index].duration);if(index!==previousScene){if(previousScene>=0&&transitionCtx&&transitionCanvas.width===canvas.width){transitionCtx.setTransform(1,0,0,1,0,0);transitionCtx.clearRect(0,0,transitionCanvas.width,transitionCanvas.height);transitionCtx.drawImage(canvas,0,0);}previousScene=index;transitionStart=now;}ctx.save();ctx.translate(cx+Math.sin(p*Math.PI)*u*.006,cy+Math.cos(p*Math.PI)*u*.004);ctx.scale(1+.045*p,1+.045*p);ctx.translate(-cx,-cy);
  // Scene-specific color script: night indigo -> intimate amber -> sunrise gold.
  const palettes=[['#030713','#101b34'],['#090d1a','#422d36'],['#17283a','#e5a77e'],['#171322','#68424b'],['#101a2a','#57465a'],['#111d30','#e6ad7c']];
  const pal=palettes[index],bg=ctx.createLinearGradient(0,0,0,h);bg.addColorStop(0,pal[0]);bg.addColorStop(.62,pal[1]);bg.addColorStop(1,'#050812');ctx.fillStyle=bg;ctx.fillRect(0,0,w,h);
@@ -137,36 +137,6 @@ export default function MemoryDocumentary({open,onClose}:Props){
   tree(w*.12,h*.91,u*.38,.9);tree(w*.88,h*.91,u*.38,.9);
   person(cx-u*.13,h*.92,u*.32,'dad','walk',now*.002);person(cx,h*.92,u*.21,'child','walk',now*.0025);person(cx+u*.13,h*.92,u*.3,'mom','walk',now*.002);
   const fourth=ease(1-p*.78);heroStar(cx+u*.29,h*.17,u*.012,fourth,'rgba(155,193,255,.82)',4.2,now);
- }else if(index===6){
-  // The news arrives quietly: a close, intimate maternal silhouette by a lit window.
-  ctx.fillStyle='#0b1422';ctx.fillRect(0,0,w,h);windowGlow(w*.62,h*.12,w*.24,h*.55);const light=ctx.createLinearGradient(w*.62,h*.2,w*.34,h*.85);light.addColorStop(0,'rgba(255,207,154,.2)');light.addColorStop(1,'rgba(255,207,154,0)');ctx.fillStyle=light;ctx.beginPath();ctx.moveTo(w*.62,h*.2);ctx.lineTo(w*.86,h*.2);ctx.lineTo(w*.58,h*.9);ctx.lineTo(w*.28,h*.9);ctx.closePath();ctx.fill();
-  person(cx-u*.08,h*.91,u*.38,'mom','stand',now*.0006);glow(cx-u*.08,h*.69,u*.1,'rgba(255,211,164,.18)','rgba(255,173,120,.1)');
-  // The fourth star is reflected softly in the window, never represented as a fourth person.
-  sphere(w*.75,h*.3,u*.025,'#dceaff','rgba(117,169,255,.75)',.8);
- }else if(index===7){
-  // Waiting: three family members looking toward the same distant light.
-  const horizon=h*.68;hill(horizon,u*.05,'#243047',now*.0001);hill(horizon+u*.07,u*.045,'#111a2b',now*.00012);glow(cx,h*.35,u*.36,'rgba(255,231,192,.2)','rgba(128,162,215,.12)');
-  person(cx-u*.15,h*.91,u*.3,'dad','stand',now*.0004);person(cx,h*.91,u*.19,'child','stand',now*.0005);person(cx+u*.15,h*.91,u*.29,'mom','stand',now*.0004);
-  sphere(cx+u*.25,h*.26,u*.018,'#dceaff','rgba(121,172,255,.8)',.9);
- }else if(index===8){
-  // Together through the year: a layered dusk landscape and a close family grouping.
-  const horizon=h*.61;const sky=ctx.createLinearGradient(0,0,0,h);sky.addColorStop(0,'#26384b');sky.addColorStop(.6,'#b77b6d');sky.addColorStop(1,'#172033');ctx.fillStyle=sky;ctx.fillRect(0,0,w,h);glow(w*.7,h*.34,u*.25,'rgba(255,228,186,.7)','rgba(255,159,115,.18)');hill(horizon,u*.05,'#4a4651',now*.0001);hill(horizon+u*.08,u*.04,'#1b2637',now*.00014);
-  person(cx-u*.12,h*.91,u*.3,'dad','stand',now*.0005);person(cx,h*.91,u*.2,'child','stand',now*.0007);person(cx+u*.12,h*.91,u*.29,'mom','stand',now*.0005);
- }else if(index===9){
-  // A wide rear-view family shot: three silhouettes, not four, moving toward the light.
-  const horizon=h*.57;const sky=ctx.createLinearGradient(0,0,0,horizon);sky.addColorStop(0,'#0c1930');sky.addColorStop(1,'#d29a7b');ctx.fillStyle=sky;ctx.fillRect(0,0,w,horizon);glow(cx,horizon,u*.3,'rgba(255,228,190,.72)','rgba(240,158,119,.18)');hill(horizon,u*.04,'#3b3d4a',now*.0001);hill(horizon+u*.08,u*.045,'#151d2c',now*.00014);
-  person(cx-u*.13,h*.92,u*.34,'dad','walk',now*.002);person(cx,h*.92,u*.22,'child','walk',now*.0025);person(cx+u*.13,h*.92,u*.32,'mom','walk',now*.002);
- }else if(index===10){
-  // Three steady stars form the family constellation; the fourth remains a little apart.
-  const pts=[[-.19,-.12],[-.06,-.25],[.08,-.12]],fourth=[.27,-.31];ctx.save();ctx.translate(cx,cy);ctx.strokeStyle='rgba(233,207,163,.42)';ctx.lineWidth=1.2;ctx.beginPath();pts.forEach((v,i)=>{if(i===0)ctx.moveTo(v[0]*u,v[1]*u);else ctx.lineTo(v[0]*u,v[1]*u);});ctx.stroke();ctx.restore();
-  pts.forEach((v,i)=>sphere(cx+v[0]*u,cy+v[1]*u,u*(.025-i*.003),'#ffe8bf','rgba(255,184,125,.8)',.95));
-  const arrival=ease((p-.2)/.55);sphere(cx+fourth[0]*u,cy+fourth[1]*u,u*.018,'#dceaff','rgba(121,173,255,.8)',arrival);star(cx+fourth[0]*u,cy+fourth[1]*u,u*.004,arrival,'#e4efff');
- }else{
-  // Dawn over the family home; three figures in foreground and a fourth star fading into morning.
-  const horizon=h*.64;const dawn=ctx.createLinearGradient(0,0,0,h);dawn.addColorStop(0,'#17243b');dawn.addColorStop(.58,'#d69b7b');dawn.addColorStop(1,'#f0c59a');ctx.fillStyle=dawn;ctx.fillRect(0,0,w,h);glow(cx,horizon-u*.06,u*.4,'rgba(255,235,202,.65)','rgba(255,173,125,.16)');hill(horizon,u*.045,'#4c4650',now*.0001);hill(horizon+u*.08,u*.04,'#182536',now*.00014);
-  tree(w*.13,h*.89,u*.35,.9);tree(w*.87,h*.89,u*.35,.9);
-  person(cx-u*.13,h*.92,u*.31,'dad','stand',now*.0005);person(cx,h*.92,u*.21,'child','stand',now*.0006);person(cx+u*.13,h*.92,u*.3,'mom','stand',now*.0005);
-  const fourth=ease(1-p*.8);star(cx+u*.28,h*.18,u*.009,fourth,'#dceaff');
  }
  // A restrained lower-frame light falloff keeps the image legible without boxing in the scene.
  const lower=ctx.createLinearGradient(0,h*.52,0,h);lower.addColorStop(0,'rgba(2,5,12,0)');lower.addColorStop(.55,'rgba(2,5,12,.12)');lower.addColorStop(1,'rgba(2,5,12,.48)');ctx.fillStyle=lower;ctx.fillRect(0,h*.52,w,h*.48);
