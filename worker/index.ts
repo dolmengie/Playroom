@@ -198,7 +198,7 @@ export class RoomDurableObject {
         if(!GAME_IDS.includes(data.gameId)||room.status==='ENDED')return;
         room.gameId=data.gameId;room.gamePhase='WAITING';room.roundIndex=0;room.gameAnswers={};room.status='LOBBY';room.endsAt=null;
       }else if(data.type==='GAME_START'){
-        if(!room.gameId||room.status==='ENDED')return;room.status='PLAYING';room.gamePhase='MEMORIZE';room.gameAnswers={};room.endsAt=null;
+        if(!room.gameId||room.status==='ENDED'||room.participants.length!==room.teamNames.length||room.participants.some(p=>!p.connected))return;room.status='PLAYING';room.gamePhase='MEMORIZE';room.gameAnswers={};room.endsAt=null;
       }else if(data.type==='GAME_SHUFFLE'){
         if(room.status!=='PLAYING'||room.gamePhase!=='MEMORIZE')return;
         room.gamePhase='ANSWERING';const c=getChallenge(room.gameId!,room.roundIndex);room.endsAt=Date.now()+c.seconds*1000;await this.state.storage.setAlarm(room.endsAt);
