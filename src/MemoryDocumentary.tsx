@@ -32,6 +32,8 @@ export default function MemoryDocumentary({open,onClose}:Props){
  const [paused,setPaused]=useState(false);
  const [elapsed,setElapsed]=useState(0);
  const total=scenes.reduce((n,s)=>n+s.duration,0);
+ let sceneWidth=0;
+ let sceneHeight=0;
  const sceneIndex=(()=>{let t=elapsed;for(let i=0;i<scenes.length;i++){if(t<scenes[i].duration)return i;t-=scenes[i].duration;}return scenes.length-1;})();
  const scene=scenes[sceneIndex];
  const fmt=(n:number)=>{const v=Math.max(0,Math.floor(n));return Math.floor(v/60)+':'+String(v%60).padStart(2,'0');};
@@ -61,7 +63,7 @@ export default function MemoryDocumentary({open,onClose}:Props){
  const ray=r*(3.2+.25*Math.sin(clock*.0008+phase));const flare=ctx.createLinearGradient(x-ray,y,x+ray,y);flare.addColorStop(0,'rgba(255,255,255,0)');flare.addColorStop(.48,'rgba(255,248,226,.03)');flare.addColorStop(.5,'rgba(255,255,255,.78)');flare.addColorStop(.52,'rgba(255,248,226,.03)');flare.addColorStop(1,'rgba(255,255,255,0)');ctx.globalAlpha=clamp(a)*.7;ctx.strokeStyle=flare;ctx.lineWidth=Math.max(.7,r*.055);ctx.beginPath();ctx.moveTo(x-ray,y);ctx.lineTo(x+ray,y);ctx.stroke();
  ctx.globalAlpha=clamp(a)*.5;ctx.strokeStyle='rgba(255,249,232,.85)';ctx.lineWidth=Math.max(.6,r*.035);ctx.beginPath();ctx.moveTo(x,y-r*2.2);ctx.lineTo(x,y+r*2.2);ctx.stroke();ctx.fillStyle='#fffdf4';ctx.globalAlpha=clamp(a);ctx.beginPath();ctx.arc(x,y,Math.max(1,r*.23),0,Math.PI*2);ctx.fill();ctx.restore();};
 
- const hill=(y:number,amp:number,color:string,phase:number)=>{ctx.fillStyle=color;ctx.beginPath();ctx.moveTo(0,h);ctx.lineTo(0,y);for(let x=0;x<=w+30;x+=30)ctx.lineTo(x,y+Math.sin(x*.004+phase)*amp+Math.sin(x*.011+phase*1.7)*amp*.24);ctx.lineTo(w,h);ctx.closePath();ctx.fill();};
+ const hill=(y:number,amp:number,color:string,phase:number)=>{ctx.fillStyle=color;ctx.beginPath();ctx.moveTo(0,sceneHeight);ctx.lineTo(0,y);for(let x=0;x<=sceneWidth+30;x+=30)ctx.lineTo(x,y+Math.sin(x*.004+phase)*amp+Math.sin(x*.011+phase*1.7)*amp*.24);ctx.lineTo(sceneWidth,sceneHeight);ctx.closePath();ctx.fill();};
  const windowGlow=(x:number,y:number,ww:number,hh:number)=>{ctx.save();ctx.shadowColor='rgba(255,190,125,.6)';ctx.shadowBlur=ww*.22;const g=ctx.createLinearGradient(x,y,x+ww,y+hh);g.addColorStop(0,'rgba(255,218,166,.92)');g.addColorStop(1,'rgba(184,112,89,.42)');ctx.fillStyle=g;ctx.fillRect(x,y,ww,hh);ctx.fillStyle='rgba(65,45,48,.7)';ctx.fillRect(x+ww*.48,y,ww*.035,hh);ctx.fillRect(x,y+hh*.54,ww,hh*.035);ctx.restore();};
  const person=(x:number,ground:number,height:number,kind:'dad'|'mom'|'child',pose:'walk'|'stand'|'hug'|'dance'='stand',phase=0,scaleX=1)=>{const s=height,child=kind==='child',head=s*(child?.125:.105),shoulder=s*(child?.22:.205),bodyTop=-s*(child?.48:.49),bodyBottom=-s*(child?.17:.13),swing=Math.sin(phase)*s*.055;ctx.save();ctx.translate(x,ground);ctx.scale(scaleX,1);
  // soft contact shadow and rim-lit silhouette
@@ -90,7 +92,7 @@ export default function MemoryDocumentary({open,onClose}:Props){
  ctx.restore();};
  const tree=(x:number,y:number,size:number,alpha=1)=>{ctx.save();ctx.globalAlpha=alpha;ctx.fillStyle='#080f1a';ctx.fillRect(x-size*.035,y-size*.34,size*.07,size*.36);for(let i=0;i<4;i++){ctx.beginPath();ctx.moveTo(x,y-size*(.98-i*.16));ctx.lineTo(x-size*(.28-i*.035),y-size*(.42-i*.09));ctx.lineTo(x+size*(.28-i*.035),y-size*(.42-i*.09));ctx.closePath();ctx.fill();}ctx.restore();};
  const draw=(now:number)=>{if(!alive)return;if(now-lastFrame<28){rafRef.current=requestAnimationFrame(draw);return;}lastFrame=now;const dpr=Math.min(2,window.devicePixelRatio||1),portrait=window.matchMedia('(orientation: portrait)').matches,w=portrait?window.innerHeight:window.innerWidth,h=portrait?window.innerWidth:window.innerHeight;if(canvas.width!==Math.round(w*dpr)||canvas.height!==Math.round(h*dpr)){canvas.width=Math.round(w*dpr);canvas.height=Math.round(h*dpr);}if(transitionCanvas.width!==canvas.width||transitionCanvas.height!==canvas.height){transitionCanvas.width=canvas.width;transitionCanvas.height=canvas.height;previousScene=-1;}ctx.setTransform(dpr,0,0,dpr,0,0);
- const time=Math.min(total-.001,elapsedRef.current),cx=w*.5,cy=h*.43,u=Math.min(w,h),fadeIn=ease(time/1.7),fadeOut=ease((total-time)/1.4);
+ sceneWidth=w;sceneHeight=h;const time=Math.min(total-.001,elapsedRef.current),cx=w*.5,cy=h*.43,u=Math.min(w,h),fadeIn=ease(time/1.7),fadeOut=ease((total-time)/1.4);
  let index=0,local=time;for(let i=0;i<scenes.length;i++){if(local<scenes[i].duration){index=i;break;}local-=scenes[i].duration;}const p=clamp(local/scenes[index].duration);if(index!==previousScene){if(previousScene>=0&&transitionCtx&&transitionCanvas.width===canvas.width){transitionCtx.setTransform(1,0,0,1,0,0);transitionCtx.clearRect(0,0,transitionCanvas.width,transitionCanvas.height);transitionCtx.drawImage(canvas,0,0);}previousScene=index;transitionStart=now;}ctx.save();ctx.translate(cx+Math.sin(p*Math.PI)*u*.006,cy+Math.cos(p*Math.PI)*u*.004);ctx.scale(1+.045*p,1+.045*p);ctx.translate(-cx,-cy);
  // Scene-specific color script: night indigo -> intimate amber -> sunrise gold.
  const palettes=[['#030713','#101b34'],['#090d1a','#422d36'],['#17283a','#e5a77e'],['#171322','#68424b'],['#101a2a','#57465a'],['#111d30','#e6ad7c']];
