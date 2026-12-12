@@ -50,7 +50,7 @@ export default {
       for (let i=0;i<8;i++) { const candidate=randomCode(); const exists=await env.DB.prepare('SELECT code FROM rooms WHERE code=? AND status=?').bind(candidate,'active').first(); if(!exists){code=candidate;break;} }
       if (!code) return json({error:'방 번호를 발급하지 못했습니다. 다시 시도해주세요.'},503);
       await env.DB.prepare('INSERT INTO rooms(code,created_at,status) VALUES(?,?,?)').bind(code,Date.now(),'active').run();
-      const teamNames = (body.teamNames||['A팀','B팀','C팀','D팀']).map(x=>String(x).trim().slice(0,20)).filter(Boolean).slice(0,12);
+      const teamNames = [...new Set((body.teamNames||['A팀','B팀','C팀','D팀']).map(x=>String(x).trim().slice(0,20)).filter(Boolean))].slice(0,12);
       const stub=env.ROOMS.get(env.ROOMS.idFromName(code));
       const result=await stub.fetch('https://room.internal/create',{method:'POST',body:JSON.stringify({code,title:body.title?.trim()||'박종범의 브레인서바이버',teamNames,memberRoster:cleanNames(body.memberRoster)})});
       return new Response(await result.text(),{status:result.status,headers:{'content-type':'application/json'}});
@@ -165,7 +165,7 @@ export class RoomDurableObject {
       room.scoredRounds=[...(room.scoredRounds??[]),key];
     }
   }
-  private async endRoom(){const room=await this.getState();if(!room||room.status==='ENDED')return;room.status='ENDED';await this.save(room);this.broadcast(room);}
+  private async endRoom(){const room=await this.getState();if(!room||room.status==='ENDED')return;room.status='ENDED';room.endsAt=null;await this.state.storage.deleteAlarm();await this.save(room);this.broadcast(room);}
   private async setHostConnected(connected:boolean){
     const room=await this.getState();if(!room)return;room.hostConnected=connected;
     if(!connected&&room.status==='PLAYING'){
