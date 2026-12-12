@@ -4,7 +4,7 @@ type Props = { open: boolean; onClose: () => void };
 type Scene = { act: string; title: string; line: string; duration: number };
 
 const scenes: Scene[] = [
- {act:'기 · 우리라는 우주',title:'세 개의 별, 하나의 집',line:'세 사람의 하루가 모여 하나의 집이 되었습니다.',duration:7},
+ {act:'OUR LITTLE UNIVERSE · 01',title:'세 개의 별, 하나의 집',line:'종범, 민주, 소은. 세 사람의 빛에 작은 별 하나가 더해집니다.',duration:7},
  {act:'기 · 우리라는 우주',title:'우리의 작은 세계',line:'익숙한 창가의 불빛, 그 안에 우리의 계절이 쌓였습니다.',duration:7},
  {act:'승 · 함께 쌓아온 날들',title:'손을 잡고 걷는 아침',line:'작은 손을 잡고 걷던 길. 평범한 아침이 오래 남는 추억이 됩니다.',duration:8},
  {act:'승 · 함께 쌓아온 날들',title:'엄마가 안아주는 저녁',line:'하루 끝, 엄마의 품은 소은이에게 가장 따뜻한 집입니다.',duration:8},
@@ -52,6 +52,12 @@ export default function MemoryDocumentary({open,onClose}:Props){
  const glow=(x:number,y:number,r:number,inner:string,outer:string)=>{const g=ctx.createRadialGradient(x-r*.16,y-r*.2,Math.max(1,r*.015),x,y,r);g.addColorStop(0,inner);g.addColorStop(.2,outer);g.addColorStop(1,'rgba(0,0,0,0)');ctx.fillStyle=g;ctx.beginPath();ctx.arc(x,y,r,0,Math.PI*2);ctx.fill();};
  const star=(x:number,y:number,r:number,a:number,tint='#fff0cb')=>{ctx.save();ctx.globalAlpha=clamp(a);glow(x,y,r*5,'rgba(255,255,245,.95)',tint);ctx.fillStyle='#fff9e9';ctx.beginPath();ctx.arc(x,y,Math.max(.7,r*.34),0,Math.PI*2);ctx.fill();ctx.strokeStyle=tint;ctx.lineWidth=Math.max(.5,r*.12);ctx.beginPath();ctx.moveTo(x-r*2.2,y);ctx.lineTo(x+r*2.2,y);ctx.moveTo(x,y-r*2.2);ctx.lineTo(x,y+r*2.2);ctx.stroke();ctx.restore();};
  const sphere=(x:number,y:number,r:number,base:string,halo:string,alpha=1)=>{ctx.save();ctx.globalAlpha=alpha;glow(x,y,r*3.4,halo,'rgba(0,0,0,0)');const g=ctx.createRadialGradient(x-r*.35,y-r*.4,r*.04,x,y,r);g.addColorStop(0,'#fff8e9');g.addColorStop(.18,base);g.addColorStop(.72,halo);g.addColorStop(1,'rgba(0,0,0,.55)');ctx.fillStyle=g;ctx.beginPath();ctx.arc(x,y,r,0,Math.PI*2);ctx.fill();ctx.restore();};
+ const heroStar=(x:number,y:number,r:number,a:number,tint:string,phase:number)=>{ctx.save();ctx.globalCompositeOperation='screen';ctx.globalAlpha=clamp(a);const pulse=.94+.06*Math.sin(now*.0011+phase);const halo=ctx.createRadialGradient(x,y,0,x,y,r*7*pulse);halo.addColorStop(0,'rgba(255,250,231,.5)');halo.addColorStop(.12,tint);halo.addColorStop(.38,'rgba(255,214,160,.12)');halo.addColorStop(1,'rgba(0,0,0,0)');ctx.fillStyle=halo;ctx.beginPath();ctx.arc(x,y,r*7*pulse,0,Math.PI*2);ctx.fill();
+ const corona=ctx.createRadialGradient(x-r*.18,y-r*.2,r*.02,x,y,r*1.7);corona.addColorStop(0,'#fffef5');corona.addColorStop(.2,'#fff4d8');corona.addColorStop(.48,tint);corona.addColorStop(.82,'rgba(255,255,255,.16)');corona.addColorStop(1,'rgba(255,255,255,0)');ctx.fillStyle=corona;ctx.beginPath();ctx.arc(x,y,r*1.7,0,Math.PI*2);ctx.fill();
+ ctx.strokeStyle=tint;ctx.globalAlpha*=.48;ctx.lineWidth=Math.max(.6,r*.035);ctx.beginPath();ctx.ellipse(x,y,r*2.5,r*.66,phase*.07,0,Math.PI*2);ctx.stroke();
+ const ray=r*(3.2+.25*Math.sin(now*.0008+phase));const flare=ctx.createLinearGradient(x-ray,y,x+ray,y);flare.addColorStop(0,'rgba(255,255,255,0)');flare.addColorStop(.48,'rgba(255,248,226,.03)');flare.addColorStop(.5,'rgba(255,255,255,.78)');flare.addColorStop(.52,'rgba(255,248,226,.03)');flare.addColorStop(1,'rgba(255,255,255,0)');ctx.globalAlpha=clamp(a)*.7;ctx.strokeStyle=flare;ctx.lineWidth=Math.max(.7,r*.055);ctx.beginPath();ctx.moveTo(x-ray,y);ctx.lineTo(x+ray,y);ctx.stroke();
+ ctx.globalAlpha=clamp(a)*.5;ctx.strokeStyle='rgba(255,249,232,.85)';ctx.lineWidth=Math.max(.6,r*.035);ctx.beginPath();ctx.moveTo(x,y-r*2.2);ctx.lineTo(x,y+r*2.2);ctx.stroke();ctx.fillStyle='#fffdf4';ctx.globalAlpha=clamp(a);ctx.beginPath();ctx.arc(x,y,Math.max(1,r*.23),0,Math.PI*2);ctx.fill();ctx.restore();};
+
  const hill=(y:number,amp:number,color:string,phase:number)=>{ctx.fillStyle=color;ctx.beginPath();ctx.moveTo(0,h);ctx.lineTo(0,y);for(let x=0;x<=w+30;x+=30)ctx.lineTo(x,y+Math.sin(x*.004+phase)*amp+Math.sin(x*.011+phase*1.7)*amp*.24);ctx.lineTo(w,h);ctx.closePath();ctx.fill();};
  const windowGlow=(x:number,y:number,ww:number,hh:number)=>{ctx.save();ctx.shadowColor='rgba(255,190,125,.6)';ctx.shadowBlur=ww*.22;const g=ctx.createLinearGradient(x,y,x+ww,y+hh);g.addColorStop(0,'rgba(255,218,166,.92)');g.addColorStop(1,'rgba(184,112,89,.42)');ctx.fillStyle=g;ctx.fillRect(x,y,ww,hh);ctx.fillStyle='rgba(65,45,48,.7)';ctx.fillRect(x+ww*.48,y,ww*.035,hh);ctx.fillRect(x,y+hh*.54,ww,hh*.035);ctx.restore();};
  const person=(x:number,ground:number,height:number,kind:'dad'|'mom'|'child',pose:'walk'|'stand'|'hug'|'dance'='stand',phase=0,scaleX=1)=>{const s=height,child=kind==='child',head=s*(child?.125:.105),shoulder=s*(child?.22:.205),bodyTop=-s*(child?.48:.49),bodyBottom=-s*(child?.17:.13),swing=Math.sin(phase)*s*.055;ctx.save();ctx.translate(x,ground);ctx.scale(scaleX,1);
@@ -91,11 +97,21 @@ export default function MemoryDocumentary({open,onClose}:Props){
  // Background stars are restrained once the story moves into the home.
  for(let i=0;i<stars.length;i++){const s=stars[i],visibility=index===0||index===10||index===11?1:index===6||index===7?.32:.12;star(s.x*w,s.y*h,s.size*(.5+s.z),visibility*(.12+.5*(.5+.5*Math.sin(now*.001+s.phase)))*fadeOut,'#dce9ff');}
  if(index===0){
-  // Four celestial bodies: three established lights and one smaller, newly arriving light.
-  const xs=[cx-u*.23,cx-u*.075,cx+u*.085,cx+u*.28],ys=[cy-u*.035,cy+u*.035,cy-u*.005,cy-u*.15],sizes=[u*.043,u*.035,u*.027,u*.018];
-  for(let i=0;i<4;i++){const appear=i===3?ease((p-.42)/.38):ease((p-i*.12)/.32);sphere(xs[i],ys[i],sizes[i]*(.45+.55*appear),i===3?'#dceaff':'#ffe4b6',i===3?'rgba(122,174,255,.8)':'rgba(255,177,112,.8)',appear);if(appear>.1)star(xs[i],ys[i],u*.004,appear*.9,i===3?'#dceaff':'#fff0d4');}
-  const horizon=h*.8;hill(horizon,u*.035,'#080f20',now*.00008);hill(horizon+u*.04,u*.025,'#050a16',now*.0001);
-  const beam=ctx.createLinearGradient(0,cy,0,h);beam.addColorStop(0,'rgba(255,204,147,.0)');beam.addColorStop(1,'rgba(255,204,147,.08)');ctx.fillStyle=beam;ctx.fillRect(cx-u*.24,cy,w*.48,h-cy);
+  // Opening composition: deep-space layers, a restrained nebula, three close family lights and one distant waiting light.
+  const nebula=(x:number,y:number,r:number,color:string,alpha:number)=>{const g=ctx.createRadialGradient(x,y,0,x,y,r);g.addColorStop(0,color.replace('ALPHA',String(alpha)));g.addColorStop(.42,color.replace('ALPHA',String(alpha*.34)));g.addColorStop(1,'rgba(0,0,0,0)');ctx.fillStyle=g;ctx.fillRect(x-r,y-r,r*2,r*2);};
+  nebula(cx-u*.12,cy-u*.02,u*.55,'rgba(125,112,176,ALPHA)',.12);nebula(cx+u*.24,cy-u*.16,u*.38,'rgba(78,124,176,ALPHA)',.13);nebula(cx-u*.38,cy+u*.12,u*.28,'rgba(190,139,113,ALPHA)',.07);
+  // Dust lanes are broad and soft, not a field of equally bright dots.
+  ctx.save();ctx.globalCompositeOperation='screen';ctx.translate(cx,cy);ctx.rotate(-.19);const dust=ctx.createLinearGradient(-u*.58,0,u*.58,0);dust.addColorStop(0,'rgba(0,0,0,0)');dust.addColorStop(.25,'rgba(173,157,197,.018)');dust.addColorStop(.52,'rgba(205,177,151,.075)');dust.addColorStop(.78,'rgba(117,147,192,.025)');dust.addColorStop(1,'rgba(0,0,0,0)');ctx.fillStyle=dust;ctx.fillRect(-u*.58,-u*.13,u*1.16,u*.26);ctx.restore();
+  const family=[{x:cx-u*.25,y:cy+u*.015,r:u*.023,phase:.2},{x:cx-u*.075,y:cy-u*.095,r:u*.031,phase:1.4},{x:cx+u*.105,y:cy+u*.015,r:u*.021,phase:2.7}];
+  // A curved, low-contrast light path visually groups the three existing family members.
+  ctx.save();ctx.globalAlpha=.23;ctx.strokeStyle='rgba(255,218,170,.58)';ctx.lineWidth=Math.max(1,u*.0012);ctx.beginPath();ctx.moveTo(family[0].x,family[0].y);ctx.quadraticCurveTo(cx-u*.075,cy-u*.23,family[2].x,family[2].y);ctx.stroke();ctx.restore();
+  family.forEach((s,i)=>{const a=ease((p-i*.11)/.42);heroStar(s.x+Math.sin(now*.00013+s.phase)*u*.002,s.y,s.r,a,'rgba(255,195,128,.78)',s.phase);});
+  // The fourth point stays visually separate and arrives later; it is a promise, not a fourth person.
+  const arrival=ease((p-.38)/.48);const bx=cx+u*.31,by=cy-u*.2;
+  heroStar(bx,by,u*.014,arrival,'rgba(155,193,255,.82)',4.2);
+  // Tiny distant stars establish scale; brightness is deliberately restrained.
+  const horizon=h*.79;hill(horizon,u*.025,'#080e1b',now*.00006);hill(horizon+u*.035,u*.018,'#050914',now*.00008);
+  const lowerHaze=ctx.createLinearGradient(0,h*.55,0,h);lowerHaze.addColorStop(0,'rgba(5,9,20,0)');lowerHaze.addColorStop(1,'rgba(5,9,20,.38)');ctx.fillStyle=lowerHaze;ctx.fillRect(0,h*.55,w,h*.45);
  }else if(index===1){
   // A home at blue hour; the window is the warm center of the family universe.
   hill(h*.83,u*.025,'#101727',now*.0001);ctx.fillStyle='#080d18';ctx.fillRect(w*.14,h*.32,w*.72,h*.55);ctx.fillStyle='#171e2c';ctx.fillRect(w*.18,h*.35,w*.64,h*.5);windowGlow(w*.28,h*.39,w*.44,h*.36);ctx.fillStyle='#0b1220';ctx.fillRect(w*.18,h*.73,w*.64,h*.12);
