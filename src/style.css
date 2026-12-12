@@ -268,7 +268,7 @@ button{touch-action:manipulation}
 .member-picker label{display:flex;align-items:center;gap:8px;margin:0;padding:9px;border-radius:9px;background:#ffffff08;color:#e2e7f6;font-size:11px}
 .member-picker input{width:17px;height:17px;accent-color:#8c7dff}
 .home-footnote{margin:28px auto 0;color:#66738f;font-size:10px;letter-spacing:.12em}
-.error{max-width:700px;margin:18px auto;padding:13px 16px;border:1px solid #ff797933;border-radius:12px;background:#471e2c;color:#ffb7c0;font-size:12px}
+.error{position:fixed;left:50%;top:50%;z-index:1000;transform:translate(-50%,-50%);width:min(calc(100vw - 36px),440px);margin:0;padding:16px 20px;border:1px solid #ff929b88;border-radius:16px;background:linear-gradient(145deg,#572536f5,#321827f5);box-shadow:0 18px 60px #0009,0 0 34px #ff667522;color:#ffe0e4;font-size:13px;line-height:1.55;text-align:center;backdrop-filter:blur(14px);pointer-events:none;animation:toastPop .18s ease-out}@keyframes toastPop{from{opacity:0;transform:translate(-50%,-46%) scale(.96)}to{opacity:1;transform:translate(-50%,-50%) scale(1)}}
 .game-layout{max-width:1280px;margin:12px auto 0}
 .game-heading{display:flex;align-items:center;justify-content:space-between;gap:12px;padding:5px 0 20px;border-bottom:1px solid #ffffff18}
 .game-heading-right{display:flex;align-items:center;gap:14px}
