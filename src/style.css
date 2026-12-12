@@ -654,3 +654,7 @@ html:has(.brain-home), body:has(.brain-home){height:100%;overflow:hidden}
 .brain-host-layout .participants.camera-reveal-hidden{display:none!important}
 .host-camera-showcase{height:clamp(420px,72vh,900px);grid-template-columns:repeat(2,minmax(0,1fr));grid-auto-rows:minmax(0,1fr)}
 @media(max-width:620px){.host-camera-showcase{height:clamp(360px,68vh,720px)}}
+
+.host-camera-showcase{grid-template-rows:repeat(auto-fit,minmax(0,1fr));align-content:stretch;}
+.host-camera-tile{aspect-ratio:16/9;}
+@media(max-width:620px){.host-camera-showcase{grid-template-columns:repeat(2,minmax(0,1fr))!important;grid-auto-rows:minmax(0,1fr);}}
