@@ -58,6 +58,7 @@ const [publicRooms,setPublicRooms]=useState<PublicRoom[]>([]);const [roomsLoadin
  useEffect(()=>{if(screen!=='home'&&screen!=='join')return;let active=true;const load=async()=>{try{setRoomsLoading(true);const data=await api('/api/rooms');if(active)setPublicRooms(data.rooms||[]);}catch{}finally{if(active)setRoomsLoading(false);}};void load();const id=window.setInterval(load,4000);return()=>{active=false;window.clearInterval(id);};},[screen]);
  useEffect(()=>{if(!room?.endsAt||room.gamePhase!=='ANSWERING'){setSeconds(0);return;}const tick=()=>setSeconds(Math.max(0,Math.ceil((room.endsAt!-Date.now())/1000)));tick();const id=window.setInterval(tick,250);return()=>window.clearInterval(id);},[room?.endsAt,room?.gamePhase]);
  useEffect(()=>{if(!isHost)return;for(const [id,stream] of Object.entries(cameraStreams)){const el=document.getElementById(`team-video-${id}`) as HTMLVideoElement|null;if(el&&el.srcObject!==stream)el.srcObject=stream;}},[cameraStreams,room?.participants,isHost]);
+ useEffect(()=>{if(!isHost||room?.gamePhase==='REVEALED')return;Object.values(peerConnections.current).forEach(pc=>pc.close());peerConnections.current={};setCameraStreams({});},[isHost,room?.gamePhase]);
  useEffect(()=>{if(!session||session.role!=='player'||!room)return;
   if(room.gamePhase!=='REVEALED'||!room.hostConnected){cameraStarted.current=false;playerPeer.current?.close();playerPeer.current=null;localStream.current?.getTracks().forEach(t=>t.stop());localStream.current=null;return;}
   if(cameraStarted.current)return;
