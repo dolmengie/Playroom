@@ -18,7 +18,7 @@ type RoomState = {
   participants: Participant[]; pausedRemaining?: number|null;
   teamNames: string[]; memberRoster: string[];
   gameId: BrainGameId|null;
-  gamePhase:'WAITING'|'MEMORIZE'|'ANSWERING'|'REVEALED';
+  gamePhase:'WAITING'|'MEMORIZE'|'ANSWERING'|'REVEALED'|'TEAM_REVEAL'|'TEAM_CONFIRMED';
   roundIndex:number; gameAnswers:Record<string,number>;
   scoredRounds?: string[];
 };
@@ -170,7 +170,7 @@ export class RoomDurableObject {
     const swaps: [number,number][][] = [
       [[1,2],[0,3],[2,0],[3,1]],[[3,1],[0,2],[1,0],[2,3],[0,1]],[[0,2],[1,3],[2,1],[0,3],[1,2],[3,0]]
     ];
-    return {title:room.gameId==='rice-thief'?'떡 먹은 종범이':undefined,prompt:c.prompt,visual:c.visual,options:c.options,instruction:c.instruction,seconds:c.seconds,startSlot:[1,3,0][room.roundIndex]??0,swaps:room.gameId==='rice-thief'&&room.gamePhase!=='MEMORIZE'?swaps[room.roundIndex]??[]:[],correctAnswer:room.gamePhase==='REVEALED'?c.answer:undefined};
+    return {title:room.gameId==='rice-thief'?'떡 먹은 종범이':undefined,prompt:c.prompt,visual:c.visual,options:c.options,instruction:c.instruction,seconds:c.seconds,startSlot:[1,3,0][room.roundIndex]??0,swaps:room.gameId==='rice-thief'&&room.gamePhase!=='MEMORIZE'?swaps[room.roundIndex]??[]:[],correctAnswer:['REVEALED','TEAM_REVEAL','TEAM_CONFIRMED'].includes(room.gamePhase)?c.answer:undefined};
   }
   private publicState(room:RoomState){
     const c=room.gameId?getChallenge(room.gameId,room.roundIndex):null;
@@ -180,7 +180,7 @@ export class RoomDurableObject {
       gameId:room.gameId,gamePhase:room.gamePhase,roundIndex:room.roundIndex,roundCount:3,game:challenge,
       correctSlot:room.gamePhase==='REVEALED'&&room.gameId==='rice-thief'?c?.answer:undefined,
       gameAnswersCount:Object.keys(room.gameAnswers).length,
-      gameResults:room.gamePhase==='REVEALED'?room.participants.map(p=>({id:p.id,teamId:p.teamId,name:p.teamName,members:p.members,choice:room.gameAnswers[p.teamId]??null,correct:room.gameAnswers[p.teamId]===c?.answer})):undefined};
+      gameResults:['REVEALED','TEAM_REVEAL','TEAM_CONFIRMED'].includes(room.gamePhase)?room.participants.map(p=>({id:p.id,teamId:p.teamId,name:p.teamName,members:p.members,choice:room.gameAnswers[p.teamId]??null,correct:room.gameAnswers[p.teamId]===c?.answer})):undefined};
   }
   async fetch(request:Request):Promise<Response>{
     const url=new URL(request.url);
@@ -305,8 +305,12 @@ export class RoomDurableObject {
         room.gamePhase='ANSWERING';const c=getChallenge(room.gameId!,room.roundIndex);room.endsAt=Date.now()+c.seconds*1000;await this.state.storage.setAlarm(room.endsAt);
       }else if(data.type==='GAME_REVEAL'){
         if(room.gamePhase!=='ANSWERING')return;this.reveal(room);await this.state.storage.deleteAlarm();
+      }else if(data.type==='GAME_TEAMS_REVEAL'){
+        if(room.gamePhase!=='REVEALED')return;room.gamePhase='TEAM_REVEAL';
+      }else if(data.type==='GAME_TEAMS_CONFIRM'){
+        if(room.gamePhase!=='TEAM_REVEAL')return;room.gamePhase='TEAM_CONFIRMED';
       }else if(data.type==='GAME_NEXT'){
-        if(room.roundIndex>=2)return;room.roundIndex++;room.gamePhase='WAITING';room.gameAnswers={};room.endsAt=null;await this.state.storage.deleteAlarm();
+        if(room.gamePhase!=='TEAM_CONFIRMED'||room.roundIndex>=2)return;room.roundIndex++;room.gamePhase='WAITING';room.gameAnswers={};room.endsAt=null;await this.state.storage.deleteAlarm();
       }else if(data.type==='GAME_RESET'){
         room.status='LOBBY';room.gameId=null;room.gamePhase='WAITING';room.roundIndex=0;room.gameAnswers={};room.endsAt=null;room.scoredRounds=[];room.participants.forEach(p=>p.score=0);await this.state.storage.deleteAlarm();
       }else if(data.type==='GAME_END'){
