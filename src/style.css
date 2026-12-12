@@ -662,3 +662,12 @@ html:has(.brain-home), body:has(.brain-home){height:100%;overflow:hidden}
 .host-reveal-fixed{position:sticky;bottom:10px;z-index:50;display:flex;justify-content:center;padding:10px 0;margin:8px 0 0;pointer-events:none}
 .host-reveal-fixed .primary{pointer-events:auto;min-width:min(340px,92%);min-height:56px;padding:0 24px;border:2px solid #fff16a;border-radius:16px;background:linear-gradient(135deg,#f4df25,#ffc928);color:#24200a;font-size:18px;font-weight:950;box-shadow:0 8px 24px #0004,0 0 0 4px #f4df2533}
 .host-reveal-fixed .primary:active{transform:translateY(2px)}
+
+/* Compact host team connection strip in the former room-code position */
+.host-team-status{display:flex;align-items:center;justify-content:flex-end;gap:clamp(6px,1vw,14px);max-width:min(72vw,760px);overflow-x:auto;padding:3px 2px}
+.host-team-status-item{display:inline-flex;align-items:center;gap:6px;flex:0 0 auto;padding:6px 9px;border:1px solid var(--line,#e3e7ef);border-radius:999px;background:var(--panel,#fff);white-space:nowrap}
+.host-team-status-item .dot{width:8px;height:8px;border-radius:50%;background:#aab1bf;flex:0 0 auto}
+.host-team-status-item .dot.connected{background:#20b56a;box-shadow:0 0 0 3px #20b56a22}
+.host-team-status-item b{font-size:12px;font-weight:850}
+.host-team-status-item small{font-size:10px;color:var(--muted,#7d8798)}
+@media(max-width:620px){.host-team-status{max-width:70vw;gap:4px}.host-team-status-item{gap:4px;padding:5px 7px}.host-team-status-item b{font-size:10px}.host-team-status-item small{font-size:9px}}
