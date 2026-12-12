@@ -683,3 +683,137 @@ html:has(.brain-home), body:has(.brain-home){height:100%;overflow:hidden}
 .player-game-layout .player-card{flex:1;min-height:0;width:100%;max-width:none;margin:0;padding:clamp(10px,2vw,22px)}
 .player-game-layout .player-game-stage{display:flex;flex-direction:column;justify-content:center}
 @media(max-width:620px){.player-game-layout{gap:6px;padding:6px}.player-game-layout .game-heading{padding:6px 7px}.player-game-layout .host-team-status-item{padding:4px 6px}.player-game-layout .player-card{padding:10px}}
+
+/* =========================================================
+   VIEWPORT-FIT SYSTEM — all Playroom screens
+   Size every screen from the available viewport; avoid fixed
+   minimum heights that force content outside the device.
+   ========================================================= */
+html,body,#root{width:100%;height:100%;min-height:0;margin:0}
+body{min-width:320px;min-height:0;overflow:hidden}
+.app.brain-app{width:100%;max-width:none;height:100dvh;min-height:0;margin:0;padding:clamp(6px,1.15vw,16px) clamp(8px,1.8vw,24px);overflow:hidden;display:flex;flex-direction:column}
+.app.brain-app:has(.brain-home){padding:clamp(6px,1.1vh,14px) clamp(8px,1.8vw,24px)}
+.brain-app>.error{position:fixed;z-index:1000;top:8px;left:50%;transform:translateX(-50%);margin:0;max-width:min(92vw,600px)}
+.brain-home{width:min(100%,1100px);max-width:1100px;flex:1;min-height:0;height:100%;margin:0 auto;padding:clamp(34px,5.2vh,58px) 0 clamp(4px,1vh,12px);display:flex;flex-direction:column;align-items:center;justify-content:center;gap:clamp(4px,1vh,12px);position:relative}
+.brain-home .admin-toolbar{top:0;right:0}
+.brain-home>.eyebrow{font-size:clamp(8px,1.1vh,11px)}
+.brain-home .hero-season{margin-top:clamp(2px,.7vh,8px);font-size:clamp(8px,1vh,10px)}
+.brain-home h1{font-size:clamp(28px,5.4vh,56px);line-height:1.08;margin:clamp(4px,1vh,12px) 0}
+.brain-home .sub{font-size:clamp(9px,1.35vh,14px);line-height:1.4;margin:0}
+.brain-home .home-promise{margin:clamp(4px,1.1vh,13px) auto;gap:clamp(7px,1.5vw,20px);font-size:clamp(8px,1.05vh,11px)}
+.brain-home .home-grid{width:min(100%,900px);max-height:min(58vh,600px);min-height:0;flex:0 1 auto;overflow-y:auto;grid-template-columns:repeat(2,minmax(0,1fr));gap:clamp(8px,1.3vw,16px);align-items:stretch}
+.brain-home .home-grid.player-grid{grid-template-columns:minmax(0,min(680px,100%));justify-content:center}
+.brain-home .home-grid .panel{min-width:0;min-height:0;padding:clamp(10px,1.7vh,22px);border-radius:clamp(12px,1.5vw,20px)}
+.brain-home .panel-icon{width:clamp(28px,4vh,42px);height:clamp(28px,4vh,42px)}
+.brain-home .panel h2{font-size:clamp(14px,2vh,20px);margin:clamp(4px,.8vh,10px) 0}
+.brain-home .panel p{font-size:clamp(9px,1.2vh,12px);margin-bottom:clamp(4px,.8vh,10px)}
+.brain-home .step-caption{margin:clamp(4px,.8vh,10px) 0}
+.brain-home .panel label{font-size:clamp(9px,1.1vh,11px);margin:clamp(4px,.7vh,9px) 0}
+.brain-home .panel input,.brain-home .panel select{height:clamp(30px,4.4vh,42px);font-size:clamp(10px,1.25vh,13px)}
+.brain-home .primary,.brain-home .secondary{height:clamp(32px,5vh,46px);min-height:clamp(32px,5vh,46px);font-size:clamp(10px,1.25vh,13px)}
+.brain-home .full{margin-top:clamp(5px,.9vh,12px)}
+.brain-home .public-room-list{max-height:clamp(68px,13vh,150px);overflow:auto}
+.brain-home .member-picker{max-height:clamp(56px,12vh,140px);overflow:auto}
+.brain-home .home-footnote{margin:clamp(3px,.7vh,9px) auto 0;font-size:clamp(8px,1vh,10px)}
+/* Team selection is a single viewport with a contained, scrollable form if needed. */
+.join-flow{width:min(100%,680px);height:100%;min-height:0;max-height:100%;margin:0 auto;padding:clamp(4px,1vh,12px) 0;display:flex;flex-direction:column;justify-content:center;overflow:hidden}
+.join-flow-top{flex:0 0 auto;margin-bottom:clamp(5px,1vh,14px)}
+.join-full-panel{width:100%;min-height:0;max-height:calc(100% - 42px);padding:clamp(12px,2.2vh,28px) clamp(14px,3vw,32px);overflow-y:auto}
+.join-room-kicker{margin-bottom:clamp(5px,1vh,14px)}
+.join-full-panel h1{font-size:clamp(20px,3.8vh,34px);margin:clamp(4px,.8vh,10px) 0}
+.join-room-description{font-size:clamp(10px,1.35vh,13px);margin-bottom:clamp(6px,1vh,14px)}
+.join-room-summary{padding:clamp(7px,1.1vh,12px) clamp(9px,1.5vw,16px);margin-bottom:clamp(6px,1vh,14px)}
+.join-form-section{padding:clamp(7px,1.2vh,15px) 0}
+.join-form-section .step-caption{margin-bottom:clamp(4px,.7vh,9px)}
+.join-form-section>label{margin:clamp(5px,.8vh,10px) 0}
+.join-full-panel select{height:clamp(34px,5vh,46px)}
+.join-helper{font-size:clamp(9px,1.2vh,12px);margin-bottom:clamp(4px,.8vh,10px)}
+.join-member-picker{max-height:clamp(90px,23vh,240px);gap:clamp(5px,.8vh,9px)}
+.join-member-picker>label{padding:clamp(6px,1vh,11px)}
+.join-actions{margin-top:clamp(7px,1.1vh,14px)}
+.join-actions button{height:clamp(36px,5.5vh,48px);min-height:clamp(36px,5.5vh,48px)}
+/* Host/player game shell: header + one flexible content region. */
+.game-layout{width:100%;max-width:none;height:100%;min-height:0;max-height:100%;margin:0 auto;display:flex;flex-direction:column;gap:clamp(5px,.9vh,12px);overflow:hidden}
+.game-heading{flex:0 0 auto;min-height:clamp(34px,5.5vh,54px);gap:8px}
+.game-heading-right{min-width:0}
+.host-game-layout{height:100%;min-height:0;max-height:100%;margin:0;gap:clamp(4px,.7vh,9px)}
+.host-game-layout .game-title{margin:0;flex:0 0 auto}
+.host-game-layout .game-title h1{font-size:clamp(16px,2.7vh,24px)}
+.host-game-layout .brain-host-layout{flex:1 1 0;min-height:0;height:auto;overflow:hidden;grid-template-columns:minmax(0,1fr) minmax(180px,24%);gap:clamp(6px,1vw,12px)}
+.host-game-layout .brain-main,.host-game-layout .participants{min-width:0;min-height:0;max-height:100%;overflow:auto;padding:clamp(8px,1.4vh,16px)}
+.host-game-layout .brain-section-title{font-size:clamp(14px,2.3vh,19px);margin:clamp(5px,1vh,12px) 0}
+.host-game-layout .brain-category-grid{grid-template-columns:repeat(3,minmax(0,1fr));gap:clamp(5px,.8vw,10px)}
+.host-game-layout .brain-category-card{min-height:clamp(66px,12vh,112px);padding:clamp(7px,1.1vh,12px)}
+.host-game-layout .brain-category-card>strong{font-size:clamp(13px,2.4vh,20px)}
+.host-game-layout .brain-game-grid{gap:clamp(5px,.8vw,9px)}
+.host-game-layout .brain-game-card{min-height:clamp(66px,12vh,100px);padding:clamp(7px,1.1vh,12px);gap:clamp(3px,.6vh,6px)}
+.host-game-layout .brain-game-card strong{font-size:clamp(11px,1.8vh,15px)}
+.host-game-layout .brain-game-card small{font-size:clamp(9px,1.2vh,11px)}
+.host-game-layout .brain-game-head{margin:clamp(5px,1vh,12px) 0}
+.host-game-layout .brain-game-head h2{font-size:clamp(17px,3vh,25px)}
+.host-game-layout .brain-instruction{min-height:0;height:clamp(100px,28vh,230px);padding:8px}
+.host-game-layout .brain-stage{padding:clamp(7px,1.4vh,16px) clamp(6px,1vw,12px);max-height:100%;overflow:auto}
+.host-game-layout .brain-stage-label{margin-bottom:clamp(4px,.8vh,10px);font-size:clamp(9px,1.3vh,12px)}
+.host-game-layout .game-visual{font-size:clamp(22px,5vh,48px);line-height:1.3;padding:clamp(5px,1vh,12px);margin:clamp(4px,.8vh,10px) 0}
+.host-game-layout .challenge-prompt{font-size:clamp(13px,2.5vh,21px);margin:clamp(4px,.8vh,10px) 0}
+.host-game-layout .brain-answer-count{margin-top:clamp(4px,.8vh,10px);font-size:clamp(9px,1.3vh,12px)}
+.host-game-layout .host-actions{flex:0 0 auto;flex-wrap:wrap;gap:6px;padding-top:clamp(5px,.9vh,10px);margin-top:clamp(5px,.9vh,10px)}
+.host-game-layout .host-actions button{height:clamp(32px,5vh,44px);min-height:clamp(32px,5vh,44px);font-size:clamp(10px,1.35vh,13px)}
+.host-game-layout .host-reveal-fixed{flex:0 0 auto;position:static;margin:3px 0 0;padding:0}
+.host-game-layout .host-reveal-fixed .primary{min-height:clamp(38px,6vh,54px);height:clamp(38px,6vh,54px);font-size:clamp(13px,2vh,17px)}
+.host-game-layout .host-camera-showcase{height:auto;min-height:0;flex:1 1 0;max-height:100%;grid-auto-rows:minmax(0,1fr);padding:clamp(4px,.7vw,8px);gap:clamp(4px,.7vw,8px)}
+.host-game-layout .host-camera-tile{aspect-ratio:auto;min-height:0}
+.host-game-layout .camera-reveal-layout .brain-main{display:flex;flex-direction:column;min-height:0;overflow:hidden}
+.host-game-layout .brain-main:has(.host-camera-showcase){flex:1 1 0}
+.host-game-layout .host-camera-showcase video{width:100%;height:100%;object-fit:cover}
+/* Player content fills the remaining height; controls scale with available space. */
+.player-game-layout{flex:1 1 0;height:100%;min-height:0;max-height:100%;padding:0;gap:clamp(5px,.8vh,10px);overflow:hidden}
+.player-game-layout .game-heading{padding:clamp(4px,.7vh,8px) clamp(6px,1vw,10px)}
+.player-game-layout .host-team-status{max-width:100%;min-width:0;flex-wrap:nowrap}
+.player-game-layout .player-card{flex:1 1 0;min-height:0;max-height:100%;width:100%;max-width:none;margin:0;padding:clamp(8px,1.8vh,20px);overflow:auto;display:flex;flex-direction:column;justify-content:center}
+.player-game-layout .player-game-stage{min-height:0}
+.player-game-layout .player-card .waiting-state{padding:clamp(8px,2vh,24px)}
+.player-game-layout .number-pad-title{font-size:clamp(14px,2.5vh,24px);margin:clamp(5px,1vh,12px) 0}
+.player-game-layout .number-pad{width:min(100%,620px);flex:1 1 auto;min-height:0;grid-template-columns:repeat(2,minmax(0,1fr));grid-template-rows:repeat(2,minmax(0,1fr));gap:clamp(6px,1.2vh,12px);margin:0 auto clamp(5px,1vh,12px)}
+.player-game-layout .number-pad-key{min-height:0;height:100%;font-size:clamp(24px,6vh,58px);border-radius:clamp(9px,1.5vh,18px)}
+.player-game-layout .player-qtop{margin-bottom:clamp(5px,1vh,12px)}
+.player-game-layout .player-pad-wait{min-height:0;flex:1;justify-content:center}
+.player-game-layout .submit{height:clamp(36px,6vh,50px);min-height:clamp(36px,6vh,50px);margin-top:clamp(5px,1vh,12px)}
+/* Camera tiles and typography remain proportional on narrow/short screens. */
+.host-camera-showcase{width:100%;height:auto;min-height:0;max-height:100%;grid-template-columns:repeat(2,minmax(0,1fr));grid-auto-rows:minmax(0,1fr);overflow:hidden}
+.host-camera-tile{min-width:0;min-height:0;aspect-ratio:auto}
+.host-camera-caption{font-size:clamp(8px,1.3vh,15px);padding:clamp(3px,.7vh,8px)}
+.host-camera-mark{width:clamp(30px,6vh,64px);height:clamp(30px,6vh,64px);font-size:clamp(20px,4vh,42px)}
+@media(max-width:700px){
+ .app.brain-app{padding:6px 8px}
+ .app.brain-app:has(.brain-home){padding:6px 8px}
+ .brain-home .home-grid{grid-template-columns:minmax(0,1fr);max-height:58vh}
+ .brain-home .home-grid.player-grid{grid-template-columns:minmax(0,1fr)}
+ .host-game-layout .brain-host-layout{grid-template-columns:minmax(0,1fr);grid-template-rows:minmax(0,1fr) auto}
+ .host-game-layout .participants{max-height:clamp(64px,15vh,120px);overflow:auto}
+ .host-game-layout .team-summary-list{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:0 10px}
+ .host-game-layout .brain-category-grid{grid-template-columns:repeat(2,minmax(0,1fr))}
+ .host-game-layout .host-camera-showcase{grid-template-columns:repeat(2,minmax(0,1fr))}
+ .player-game-layout .host-team-status-item{padding:4px 6px}
+}
+@media(max-height:620px){
+ .app.brain-app{padding-top:4px;padding-bottom:4px}
+ .brain-home{padding-top:30px}
+ .brain-home .home-grid{max-height:56vh}
+ .host-game-layout .game-title{display:none}
+ .host-game-layout .brain-main{padding:7px}
+ .host-game-layout .host-actions{padding-top:4px;margin-top:4px}
+ .host-game-layout .host-camera-showcase{padding:3px}
+ .join-full-panel{padding:8px 12px}
+ .join-member-picker{max-height:17vh}
+}
+@media(orientation:landscape) and (max-height:520px){
+ .brain-home{padding-top:28px}
+ .brain-home .home-grid{grid-template-columns:repeat(2,minmax(0,1fr));max-height:58vh}
+ .host-game-layout .brain-host-layout{grid-template-columns:minmax(0,1fr) minmax(150px,22%)}
+ .host-game-layout .participants{max-height:none}
+ .host-game-layout .team-summary-list{display:block}
+ .host-game-layout .brain-category-grid{grid-template-columns:repeat(3,minmax(0,1fr))}
+ .player-game-layout .number-pad{max-width:540px}
+}
+@media(prefers-reduced-motion:reduce){.brain-home *,.game-layout *{scroll-behavior:auto}}
