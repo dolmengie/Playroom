@@ -205,7 +205,7 @@ export class RoomDurableObject {
     }
     if(url.pathname==='/leave'&&request.method==='POST'){
       const room=await this.getState();if(!room)return json({error:'게임방이 없습니다.'},404);
-      const token=request.headers.get('authorization')?.replace(/^Bearer\\s+/,'')||'';
+      const token=request.headers.get('authorization')?.replace(/^Bearer\s+/,'')||'';
       const participant=room.participants.find(p=>p.token===token);
       if(!participant)return json({error:'참가자 인증 정보가 올바르지 않습니다.'},401);
       room.participants=room.participants.filter(p=>p.id!==participant.id);
