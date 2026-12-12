@@ -5,20 +5,14 @@ export interface Env {
 }
 
 type Participant = { id: string; name: string; token: string; joinedAt: number; connected?: boolean; score: number };
-type Question = { title: string; prompt: string; choices: string[]; answer: number; seconds: number };
 type BrainRound = { startSlot:number; finalSlot:number; swaps:[number,number][]; seconds:number };
 const BRAIN_ROUNDS:BrainRound[] = [{startSlot:1,finalSlot:2,swaps:[[1,2],[0,3],[2,0],[3,1]],seconds:18},{startSlot:3,finalSlot:0,swaps:[[3,1],[0,2],[1,0],[2,3],[0,1]],seconds:15},{startSlot:0,finalSlot:3,swaps:[[0,2],[1,3],[2,1],[0,3],[1,2],[3,0]],seconds:12}];
 type RoomState = {
   code: string; title: string; hostToken: string; status: 'LOBBY'|'PLAYING'|'PAUSED'|'ENDED';
-  phase: 'WAITING'|'QUESTION'|'REVEALED'; questionIndex: number; startedAt: number|null; endsAt: number|null;
-  participants: Participant[]; answers: Record<string, number>; questions: Question[]; pausedRemaining?: number|null;
+  startedAt: number|null; endsAt: number|null;
+  participants: Participant[]; pausedRemaining?: number|null;
   gameId: string|null; gamePhase:'WAITING'|'MEMORIZE'|'ANSWERING'|'REVEALED'; roundIndex:number; gameAnswers:Record<string,number>;
 };
-const DEFAULT_QUESTIONS: Question[] = [
-  { title: '몸풀기 퀴즈', prompt: '대한민국의 수도는 어디일까요?', choices: ['부산', '서울', '대전', '인천'], answer: 1, seconds: 20 },
-  { title: '센스 퀴즈', prompt: '세상에서 가장 큰 코는?', choices: ['멕시코', '하마코', '잠자는 코', '기린코'], answer: 0, seconds: 20 },
-  { title: '가족 퀴즈', prompt: '오늘 우리를 한자리에 모이게 한 것은?', choices: ['회의', '가족의 즐거운 시간', '시험', '숙제'], answer: 1, seconds: 25 }
-];
 const json = (data: unknown, status=200) => new Response(JSON.stringify(data), { status, headers: { 'content-type':'application/json; charset=utf-8', 'access-control-allow-origin':'*' } });
 const randomCode = () => String(Math.floor(100000 + Math.random()*900000));
 
@@ -81,13 +75,13 @@ export class RoomDurableObject {
   private async getState():Promise<RoomState|null>{ return await this.state.storage.get<RoomState>('room') ?? null; }
   private async save(room:RoomState){ await this.state.storage.put('room',room); }
   private broadcast(room:RoomState){ const message=JSON.stringify({type:'STATE',room:this.publicState(room)}); for(const socket of this.sockets){ try{if(socket.readyState===WebSocket.OPEN)socket.send(message);}catch{} } }
-  private publicState(room:RoomState){ return {code:room.code,title:room.title,status:room.status,phase:room.phase,questionIndex:room.questionIndex,startedAt:room.startedAt,endsAt:room.endsAt,participants:room.participants.map(({id,name,joinedAt,connected,score})=>({id,name,joinedAt,connected,score})),answersCount:Object.keys(room.answers).length,question:null,answer:undefined,gameId:room.gameId,gamePhase:room.gamePhase,roundIndex:room.roundIndex,roundCount:BRAIN_ROUNDS.length,game:room.gameId==='rice-thief'?{title:'떡 먹은 용만이',description:'떡을 먹은 캐릭터를 기억한 뒤 자리 바꾸기가 끝나면 최종 위치를 선택하세요.',characters:['🐻','🐼','🐻‍❄️','🐨'],startSlot:BRAIN_ROUNDS[room.roundIndex]?.startSlot??0,swaps:room.gamePhase==='ANSWERING'||room.gamePhase==='REVEALED'?BRAIN_ROUNDS[room.roundIndex]?.swaps:[],seconds:BRAIN_ROUNDS[room.roundIndex]?.seconds??15}:null,correctSlot:room.gamePhase==='REVEALED'?BRAIN_ROUNDS[room.roundIndex]?.finalSlot:undefined,gameAnswersCount:Object.keys(room.gameAnswers).length,gameResults:room.gamePhase==='REVEALED'?room.participants.map(p=>({id:p.id,name:p.name,choice:room.gameAnswers[p.id]??null,correct:room.gameAnswers[p.id]===BRAIN_ROUNDS[room.roundIndex]?.finalSlot})):undefined}; }
+  private publicState(room:RoomState){ return {code:room.code,title:room.title,status:room.status,startedAt:room.startedAt,endsAt:room.endsAt,participants:room.participants.map(({id,name,joinedAt,connected,score})=>({id,name,joinedAt,connected,score})),question:null,answer:undefined,gameId:room.gameId,gamePhase:room.gamePhase,roundIndex:room.roundIndex,roundCount:BRAIN_ROUNDS.length,game:room.gameId==='rice-thief'?{title:'떡 먹은 용만이',description:'떡을 먹은 캐릭터를 기억한 뒤 자리 바꾸기가 끝나면 최종 위치를 선택하세요.',characters:['🐻','🐼','🐻‍❄️','🐨'],startSlot:BRAIN_ROUNDS[room.roundIndex]?.startSlot??0,swaps:room.gamePhase==='ANSWERING'||room.gamePhase==='REVEALED'?BRAIN_ROUNDS[room.roundIndex]?.swaps:[],seconds:BRAIN_ROUNDS[room.roundIndex]?.seconds??15}:null,correctSlot:room.gamePhase==='REVEALED'?BRAIN_ROUNDS[room.roundIndex]?.finalSlot:undefined,gameAnswersCount:Object.keys(room.gameAnswers).length,gameResults:room.gamePhase==='REVEALED'?room.participants.map(p=>({id:p.id,name:p.name,choice:room.gameAnswers[p.id]??null,correct:room.gameAnswers[p.id]===BRAIN_ROUNDS[room.roundIndex]?.finalSlot})):undefined}; }
   async fetch(request:Request):Promise<Response>{
     const url=new URL(request.url);
     if(url.pathname==='/summary' && request.method==='GET'){ const room=await this.getState(); if(!room)return json({error:'게임방이 없습니다.'},404); return json({room:this.publicState(room)}); }
     if(url.pathname==='/create' && request.method==='POST'){
       const body=await request.json<{code:string;title:string}>();
-      const room:RoomState={code:body.code,title:body.title,hostToken:crypto.randomUUID(),status:'LOBBY',phase:'WAITING',questionIndex:0,startedAt:null,endsAt:null,participants:[],answers:{},questions:DEFAULT_QUESTIONS,gameId:null,gamePhase:'WAITING',roundIndex:0,gameAnswers:{}};
+      const room:RoomState={code:body.code,title:body.title,hostToken:crypto.randomUUID(),status:'LOBBY',startedAt:null,endsAt:null,participants:[],gameId:null,gamePhase:'WAITING',roundIndex:0,gameAnswers:{}};
       await this.save(room); return json({code:room.code,title:room.title,hostToken:room.hostToken});
     }
     if(url.pathname==='/join' && request.method==='POST'){
