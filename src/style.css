@@ -817,3 +817,43 @@ body{min-width:320px;min-height:0;overflow:hidden}
  .player-game-layout .number-pad{max-width:540px}
 }
 @media(prefers-reduced-motion:reduce){.brain-home *,.game-layout *{scroll-behavior:auto}}
+
+
+/* DESKTOP VIEWPORT UTILIZATION */
+@media (min-width: 1024px) {
+  .app.brain-app {
+    width: 100%;
+    max-width: none;
+    min-height: 100dvh;
+    padding: clamp(10px, 1.2vw, 22px) clamp(16px, 2vw, 36px);
+  }
+  .brain-home {
+    width: 100%;
+    max-width: none;
+    padding-left: clamp(8px, 1.5vw, 24px);
+    padding-right: clamp(8px, 1.5vw, 24px);
+  }
+  .game-layout,
+  .host-game-layout {
+    width: 100%;
+    max-width: none;
+    margin-left: 0;
+    margin-right: 0;
+  }
+  .host-game-layout {
+    height: 100%;
+    min-height: 0;
+  }
+  .brain-host-layout {
+    width: 100%;
+    grid-template-columns: minmax(0, 1fr) minmax(220px, 22%);
+  }
+  .brain-main {
+    width: 100%;
+    min-width: 0;
+  }
+  .host-camera-showcase {
+    width: 100%;
+    max-width: none;
+  }
+}
