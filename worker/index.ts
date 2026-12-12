@@ -6,7 +6,7 @@ export interface Env {
 
 type Participant = { id: string; name: string; token: string; joinedAt: number; connected?: boolean; score: number };
 type BrainRound = { startSlot:number; finalSlot:number; swaps:[number,number][]; seconds:number };
-const BRAIN_ROUNDS:BrainRound[] = [{startSlot:1,finalSlot:2,swaps:[[1,2],[0,3],[2,0],[3,1]],seconds:18},{startSlot:3,finalSlot:0,swaps:[[3,1],[0,2],[1,0],[2,3],[0,1]],seconds:15},{startSlot:0,finalSlot:3,swaps:[[0,2],[1,3],[2,1],[0,3],[1,2],[3,0]],seconds:12}];
+const BRAIN_ROUNDS:BrainRound[] = [{startSlot:1,finalSlot:0,swaps:[[1,2],[0,3],[2,0],[3,1]],seconds:18},{startSlot:3,finalSlot:1,swaps:[[3,1],[0,2],[1,0],[2,3],[0,1]],seconds:15},{startSlot:0,finalSlot:2,swaps:[[0,2],[1,3],[2,1],[0,3],[1,2],[3,0]],seconds:12}];
 type RoomState = {
   code: string; title: string; hostToken: string; status: 'LOBBY'|'PLAYING'|'PAUSED'|'ENDED';
   startedAt: number|null; endsAt: number|null;
