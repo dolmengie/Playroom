@@ -252,8 +252,12 @@ export class RoomDurableObject {
     return json({error:'Not found'},404);
   }
   async alarm(){
-    const room=await this.getState();if(!room||room.gamePhase!=='ANSWERING'||!room.endsAt||Date.now()<room.endsAt)return;
-    this.reveal(room);await this.save(room);this.broadcast(room);
+    const room=await this.getState();if(!room||!room.endsAt||Date.now()<room.endsAt)return;
+    if(room.gamePhase==='MEMORIZE'){
+      room.gamePhase='ANSWERING';room.endsAt=Date.now()+10000;await this.state.storage.setAlarm(room.endsAt);
+      await this.save(room);this.broadcast(room);return;
+    }
+    if(room.gamePhase==='ANSWERING'){this.reveal(room);await this.save(room);this.broadcast(room);}
   }
   private reveal(room:RoomState){
     room.gamePhase='REVEALED';room.endsAt=null;
@@ -299,12 +303,9 @@ export class RoomDurableObject {
         if(!GAME_IDS.includes(data.gameId)||room.status==='ENDED')return;
         room.gameId=data.gameId;room.gamePhase='WAITING';room.roundIndex=0;room.gameAnswers={};room.status='LOBBY';room.endsAt=null;
       }else if(data.type==='GAME_START'){
-        if(!room.gameId||room.status==='ENDED'||room.participants.length!==room.teamNames.length||room.participants.some(p=>!p.connected))return;room.status='PLAYING';room.gamePhase='MEMORIZE';room.gameAnswers={};room.endsAt=null;
-      }else if(data.type==='GAME_SHUFFLE'){
-        if(room.status!=='PLAYING'||room.gamePhase!=='MEMORIZE')return;
-        room.gamePhase='ANSWERING';const c=getChallenge(room.gameId!,room.roundIndex);room.endsAt=Date.now()+c.seconds*1000;await this.state.storage.setAlarm(room.endsAt);
-      }else if(data.type==='GAME_REVEAL'){
-        if(room.gamePhase!=='ANSWERING')return;this.reveal(room);await this.state.storage.deleteAlarm();
+        if(!room.gameId||room.status==='ENDED'||room.participants.length!==room.teamNames.length||room.participants.some(p=>!p.connected))return;room.status='PLAYING';room.gamePhase='MEMORIZE';room.gameAnswers={};const challenge=getChallenge(room.gameId!,room.roundIndex);room.endsAt=Date.now()+challenge.seconds*1000;await this.state.storage.setAlarm(room.endsAt);
+      }else if(data.type==='GAME_SHUFFLE'||data.type==='GAME_REVEAL'){
+        return;
       }else if(data.type==='GAME_TEAMS_REVEAL'){
         if(room.gamePhase!=='REVEALED')return;room.gamePhase='TEAM_REVEAL';
       }else if(data.type==='GAME_TEAMS_CONFIRM'){
