@@ -5,11 +5,14 @@ export interface Env {
 }
 
 type Participant = { id: string; name: string; token: string; joinedAt: number; connected?: boolean; score: number };
-type Question = { title: string; prompt: string; choices: string[]; answer: number; seconds: number };\ntype BrainRound = { startSlot:number; finalSlot:number; swaps:[number,number][]; seconds:number };\nconst BRAIN_ROUNDS:BrainRound[] = [{startSlot:1,finalSlot:2,swaps:[[1,2],[0,3],[2,0],[3,1]],seconds:18},{startSlot:3,finalSlot:0,swaps:[[3,1],[0,2],[1,0],[2,3],[0,1]],seconds:15},{startSlot:0,finalSlot:3,swaps:[[0,2],[1,3],[2,1],[0,3],[1,2],[3,0]],seconds:12}];
+type Question = { title: string; prompt: string; choices: string[]; answer: number; seconds: number };
+type BrainRound = { startSlot:number; finalSlot:number; swaps:[number,number][]; seconds:number };
+const BRAIN_ROUNDS:BrainRound[] = [{startSlot:1,finalSlot:2,swaps:[[1,2],[0,3],[2,0],[3,1]],seconds:18},{startSlot:3,finalSlot:0,swaps:[[3,1],[0,2],[1,0],[2,3],[0,1]],seconds:15},{startSlot:0,finalSlot:3,swaps:[[0,2],[1,3],[2,1],[0,3],[1,2],[3,0]],seconds:12}];
 type RoomState = {
   code: string; title: string; hostToken: string; status: 'LOBBY'|'PLAYING'|'PAUSED'|'ENDED';
   phase: 'WAITING'|'QUESTION'|'REVEALED'; questionIndex: number; startedAt: number|null; endsAt: number|null;
-  participants: Participant[]; answers: Record<string, number>; questions: Question[]; pausedRemaining?: number|null;\n  gameId: string|null; gamePhase:'WAITING'|'MEMORIZE'|'ANSWERING'|'REVEALED'; roundIndex:number; gameAnswers:Record<string,number>;
+  participants: Participant[]; answers: Record<string, number>; questions: Question[]; pausedRemaining?: number|null;
+  gameId: string|null; gamePhase:'WAITING'|'MEMORIZE'|'ANSWERING'|'REVEALED'; roundIndex:number; gameAnswers:Record<string,number>;
 };
 const DEFAULT_QUESTIONS: Question[] = [
   { title: '몸풀기 퀴즈', prompt: '대한민국의 수도는 어디일까요?', choices: ['부산', '서울', '대전', '인천'], answer: 1, seconds: 20 },
@@ -118,24 +121,40 @@ export class RoomDurableObject {
   private async endRoom(){const room=await this.getState();if(!room||room.status==='ENDED')return;room.status='ENDED';await this.save(room);this.broadcast(room);for(const socket of this.sockets){try{socket.close(1000,'Room ended');}catch{}}this.sockets.clear();}
   private async setConnected(socket:WebSocket,connected:boolean){const attachment=socket.deserializeAttachment() as {participantId?:string}|null; if(!attachment?.participantId)return; const room=await this.getState(); if(!room)return; const p=room.participants.find(x=>x.id===attachment.participantId); if(p){p.connected=connected;await this.save(room);this.broadcast(room);}}
   private async handleMessage(socket:WebSocket,role:string,data:any){
-    const room=await this.getState(); if(!room)return;
+    const room=await this.getState();if(!room)return;
     if(data.type==='PING'){socket.send(JSON.stringify({type:'PONG',at:Date.now()}));return;}
     if(role==='host'){
-      if(data.type==='START'){
-        if(room.status==='ENDED')return; room.status='PLAYING';room.phase='QUESTION';room.startedAt=Date.now();room.endsAt=room.startedAt+(room.questions[room.questionIndex]?.seconds||20)*1000;room.pausedRemaining=null;room.answers={};
-      } else if(data.type==='REVEAL') {if(room.status!=='PLAYING')return;room.phase='REVEALED';}
-      else if(data.type==='NEXT') {if(room.questionIndex<room.questions.length-1){room.questionIndex++;room.phase='WAITING';room.startedAt=null;room.endsAt=null;room.answers={};}}
-      else if(data.type==='PAUSE') {room.status='PAUSED';room.pausedRemaining=room.endsAt?Math.max(0,room.endsAt-Date.now()):null;room.endsAt=null;}
-      else if(data.type==='RESUME') {room.status='PLAYING';if(room.pausedRemaining!==null&&room.pausedRemaining!==undefined)room.endsAt=Date.now()+room.pausedRemaining;room.pausedRemaining=null;}
-      else if(data.type==='END') {room.status='ENDED';}
-      else if(data.type==='RESET') {room.status='LOBBY';room.phase='WAITING';room.questionIndex=0;room.startedAt=null;room.endsAt=null;room.pausedRemaining=null;room.answers={};room.participants.forEach(p=>p.score=0);}
+      if(data.type==='SELECT_GAME'){
+        if(data.gameId!=='rice-thief'||room.status==='ENDED')return;
+        room.gameId='rice-thief';room.gamePhase='WAITING';room.roundIndex=0;room.gameAnswers={};room.status='LOBBY';
+      }else if(data.type==='GAME_START'){
+        if(!room.gameId||room.status==='ENDED')return;
+        room.status='PLAYING';room.gamePhase='MEMORIZE';room.gameAnswers={};room.endsAt=null;
+      }else if(data.type==='GAME_SHUFFLE'){
+        if(room.status!=='PLAYING'||room.gamePhase!=='MEMORIZE')return;
+        room.gamePhase='ANSWERING';room.endsAt=Date.now()+(BRAIN_ROUNDS[room.roundIndex]?.seconds??15)*1000;
+      }else if(data.type==='GAME_REVEAL'){
+        if(room.gamePhase!=='ANSWERING')return;
+        room.gamePhase='REVEALED';room.endsAt=null;
+        for(const p of room.participants)if(room.gameAnswers[p.id]===BRAIN_ROUNDS[room.roundIndex]?.finalSlot)p.score+=100;
+      }else if(data.type==='GAME_NEXT'){
+        if(room.roundIndex>=BRAIN_ROUNDS.length-1)return;
+        room.roundIndex++;room.gamePhase='WAITING';room.gameAnswers={};room.endsAt=null;
+      }else if(data.type==='GAME_RESET'){
+        room.status='LOBBY';room.gameId=null;room.gamePhase='WAITING';room.roundIndex=0;room.gameAnswers={};room.endsAt=null;room.participants.forEach(p=>p.score=0);
+      }else if(data.type==='GAME_END'){room.status='ENDED';}
+      else if(data.type==='GAME_PAUSE'){
+        if(room.status!=='PLAYING')return;room.status='PAUSED';room.pausedRemaining=room.endsAt?Math.max(0,room.endsAt-Date.now()):null;room.endsAt=null;
+      }else if(data.type==='GAME_RESUME'){
+        if(room.status!=='PAUSED')return;room.status='PLAYING';if(room.pausedRemaining!==null&&room.pausedRemaining!==undefined)room.endsAt=Date.now()+room.pausedRemaining;room.pausedRemaining=null;
+      }else{return;}
       await this.save(room);this.broadcast(room);return;
     }
-    if(data.type==='ANSWER'){
-      if(room.status!=='PLAYING'||room.phase!=='QUESTION'||Date.now()>(room.endsAt||0))return;
-      const attachment=socket.deserializeAttachment() as {participantId?:string}|null; const p=room.participants.find(x=>x.id===attachment?.participantId); const q=room.questions[room.questionIndex];
-      if(!p||room.answers[p.id]!==undefined||!Number.isInteger(data.choice)||data.choice<0||data.choice>=q.choices.length)return;
-      room.answers[p.id]=data.choice;if(data.choice===q.answer)p.score+=100;await this.save(room);this.broadcast(room);
+    if(role==='player'&&data.type==='GAME_ANSWER'){
+      if(room.status!=='PLAYING'||room.gamePhase!=='ANSWERING'||Date.now()>(room.endsAt||0))return;
+      const attachment=socket.deserializeAttachment() as {participantId?:string}|null;
+      const p=room.participants.find(x=>x.id===attachment?.participantId);
+      if(!p||room.gameAnswers[p.id]!==undefined||!Number.isInteger(data.slot)||data.slot<0||data.slot>3)return;
+      room.gameAnswers[p.id]=data.slot;await this.save(room);this.broadcast(room);
     }
-  }
-}
+  }}
