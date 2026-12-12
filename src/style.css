@@ -108,3 +108,11 @@
 .doc-end small{display:block;margin-top:16px;color:rgba(255,245,230,.58);font-size:10px;letter-spacing:.035em}
 
 .doc-intro .doc-revision{display:block;margin-top:7px;color:rgba(255,245,230,.48);font-size:10px;letter-spacing:.08em}
+
+/* Real stock-footage layer for the family film; the animated star prologue remains on canvas. */
+.doc-live-footage{position:absolute;inset:0;width:100%;height:100%;object-fit:cover;z-index:1;opacity:1;filter:brightness(.72) contrast(1.08) saturate(.82);animation:docFootageIn .9s ease both;}
+.doc-live-footage.is-hidden{display:none;}
+.doc-root:has(.doc-live-footage:not(.is-hidden)) .doc-canvas{opacity:.16;}
+.doc-root:has(.doc-live-footage:not(.is-hidden)):before{content:"";position:absolute;inset:0;z-index:2;pointer-events:none;background:linear-gradient(180deg,rgba(3,6,14,.2),transparent 28%,transparent 58%,rgba(3,6,14,.62)),radial-gradient(ellipse at center,transparent 48%,rgba(0,0,0,.48) 100%);}
+.doc-root .doc-top,.doc-root .doc-copy,.doc-root .doc-controls,.doc-root .doc-end{z-index:3;}
+@keyframes docFootageIn{from{opacity:0;transform:scale(1.035)}to{opacity:1;transform:scale(1)}}
