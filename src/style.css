@@ -1235,3 +1235,58 @@ body{min-width:320px;min-height:0;overflow:hidden}
     font-size:clamp(20px, min(5vw, 8vh), 42px);
   }
 }
+
+
+/* HOME HEADER FIX — keep admin access in document flow, never over the hero copy. */
+.brain-home .admin-toolbar {
+  position:relative;
+  inset:auto;
+  z-index:6;
+  align-self:flex-end;
+  flex:0 0 auto;
+  width:max-content;
+  max-width:100%;
+  min-height:clamp(34px,4.5vh,42px);
+  margin:0 0 clamp(2px,.6vh,7px);
+  display:flex;
+  align-items:center;
+  justify-content:flex-end;
+  gap:clamp(5px,1vw,9px);
+}
+.brain-home .admin-access,
+.brain-home .admin-logout {
+  flex:0 0 auto;
+  min-height:clamp(34px,4.5vh,40px);
+  white-space:nowrap;
+  line-height:1;
+}
+.brain-home {
+  padding-top:clamp(4px,1vh,10px);
+}
+@media (max-width:700px) {
+  .brain-home {
+    padding-top:clamp(4px,1vh,9px);
+  }
+  .brain-home .admin-toolbar {
+    align-self:flex-end;
+    margin-bottom:clamp(2px,.5vh,5px);
+  }
+  .brain-home .admin-access {
+    min-height:36px;
+    padding-inline:12px;
+    font-size:11px;
+  }
+}
+@media (max-height:620px) {
+  .brain-home {
+    padding-top:3px;
+  }
+  .brain-home .admin-toolbar {
+    min-height:32px;
+    margin-bottom:2px;
+  }
+  .brain-home .admin-access,
+  .brain-home .admin-logout {
+    min-height:32px;
+  }
+}
