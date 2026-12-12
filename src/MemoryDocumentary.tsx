@@ -82,7 +82,7 @@ export default function MemoryDocumentary({open,onClose}:Props){
  const tree=(x:number,y:number,size:number,alpha=1)=>{ctx.save();ctx.globalAlpha=alpha;ctx.fillStyle='#080f1a';ctx.fillRect(x-size*.035,y-size*.34,size*.07,size*.36);for(let i=0;i<4;i++){ctx.beginPath();ctx.moveTo(x,y-size*(.98-i*.16));ctx.lineTo(x-size*(.28-i*.035),y-size*(.42-i*.09));ctx.lineTo(x+size*(.28-i*.035),y-size*(.42-i*.09));ctx.closePath();ctx.fill();}ctx.restore();};
  const draw=(now:number)=>{if(!alive)return;if(now-lastFrame<28){rafRef.current=requestAnimationFrame(draw);return;}lastFrame=now;const dpr=Math.min(2,window.devicePixelRatio||1),portrait=window.matchMedia('(orientation: portrait)').matches,w=portrait?window.innerHeight:window.innerWidth,h=portrait?window.innerWidth:window.innerHeight;if(canvas.width!==Math.round(w*dpr)||canvas.height!==Math.round(h*dpr)){canvas.width=Math.round(w*dpr);canvas.height=Math.round(h*dpr);}ctx.setTransform(dpr,0,0,dpr,0,0);
  const time=Math.min(total-.001,elapsedRef.current),cx=w*.5,cy=h*.43,u=Math.min(w,h),fadeIn=ease(time/1.7),fadeOut=ease((total-time)/1.4);
- let index=0,local=time;for(let i=0;i<scenes.length;i++){if(local<scenes[i].duration){index=i;break;}local-=scenes[i].duration;}const p=clamp(local/scenes[index].duration);
+ let index=0,local=time;for(let i=0;i<scenes.length;i++){if(local<scenes[i].duration){index=i;break;}local-=scenes[i].duration;}const p=clamp(local/scenes[index].duration);ctx.save();ctx.translate(cx+Math.sin(p*Math.PI)*u*.006,cy+Math.cos(p*Math.PI)*u*.004);ctx.scale(1+.022*p,1+.022*p);ctx.translate(-cx,-cy);const sceneFade=ease(local/.52);
  // Scene-specific color script: night indigo -> intimate amber -> sunrise gold.
  const palettes=[['#030713','#101b34'],['#090d1a','#422d36'],['#17283a','#e5a77d'],['#171322','#68424b'],['#152235','#b66f61'],['#101a2a','#7e5c53'],['#101a2a','#704b56'],['#101a2a','#57465a'],['#111b2c','#b17b69'],['#0d1728','#b98268'],['#071020','#263b62'],['#111d30','#e6ad7c']];
  const pal=palettes[index],bg=ctx.createLinearGradient(0,0,0,h);bg.addColorStop(0,pal[0]);bg.addColorStop(.62,pal[1]);bg.addColorStop(1,'#050812');ctx.fillStyle=bg;ctx.fillRect(0,0,w,h);
@@ -157,6 +157,8 @@ export default function MemoryDocumentary({open,onClose}:Props){
   person(cx-u*.13,h*.92,u*.31,'dad','stand',now*.0005);person(cx,h*.92,u*.21,'child','stand',now*.0006);person(cx+u*.13,h*.92,u*.3,'mom','stand',now*.0005);
   const fourth=ease(1-p*.8);star(cx+u*.28,h*.18,u*.009,fourth,'#dceaff');
  }
+ // A restrained lower-frame light falloff keeps the image legible without boxing in the scene.
+ const lower=ctx.createLinearGradient(0,h*.52,0,h);lower.addColorStop(0,'rgba(2,5,12,0)');lower.addColorStop(.55,'rgba(2,5,12,.12)');lower.addColorStop(1,'rgba(2,5,12,.48)');ctx.fillStyle=lower;ctx.fillRect(0,h*.52,w,h*.48);
  // Foreground framing and cinematic lens falloff.
  const edge=ctx.createLinearGradient(0,0,w,0);edge.addColorStop(0,'rgba(3,6,13,.45)');edge.addColorStop(.18,'rgba(3,6,13,0)');edge.addColorStop(.82,'rgba(3,6,13,0)');edge.addColorStop(1,'rgba(3,6,13,.45)');ctx.fillStyle=edge;ctx.fillRect(0,0,w,h);
  const vignette=ctx.createRadialGradient(cx,cy,u*.18,cx,cy,u*.82);vignette.addColorStop(0,'rgba(0,0,0,0)');vignette.addColorStop(.68,'rgba(0,0,0,.12)');vignette.addColorStop(1,'rgba(0,0,0,.68)');ctx.fillStyle=vignette;ctx.fillRect(0,0,w,h);
@@ -164,7 +166,7 @@ export default function MemoryDocumentary({open,onClose}:Props){
  ctx.fillStyle='rgba(255,255,255,.025)';for(const g of grain){const x=(g.x*w+now*.002)%w,y=(g.y*h+now*.001)%h;ctx.fillRect(x,y,1,1);}
  // Restrained widescreen matte.
  ctx.fillStyle='rgba(0,0,0,.38)';ctx.fillRect(0,0,w,h*.035);ctx.fillRect(0,h*.965,w,h*.035);
- if(time<1.5){ctx.fillStyle='rgba(0,0,0,'+(1-fadeIn)+')';ctx.fillRect(0,0,w,h);}if(time>total-1.5){ctx.fillStyle='rgba(0,0,0,'+(1-fadeOut)+')';ctx.fillRect(0,0,w,h);}
+ ctx.restore();if(sceneFade<1){ctx.fillStyle='rgba(0,0,0,'+(1-sceneFade)+')';ctx.fillRect(0,0,w,h);}if(time<1.5){ctx.fillStyle='rgba(0,0,0,'+(1-fadeIn)+')';ctx.fillRect(0,0,w,h);}if(time>total-1.5){ctx.fillStyle='rgba(0,0,0,'+(1-fadeOut)+')';ctx.fillRect(0,0,w,h);}
  rafRef.current=requestAnimationFrame(draw);};
  let lastFrame=0;rafRef.current=requestAnimationFrame(draw);return()=>{alive=false;cancelAnimationFrame(rafRef.current);};
  },[open,started,total]);
