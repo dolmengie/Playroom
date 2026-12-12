@@ -16,7 +16,7 @@ type RoomState = {
   status: 'LOBBY'|'PLAYING'|'PAUSED'|'ENDED';
   startedAt: number|null; endsAt: number|null;
   participants: Participant[]; pausedRemaining?: number|null;
-  teamNames: string[];
+  teamNames: string[]; memberRoster: string[];
   gameId: BrainGameId|null;
   gamePhase:'WAITING'|'MEMORIZE'|'ANSWERING'|'REVEALED';
   roundIndex:number; gameAnswers:Record<string,number>;
@@ -45,14 +45,14 @@ export default {
       return json({rooms:rooms.filter((room):room is NonNullable<typeof room> => !!room && room.status !== 'ENDED')});
     }
     if (url.pathname === '/api/rooms' && request.method === 'POST') {
-      const body = await request.json<{title?:string;teamNames?:string[]}>().catch(()=>({}));
+      const body = await request.json<{title?:string;teamNames?:string[];memberRoster?:string[]}>().catch(()=>({}));
       let code = '';
       for (let i=0;i<8;i++) { const candidate=randomCode(); const exists=await env.DB.prepare('SELECT code FROM rooms WHERE code=? AND status=?').bind(candidate,'active').first(); if(!exists){code=candidate;break;} }
       if (!code) return json({error:'방 번호를 발급하지 못했습니다. 다시 시도해주세요.'},503);
       await env.DB.prepare('INSERT INTO rooms(code,created_at,status) VALUES(?,?,?)').bind(code,Date.now(),'active').run();
       const teamNames = (body.teamNames||['A팀','B팀','C팀','D팀']).map(x=>String(x).trim().slice(0,20)).filter(Boolean).slice(0,12);
       const stub=env.ROOMS.get(env.ROOMS.idFromName(code));
-      const result=await stub.fetch('https://room.internal/create',{method:'POST',body:JSON.stringify({code,title:body.title?.trim()||'박종범의 브레인서바이버',teamNames})});
+      const result=await stub.fetch('https://room.internal/create',{method:'POST',body:JSON.stringify({code,title:body.title?.trim()||'박종범의 브레인서바이버',teamNames,memberRoster:cleanNames(body.memberRoster)})});
       return new Response(await result.text(),{status:result.status,headers:{'content-type':'application/json'}});
     }
     const joinMatch=url.pathname.match(/^\/api\/rooms\/(\d{6})\/join$/);
@@ -86,7 +86,7 @@ export class RoomDurableObject {
   private async getState():Promise<RoomState|null>{
     const room=await this.state.storage.get<RoomState>('room')??null;
     if(!room)return null;
-    room.teamNames=room.teamNames??['A팀','B팀','C팀','D팀'];
+    room.teamNames=room.teamNames??['A팀','B팀','C팀','D팀'];room.memberRoster=room.memberRoster??[];
     room.participants=(room.participants??[]).map((p:any)=>({...p,teamId:p.teamId??p.id,teamName:p.teamName??p.name??'참가팀',members:p.members??[p.name??'참가자']}));
     room.gameId=room.gameId??null;room.gamePhase=room.gamePhase??'WAITING';room.roundIndex=room.roundIndex??0;room.gameAnswers=room.gameAnswers??{};room.scoredRounds=room.scoredRounds??[];
     return room;
@@ -104,7 +104,7 @@ export class RoomDurableObject {
   private publicState(room:RoomState){
     const c=room.gameId?getChallenge(room.gameId,room.roundIndex):null;
     const challenge=this.challenge(room);
-    return {code:room.code,title:room.title,status:room.status,startedAt:room.startedAt,endsAt:room.endsAt,teamNames:room.teamNames,
+    return {code:room.code,title:room.title,status:room.status,startedAt:room.startedAt,endsAt:room.endsAt,teamNames:room.teamNames,memberRoster:room.memberRoster,
       participants:room.participants.map(p=>({id:p.id,teamId:p.teamId,name:p.teamName,teamName:p.teamName,members:p.members,joinedAt:p.joinedAt,connected:p.connected,score:p.score})),
       gameId:room.gameId,gamePhase:room.gamePhase,roundIndex:room.roundIndex,roundCount:3,game:challenge,
       correctSlot:room.gamePhase==='REVEALED'&&room.gameId==='rice-thief'?c?.answer:undefined,
@@ -115,8 +115,8 @@ export class RoomDurableObject {
     const url=new URL(request.url);
     if(url.pathname==='/summary'&&request.method==='GET'){const room=await this.getState();if(!room)return json({error:'게임방이 없습니다.'},404);return json({room:this.publicState(room)});}
     if(url.pathname==='/create'&&request.method==='POST'){
-      const body=await request.json<{code:string;title:string;teamNames?:string[]}>();
-      const room:RoomState={code:body.code,title:body.title,hostToken:crypto.randomUUID(),status:'LOBBY',startedAt:null,endsAt:null,participants:[],teamNames:body.teamNames?.length?body.teamNames:['A팀','B팀','C팀','D팀'],gameId:null,gamePhase:'WAITING',roundIndex:0,gameAnswers:{},scoredRounds:[]};
+      const body=await request.json<{code:string;title:string;teamNames?:string[];memberRoster?:string[]}>();
+      const room:RoomState={code:body.code,title:body.title,hostToken:crypto.randomUUID(),status:'LOBBY',startedAt:null,endsAt:null,participants:[],teamNames:body.teamNames?.length?body.teamNames:['A팀','B팀','C팀','D팀'],memberRoster:cleanNames(body.memberRoster),gameId:null,gamePhase:'WAITING',roundIndex:0,gameAnswers:{},scoredRounds:[]};
       await this.save(room);return json({code:room.code,title:room.title,hostToken:room.hostToken,teamNames:room.teamNames});
     }
     if(url.pathname==='/join'&&request.method==='POST'){
@@ -125,6 +125,7 @@ export class RoomDurableObject {
       const teamName=(body.teamName||'').trim().slice(0,20);const members=cleanNames(body.memberNames);
       if(!teamName||!members.length)return json({error:'팀과 팀원 이름을 선택해주세요.'},400);
       if(!room.teamNames.includes(teamName))return json({error:'사회자가 등록한 팀을 선택해주세요.'},400);
+      if(room.memberRoster.length&&members.some(name=>!room.memberRoster.includes(name)))return json({error:'등록되지 않은 팀원 이름이 포함되어 있습니다.'},400);
       if(room.participants.some(p=>p.teamName===teamName))return json({error:'이미 해당 팀에 입장한 기기가 있습니다.'},409);
       if(room.participants.length>=room.teamNames.length)return json({error:'모든 팀이 입장했습니다.'},409);
       const p:Participant={id:crypto.randomUUID(),teamId:crypto.randomUUID(),teamName,members,token:crypto.randomUUID(),joinedAt:Date.now(),connected:false,score:0};
