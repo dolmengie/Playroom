@@ -167,10 +167,7 @@ export class RoomDurableObject {
   private challenge(room:RoomState){
     if(!room.gameId)return null;
     const c=getChallenge(room.gameId,room.roundIndex);
-    const swaps: [number,number][][] = [
-      [[1,2],[0,3],[2,0],[3,1]],[[3,1],[0,2],[1,0],[2,3],[0,1]],[[0,2],[1,3],[2,1],[0,3],[1,2],[3,0]]
-    ];
-    return {title:room.gameId==='rice-thief'?'떡 먹은 종범이':undefined,prompt:c.prompt,visual:c.visual,options:c.options,instruction:c.instruction,seconds:c.seconds,startSlot:[1,3,0][room.roundIndex]??0,swaps:room.gameId==='rice-thief'&&room.gamePhase!=='MEMORIZE'?swaps[room.roundIndex]??[]:[],correctAnswer:['REVEALED','TEAM_REVEAL','TEAM_CONFIRMED'].includes(room.gamePhase)?c.answer:undefined};
+    return {title:room.gameId==='rice-thief'?'떡 먹은 종범이':undefined,prompt:c.prompt,visual:c.visual,options:c.options,instruction:c.instruction,seconds:c.seconds,startSlot:c.startSlot??0,swaps:c.swaps??[],correctAnswer:['REVEALED','TEAM_REVEAL','TEAM_CONFIRMED'].includes(room.gamePhase)?c.answer:undefined};
   }
   private publicState(room:RoomState){
     const c=room.gameId?getChallenge(room.gameId,room.roundIndex):null;
