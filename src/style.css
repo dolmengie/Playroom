@@ -158,3 +158,10 @@
 .player-characters .brain-character.selected{border:2px solid #7066e8;background:#f2f0ff;box-shadow:0 0 0 3px #7066e81a}
 .player-characters .brain-character em{font-size:11px;font-style:normal;color:#9a9dad;font-weight:800}
 @media(max-width:700px){.brain-host-layout{grid-template-columns:1fr}.brain-main{padding:18px}.brain-game-grid{grid-template-columns:1fr 1fr}.brain-game-card{min-height:142px;padding:12px}.brain-game-card strong{font-size:14px}.brain-game-card small{font-size:10px}.brain-characters{gap:7px}.brain-character{border-radius:12px}.brain-character>span{font-size:clamp(30px,10vw,48px)}.brain-stage{padding:20px 8px}.brain-game-head h2{font-size:24px}.player-characters{gap:7px}}
+
+.brain-shuffling .brain-character{animation:brainShuffle .72s cubic-bezier(.22,.72,.24,1) both}
+.brain-shuffling .brain-character:nth-child(2){animation-delay:.08s}
+.brain-shuffling .brain-character:nth-child(3){animation-delay:.16s}
+.brain-shuffling .brain-character:nth-child(4){animation-delay:.24s}
+@keyframes brainShuffle{0%{transform:translateY(0) rotate(0) scale(1)}22%{transform:translateY(-17px) rotate(-7deg) scale(1.04)}48%{transform:translateY(8px) rotate(8deg) scale(.96)}72%{transform:translateY(-5px) rotate(-3deg)}100%{transform:translateY(0) rotate(0) scale(1)}}
+@media(prefers-reduced-motion:reduce){.brain-shuffling .brain-character{animation:none}}
