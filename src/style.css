@@ -1046,3 +1046,192 @@ body{min-width:320px;min-height:0;overflow:hidden}
   .host-game-layout .brain-game-card { min-height:clamp(54px,9vh,76px); }
   .host-team-status { justify-content:flex-start; }
 }
+
+
+/* RESPONSIVE CONTENT SCALE: typography, illustrations and media */
+:root {
+  --ui-font: clamp(12px, min(1.45vw, 1.85vh), 18px);
+  --ui-font-small: clamp(10px, min(1.15vw, 1.45vh), 14px);
+  --ui-font-title: clamp(17px, min(2.35vw, 3.1vh), 30px);
+  --ui-gap: clamp(5px, min(1vw, 1.2vh), 14px);
+}
+.app.brain-app,
+.app.brain-app button,
+.app.brain-app input,
+.app.brain-app select,
+.app.brain-app textarea {
+  box-sizing:border-box;
+}
+.app.brain-app {
+  font-size:var(--ui-font);
+}
+.app.brain-app h1,
+.app.brain-app h2,
+.app.brain-app h3,
+.app.brain-app .brain-section-title,
+.app.brain-app .brain-game-head h2 {
+  max-width:100%;
+  line-height:1.2;
+  overflow-wrap:break-word;
+  word-break:keep-all;
+  text-wrap:pretty;
+}
+.app.brain-app p,
+.app.brain-app label,
+.app.brain-app small,
+.app.brain-app button,
+.app.brain-app .challenge-prompt,
+.app.brain-app .brain-category-card strong,
+.app.brain-app .brain-game-card strong {
+  min-width:0;
+  max-width:100%;
+  overflow-wrap:break-word;
+  word-break:keep-all;
+}
+.app.brain-app img,
+.app.brain-app picture,
+.app.brain-app .game-visual img,
+.app.brain-app .brain-stage img,
+.app.brain-app .brain-instruction img {
+  box-sizing:border-box;
+  max-width:100%;
+}
+.app.brain-app img {
+  height:auto;
+}
+.app.brain-app .game-visual,
+.app.brain-app .brain-stage,
+.app.brain-app .brain-instruction {
+  min-width:0;
+  max-width:100%;
+}
+.app.brain-app .game-visual {
+  display:flex;
+  align-items:center;
+  justify-content:center;
+  flex-wrap:wrap;
+  gap:clamp(4px,.8vw,10px);
+  width:100%;
+  min-height:0;
+  font-size:clamp(22px, min(4.5vw, 6.5vh), 64px);
+  line-height:1.18;
+  overflow:visible;
+  overflow-wrap:break-word;
+  word-break:keep-all;
+  text-align:center;
+}
+.app.brain-app .game-visual img,
+.app.brain-app .brain-stage img,
+.app.brain-app .brain-instruction img,
+.app.brain-app .brain-character img,
+.app.brain-app .brain-characters img {
+  display:block;
+  width:auto;
+  height:auto;
+  max-width:100%;
+  max-height:min(42vh, 460px);
+  object-fit:contain;
+  object-position:center;
+  flex:0 1 auto;
+}
+.app.brain-app .brain-stage {
+  width:100%;
+  min-width:0;
+  min-height:0;
+}
+.app.brain-app .challenge-prompt {
+  font-size:clamp(13px, min(1.9vw, 2.5vh), 24px);
+  line-height:1.35;
+  white-space:normal;
+  overflow-wrap:break-word;
+  word-break:keep-all;
+  text-align:center;
+}
+.app.brain-app .brain-category-card,
+.app.brain-app .brain-game-card,
+.app.brain-app .panel,
+.app.brain-app .host-camera-tile,
+.app.brain-app .player-card {
+  min-width:0;
+  box-sizing:border-box;
+}
+.app.brain-app .brain-category-card strong,
+.app.brain-app .brain-game-card strong {
+  font-size:clamp(12px, min(1.45vw, 1.9vh), 20px);
+  line-height:1.25;
+  white-space:normal;
+  text-overflow:clip;
+}
+.app.brain-app .brain-game-card small,
+.app.brain-app .brain-category-card em {
+  font-size:var(--ui-font-small);
+  line-height:1.3;
+  white-space:normal;
+  overflow-wrap:break-word;
+}
+.app.brain-app .host-camera-caption,
+.app.brain-app .team-video-card>div,
+.app.brain-app .host-live-camera-grid .team-video-card>div {
+  max-width:100%;
+  white-space:normal;
+  overflow-wrap:break-word;
+  line-height:1.25;
+}
+.app.brain-app .host-camera-tile video,
+.app.brain-app .team-video-card video,
+.app.brain-app .host-live-camera-grid .team-video-card video {
+  width:100%;
+  height:100%;
+  object-fit:cover;
+  object-position:center;
+}
+.app.brain-app .host-camera-tile,
+.app.brain-app .team-video-card {
+  min-width:0;
+  min-height:0;
+}
+@media (max-width:700px) {
+  :root {
+    --ui-font:clamp(12px, min(3.3vw, 1.9vh), 17px);
+    --ui-font-small:clamp(10px, min(2.8vw, 1.55vh), 13px);
+    --ui-font-title:clamp(16px, min(4.8vw, 3vh), 25px);
+  }
+  .app.brain-app .game-visual {
+    font-size:clamp(22px, min(8vw, 6.2vh), 48px);
+    line-height:1.15;
+  }
+  .app.brain-app .game-visual img,
+  .app.brain-app .brain-stage img,
+  .app.brain-app .brain-instruction img,
+  .app.brain-app .brain-character img,
+  .app.brain-app .brain-characters img {
+    max-width:100%;
+    max-height:min(36vh, 320px);
+    object-fit:contain;
+  }
+  .app.brain-app .challenge-prompt {
+    font-size:clamp(13px, min(3.8vw, 2.5vh), 19px);
+    line-height:1.3;
+  }
+  .app.brain-app .brain-category-card strong,
+  .app.brain-app .brain-game-card strong {
+    font-size:clamp(12px, min(3.5vw, 2.2vh), 17px);
+  }
+  .app.brain-app .host-camera-caption,
+  .app.brain-app .team-video-card>div {
+    font-size:clamp(9px,2.5vw,12px);
+    padding:clamp(3px,.8vh,6px);
+  }
+}
+@media (max-width:700px) and (orientation:landscape) {
+  .app.brain-app .game-visual img,
+  .app.brain-app .brain-stage img,
+  .app.brain-app .brain-instruction img,
+  .app.brain-app .brain-character img,
+  .app.brain-app .brain-characters img {
+    max-height:52vh;
+  }
+  .app.brain-app .game-visual {
+    font-size:clamp(20px, min(5vw, 8vh), 42px);
+  }
+}
