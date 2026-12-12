@@ -20,7 +20,6 @@ const scenes: Scene[] = [
 
 export default function MemoryDocumentary({open,onClose}:Props){
  const canvasRef=useRef<HTMLCanvasElement|null>(null);
- const imagesRef=useRef<(HTMLImageElement|null)[]>([]);
  const rafRef=useRef<number>(0);
  const startRef=useRef(0);
  const elapsedRef=useRef(0);
@@ -29,13 +28,12 @@ export default function MemoryDocumentary({open,onClose}:Props){
  const [started,setStarted]=useState(false);
  const [paused,setPaused]=useState(false);
  const [elapsed,setElapsed]=useState(0);
- const [loaded,setLoaded]=useState(0);
  const total=scenes.reduce((n,s)=>n+s.duration,0);
  const sceneIndex=(()=>{let t=elapsed;for(let i=0;i<scenes.length;i++){if(t<scenes[i].duration)return i;t-=scenes[i].duration;}return scenes.length-1;})();
  const scene=scenes[sceneIndex];
  const fmt=(n:number)=>{const v=Math.max(0,Math.floor(n));return Math.floor(v/60)+':'+String(v%60).padStart(2,'0');};
 
- useEffect(()=>{if(!open)return;setStarted(false);setPaused(false);setElapsed(0);elapsedRef.current=0;setLoaded(0);imagesRef.current=scenes.map(s=>{const im=new Image();im.crossOrigin='anonymous';im.onload=()=>setLoaded(v=>v+1);im.onerror=()=>setLoaded(v=>v+1);im.src=s.image;return im;});return()=>{imagesRef.current=[];};},[open]);
+ useEffect(()=>{if(!open)return;setStarted(false);setPaused(false);setElapsed(0);elapsedRef.current=0;},[open]);
 
  const stopAudio=useCallback(()=>{const a=audioRef.current;if(a){try{a.master.gain.setTargetAtTime(0,a.ctx.currentTime,.2);window.setTimeout(()=>{void a.ctx.close();},700);}catch{}audioRef.current=null;}},[]);
  const startAudio=useCallback(()=>{if(audioRef.current)return;const Ctx=window.AudioContext||(window as any).webkitAudioContext;if(!Ctx)return;const ctx:AudioContext=new Ctx();const master=ctx.createGain();master.gain.value=.0001;master.connect(ctx.destination);master.gain.setTargetAtTime(.13,ctx.currentTime,2);const osc:OscillatorNode[]=[];[130.81,164.81,196,261.63].forEach((f,i)=>{const o=ctx.createOscillator();const g=ctx.createGain();o.type='sine';o.frequency.value=f;o.detune.value=(i-1.5)*3;g.gain.value=i===0?.24:.12;o.connect(g);g.connect(master);o.start();osc.push(o);});audioRef.current={ctx,master,osc};},[]);
@@ -47,131 +45,26 @@ export default function MemoryDocumentary({open,onClose}:Props){
  useEffect(()=>{if(!open||!started||paused)return;let last=0;const tick=(now:number)=>{if(now-last>80){const t=Math.min(total,(now-startRef.current)/1000);elapsedRef.current=t;setElapsed(t);last=now;if(t>=total){setPaused(true);stopAudio();return;}}rafRef.current=requestAnimationFrame(tick);};rafRef.current=requestAnimationFrame(tick);return()=>cancelAnimationFrame(rafRef.current);},[open,started,paused,total,stopAudio]);
 
  useEffect(()=>{if(!open||!started)return;const canvas=canvasRef.current;if(!canvas)return;const ctx=canvas.getContext('2d');if(!ctx)return;let alive=true;
- const draw=(now:number)=>{
-  if(!alive)return;
-  const dpr=Math.min(2,window.devicePixelRatio||1);
-  const portrait=window.matchMedia('(orientation: portrait)').matches;
-  const w=portrait?window.innerHeight:window.innerWidth,h=portrait?window.innerWidth:window.innerHeight;
-  if(canvas.width!==Math.round(w*dpr)||canvas.height!==Math.round(h*dpr)){canvas.width=Math.round(w*dpr);canvas.height=Math.round(h*dpr);}
-  ctx.setTransform(dpr,0,0,dpr,0,0);
-  const idx=sceneIndex;let t=elapsed;for(let i=0;i<idx;i++)t-=scenes[i].duration;
-  const p=Math.max(0,Math.min(1,t/scenes[idx].duration));
-  const im=imagesRef.current[idx];
-  ctx.fillStyle='#030611';ctx.fillRect(0,0,w,h);
-  // Ken Burns: continuous eased zoom and diagonal camera drift on every documentary photograph.
-  if(im?.complete&&im.naturalWidth){
-   const ease=p*p*(3-2*p),zoom=1.035+.125*ease;
-   const scale=Math.max(w/im.naturalWidth,h/im.naturalHeight)*zoom;
-   const iw=im.naturalWidth*scale,ih=im.naturalHeight*scale;
-   const panX=Math.sin(p*Math.PI*.9+idx*.63)*Math.min(w,h)*.075;
-   const panY=Math.cos(p*Math.PI*.75+idx*.41)*Math.min(w,h)*.045;
-   ctx.drawImage(im,(w-iw)/2-panX,(h-ih)/2-panY,iw,ih);
-  }
-  // Dark cinematic wash and mandatory soft oval vignette mask around the photograph.
-  const wash=ctx.createLinearGradient(0,0,0,h);
-  wash.addColorStop(0,'rgba(3,6,17,.28)');wash.addColorStop(.48,'rgba(3,6,17,.12)');wash.addColorStop(1,'rgba(3,6,17,.86)');
-  ctx.fillStyle=wash;ctx.fillRect(0,0,w,h);
-  ctx.save();
-  ctx.translate(w/2,h/2);ctx.scale(1,Math.max(.58,Math.min(1,(h/w)*1.15)));
-  const radius=Math.max(w,h)*.58;
-  const vignette=ctx.createRadialGradient(0,0,Math.min(w,h)*.24,0,0,radius);
-  vignette.addColorStop(0,'rgba(0,0,0,0)');vignette.addColorStop(.58,'rgba(0,0,0,.04)');vignette.addColorStop(.82,'rgba(0,0,0,.42)');vignette.addColorStop(1,'rgba(0,0,0,.96)');
-  ctx.fillStyle=vignette;ctx.fillRect(-w,-h,w*2,h*2);ctx.restore();
-
-  const star=(x:number,y:number,r:number,alpha:number,color='#fff0c6')=>{
-   ctx.save();ctx.globalAlpha=Math.max(0,Math.min(1,alpha));ctx.shadowBlur=r*8;ctx.shadowColor=color;ctx.fillStyle=color;
-   ctx.beginPath();ctx.arc(x,y,r,0,Math.PI*2);ctx.fill();
-   ctx.strokeStyle=color;ctx.lineWidth=Math.max(.7,r*.22);ctx.beginPath();ctx.moveTo(x-r*2.8,y);ctx.lineTo(x+r*2.8,y);ctx.moveTo(x,y-r*2.8);ctx.lineTo(x,y+r*2.8);ctx.stroke();ctx.restore();
-  };
-  const orb=(x:number,y:number,r:number,color:string,alpha:number)=>{
-   ctx.save();ctx.globalAlpha=alpha;const g=ctx.createRadialGradient(x-r*.22,y-r*.28,r*.04,x,y,r);
-   g.addColorStop(0,'rgba(255,255,255,1)');g.addColorStop(.16,color);g.addColorStop(.55,color.replace('1)', '.42)'));g.addColorStop(1,'rgba(70,120,255,0)');
-   ctx.fillStyle=g;ctx.shadowBlur=r*.9;ctx.shadowColor=color;ctx.beginPath();ctx.arc(x,y,r,0,Math.PI*2);ctx.fill();ctx.restore();
-  };
-
-  // ACT I — a dark universe; four family stars are born one by one and begin to glow.
-  if(idx<=1){
-   ctx.fillStyle='rgba(2,5,18,.43)';ctx.fillRect(0,0,w,h);
-   const cx=w/2,cy=h*.43,spacing=Math.min(w*.105,75);
-   for(let i=0;i<4;i++){
-    const born=Math.max(0,Math.min(1,(p*1.65-i*.22)*2.5));
-    if(born<=0)continue;
-    const pulse=.72+.28*Math.sin(now*.003+i*1.7);
-    const x=cx+(i-1.5)*spacing,y=cy+Math.sin(i*1.4)*Math.min(h*.035,18);
-    const halo=ctx.createRadialGradient(x,y,1,x,y,32+born*30);
-    halo.addColorStop(0,'rgba(255,239,190,'+(.65*born*pulse)+')');halo.addColorStop(1,'rgba(255,211,130,0)');
-    ctx.fillStyle=halo;ctx.beginPath();ctx.arc(x,y,35+born*28,0,Math.PI*2);ctx.fill();
-    star(x,y,2.2+born*2.2,born*pulse);
-   }
-   for(let i=0;i<42;i++){const x=(i*173.3+31)%w,y=(i*91.7+Math.sin(now*.0005+i)*8)%h;star(x,y,.55,.15+.2*(.5+.5*Math.sin(now*.001+i)),'#c7dcff');}
-  }
-  // ACT II — fast orbital star paths and streaming luminous particles, not snowfall.
-  if(idx>=2&&idx<=5){
-   const cx=w/2,cy=h*.43,base=Math.min(w,h);
-   ctx.save();ctx.translate(cx,cy);
-   for(let ring=0;ring<4;ring++){
-    const rx=base*(.18+ring*.105),ry=base*(.075+ring*.045),rot=now*(.00055+ring*.00016)*(ring%2?-1:1);
-    ctx.save();ctx.rotate(rot);ctx.strokeStyle='rgba(137,190,255,.16)';ctx.lineWidth=1;ctx.beginPath();ctx.ellipse(0,0,rx,ry,0,0,Math.PI*2);ctx.stroke();
-    for(let j=0;j<5;j++){const angle=now*(.0018+ring*.00042)+j*Math.PI*2/5+ring;const x=Math.cos(angle)*rx,y=Math.sin(angle)*ry;star(x,y,1.1+(j%2)*.7,.5+.35*Math.sin(now*.004+j),'#c9eaff');}
-    ctx.restore();
-   }
-   ctx.restore();
-   for(let i=0;i<145;i++){
-    const speed=.00055+(i%9)*.00009,phase=(now*speed+i*.618)%(Math.PI*2);
-    const radius=base*(.12+(i%13)*.031),ecc=.42+(i%5)*.09;
-    const x=cx+Math.cos(phase)*radius,y=cy+Math.sin(phase)*radius*ecc;
-    const tail=ctx.createLinearGradient(x-Math.cos(phase)*18,y-Math.sin(phase)*9,x,y);
-    tail.addColorStop(0,'rgba(115,181,255,0)');tail.addColorStop(1,'rgba(211,239,255,.8)');
-    ctx.strokeStyle=tail;ctx.lineWidth=i%4===0?2:1;ctx.beginPath();ctx.moveTo(x-Math.cos(phase)*18,y-Math.sin(phase)*9);ctx.lineTo(x,y);ctx.stroke();
-    if(i%3===0)star(x,y,.7,.55,'#d7edff');
-   }
-  }
-  // ACT III — two enormous luminous spheres rotate around one another, collide, flash and merge.
-  if(idx>=6&&idx<=8){
-   const cx=w/2,cy=h*.43,unit=Math.min(w,h),orbit=unit*(.2*(1-p)+.025);
-   const angle=now*.0018+p*Math.PI*2;
-   const leftX=cx-Math.cos(angle)*orbit,rightX=cx+Math.cos(angle)*orbit;
-   const leftY=cy-Math.sin(angle)*orbit*.55,rightY=cy+Math.sin(angle)*orbit*.55;
-   const merge=Math.max(0,Math.min(1,(p-.48)/.3));
-   const flash=Math.max(0,1-Math.abs(p-.79)/.12);
-   for(let k=0;k<2;k++){
-    const x=k===0?leftX:rightX,y=k===0?leftY:rightY;
-    ctx.save();ctx.strokeStyle=k===0?'rgba(255,194,160,.55)':'rgba(151,204,255,.58)';ctx.lineWidth=2;
-    ctx.beginPath();ctx.ellipse(x,y,unit*.105,unit*.038,angle*(k?1:-1),0,Math.PI*2);ctx.stroke();ctx.restore();
-    orb(x,y,unit*(.09*(1-merge)+.105*merge),k===0?'rgba(255,178,139,1)':'rgba(128,190,255,1)',1-merge*.38);
-   }
-   if(merge>0){orb(cx,cy,unit*(.07+merge*.16),'rgba(255,239,202,1)',merge);}
-   if(flash>0){const glow=ctx.createRadialGradient(cx,cy,1,cx,cy,unit*.72);glow.addColorStop(0,'rgba(255,255,255,'+(.95*flash)+')');glow.addColorStop(.16,'rgba(255,231,183,'+(.7*flash)+')');glow.addColorStop(1,'rgba(255,255,255,0)');ctx.fillStyle=glow;ctx.fillRect(0,0,w,h);}
-   for(let i=0;i<110;i++){const a=i*2.399+now*.0007,r=unit*(.04+((i*37)%100)/100*.31)*(1+merge*.6);const x=cx+Math.cos(a)*r,y=cy+Math.sin(a)*r*.58;star(x,y,.65,.18+merge*.55,'#fff0d2');}
-  }
-  // ACT IV — stars rearrange into a Christmas tree; only this act has falling snowflakes.
-  if(idx>=9){
-   const cx=w/2,top=h*.16,treeH=Math.min(h*.57,w*.48),count=54;
-   for(let i=0;i<count;i++){
-    const row=i/9|0,col=i%9,rows=6;
-    const yy=top+treeH*(row/rows);
-    const half=(row+1)*Math.min(w*.012,9);
-    const xx=cx+(col-4)*half/4;
-    const appear=Math.max(0,Math.min(1,(p*2.2-i/count*.45)*2.2));
-    if(appear>0)star(xx,yy,1.1+(i%4)*.35,appear*(.65+.35*Math.sin(now*.003+i)),'#ffe4a6');
-   }
-   const trunkY=top+treeH*.98;ctx.fillStyle='#d7a86b';ctx.fillRect(cx-3,trunkY,6,treeH*.07);
-   star(cx,top-8,5,.9,'#fff3bf');
-   // Delicate six-armed snow crystals drift down exclusively over the final tree scene.
-   for(let i=0;i<68;i++){
-    const fall=(now*.025*(.45+(i%5)*.16)+i*31)%(h+40),x=(i*127.7+Math.sin(now*.0008+i)*24+fall*.13)%w,y=fall-20;
-    const r=1.5+(i%4)*.65,alpha=.35+.4*(.5+.5*Math.sin(now*.002+i));
-    ctx.save();ctx.translate(x,y);ctx.rotate(now*.0004+i);ctx.strokeStyle='rgba(255,251,239,'+alpha+')';ctx.lineWidth=.8;ctx.beginPath();
-    for(let arm=0;arm<6;arm++){ctx.rotate(Math.PI/3);ctx.moveTo(0,0);ctx.lineTo(0,r*2.5);ctx.moveTo(0,r*1.4);ctx.lineTo(-r*.55,r*1.9);ctx.moveTo(0,r*1.4);ctx.lineTo(r*.55,r*1.9);}
-    ctx.stroke();ctx.restore();
-   }
-  }
-  rafRef.current=requestAnimationFrame(draw);
- };
- rafRef.current=requestAnimationFrame(draw);
- return()=>{alive=false;cancelAnimationFrame(rafRef.current);};
- },[open,started,sceneIndex,elapsed]);
+ const stars=Array.from({length:280},(_,i)=>({x:((i*7919)%10007)/10007,y:((i*3571+173)%10009)/10009,z:.12+((i*1877)%997)/997,size:.45+((i*13)%17)/10,twinkle:(i%19)*.31}));
+ const dust=Array.from({length:190},(_,i)=>({a:i*2.399,r:.12+((i*73)%100)/100*.42,s:.45+((i*17)%20)/10,phase:i*1.73}));
+ const drawStar=(x:number,y:number,r:number,a:number,color:string)=>{if(a<=0)return;ctx.save();ctx.globalAlpha=Math.max(0,Math.min(1,a));ctx.fillStyle=color;ctx.shadowColor=color;ctx.shadowBlur=r*5;ctx.beginPath();ctx.arc(x,y,r,0,Math.PI*2);ctx.fill();ctx.strokeStyle=color;ctx.lineWidth=Math.max(.6,r*.2);ctx.beginPath();ctx.moveTo(x-r*2.5,y);ctx.lineTo(x+r*2.5,y);ctx.moveTo(x,y-r*2.5);ctx.lineTo(x,y+r*2.5);ctx.stroke();ctx.restore();};
+ const glow=(x:number,y:number,r:number,c1:string,c2:string)=>{const g=ctx.createRadialGradient(x-r*.18,y-r*.22,r*.02,x,y,r);g.addColorStop(0,'rgba(255,255,255,.98)');g.addColorStop(.12,c1);g.addColorStop(.48,c2);g.addColorStop(1,'rgba(0,0,0,0)');ctx.fillStyle=g;ctx.beginPath();ctx.arc(x,y,r,0,Math.PI*2);ctx.fill();};
+ const flare=(x:number,y:number,r:number,alpha:number)=>{ctx.save();ctx.globalAlpha=alpha;const g=ctx.createRadialGradient(x,y,0,x,y,r);g.addColorStop(0,'rgba(255,246,218,.9)');g.addColorStop(.12,'rgba(255,211,143,.25)');g.addColorStop(1,'rgba(255,180,100,0)');ctx.fillStyle=g;ctx.fillRect(x-r,y-r,r*2,r*2);ctx.strokeStyle='rgba(255,235,190,.45)';ctx.lineWidth=1;ctx.beginPath();ctx.moveTo(x-r*1.5,y);ctx.lineTo(x+r*1.5,y);ctx.moveTo(x,y-r*.65);ctx.lineTo(x,y+r*.65);ctx.stroke();ctx.restore();};
+ const person=(x:number,ground:number,s:number,phase:number,child=false)=>{const head=s*(child?.115:.14),swing=Math.sin(phase)*s*.12;ctx.save();ctx.translate(x,ground);ctx.fillStyle='#090d1a';ctx.strokeStyle='#090d1a';ctx.lineCap='round';ctx.lineJoin='round';ctx.beginPath();ctx.ellipse(0,0,s*.19,s*.035,0,0,Math.PI*2);ctx.fill();ctx.beginPath();ctx.arc(0,-s*(child?.57:.66),head,0,Math.PI*2);ctx.fill();ctx.beginPath();ctx.moveTo(-s*.09,-s*.49);ctx.quadraticCurveTo(-s*.17,-s*.3,-s*.12,-s*.12);ctx.lineTo(s*.12,-s*.12);ctx.quadraticCurveTo(s*.17,-s*.3,s*.09,-s*.49);ctx.closePath();ctx.fill();ctx.lineWidth=s*.055;ctx.beginPath();ctx.moveTo(-s*.09,-s*.43);ctx.lineTo(-s*.18+swing,-s*.2);ctx.moveTo(s*.09,-s*.43);ctx.lineTo(s*.18-swing,-s*.2);ctx.moveTo(-s*.045,-s*.12);ctx.lineTo(-s*.08+swing,0);ctx.moveTo(s*.045,-s*.12);ctx.lineTo(s*.08-swing,0);ctx.stroke();ctx.restore();};
+ const draw=(now:number)=>{if(!alive)return;const dpr=Math.min(2,window.devicePixelRatio||1),portrait=window.matchMedia('(orientation: portrait)').matches,w=portrait?window.innerHeight:window.innerWidth,h=portrait?window.innerWidth:window.innerHeight;if(canvas.width!==Math.round(w*dpr)||canvas.height!==Math.round(h*dpr)){canvas.width=Math.round(w*dpr);canvas.height=Math.round(h*dpr);}ctx.setTransform(dpr,0,0,dpr,0,0);
+ const time=Math.min(total,elapsedRef.current),p=(time%15)/15,act=time<12?0:time<27?1:time<43?2:time<63?3:time<80?4:5,cx=w*.5,cy=h*.43,u=Math.min(w,h),fadeIn=Math.min(1,time/1.8),fadeOut=Math.min(1,(total-time)/1.4);
+ const bg=ctx.createLinearGradient(0,0,0,h);bg.addColorStop(0,'#020512');bg.addColorStop(.52,'#071329');bg.addColorStop(1,'#02040c');ctx.fillStyle=bg;ctx.fillRect(0,0,w,h);
+ for(let n=0;n<4;n++){const x=w*(.18+n*.22)+Math.sin(now*.00012+n*2)*u*.12,y=h*(.22+(n%2)*.28)+Math.cos(now*.00016+n)*u*.08,g=ctx.createRadialGradient(x,y,0,x,y,u*.55);g.addColorStop(0,n%2?'rgba(48,83,157,.16)':'rgba(147,76,126,.12)');g.addColorStop(1,'rgba(0,0,0,0)');ctx.fillStyle=g;ctx.fillRect(0,0,w,h);}
+ for(let i=0;i<stars.length;i++){const s=stars[i];let z=s.z;if(act===1||act===2)z=(z+((now*.00012*(act===1?1.8:.7))%1))%1;const perspective=act===1?Math.pow(1-z,2):1-z*.55,x=(s.x-.5)*w*perspective+cx,y=(s.y-.5)*h*perspective+cy;if(act===1){const dx=x-cx,dy=y-cy,stretch=1+z*13;ctx.strokeStyle='rgba(184,220,255,'+(.08+z*.6)+')';ctx.lineWidth=s.size*.55;ctx.beginPath();ctx.moveTo(cx+dx/stretch,cy+dy/stretch);ctx.lineTo(x,y);ctx.stroke();}drawStar(x,y,s.size*(.45+z*1.6),(.2+.65*(.5+.5*Math.sin(now*.001+s.twinkle)))*fadeOut,act===3?'#d9e9ff':'#d8e6ff');}
+ if(act===0){for(let i=0;i<4;i++){const born=Math.max(0,Math.min(1,(time-i*2.1)/2.2)),x=cx+(i-1.5)*u*.105,y=cy+Math.sin(i*1.7)*u*.035;glow(x,y,u*(.012+.035*born),'rgba(255,240,195,'+born+')','rgba(255,190,110,'+(born*.35)+')');drawStar(x,y,u*.004,born*(.7+.3*Math.sin(now*.004+i)),'#fff0c4');if(born>.2)flare(x,y,u*.08,born*.35);}}
+ if(act===1){const horizon=h*.77,sunX=cx+Math.sin(now*.00025)*w*.12,sun=ctx.createRadialGradient(sunX,horizon,1,sunX,horizon,u*.46);sun.addColorStop(0,'rgba(255,221,166,.75)');sun.addColorStop(.2,'rgba(224,153,116,.2)');sun.addColorStop(1,'rgba(0,0,0,0)');ctx.fillStyle=sun;ctx.fillRect(0,h*.25,w,h*.75);ctx.fillStyle='#050a16';ctx.beginPath();ctx.moveTo(0,h*.83);for(let x=0;x<=w;x+=w/12)ctx.lineTo(x,h*.8+Math.sin(x*.009+now*.0002)*u*.025);ctx.lineTo(w,h);ctx.lineTo(0,h);ctx.fill();person(cx-u*.13,h*.86,u*.25,now*.003);person(cx-u*.045,h*.86,u*.23,now*.003+1);person(cx+u*.045,h*.86,u*.16,now*.004,true);person(cx+u*.13,h*.86,u*.23,now*.003+2);}
+ if(act===2){const sunX=w*(.68-.18*p),sunY=h*.35;flare(sunX,sunY,u*.38,.8);const horizon=h*.72,sky=ctx.createLinearGradient(0,h*.25,0,h);sky.addColorStop(0,'rgba(242,167,112,.02)');sky.addColorStop(.6,'rgba(223,160,116,.2)');sky.addColorStop(1,'rgba(7,12,25,.9)');ctx.fillStyle=sky;ctx.fillRect(0,h*.2,w,h*.8);ctx.fillStyle='#080d19';ctx.beginPath();ctx.moveTo(0,horizon);for(let x=0;x<=w;x+=w/16)ctx.lineTo(x,horizon+Math.sin(x*.012+now*.0003)*u*.035);ctx.lineTo(w,h);ctx.lineTo(0,h);ctx.fill();const drift=Math.sin(now*.0003)*u*.025;person(cx-u*.15+drift,h*.88,u*.27,now*.004);person(cx-u*.045+drift,h*.88,u*.24,now*.004+1);person(cx+u*.055+drift,h*.88,u*.17,now*.005,true);person(cx+u*.15+drift,h*.88,u*.24,now*.004+2);for(let i=0;i<32;i++){const x=(i*137+now*.025*(1+i%3))%w,y=horizon-((i*43)%u)*.35;drawStar(x,y,1.2,.4,'#ffd9a6');}}
+ if(act===3){const local=(time-43)/20,merge=Math.max(0,Math.min(1,(local-.48)/.28)),orbit=u*(.24*(1-merge)+.008),angle=now*.0014+local*5,x1=cx-Math.cos(angle)*orbit,x2=cx+Math.cos(angle)*orbit,y1=cy-Math.sin(angle)*orbit*.58,y2=cy+Math.sin(angle)*orbit*.58;for(let k=0;k<2;k++){const x=k?x2:x1,y=k?y2:y1;ctx.save();ctx.translate(x,y);ctx.rotate(angle*(k?1:-1));ctx.strokeStyle=k?'rgba(150,207,255,.55)':'rgba(255,196,151,.55)';ctx.lineWidth=2;ctx.beginPath();ctx.ellipse(0,0,u*.12,u*.035,0,0,Math.PI*2);ctx.stroke();ctx.restore();glow(x,y,u*(.1+merge*.035),k?'rgba(115,181,255,1)':'rgba(255,164,118,1)',k?'rgba(48,100,200,.3)':'rgba(197,83,61,.35)');}for(let i=0;i<dust.length;i++){const d=dust[i],a=d.a+now*.0007,r=u*d.r*(1+merge*1.7),x=cx+Math.cos(a)*r,y=cy+Math.sin(a)*r*.58;drawStar(x,y,d.s,.22+merge*.7,'#ffe9c7');}if(merge>.05)glow(cx,cy,u*(.08+merge*.23),'rgba(255,250,220,1)','rgba(255,185,112,.45)');if(local>.72){const blast=Math.max(0,1-(local-.72)/.18);flare(cx,cy,u*.85,blast);for(let i=0;i<110;i++){const a=i*2.399,r=(local-.72)*u*2.3*(.25+(i%7)*.13);drawStar(cx+Math.cos(a)*r,cy+Math.sin(a)*r,dust[i%dust.length].s,blast*.8,'#fff0cf');}}}
+ if(act===4||act===5){const points=[[-.22,-.08],[-.11,-.2],[0,-.29],[.11,-.2],[.22,-.08],[0,.03],[0,.16]];ctx.save();ctx.translate(cx,cy);ctx.scale(u,u);ctx.lineWidth=.002;ctx.strokeStyle='rgba(255,220,160,.55)';ctx.beginPath();points.forEach((pt,i)=>{if(i===0)ctx.moveTo(pt[0],pt[1]);else ctx.lineTo(pt[0],pt[1]);});ctx.stroke();for(let i=0;i<points.length;i++){const [x,y]=points[i],appear=Math.max(0,Math.min(1,(p*2.1-i*.12)*2));glow(x*u,y*u,u*.012*appear,'rgba(255,249,220,1)','rgba(255,190,105,.5)');drawStar(x*u,y*u,u*.004,.8*appear,'#fff0c0');}ctx.restore();if(act===5){const horizon=h*.8,dawn=ctx.createLinearGradient(0,horizon-u*.25,0,h);dawn.addColorStop(0,'rgba(255,199,130,.3)');dawn.addColorStop(1,'rgba(255,199,130,0)');ctx.fillStyle=dawn;ctx.fillRect(0,horizon-u*.25,w,horizon+u*.25);person(cx-u*.12,h*.91,u*.23,now*.002);person(cx-u*.04,h*.91,u*.21,now*.002+1);person(cx+u*.045,h*.91,u*.15,now*.002,true);person(cx+u*.12,h*.91,u*.21,now*.002+2);}}
+ const vignette=ctx.createRadialGradient(cx,cy,u*.18,cx,cy,u*.78);vignette.addColorStop(0,'rgba(0,0,0,0)');vignette.addColorStop(.72,'rgba(0,0,0,.18)');vignette.addColorStop(1,'rgba(0,0,0,.78)');ctx.fillStyle=vignette;ctx.fillRect(0,0,w,h);ctx.fillStyle='rgba(0,0,0,.45)';ctx.fillRect(0,0,w,h*.055);ctx.fillRect(0,h*.945,w,h*.055);ctx.fillStyle='rgba(255,255,255,'+(.018+Math.random()*.012)+')';for(let i=0;i<75;i++){const x=(i*197+now*.013)%w,y=(i*89+now*.017)%h;ctx.fillRect(x,y,1,1);}if(time<1.5){ctx.fillStyle='rgba(0,0,0,'+(1-fadeIn)+')';ctx.fillRect(0,0,w,h);}if(time>total-1.5){ctx.fillStyle='rgba(0,0,0,'+(1-fadeOut)+')';ctx.fillRect(0,0,w,h);}rafRef.current=requestAnimationFrame(draw);};
+ rafRef.current=requestAnimationFrame(draw);return()=>{alive=false;cancelAnimationFrame(rafRef.current);};
+ },[open,started,total]);
  useEffect(()=>()=>{stopAudio();try{wakeRef.current?.release();}catch{}},[stopAudio]);
  if(!open)return null;
- return <div className="doc-root" role="dialog" aria-modal="true" aria-label="우리라는 이름으로"><canvas ref={canvasRef} className="doc-canvas"/>{!started?<div className="doc-intro"><div className="doc-stars">✦　✧　✦</div><div className="doc-overline">A FAMILY FILM · 2026</div><h1>우리라는 이름으로</h1><p>종범 · 민주 · 소은 · 찰떡이</p><div className="doc-rule"/><span className="doc-note">서로 다른 별들이 만나, 하나의 우주가 되었습니다.</span><button className="doc-start" onClick={begin}>▶　이야기 시작하기</button><button className="doc-exit" onClick={close}>돌아가기</button><small>이미지 준비 {loaded}/{scenes.length}</small></div>:<><div className="doc-top"><span>2026 · OUR FAMILY STORY</span><button onClick={close} aria-label="닫기">✕</button></div><div className="doc-copy"><div className="doc-act">{scene.act}</div><h2 key={scene.title}>{scene.title}</h2><p key={scene.line}>{scene.line}</p></div><div className="doc-controls"><div className="doc-progress"><i style={{width:(elapsed/total*100)+'%'}}/></div><div className="doc-control-row"><span>{fmt(elapsed)} / {fmt(total)}</span><div><button onClick={()=>{if(elapsed>=total){elapsedRef.current=0;startRef.current=performance.now();setElapsed(0);setPaused(false);startAudio();}else togglePause();}}>{paused?(elapsed>=total?'처음부터 다시 보기':'계속 재생'):'일시정지'}</button><button onClick={close}>끝내기</button></div></div></div>{elapsed>=total&&<div className="doc-end"><div>✦</div><h2>우리라는 이름으로, 영원히.</h2><p>우리의 이야기는 계속됩니다.</p><button onClick={close}>플레이룸으로 돌아가기</button></div>}</>}</div>;
+ return <div className="doc-root" role="dialog" aria-modal="true" aria-label="우리라는 이름으로"><canvas ref={canvasRef} className="doc-canvas"/>{!started?<div className="doc-intro"><div className="doc-stars">✦　✧　✦</div><div className="doc-overline">A CINEMATIC FAMILY FILM · 2026</div><h1>우리라는 이름으로</h1><p>종범 · 민주 · 소은 · 찰떡이</p><div className="doc-rule"/><span className="doc-note">서로 다른 별들이 만나, 하나의 우주가 되었습니다.</span><button className="doc-start" onClick={begin}>▶　이야기 시작하기</button><button className="doc-exit" onClick={close}>돌아가기</button><small>90초 시네마틱 애니메이션</small></div>:<><div className="doc-top"><span>2026 · OUR FAMILY STORY</span><button onClick={close} aria-label="닫기">✕</button></div><div className="doc-copy doc-copy-minimal"><div className="doc-act">{scene.act}</div></div><div className="doc-controls"><div className="doc-progress"><i style={{width:(elapsed/total*100)+'%'}}/></div><div className="doc-control-row"><span>{fmt(elapsed)} / {fmt(total)}</span><div><button onClick={()=>{if(elapsed>=total){elapsedRef.current=0;startRef.current=performance.now();setElapsed(0);setPaused(false);startAudio();}else togglePause();}}>{paused?(elapsed>=total?'처음부터 다시 보기':'계속 재생'):'일시정지'}</button><button onClick={close}>끝내기</button></div></div></div>{elapsed>=total&&<div className="doc-end"><div>✦</div><h2>우리라는 이름으로, 영원히.</h2><p>우리의 이야기는 계속됩니다.</p><button onClick={close}>플레이룸으로 돌아가기</button></div>}</>}</div>;
 }
