@@ -1,71 +1,85 @@
-# PLAYROOM — Cloudflare 실시간 이벤트 게임 플랫폼 (MVP)
+# PLAYROOM — 브레인서바이버
 
-6자리 방 번호로 참가하고, 사회자가 게임 진행을 통제하는 실시간 이벤트 웹앱의 첫 번째 실행 버전입니다.
+Cloudflare Workers + Durable Objects 기반의 실시간 가족 팀 게임쇼.
 
-## 현재 구현된 기능
-- 사회자: 행사 생성 및 6자리 방 번호 발급
-- 참가자: 방 번호와 이름으로 입장 (최대 50명)
-- 실시간 참가자 목록 및 연결 상태
-- 사회자 주도 문제 시작 / 정답 공개 / 다음 문제 / 일시정지 / 재개 / 초기화
-- 참가자 객관식 답변 제출
-- 정답 공개 및 정답자 점수 집계 (문제당 100점)
-- 서버 기준 종료 시각을 이용한 타이머
-- Durable Object에 게임 상태 저장, 재접속 시 최신 상태 수신
+## 현재 구현
 
-## 사전 준비
-- Node.js 20 이상 권장
+- 사회자 게임방 생성 및 팀 이름 등록
+- 사회자가 참가자 명단을 등록하고 팀별 참가자가 여러 명을 선택
+- 팀당 한 기기 / 한 카메라 / 한 개의 답변 세션
+- 팀별 입장 제한 및 팀 단위 점수 집계
+- WebSocket 실시간 상태 동기화
+- 사회자 게임 선택, 라운드 시작, 답변 시작, 정답 공개, 다음 라운드, 초기화, 종료, 일시정지 및 재개
+- 서버 기준 답변 제한시간 및 자동 정답 공개
+- 사회자 연결이 끊기면 라운드 타이머 일시정지, 재접속 시 복구
+- 게임 종료 후 팀 카메라를 WebRTC로 사회자에게 전달
+- 20개 미니게임의 3라운드 도전 콘텐츠
+- 《떡 먹은 종범이》 캐릭터 이동 연출
+- 전화벨/실로폰 게임의 브라우저 오디오 패턴 재생
+
+## 미니게임
+
+1. 떡 먹은 종범이
+2. 다른 그림 찾기
+3. 없는 카드 찾기
+4. 밤손님 종범이
+5. 풍선 터트리기
+6. 물고기 세기
+7. 전화벨소리 맞히기
+8. 숫자 조합
+9. 시계 문제
+10. 수박씨 세기
+11. 과녁 문제
+12. 실로폰 음 맞히기
+13. 방귀 횟수 맞히기
+14. 캉캉춤 삼총사
+15. 100m 달리기
+16. 징검다리 건너기
+17. 종범이의 댄스 댄스
+18. 도형 문제
+19. 그림 퍼즐
+20. 누구일까요?
+
+각 게임은 현재 3라운드의 문제·시각 자료·선택형 답변으로 진행하는 공통 게임 엔진을 사용합니다. 게임별 고유한 실시간 조작/모션(예: 실제 달리기 입력, 리듬 판정, 퍼즐 드래그)은 후속 고도화 대상이며, 현재 모두 동일한 조작 방식이라고 명시합니다.
+
+## 로컬 실행
+
+- Node.js 20 이상
 - Cloudflare 계정
 - npm
 
-## 로컬 프론트엔드 미리보기
-```bash
-npm install
-npm run dev
-```
-
-Vite 미리보기만으로는 Cloudflare Worker API가 실행되지 않으므로 실제 방 생성/동기화는 아래 로컬 Cloudflare 개발환경으로 실행하세요.
-
-## Cloudflare 리소스 생성
-```bash
-npx wrangler login
-npx wrangler d1 create playroom-db
-```
-D1 생성 명령이 출력한 `database_id`를 `wrangler.toml`의 `database_id`에 입력합니다.
-
-```bash
-npx wrangler d1 execute playroom-db --local --file=./schema.sql
-npx wrangler d1 execute playroom-db --remote --file=./schema.sql
-```
-
-## 로컬에서 Worker + 프론트엔드 함께 실행
 ```bash
 npm install
 npm run build
 npx wrangler dev
 ```
-브라우저에서 Wrangler가 출력한 localhost 주소로 접속합니다. 두 개 이상의 시크릿/시크릿 창 또는 휴대폰에서 같은 주소로 접속해 동작을 확인할 수 있습니다.
+
+Wrangler가 출력한 주소로 접속합니다. 실제 팀 입장/동기화는 Worker와 Durable Objects가 함께 실행되어야 합니다.
 
 ## 배포
+
 ```bash
 npm run deploy
 ```
 
-배포 후 `https://<worker-name>.<account-subdomain>.workers.dev` 주소가 생성됩니다.
+기존 `wrangler.toml`의 Worker 이름, Durable Object, D1 바인딩을 유지합니다. 배포는 Cloudflare 인증이 된 개발환경에서 실행해야 합니다.
 
-## 중요한 운영 전 보완 사항
-이 버전은 작동 가능한 MVP/프로토타입입니다. 공개 서비스로 운영하기 전에 다음을 추가해야 합니다.
-1. 사회자 계정 인증 및 행사 소유권 관리
-2. 참가자 토큰의 안전한 저장/회전, 재접속 세션 복구
-3. 방 만료 및 정리 작업 (Cron Trigger)
-4. 답변 중복/시간 경계 조건과 점수 정책 테스트
-5. 게임 템플릿 편집기와 행사별 게임 구성 저장
-6. 요청 제한, 남용 방지, 개인정보 보관 정책
-7. 웹소켓 재연결 backoff 및 운영 모니터링
+## 네트워크/운영 참고
+
+- 카메라는 게임 종료 후 참가자가 브라우저 권한을 허용하면 시작합니다.
+- 카메라는 WebRTC P2P + 공개 STUN을 사용합니다. 엄격한 NAT/방화벽 환경에서는 TURN 서버가 추가로 필요할 수 있습니다.
+- 현재 영상은 팀당 한 기기에서 사회자에게 직접 전송하며 서버에 녹화/저장하지 않습니다.
+- 카메라 전송은 HTTPS 환경에서만 정상 동작합니다.
+- 공개 서비스 운영 전에는 호스트 인증 강화, 방 만료/정리, 요청 제한, 개인정보 보관 정책, TURN 운영, 브라우저별 E2E 테스트가 필요합니다.
 
 ## 구조
-- `src/`: React 참가자/사회자 화면
-- `worker/index.ts`: Workers API 및 방별 Durable Object
-- `schema.sql`: D1 스키마
-- `wrangler.toml`: Cloudflare 배포 설정
 
-방 번호는 입장 식별자이며 관리자 인증 수단이 아닙니다. 호스트 토큰은 외부에 공유하지 마세요.
+- `src/App.tsx`: 사회자/팀 참가자 UI, WebSocket 및 WebRTC
+- `src/brainGames.ts`: 20개 게임 카탈로그
+- `src/gameEngine.ts`: 게임별 3라운드 도전 데이터
+- `worker/index.ts`: Worker API, Durable Object, 팀 상태, 답변/점수, WebRTC 시그널링
+- `wrangler.toml`: Cloudflare Worker, Durable Object, D1 설정
+
+## 빌드 검증
+
+GitHub Actions의 `.github/workflows/build.yml`에서 push/PR 시 프론트엔드 TypeScript 및 Vite 빌드를 확인합니다.
