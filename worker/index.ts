@@ -82,6 +82,21 @@ export default {
       await env.DB.prepare('DELETE FROM admin_sessions').run();
       return json({token:await issueAdminSession(env),expiresIn:43200});
     }
+    if(url.pathname==='/api/admin/logout'&&request.method==='POST'){
+      if(!await validAdminSession(request,env))return json({error:'관리자 로그인이 만료되었습니다. 다시 로그인해주세요.'},401);
+      const header=request.headers.get('authorization')||'';
+      const token=header.startsWith('Bearer ')?header.slice(7):'';
+      const active=await env.DB.prepare('SELECT code FROM rooms WHERE status=?').bind('active').all<{code:string}>();
+      let endedRooms=0;
+      for(const row of active.results||[]){
+        const result=await env.ROOMS.get(env.ROOMS.idFromName(row.code)).fetch('https://room.internal/admin-end',{method:'POST'});
+        if(!result.ok)return json({error:'일부 게임방을 종료하지 못했습니다. 다시 로그아웃해주세요.'},502);
+        await env.DB.prepare('UPDATE rooms SET status=? WHERE code=?').bind('ended',row.code).run();
+        endedRooms++;
+      }
+      await env.DB.prepare('DELETE FROM admin_sessions WHERE token_hash=?').bind(await sha256(token)).run();
+      return json({ok:true,endedRooms});
+    }
     if (url.pathname === '/api/rooms' && request.method === 'GET') {
       const expiry = Date.now() - 24 * 60 * 60 * 1000;
       await env.DB.prepare('UPDATE rooms SET status=? WHERE status=? AND created_at < ?').bind('ended','active',expiry).run();
@@ -196,6 +211,9 @@ export class RoomDurableObject {
       server.addEventListener('error',()=>{this.sockets.delete(server);if(role==='player')void this.setConnected(server,false);else void this.setHostConnected(false);});
       if(role==='player')await this.setConnected(server,true);else await this.setHostConnected(true);const latest=await this.getState();if(latest)server.send(JSON.stringify({type:'STATE',room:this.publicState(latest)}));
       return new Response(null,{status:101,webSocket:client});
+    }
+    if(url.pathname==='/admin-end'&&request.method==='POST'){
+      await this.endRoom();return json({ok:true});
     }
     if(url.pathname==='/end'&&request.method==='POST'){
       const room=await this.getState();if(!room)return json({error:'게임방이 없습니다.'},404);
