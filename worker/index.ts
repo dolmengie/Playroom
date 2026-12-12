@@ -197,9 +197,18 @@ export class RoomDurableObject {
       if(!teamName||!members.length)return json({error:'팀과 팀원 이름을 선택해주세요.'},400);
       if(!room.teamNames.includes(teamName))return json({error:'사회자가 등록한 팀을 선택해주세요.'},400);
       if(room.memberRoster.length&&members.some(name=>!room.memberRoster.includes(name)))return json({error:'등록되지 않은 팀원 이름이 포함되어 있습니다.'},400);
+      const existingTeam=room.participants.find(p=>p.teamName===teamName);
+      if(existingTeam){
+        const sameMembers=existingTeam.members.length===members.length&&existingTeam.members.every(name=>members.includes(name));
+        const hasLiveSocket=[...this.sockets].some(socket=>{try{return socket.readyState===WebSocket.OPEN&&(socket.deserializeAttachment() as any)?.participantId===existingTeam.id;}catch{return false;}});
+        if(!sameMembers)return json({error:'해당 팀은 다른 팀원 구성으로 이미 입장했습니다.'},409);
+        if(hasLiveSocket)return json({error:'해당 팀은 이미 다른 기기에서 참가 중입니다.'},409);
+        existingTeam.connected=false;
+        await this.save(room);this.broadcast(room);
+        return json({participantId:existingTeam.id,teamId:existingTeam.teamId,token:existingTeam.token,room:this.publicState(room),resumed:true});
+      }
       const alreadyJoined=new Set(room.participants.flatMap(p=>p.members));
       if(members.some(name=>alreadyJoined.has(name)))return json({error:'이미 다른 팀으로 입장한 팀원이 포함되어 있습니다.'},409);
-      if(room.participants.some(p=>p.teamName===teamName))return json({error:'이미 해당 팀에 입장한 기기가 있습니다.'},409);
       if(room.participants.length>=room.teamNames.length)return json({error:'모든 팀이 입장했습니다.'},409);
       const p:Participant={id:crypto.randomUUID(),teamId:crypto.randomUUID(),teamName,members,token:crypto.randomUUID(),joinedAt:Date.now(),connected:false,score:0};
       room.participants.push(p);await this.save(room);this.broadcast(room);
@@ -267,7 +276,9 @@ export class RoomDurableObject {
   }
   private async setConnected(socket:WebSocket,connected:boolean){
     const a=socket.deserializeAttachment() as {participantId?:string}|null;if(!a?.participantId)return;
-    const room=await this.getState();if(!room)return;const p=room.participants.find(x=>x.id===a.participantId);if(p){p.connected=connected;await this.save(room);this.broadcast(room);}
+    const room=await this.getState();if(!room)return;const p=room.participants.find(x=>x.id===a.participantId);if(!p)return;
+    const anotherLiveSocket=[...this.sockets].some(other=>other!==socket&&other.readyState===WebSocket.OPEN&&(()=>{try{return (other.deserializeAttachment() as any)?.participantId===a.participantId;}catch{return false;}})());
+    p.connected=connected||anotherLiveSocket;await this.save(room);this.broadcast(room);
   }
   private async handleMessage(socket:WebSocket,role:string,data:any){
     const room=await this.getState();if(!room)return;
