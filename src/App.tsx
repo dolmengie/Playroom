@@ -20,7 +20,7 @@ export default function App(){
  const [screen,setScreen]=useState<'home'|'host'|'player'>('home');
  const [adminToken,setAdminToken]=useState<string|null>(null);const [adminOpen,setAdminOpen]=useState(false);const [adminMode,setAdminMode]=useState<'login'|'change'>('login');const [adminPassword,setAdminPassword]=useState('');const [currentAdminPassword,setCurrentAdminPassword]=useState('');const [newAdminPassword,setNewAdminPassword]=useState('');const [adminBusy,setAdminBusy]=useState(false);
  const [session,setSession]=useState<Session|null>(null);const [room,setRoom]=useState<PublicRoom|null>(null);
- const [title,setTitle]=useState('박종범의 브레인서바이버');const [teamSetup,setTeamSetup]=useState('A팀, B팀, C팀, D팀');const [memberRosterInput,setMemberRosterInput]=useState('');const [selectedMembers,setSelectedMembers]=useState<string[]>([]);
+ const [title,setTitle]=useState('박종범의 브레인서바이버');const [teamSetup,setTeamSetup]=useState('A팀, B팀, C팀, D팀');const [memberRosterInput,setMemberRosterInput]=useState('김두환, 김명선, 김민주, 박소은, 김동식, 김소현, 김세연, 김세아');const [selectedMembers,setSelectedMembers]=useState<string[]>([]);
  const [teamName,setTeamName]=useState('');const [memberNames,setMemberNames]=useState('');
  const [selectedRoom,setSelectedRoom]=useState('');const [error,setError]=useState('');const [connected,setConnected]=useState(false);
  const [seconds,setSeconds]=useState(0);const [selected,setSelected]=useState<number|null>(null);const [submitted,setSubmitted]=useState(false);
