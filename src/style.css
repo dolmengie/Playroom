@@ -88,3 +88,11 @@
 @keyframes docText{from{opacity:0;transform:translateY(18px)}to{opacity:1;transform:translateY(0)}}
 @media(orientation:portrait){.doc-root{width:100dvh;height:100vw;left:100vw;top:0;right:auto;bottom:auto;transform:rotate(90deg);transform-origin:top left}.doc-copy{bottom:clamp(85px,14vh,140px)}.doc-controls{bottom:14px}.doc-intro h1{font-size:clamp(25px,5vh,48px)}}
 @media(prefers-reduced-motion:reduce){.doc-copy h2,.doc-copy p,.doc-end{animation:none}}
+
+/* Documentary captions: quiet lower-third typography, safe-area spacing. */
+.doc-copy-minimal{max-width:980px;bottom:clamp(92px,16vh,156px)!important;left:clamp(24px,9vw,132px)!important;right:clamp(24px,9vw,132px)!important;text-align:left!important}
+.doc-copy-minimal .doc-act{font-size:clamp(9px,1.15vw,12px);letter-spacing:.24em;color:#f1d9b5;text-shadow:0 1px 12px #000}
+.doc-copy-minimal h2{max-width:780px;font-size:clamp(25px,4.1vw,48px)!important;line-height:1.22!important;letter-spacing:-.045em!important;margin-bottom:10px!important;text-wrap:balance}
+.doc-copy-minimal p{max-width:760px;font-size:clamp(12px,1.5vw,17px)!important;line-height:1.72!important;color:rgba(255,248,237,.9)!important;text-wrap:pretty}
+.doc-root:after{content:"";position:absolute;inset:0;pointer-events:none;border:1px solid rgba(255,255,255,.045);box-shadow:inset 0 0 11vw rgba(0,0,0,.28)}
+@media(orientation:portrait){.doc-copy-minimal{bottom:clamp(74px,14vh,118px)!important;left:7%!important;right:7%!important}.doc-copy-minimal h2{font-size:clamp(22px,4.2vh,36px)!important}.doc-copy-minimal p{font-size:clamp(11px,1.6vh,14px)!important;line-height:1.55!important}}
