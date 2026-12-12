@@ -658,3 +658,7 @@ html:has(.brain-home), body:has(.brain-home){height:100%;overflow:hidden}
 .host-camera-showcase{grid-template-rows:repeat(auto-fit,minmax(0,1fr));align-content:stretch;}
 .host-camera-tile{aspect-ratio:16/9;}
 @media(max-width:620px){.host-camera-showcase{grid-template-columns:repeat(2,minmax(0,1fr))!important;grid-auto-rows:minmax(0,1fr);}}
+
+.host-reveal-fixed{position:sticky;bottom:10px;z-index:50;display:flex;justify-content:center;padding:10px 0;margin:8px 0 0;pointer-events:none}
+.host-reveal-fixed .primary{pointer-events:auto;min-width:min(340px,92%);min-height:56px;padding:0 24px;border:2px solid #fff16a;border-radius:16px;background:linear-gradient(135deg,#f4df25,#ffc928);color:#24200a;font-size:18px;font-weight:950;box-shadow:0 8px 24px #0004,0 0 0 4px #f4df2533}
+.host-reveal-fixed .primary:active{transform:translateY(2px)}
