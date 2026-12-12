@@ -1351,3 +1351,22 @@ body{min-width:320px;min-height:0;overflow:hidden}
   object-fit:cover;
   object-position:center;
 }
+
+
+/* Participant screens show concise phase updates outside the answer window. */
+.player-game-layout .player-progress-state {
+  gap:clamp(8px,1.5vh,16px);
+  padding:clamp(12px,3vh,30px);
+}
+.player-game-layout .player-progress-state h2 {
+  margin:0;
+  font-size:clamp(20px,3.4vh,30px);
+}
+.player-game-layout .player-progress-state p {
+  margin:0;
+  color:#a5b0c9;
+  font-size:clamp(12px,1.7vh,16px);
+}
+.player-game-layout .player-progress-state .timer-number {
+  font-size:clamp(18px,3vh,26px);
+}
