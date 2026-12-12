@@ -27,10 +27,61 @@ const json = (data: unknown, status=200) => new Response(JSON.stringify(data), {
 const randomCode = () => String(Math.floor(100000 + Math.random()*900000));
 const cleanNames = (v: unknown) => Array.isArray(v) ? [...new Set(v.map(x=>String(x).trim().slice(0,16)).filter(Boolean))].slice(0,12) : [];
 
+const bytesToHex=(bytes:ArrayBuffer)=>Array.from(new Uint8Array(bytes)).map(b=>b.toString(16).padStart(2,'0')).join('');
+const randomHex=(length:number)=>bytesToHex(crypto.getRandomValues(new Uint8Array(length)).buffer);
+async function passwordHash(password:string,saltHex:string){
+  const salt=new Uint8Array(saltHex.match(/.{2}/g)?.map(v=>parseInt(v,16))??[]);
+  const key=await crypto.subtle.importKey('raw',new TextEncoder().encode(password),'PBKDF2',false,['deriveBits']);
+  const bits=await crypto.subtle.deriveBits({name:'PBKDF2',salt,iterations:120000,hash:'SHA-256'},key,256);
+  return bytesToHex(bits);
+}
+async function sha256(value:string){return bytesToHex(await crypto.subtle.digest('SHA-256',new TextEncoder().encode(value)));}
+async function ensureAdminTables(env:Env){
+  await env.DB.prepare('CREATE TABLE IF NOT EXISTS admin_credentials (id INTEGER PRIMARY KEY CHECK(id=1), salt TEXT NOT NULL, password_hash TEXT NOT NULL, updated_at INTEGER NOT NULL)').run();
+  await env.DB.prepare('CREATE TABLE IF NOT EXISTS admin_sessions (token_hash TEXT PRIMARY KEY, expires_at INTEGER NOT NULL)').run();
+  const existing=await env.DB.prepare('SELECT id FROM admin_credentials WHERE id=1').first();
+  if(!existing){
+    const salt=randomHex(16);const hash=await passwordHash('1234',salt);
+    await env.DB.prepare('INSERT OR IGNORE INTO admin_credentials(id,salt,password_hash,updated_at) VALUES(1,?,?,?)').bind(salt,hash,Date.now()).run();
+  }
+}
+async function issueAdminSession(env:Env){
+  const token=crypto.randomUUID()+crypto.randomUUID();
+  await env.DB.prepare('INSERT INTO admin_sessions(token_hash,expires_at) VALUES(?,?)').bind(await sha256(token),Date.now()+12*60*60*1000).run();
+  return token;
+}
+async function validAdminSession(request:Request,env:Env){
+  const header=request.headers.get('authorization')||'';
+  const token=header.startsWith('Bearer ')?header.slice(7):'';
+  if(!token)return false;
+  await ensureAdminTables(env);
+  const row=await env.DB.prepare('SELECT token_hash FROM admin_sessions WHERE token_hash=? AND expires_at>?').bind(await sha256(token),Date.now()).first();
+  return !!row;
+}
+
 export default {
   async fetch(request: Request, env: Env): Promise<Response> {
     const url = new URL(request.url);
     if (request.method === 'OPTIONS') return new Response(null, {headers:{'access-control-allow-origin':'*','access-control-allow-methods':'GET,POST,OPTIONS','access-control-allow-headers':'content-type,authorization'}});
+    if(url.pathname==='/api/admin/login'&&request.method==='POST'){
+      await ensureAdminTables(env);
+      const body=await request.json<{password?:string}>().catch(()=>({}));
+      if(typeof body.password!=='string'||body.password.length>128)return json({error:'비밀번호를 입력해주세요.'},400);
+      const row=await env.DB.prepare('SELECT salt,password_hash FROM admin_credentials WHERE id=1').first<{salt:string;password_hash:string}>();
+      if(!row||await passwordHash(body.password,row.salt)!==row.password_hash)return json({error:'관리자 비밀번호가 올바르지 않습니다.'},401);
+      return json({token:await issueAdminSession(env),expiresIn:43200});
+    }
+    if(url.pathname==='/api/admin/change-password'&&request.method==='POST'){
+      if(!await validAdminSession(request,env))return json({error:'관리자 로그인이 만료되었습니다. 다시 로그인해주세요.'},401);
+      const body=await request.json<{currentPassword?:string;newPassword?:string}>().catch(()=>({}));
+      if(typeof body.currentPassword!=='string'||typeof body.newPassword!=='string'||body.newPassword.length<4||body.newPassword.length>128)return json({error:'새 비밀번호는 4~128자로 입력해주세요.'},400);
+      const row=await env.DB.prepare('SELECT salt,password_hash FROM admin_credentials WHERE id=1').first<{salt:string;password_hash:string}>();
+      if(!row||await passwordHash(body.currentPassword,row.salt)!==row.password_hash)return json({error:'현재 비밀번호가 올바르지 않습니다.'},401);
+      const salt=randomHex(16);const hash=await passwordHash(body.newPassword,salt);
+      await env.DB.prepare('UPDATE admin_credentials SET salt=?,password_hash=?,updated_at=? WHERE id=1').bind(salt,hash,Date.now()).run();
+      await env.DB.prepare('DELETE FROM admin_sessions').run();
+      return json({token:await issueAdminSession(env),expiresIn:43200});
+    }
     if (url.pathname === '/api/rooms' && request.method === 'GET') {
       const expiry = Date.now() - 24 * 60 * 60 * 1000;
       await env.DB.prepare('UPDATE rooms SET status=? WHERE status=? AND created_at < ?').bind('ended','active',expiry).run();
@@ -45,6 +96,7 @@ export default {
       return json({rooms:rooms.filter((room):room is NonNullable<typeof room> => !!room && room.status !== 'ENDED')});
     }
     if (url.pathname === '/api/rooms' && request.method === 'POST') {
+      if(!await validAdminSession(request,env))return json({error:'게임방 생성은 관리자 로그인 후 이용할 수 있습니다.'},401);
       const body = await request.json<{title?:string;teamNames?:string[];memberRoster?:string[]}>().catch(()=>({}));
       let code = '';
       for (let i=0;i<8;i++) { const candidate=randomCode(); const exists=await env.DB.prepare('SELECT code FROM rooms WHERE code=? AND status=?').bind(candidate,'active').first(); if(!exists){code=candidate;break;} }
