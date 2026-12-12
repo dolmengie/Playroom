@@ -4,18 +4,18 @@ type Props = { open: boolean; onClose: () => void };
 type Scene = { act: string; title: string; line: string; duration: number };
 
 const scenes: Scene[] = [
- {act:'기 · 우리라는 우주',title:'세 개의 별, 하나의 집',line:'아빠 종범, 엄마 민주, 그리고 소은이. 서로 다른 하루를 살아도 우리가 돌아오는 곳은 언제나 하나였습니다.',duration:7},
- {act:'기 · 우리라는 우주',title:'우리의 작은 세계',line:'세 사람의 웃음과 온기가 모여 우리만의 우주가 되었습니다. 그리고 그 우주에 새로운 빛 하나가 찾아왔습니다.',duration:7},
- {act:'승 · 함께 쌓아온 날들',title:'손을 잡고 걷는 아침',line:'아빠와 소은이의 등원길. 서두르는 아침에도 작은 손을 잡으면 하루가 조금 더 다정해졌습니다.',duration:8},
- {act:'승 · 함께 쌓아온 날들',title:'엄마가 안아주는 저녁',line:'긴 하루를 보낸 엄마와 소은이. 서로를 꼭 안아주는 짧은 순간이 하루의 피로를 녹였습니다.',duration:8},
- {act:'승 · 함께 쌓아온 날들',title:'소은이의 계절',line:'노래하고 춤추고 새로운 것을 배우며, 소은이는 자기만의 속도로 한 뼘씩 자라났습니다.',duration:7},
- {act:'승 · 함께 쌓아온 날들',title:'평범해서 더 빛나는 순간',line:'함께 웃고, 함께 바라보고, 함께 집으로 돌아오던 날들. 그 평범한 순간들이 우리에게는 가장 큰 선물이었습니다.',duration:7},
- {act:'전 · 넷째 별의 약속',title:'우리에게 온 작은 소식',line:'엄마의 배 속에 작은 생명이 찾아왔습니다. 아직 만나지는 못했지만, 벌써 우리 마음 한가운데 빛나고 있습니다.',duration:8},
- {act:'전 · 넷째 별의 약속',title:'기다림도 사랑이 되어',line:'소은이는 언니가 될 준비를 하고, 엄마 아빠는 새로운 만남을 기다립니다. 우리 집에는 설렘이 조금씩 자라고 있습니다.',duration:7},
- {act:'전 · 넷째 별의 약속',title:'서로를 지켜준 한 해',line:'바쁜 날도, 걱정스러운 날도 있었지만 우리는 서로의 편이 되어주었습니다. 그 마음으로 여기까지 왔습니다.',duration:8},
- {act:'결 · 더 넓어질 우리의 우주',title:'세 사람에게 건네는 말',line:'종범, 민주, 소은. 올 한 해 정말 수고 많았어요. 완벽하지 않아도 충분히 사랑했고, 충분히 잘해냈습니다.',duration:8},
- {act:'결 · 더 넓어질 우리의 우주',title:'기다리는 네 번째 별',line:'하늘의 별은 네 개. 지금 이 순간 함께 살아가는 사람은 세 명. 네 번째 별은 우리 곁에 올 날을 기다리고 있습니다.',duration:8},
- {act:'결 · 더 넓어질 우리의 우주',title:'우리의 이야기는 계속됩니다',line:'서로의 손을 놓지 말고 오래오래 건강하고 행복하자. 세 사람의 오늘과 네 번째 별의 내일을 사랑합니다.',duration:7}
+ {act:'기 · 우리라는 우주',title:'세 개의 별, 하나의 집',line:'세 사람의 하루가 모여 하나의 집이 되었습니다.',duration:7},
+ {act:'기 · 우리라는 우주',title:'우리의 작은 세계',line:'익숙한 창가의 불빛, 그 안에 우리의 계절이 쌓였습니다.',duration:7},
+ {act:'승 · 함께 쌓아온 날들',title:'손을 잡고 걷는 아침',line:'작은 손을 잡고 걷던 길. 평범한 아침이 오래 남는 추억이 됩니다.',duration:8},
+ {act:'승 · 함께 쌓아온 날들',title:'엄마가 안아주는 저녁',line:'하루 끝, 엄마의 품은 소은이에게 가장 따뜻한 집입니다.',duration:8},
+ {act:'승 · 함께 쌓아온 날들',title:'소은이의 계절',line:'노래하고 춤추며, 소은이는 자기만의 빛으로 자라났습니다.',duration:7},
+ {act:'승 · 함께 쌓아온 날들',title:'평범해서 더 빛나는 순간',line:'함께 둘러앉은 저녁. 이런 순간이 우리를 가족으로 만듭니다.',duration:7},
+ {act:'전 · 넷째 별의 약속',title:'우리에게 온 작은 소식',line:'아직 만나지 못한 작은 생명이, 우리의 내일에 빛을 더했습니다.',duration:8},
+ {act:'전 · 넷째 별의 약속',title:'기다림도 사랑이 되어',line:'세 사람은 같은 곳을 바라보며, 새로운 만남을 기다립니다.',duration:7},
+ {act:'전 · 넷째 별의 약속',title:'서로를 지켜준 한 해',line:'기쁜 날도 걱정스러운 날도, 우리는 서로의 곁에 있었습니다.',duration:8},
+ {act:'결 · 더 넓어질 우리의 우주',title:'세 사람에게 건네는 말',line:'종범, 민주, 소은. 올 한 해 참 잘해냈어요.',duration:8},
+ {act:'결 · 더 넓어질 우리의 우주',title:'기다리는 네 번째 별',line:'함께 살아가는 사람은 셋. 네 번째 별은 만날 날을 기다립니다.',duration:8},
+ {act:'결 · 더 넓어질 우리의 우주',title:'우리의 이야기는 계속됩니다',line:'세 사람의 오늘과 네 번째 별의 내일. 우리의 이야기는 계속됩니다.',duration:7}
 ];
 
 export default function MemoryDocumentary({open,onClose}:Props){
@@ -45,26 +45,130 @@ export default function MemoryDocumentary({open,onClose}:Props){
  useEffect(()=>{if(!open||!started||paused)return;let last=0;const tick=(now:number)=>{if(now-last>80){const t=Math.min(total,(now-startRef.current)/1000);elapsedRef.current=t;setElapsed(t);last=now;if(t>=total){setPaused(true);stopAudio();return;}}rafRef.current=requestAnimationFrame(tick);};rafRef.current=requestAnimationFrame(tick);return()=>cancelAnimationFrame(rafRef.current);},[open,started,paused,total,stopAudio]);
 
  useEffect(()=>{if(!open||!started)return;const canvas=canvasRef.current;if(!canvas)return;const ctx=canvas.getContext('2d');if(!ctx)return;let alive=true;
- const stars=Array.from({length:280},(_,i)=>({x:((i*7919)%10007)/10007,y:((i*3571+173)%10009)/10009,z:.12+((i*1877)%997)/997,size:.45+((i*13)%17)/10,twinkle:(i%19)*.31}));
- const dust=Array.from({length:190},(_,i)=>({a:i*2.399,r:.12+((i*73)%100)/100*.42,s:.45+((i*17)%20)/10,phase:i*1.73}));
- const drawStar=(x:number,y:number,r:number,a:number,color:string)=>{if(a<=0)return;ctx.save();ctx.globalAlpha=Math.max(0,Math.min(1,a));ctx.fillStyle=color;ctx.shadowColor=color;ctx.shadowBlur=r*5;ctx.beginPath();ctx.arc(x,y,r,0,Math.PI*2);ctx.fill();ctx.strokeStyle=color;ctx.lineWidth=Math.max(.6,r*.2);ctx.beginPath();ctx.moveTo(x-r*2.5,y);ctx.lineTo(x+r*2.5,y);ctx.moveTo(x,y-r*2.5);ctx.lineTo(x,y+r*2.5);ctx.stroke();ctx.restore();};
- const glow=(x:number,y:number,r:number,c1:string,c2:string)=>{const g=ctx.createRadialGradient(x-r*.18,y-r*.22,r*.02,x,y,r);g.addColorStop(0,'rgba(255,255,255,.98)');g.addColorStop(.12,c1);g.addColorStop(.48,c2);g.addColorStop(1,'rgba(0,0,0,0)');ctx.fillStyle=g;ctx.beginPath();ctx.arc(x,y,r,0,Math.PI*2);ctx.fill();};
- const flare=(x:number,y:number,r:number,alpha:number)=>{ctx.save();ctx.globalAlpha=alpha;const g=ctx.createRadialGradient(x,y,0,x,y,r);g.addColorStop(0,'rgba(255,246,218,.9)');g.addColorStop(.12,'rgba(255,211,143,.25)');g.addColorStop(1,'rgba(255,180,100,0)');ctx.fillStyle=g;ctx.fillRect(x-r,y-r,r*2,r*2);ctx.strokeStyle='rgba(255,235,190,.45)';ctx.lineWidth=1;ctx.beginPath();ctx.moveTo(x-r*1.5,y);ctx.lineTo(x+r*1.5,y);ctx.moveTo(x,y-r*.65);ctx.lineTo(x,y+r*.65);ctx.stroke();ctx.restore();};
- const person=(x:number,ground:number,s:number,phase:number,child=false)=>{const head=s*(child?.115:.14),swing=Math.sin(phase)*s*.12;ctx.save();ctx.translate(x,ground);ctx.fillStyle='#090d1a';ctx.strokeStyle='#090d1a';ctx.lineCap='round';ctx.lineJoin='round';ctx.beginPath();ctx.ellipse(0,0,s*.19,s*.035,0,0,Math.PI*2);ctx.fill();ctx.beginPath();ctx.arc(0,-s*(child?.57:.66),head,0,Math.PI*2);ctx.fill();ctx.beginPath();ctx.moveTo(-s*.09,-s*.49);ctx.quadraticCurveTo(-s*.17,-s*.3,-s*.12,-s*.12);ctx.lineTo(s*.12,-s*.12);ctx.quadraticCurveTo(s*.17,-s*.3,s*.09,-s*.49);ctx.closePath();ctx.fill();ctx.lineWidth=s*.055;ctx.beginPath();ctx.moveTo(-s*.09,-s*.43);ctx.lineTo(-s*.18+swing,-s*.2);ctx.moveTo(s*.09,-s*.43);ctx.lineTo(s*.18-swing,-s*.2);ctx.moveTo(-s*.045,-s*.12);ctx.lineTo(-s*.08+swing,0);ctx.moveTo(s*.045,-s*.12);ctx.lineTo(s*.08-swing,0);ctx.stroke();ctx.restore();};
- let lastFrame=0;const draw=(now:number)=>{if(!alive)return;if(now-lastFrame<30){rafRef.current=requestAnimationFrame(draw);return;}lastFrame=now;const dpr=Math.min(2,window.devicePixelRatio||1),portrait=window.matchMedia('(orientation: portrait)').matches,w=portrait?window.innerHeight:window.innerWidth,h=portrait?window.innerWidth:window.innerHeight;if(canvas.width!==Math.round(w*dpr)||canvas.height!==Math.round(h*dpr)){canvas.width=Math.round(w*dpr);canvas.height=Math.round(h*dpr);}ctx.setTransform(dpr,0,0,dpr,0,0);
- const time=Math.min(total,elapsedRef.current),act=time<12?0:time<27?1:time<43?2:time<63?3:time<80?4:5,p=act===0?time/12:act===1?(time-12)/15:act===2?(time-27)/16:act===3?(time-43)/20:act===4?(time-63)/17:(time-80)/10,cx=w*.5,cy=h*.43,u=Math.min(w,h),fadeIn=Math.min(1,time/1.8),fadeOut=Math.min(1,(total-time)/1.4);
- const bg=ctx.createLinearGradient(0,0,0,h);bg.addColorStop(0,'#020512');bg.addColorStop(.52,'#071329');bg.addColorStop(1,'#02040c');ctx.fillStyle=bg;ctx.fillRect(0,0,w,h);
- for(let n=0;n<4;n++){const x=w*(.18+n*.22)+Math.sin(now*.00012+n*2)*u*.12,y=h*(.22+(n%2)*.28)+Math.cos(now*.00016+n)*u*.08,g=ctx.createRadialGradient(x,y,0,x,y,u*.55);g.addColorStop(0,n%2?'rgba(48,83,157,.16)':'rgba(147,76,126,.12)');g.addColorStop(1,'rgba(0,0,0,0)');ctx.fillStyle=g;ctx.fillRect(0,0,w,h);}
- for(let i=0;i<stars.length;i++){const s=stars[i];let z=s.z;if(act===1||act===2)z=(z+((now*.00012*(act===1?1.8:.7))%1))%1;const perspective=act===1?Math.pow(1-z,2):1-z*.55,x=(s.x-.5)*w*perspective+cx,y=(s.y-.5)*h*perspective+cy;if(act===1){const dx=x-cx,dy=y-cy,stretch=1+z*13;ctx.strokeStyle='rgba(184,220,255,'+(.08+z*.6)+')';ctx.lineWidth=s.size*.55;ctx.beginPath();ctx.moveTo(cx+dx/stretch,cy+dy/stretch);ctx.lineTo(x,y);ctx.stroke();}drawStar(x,y,s.size*(.45+z*1.6),(.2+.65*(.5+.5*Math.sin(now*.001+s.twinkle)))*fadeOut,act===3?'#d9e9ff':'#d8e6ff');}
- if(act===0){for(let i=0;i<4;i++){const born=Math.max(0,Math.min(1,(time-i*2.1)/2.2)),x=cx+(i-1.5)*u*.105,y=cy+Math.sin(i*1.7)*u*.035;glow(x,y,u*(.012+.035*born),'rgba(255,240,195,'+born+')','rgba(255,190,110,'+(born*.35)+')');drawStar(x,y,u*.004,born*(.7+.3*Math.sin(now*.004+i)),'#fff0c4');if(born>.2)flare(x,y,u*.08,born*.35);}}
- if(act===1){const horizon=h*.77,sunX=cx+Math.sin(now*.00025)*w*.12,sun=ctx.createRadialGradient(sunX,horizon,1,sunX,horizon,u*.46);sun.addColorStop(0,'rgba(255,221,166,.75)');sun.addColorStop(.2,'rgba(224,153,116,.2)');sun.addColorStop(1,'rgba(0,0,0,0)');ctx.fillStyle=sun;ctx.fillRect(0,h*.25,w,h*.75);ctx.fillStyle='#050a16';ctx.beginPath();ctx.moveTo(0,h*.83);for(let x=0;x<=w;x+=w/12)ctx.lineTo(x,h*.8+Math.sin(x*.009+now*.0002)*u*.025);ctx.lineTo(w,h);ctx.lineTo(0,h);ctx.fill();person(cx-u*.12,h*.86,u*.25,now*.003);person(cx,h*.86,u*.16,now*.004,true);person(cx+u*.12,h*.86,u*.25,now*.003+2);}
- if(act===2){const sunX=w*(.68-.18*p),sunY=h*.35;flare(sunX,sunY,u*.38,.8);const horizon=h*.72,sky=ctx.createLinearGradient(0,h*.25,0,h);sky.addColorStop(0,'rgba(242,167,112,.02)');sky.addColorStop(.6,'rgba(223,160,116,.2)');sky.addColorStop(1,'rgba(7,12,25,.9)');ctx.fillStyle=sky;ctx.fillRect(0,h*.2,w,h*.8);ctx.fillStyle='#080d19';ctx.beginPath();ctx.moveTo(0,horizon);for(let x=0;x<=w;x+=w/16)ctx.lineTo(x,horizon+Math.sin(x*.012+now*.0003)*u*.035);ctx.lineTo(w,h);ctx.lineTo(0,h);ctx.fill();const drift=Math.sin(now*.0003)*u*.025;person(cx-u*.12+drift,h*.88,u*.27,now*.004);person(cx+drift,h*.88,u*.17,now*.005,true);person(cx+u*.12+drift,h*.88,u*.27,now*.004+2);for(let i=0;i<32;i++){const x=(i*137+now*.025*(1+i%3))%w,y=horizon-((i*43)%u)*.35;drawStar(x,y,1.2,.4,'#ffd9a6');}}
- if(act===3){const local=(time-43)/20,merge=Math.max(0,Math.min(1,(local-.48)/.28)),orbit=u*(.24*(1-merge)+.008),angle=now*.0014+local*5,x1=cx-Math.cos(angle)*orbit,x2=cx+Math.cos(angle)*orbit,y1=cy-Math.sin(angle)*orbit*.58,y2=cy+Math.sin(angle)*orbit*.58;for(let k=0;k<2;k++){const x=k?x2:x1,y=k?y2:y1;ctx.save();ctx.translate(x,y);ctx.rotate(angle*(k?1:-1));ctx.strokeStyle=k?'rgba(150,207,255,.55)':'rgba(255,196,151,.55)';ctx.lineWidth=2;ctx.beginPath();ctx.ellipse(0,0,u*.12,u*.035,0,0,Math.PI*2);ctx.stroke();ctx.restore();glow(x,y,u*(.1+merge*.035),k?'rgba(115,181,255,1)':'rgba(255,164,118,1)',k?'rgba(48,100,200,.3)':'rgba(197,83,61,.35)');}for(let i=0;i<dust.length;i++){const d=dust[i],a=d.a+now*.0007,r=u*d.r*(1+merge*1.7),x=cx+Math.cos(a)*r,y=cy+Math.sin(a)*r*.58;drawStar(x,y,d.s,.22+merge*.7,'#ffe9c7');}if(merge>.05)glow(cx,cy,u*(.08+merge*.23),'rgba(255,250,220,1)','rgba(255,185,112,.45)');if(local>.72){const blast=Math.max(0,1-(local-.72)/.18);flare(cx,cy,u*.85,blast);for(let i=0;i<110;i++){const a=i*2.399,r=(local-.72)*u*2.3*(.25+(i%7)*.13);drawStar(cx+Math.cos(a)*r,cy+Math.sin(a)*r,dust[i%dust.length].s,blast*.8,'#fff0cf');}}}
- if(act===4||act===5){const points=[[-.22,-.08],[-.11,-.2],[0,-.29],[.11,-.2],[.22,-.08],[0,.03],[0,.16]];ctx.save();ctx.translate(cx,cy);ctx.scale(u,u);ctx.lineWidth=.002;ctx.strokeStyle='rgba(255,220,160,.55)';ctx.beginPath();points.forEach((pt,i)=>{if(i===0)ctx.moveTo(pt[0],pt[1]);else ctx.lineTo(pt[0],pt[1]);});ctx.stroke();for(let i=0;i<points.length;i++){const [x,y]=points[i],appear=Math.max(0,Math.min(1,(p*2.1-i*.12)*2));glow(x*u,y*u,u*.012*appear,'rgba(255,249,220,1)','rgba(255,190,105,.5)');drawStar(x*u,y*u,u*.004,.8*appear,'#fff0c0');}ctx.restore();if(act===5){const horizon=h*.8,dawn=ctx.createLinearGradient(0,horizon-u*.25,0,h);dawn.addColorStop(0,'rgba(255,199,130,.3)');dawn.addColorStop(1,'rgba(255,199,130,0)');ctx.fillStyle=dawn;ctx.fillRect(0,horizon-u*.25,w,horizon+u*.25);person(cx-u*.12,h*.91,u*.23,now*.002);person(cx,h*.91,u*.15,now*.002,true);person(cx+u*.12,h*.91,u*.23,now*.002+2);}}
- const vignette=ctx.createRadialGradient(cx,cy,u*.18,cx,cy,u*.78);vignette.addColorStop(0,'rgba(0,0,0,0)');vignette.addColorStop(.72,'rgba(0,0,0,.18)');vignette.addColorStop(1,'rgba(0,0,0,.78)');ctx.fillStyle=vignette;ctx.fillRect(0,0,w,h);ctx.fillStyle='rgba(0,0,0,.45)';ctx.fillRect(0,0,w,h*.055);ctx.fillRect(0,h*.945,w,h*.055);ctx.fillStyle='rgba(255,255,255,'+(.018+Math.random()*.012)+')';for(let i=0;i<75;i++){const x=(i*197+now*.013)%w,y=(i*89+now*.017)%h;ctx.fillRect(x,y,1,1);}if(time<1.5){ctx.fillStyle='rgba(0,0,0,'+(1-fadeIn)+')';ctx.fillRect(0,0,w,h);}if(time>total-1.5){ctx.fillStyle='rgba(0,0,0,'+(1-fadeOut)+')';ctx.fillRect(0,0,w,h);}rafRef.current=requestAnimationFrame(draw);};
- rafRef.current=requestAnimationFrame(draw);return()=>{alive=false;cancelAnimationFrame(rafRef.current);};
+ const stars=Array.from({length:210},(_,i)=>({x:((i*7919)%10007)/10007,y:((i*3571+173)%10009)/10009,z:.12+((i*1877)%997)/997,size:.35+((i*13)%13)/10,phase:(i%23)*.29}));
+ const grain=Array.from({length:90},(_,i)=>({x:(i*197)%997/997,y:(i*89)%991/991}));
+ const clamp=(v:number)=>Math.max(0,Math.min(1,v));
+ const ease=(v:number)=>{const t=clamp(v);return t*t*(3-2*t);};
+ const glow=(x:number,y:number,r:number,inner:string,outer:string)=>{const g=ctx.createRadialGradient(x-r*.16,y-r*.2,Math.max(1,r*.015),x,y,r);g.addColorStop(0,inner);g.addColorStop(.2,outer);g.addColorStop(1,'rgba(0,0,0,0)');ctx.fillStyle=g;ctx.beginPath();ctx.arc(x,y,r,0,Math.PI*2);ctx.fill();};
+ const star=(x:number,y:number,r:number,a:number,tint='#fff0cb')=>{ctx.save();ctx.globalAlpha=clamp(a);glow(x,y,r*5,'rgba(255,255,245,.95)',tint);ctx.fillStyle='#fff9e9';ctx.beginPath();ctx.arc(x,y,Math.max(.7,r*.34),0,Math.PI*2);ctx.fill();ctx.strokeStyle=tint;ctx.lineWidth=Math.max(.5,r*.12);ctx.beginPath();ctx.moveTo(x-r*2.2,y);ctx.lineTo(x+r*2.2,y);ctx.moveTo(x,y-r*2.2);ctx.lineTo(x,y+r*2.2);ctx.stroke();ctx.restore();};
+ const sphere=(x:number,y:number,r:number,base:string,halo:string,alpha=1)=>{ctx.save();ctx.globalAlpha=alpha;glow(x,y,r*3.4,halo,'rgba(0,0,0,0)');const g=ctx.createRadialGradient(x-r*.35,y-r*.4,r*.04,x,y,r);g.addColorStop(0,'#fff8e9');g.addColorStop(.18,base);g.addColorStop(.72,halo);g.addColorStop(1,'rgba(0,0,0,.55)');ctx.fillStyle=g;ctx.beginPath();ctx.arc(x,y,r,0,Math.PI*2);ctx.fill();ctx.restore();};
+ const hill=(y:number,amp:number,color:string,phase:number)=>{ctx.fillStyle=color;ctx.beginPath();ctx.moveTo(0,h);ctx.lineTo(0,y);for(let x=0;x<=w+30;x+=30)ctx.lineTo(x,y+Math.sin(x*.004+phase)*amp+Math.sin(x*.011+phase*1.7)*amp*.24);ctx.lineTo(w,h);ctx.closePath();ctx.fill();};
+ const windowGlow=(x:number,y:number,ww:number,hh:number)=>{ctx.save();ctx.shadowColor='rgba(255,190,125,.6)';ctx.shadowBlur=ww*.22;const g=ctx.createLinearGradient(x,y,x+ww,y+hh);g.addColorStop(0,'rgba(255,218,166,.92)');g.addColorStop(1,'rgba(184,112,89,.42)');ctx.fillStyle=g;ctx.fillRect(x,y,ww,hh);ctx.fillStyle='rgba(65,45,48,.7)';ctx.fillRect(x+ww*.48,y,ww*.035,hh);ctx.fillRect(x,y+hh*.54,ww,hh*.035);ctx.restore();};
+ const person=(x:number,ground:number,height:number,kind:'dad'|'mom'|'child',pose:'walk'|'stand'|'hug'|'dance'='stand',phase=0,scaleX=1)=>{const s=height,child=kind==='child',head=s*(child?.125:.105),shoulder=s*(child?.22:.205),bodyTop=-s*(child?.48:.49),bodyBottom=-s*(child?.17:.13),swing=Math.sin(phase)*s*.055;ctx.save();ctx.translate(x,ground);ctx.scale(scaleX,1);
+ // soft contact shadow and rim-lit silhouette
+ ctx.fillStyle='rgba(3,7,16,.58)';ctx.beginPath();ctx.ellipse(0,0,s*.2,s*.025,0,0,Math.PI*2);ctx.fill();
+ const clothing=ctx.createLinearGradient(-s*.16,-s*.55,s*.18,0);clothing.addColorStop(0,kind==='dad'?'#18283a':kind==='mom'?'#33253a':'#283b50');clothing.addColorStop(.55,kind==='dad'?'#0b1728':kind==='mom'?'#211b2c':'#182a3c');clothing.addColorStop(1,'#070e1b');
+ // legs, with a natural stride
+ ctx.strokeStyle='#080e1b';ctx.lineCap='round';ctx.lineWidth=s*(child?.064:.075);
+ const stride=pose==='walk'?Math.sin(phase)*s*.11:pose==='dance'?Math.sin(phase*1.5)*s*.13:0;
+ ctx.beginPath();ctx.moveTo(-s*.055,bodyBottom);ctx.quadraticCurveTo(-s*.075+stride,-s*.08,-s*.09+stride,0);ctx.moveTo(s*.055,bodyBottom);ctx.quadraticCurveTo(s*.075-stride,-s*.08,s*.09-stride,0);ctx.stroke();
+ // shoes
+ ctx.fillStyle='#070b14';ctx.beginPath();ctx.ellipse(-s*.1+stride,-s*.005,s*.075,s*.022,-.08,0,Math.PI*2);ctx.ellipse(s*.1-stride,-s*.005,s*.075,s*.022,.08,0,Math.PI*2);ctx.fill();
+ // torso, shaped rather than stick geometry
+ ctx.fillStyle=clothing;ctx.beginPath();ctx.moveTo(-shoulder*.72,bodyTop);ctx.quadraticCurveTo(-s*.19,-s*.42,-s*.15,bodyBottom);ctx.quadraticCurveTo(0,-s*.105,s*.15,bodyBottom);ctx.quadraticCurveTo(s*.19,-s*.42,shoulder*.72,bodyTop);ctx.quadraticCurveTo(0,-s*.55,-shoulder*.72,bodyTop);ctx.closePath();ctx.fill();
+ // neck and head
+ ctx.fillStyle='#111522';ctx.fillRect(-s*.035,-s*.55,s*.07,s*.09);ctx.fillStyle='#101522';ctx.beginPath();ctx.ellipse(0,-s*(child?.635:.65),head,head*1.08,0,0,Math.PI*2);ctx.fill();
+ // hair silhouette: short for dad, longer contour for mom, soft bob for child
+ ctx.fillStyle=kind==='dad'?'#080d17':kind==='mom'?'#080b15':'#090d19';ctx.beginPath();ctx.arc(0,-s*(child?.66:.68),head*1.08,Math.PI*1.02,Math.PI*1.98);ctx.quadraticCurveTo(head*.92,-s*.69,head*.82,-s*.61);if(kind==='mom'){ctx.quadraticCurveTo(head*1.28,-s*.48,head*1.03,-s*.39);ctx.lineTo(head*.72,-s*.47);}else if(child){ctx.quadraticCurveTo(head*1.1,-s*.54,head*.85,-s*.48);}ctx.closePath();ctx.fill();
+ // arms and hands, pose-specific blocking
+ ctx.strokeStyle=clothing;ctx.lineWidth=s*(child?.072:.078);ctx.lineCap='round';ctx.beginPath();
+ if(pose==='hug'){ctx.moveTo(-shoulder*.72,bodyTop+.02*s);ctx.quadraticCurveTo(-s*.32,-s*.35,-s*.1,-s*.29);ctx.moveTo(shoulder*.72,bodyTop+.02*s);ctx.quadraticCurveTo(s*.34,-s*.39,s*.08,-s*.31);}
+ else if(pose==='dance'){ctx.moveTo(-shoulder*.72,bodyTop);ctx.quadraticCurveTo(-s*.31,-s*.66-swing,-s*.29,-s*.78);ctx.moveTo(shoulder*.72,bodyTop);ctx.quadraticCurveTo(s*.31,-s*.66+swing,s*.29,-s*.8);}
+ else {ctx.moveTo(-shoulder*.72,bodyTop);ctx.quadraticCurveTo(-s*.23,-s*.34,-s*.18+swing,-s*.19);ctx.moveTo(shoulder*.72,bodyTop);ctx.quadraticCurveTo(s*.23,-s*.34,s*.18-swing,-s*.19);}
+ ctx.stroke();
+ // warm edge light separates the figure from the background
+ ctx.strokeStyle='rgba(255,207,157,.28)';ctx.lineWidth=Math.max(1,s*.009);ctx.beginPath();ctx.moveTo(-shoulder*.72,bodyTop);ctx.quadraticCurveTo(-s*.22,-s*.48,-s*.15,bodyBottom);ctx.stroke();
+ ctx.restore();};
+ const tree=(x:number,y:number,size:number,alpha=1)=>{ctx.save();ctx.globalAlpha=alpha;ctx.fillStyle='#080f1a';ctx.fillRect(x-size*.035,y-size*.34,size*.07,size*.36);for(let i=0;i<4;i++){ctx.beginPath();ctx.moveTo(x,y-size*(.98-i*.16));ctx.lineTo(x-size*(.28-i*.035),y-size*(.42-i*.09));ctx.lineTo(x+size*(.28-i*.035),y-size*(.42-i*.09));ctx.closePath();ctx.fill();}ctx.restore();};
+ const draw=(now:number)=>{if(!alive)return;if(now-lastFrame<28){rafRef.current=requestAnimationFrame(draw);return;}lastFrame=now;const dpr=Math.min(2,window.devicePixelRatio||1),portrait=window.matchMedia('(orientation: portrait)').matches,w=portrait?window.innerHeight:window.innerWidth,h=portrait?window.innerWidth:window.innerHeight;if(canvas.width!==Math.round(w*dpr)||canvas.height!==Math.round(h*dpr)){canvas.width=Math.round(w*dpr);canvas.height=Math.round(h*dpr);}ctx.setTransform(dpr,0,0,dpr,0,0);
+ const time=Math.min(total,elapsedRef.current),cx=w*.5,cy=h*.43,u=Math.min(w,h),fadeIn=ease(time/1.7),fadeOut=ease((total-time)/1.4),camera=Math.sin(now*.00012)*u*.012;
+ let index=0,local=time;for(let i=0;i<scenes.length;i++){if(local<scenes[i].duration){index=i;break;}local-=scenes[i].duration;}const p=clamp(local/scenes[index].duration),q=ease(p);
+ // Scene-specific color script: night indigo -> intimate amber -> sunrise gold.
+ const palettes=[['#030713','#101b34'],['#090d1a','#422d36'],['#17283a','#e5a77d'],['#171322','#68424b'],['#152235','#b66f61'],['#101a2a','#7e5c53'],['#101a2a','#704b56'],['#101a2a','#57465a'],['#111b2c','#b17b69'],['#0d1728','#b98268'],['#071020','#263b62'],['#111d30','#e6ad7c']];
+ const pal=palettes[index],bg=ctx.createLinearGradient(0,0,0,h);bg.addColorStop(0,pal[0]);bg.addColorStop(.62,pal[1]);bg.addColorStop(1,'#050812');ctx.fillStyle=bg;ctx.fillRect(0,0,w,h);
+ // Atmospheric depth, distant haze and subtle volumetric light
+ for(let i=0;i<5;i++){const x=w*(.12+i*.19)+Math.sin(now*.00009+i*1.7)*u*.08,y=h*(.22+(i%3)*.16);const g=ctx.createRadialGradient(x,y,0,x,y,u*(.27+i*.035));g.addColorStop(0,index===0||index===10?'rgba(115,150,220,.09)':'rgba(255,190,135,.075)');g.addColorStop(1,'rgba(0,0,0,0)');ctx.fillStyle=g;ctx.fillRect(0,0,w,h);}
+ // Background stars are restrained once the story moves into the home.
+ for(let i=0;i<stars.length;i++){const s=stars[i],visibility=index===0||index===10||index===11?1:index===6||index===7?.32:.12;star(s.x*w,s.y*h,s.size*(.5+s.z),visibility*(.12+.5*(.5+.5*Math.sin(now*.001+s.phase)))*fadeOut,'#dce9ff');}
+ if(index===0){
+  // Four celestial bodies: three established lights and one smaller, newly arriving light.
+  const xs=[cx-u*.23,cx-u*.075,cx+u*.085,cx+u*.28],ys=[cy-u*.035,cy+u*.035,cy-u*.005,cy-u*.15],sizes=[u*.043,u*.035,u*.027,u*.018];
+  for(let i=0;i<4;i++){const appear=i===3?ease((p-.42)/.38):ease((p-i*.12)/.32);sphere(xs[i],ys[i],sizes[i]*(.45+.55*appear),i===3?'#dceaff':'#ffe4b6',i===3?'rgba(122,174,255,.8)':'rgba(255,177,112,.8)',appear);if(appear>.1)star(xs[i],ys[i],u*.004,appear*.9,i===3?'#dceaff':'#fff0d4');}
+  const horizon=h*.8;hill(horizon,u*.035,'#080f20',now*.00008);hill(horizon+u*.04,u*.025,'#050a16',now*.0001);
+  const beam=ctx.createLinearGradient(0,cy,0,h);beam.addColorStop(0,'rgba(255,204,147,.0)');beam.addColorStop(1,'rgba(255,204,147,.08)');ctx.fillStyle=beam;ctx.fillRect(cx-u*.24,cy,w*.48,h-cy);
+ }else if(index===1){
+  // A home at blue hour; the window is the warm center of the family universe.
+  hill(h*.83,u*.025,'#101727',now*.0001);ctx.fillStyle='#080d18';ctx.fillRect(w*.14,h*.32,w*.72,h*.55);ctx.fillStyle='#171e2c';ctx.fillRect(w*.18,h*.35,w*.64,h*.5);windowGlow(w*.28,h*.39,w*.44,h*.36);ctx.fillStyle='#0b1220';ctx.fillRect(w*.18,h*.73,w*.64,h*.12);
+  person(cx-u*.11,h*.86,u*.29,'dad','stand',now*.0005);person(cx,h*.86,u*.22,'child','stand',now*.0007);person(cx+u*.11,h*.86,u*.27,'mom','stand',now*.0006);
+ }else if(index===2){
+  // Morning walk: deep path perspective, foreground grasses and three distinct figures.
+  const horizon=h*.63;const sky=ctx.createLinearGradient(0,0,0,horizon);sky.addColorStop(0,'#24394e');sky.addColorStop(1,'#e7a77e');ctx.fillStyle=sky;ctx.fillRect(0,0,w,horizon);glow(w*.73,h*.29,u*.22,'rgba(255,239,201,.75)','rgba(255,177,115,.3)');
+  hill(horizon,u*.055,'#344454',now*.00012);hill(horizon+u*.07,u*.045,'#172738',now*.00015);
+  ctx.fillStyle='#111a27';ctx.beginPath();ctx.moveTo(cx-u*.09,horizon);ctx.lineTo(cx+u*.09,horizon);ctx.lineTo(w,h);ctx.lineTo(0,h);ctx.closePath();ctx.fill();
+  for(let i=0;i<24;i++){const side=i%2?1:-1,x=cx+side*(u*.13+(i%6)*u*.09),y=horizon+(i%7)*u*.038;tree(x,y,u*(.12+(i%4)*.025),.65);}
+  person(cx-u*.12+Math.sin(now*.001)*u*.012,h*.91,u*.32,'dad','walk',now*.004);person(cx+u*.025,h*.91,u*.19,'child','walk',now*.005);person(cx+u*.16,h*.91,u*.3,'mom','walk',now*.004+1);
+ }else if(index===3){
+  // Mother and daughter embrace: medium-wide composition, warm window and soft foreground.
+  ctx.fillStyle='#11121d';ctx.fillRect(w*.08,h*.15,w*.84,h*.85);windowGlow(w*.62,h*.22,w*.22,h*.35);ctx.fillStyle='#29202a';ctx.fillRect(0,h*.78,w,h*.22);
+  glow(cx,h*.58,u*.42,'rgba(255,207,159,.14)','rgba(255,165,125,.12)');
+  person(cx-u*.055,h*.91,u*.33,'mom','hug',now*.001);person(cx+u*.07,h*.91,u*.23,'child','hug',now*.0015);
+  // Foreground curtain frames the embrace.
+  const curtain=ctx.createLinearGradient(0,0,w*.18,0);curtain.addColorStop(0,'rgba(5,8,16,.95)');curtain.addColorStop(1,'rgba(5,8,16,0)');ctx.fillStyle=curtain;ctx.fillRect(0,0,w*.18,h);
+ }else if(index===4){
+  // Soyeun dancing: a child-sized pool of light, room details held in soft focus.
+  ctx.fillStyle='#182131';ctx.fillRect(0,h*.65,w,h*.35);windowGlow(w*.12,h*.2,w*.2,h*.34);glow(cx,h*.61,u*.48,'rgba(255,225,177,.2)','rgba(240,153,123,.12)');
+  ctx.fillStyle='rgba(255,222,173,.12)';ctx.beginPath();ctx.ellipse(cx,h*.88,u*.26,u*.045,0,0,Math.PI*2);ctx.fill();
+  person(cx,h*.9,u*.31,'child','dance',now*.004);
+  for(let i=0;i<8;i++){const a=now*.0007+i*Math.PI/4;star(cx+Math.cos(a)*u*.22,h*.56+Math.sin(a)*u*.12,u*.004,.45,'#ffe6bb');}
+ }else if(index===5){
+  // Everyday family moment around a table, with layered room and practical lights.
+  ctx.fillStyle='#171d2a';ctx.fillRect(0,h*.68,w,h*.32);windowGlow(w*.12,h*.16,w*.19,h*.27);windowGlow(w*.7,h*.2,w*.16,h*.23);
+  ctx.fillStyle='#33272a';ctx.beginPath();ctx.ellipse(cx,h*.78,u*.32,u*.065,0,0,Math.PI*2);ctx.fill();ctx.fillStyle='#100f18';ctx.fillRect(cx-u*.29,h*.78,u*.58,h*.17);
+  person(cx-u*.17,h*.77,u*.25,'dad','stand',now*.0007);person(cx,h*.74,u*.2,'child','stand',now*.0008);person(cx+u*.17,h*.77,u*.24,'mom','stand',now*.0007);
+  glow(cx,h*.54,u*.17,'rgba(255,216,158,.24)','rgba(255,174,120,.08)');
+ }else if(index===6){
+  // The news arrives quietly: a close, intimate maternal silhouette by a lit window.
+  ctx.fillStyle='#0b1422';ctx.fillRect(0,0,w,h);windowGlow(w*.62,h*.12,w*.24,h*.55);const light=ctx.createLinearGradient(w*.62,h*.2,w*.34,h*.85);light.addColorStop(0,'rgba(255,207,154,.2)');light.addColorStop(1,'rgba(255,207,154,0)');ctx.fillStyle=light;ctx.beginPath();ctx.moveTo(w*.62,h*.2);ctx.lineTo(w*.86,h*.2);ctx.lineTo(w*.58,h*.9);ctx.lineTo(w*.28,h*.9);ctx.closePath();ctx.fill();
+  person(cx-u*.08,h*.91,u*.38,'mom','stand',now*.0006);glow(cx-u*.08,h*.69,u*.1,'rgba(255,211,164,.18)','rgba(255,173,120,.1)');
+  // The fourth star is reflected softly in the window, never represented as a fourth person.
+  sphere(w*.75,h*.3,u*.025,'#dceaff','rgba(117,169,255,.75)',.8);
+ }else if(index===7){
+  // Waiting: three family members looking toward the same distant light.
+  const horizon=h*.68;hill(horizon,u*.05,'#243047',now*.0001);hill(horizon+u*.07,u*.045,'#111a2b',now*.00012);glow(cx,h*.35,u*.36,'rgba(255,231,192,.2)','rgba(128,162,215,.12)');
+  person(cx-u*.15,h*.91,u*.3,'dad','stand',now*.0004);person(cx,h*.91,u*.19,'child','stand',now*.0005);person(cx+u*.15,h*.91,u*.29,'mom','stand',now*.0004);
+  sphere(cx+u*.25,h*.26,u*.018,'#dceaff','rgba(121,172,255,.8)',.9);
+ }else if(index===8){
+  // Together through the year: a layered dusk landscape and a close family grouping.
+  const horizon=h*.61;const sky=ctx.createLinearGradient(0,0,0,h);sky.addColorStop(0,'#26384b');sky.addColorStop(.6,'#b77b6d');sky.addColorStop(1,'#172033');ctx.fillStyle=sky;ctx.fillRect(0,0,w,h);glow(w*.7,h*.34,u*.25,'rgba(255,228,186,.7)','rgba(255,159,115,.18)');hill(horizon,u*.05,'#4a4651',now*.0001);hill(horizon+u*.08,u*.04,'#1b2637',now*.00014);
+  person(cx-u*.12,h*.91,u*.3,'dad','stand',now*.0005);person(cx,h*.91,u*.2,'child','stand',now*.0007);person(cx+u*.12,h*.91,u*.29,'mom','stand',now*.0005);
+ }else if(index===9){
+  // A wide rear-view family shot: three silhouettes, not four, moving toward the light.
+  const horizon=h*.57;const sky=ctx.createLinearGradient(0,0,0,horizon);sky.addColorStop(0,'#0c1930');sky.addColorStop(1,'#d29a7b');ctx.fillStyle=sky;ctx.fillRect(0,0,w,horizon);glow(cx,horizon,u*.3,'rgba(255,228,190,.72)','rgba(240,158,119,.18)');hill(horizon,u*.04,'#3b3d4a',now*.0001);hill(horizon+u*.08,u*.045,'#151d2c',now*.00014);
+  person(cx-u*.13,h*.92,u*.34,'dad','walk',now*.002);person(cx,h*.92,u*.22,'child','walk',now*.0025);person(cx+u*.13,h*.92,u*.32,'mom','walk',now*.002);
+ }else if(index===10){
+  // Three steady stars form the family constellation; the fourth remains a little apart.
+  const pts=[[-.19,-.12],[-.06,-.25],[.08,-.12]],fourth=[.27,-.31];ctx.save();ctx.translate(cx,cy);ctx.strokeStyle='rgba(233,207,163,.42)';ctx.lineWidth=1.2;ctx.beginPath();pts.forEach((v,i)=>{if(i===0)ctx.moveTo(v[0]*u,v[1]*u);else ctx.lineTo(v[0]*u,v[1]*u);});ctx.stroke();ctx.restore();
+  pts.forEach((v,i)=>sphere(cx+v[0]*u,cy+v[1]*u,u*(.025-i*.003),'#ffe8bf','rgba(255,184,125,.8)',.95));
+  const arrival=ease((p-.2)/.55);sphere(cx+fourth[0]*u,cy+fourth[1]*u,u*.018,'#dceaff','rgba(121,173,255,.8)',arrival);star(cx+fourth[0]*u,cy+fourth[1]*u,u*.004,arrival,'#e4efff');
+ }else{
+  // Dawn over the family home; three figures in foreground and a fourth star fading into morning.
+  const horizon=h*.64;const dawn=ctx.createLinearGradient(0,0,0,h);dawn.addColorStop(0,'#17243b');dawn.addColorStop(.58,'#d69b7b');dawn.addColorStop(1,'#f0c59a');ctx.fillStyle=dawn;ctx.fillRect(0,0,w,h);glow(cx,horizon-u*.06,u*.4,'rgba(255,235,202,.65)','rgba(255,173,125,.16)');hill(horizon,u*.045,'#4c4650',now*.0001);hill(horizon+u*.08,u*.04,'#182536',now*.00014);
+  tree(w*.13,h*.89,u*.35,.9);tree(w*.87,h*.89,u*.35,.9);
+  person(cx-u*.13,h*.92,u*.31,'dad','stand',now*.0005);person(cx,h*.92,u*.21,'child','stand',now*.0006);person(cx+u*.13,h*.92,u*.3,'mom','stand',now*.0005);
+  const fourth=ease(1-p*.8);star(cx+u*.28,h*.18,u*.009,fourth,'#dceaff');
+ }
+ // Foreground framing and cinematic lens falloff.
+ const edge=ctx.createLinearGradient(0,0,w,0);edge.addColorStop(0,'rgba(3,6,13,.45)');edge.addColorStop(.18,'rgba(3,6,13,0)');edge.addColorStop(.82,'rgba(3,6,13,0)');edge.addColorStop(1,'rgba(3,6,13,.45)');ctx.fillStyle=edge;ctx.fillRect(0,0,w,h);
+ const vignette=ctx.createRadialGradient(cx,cy,u*.18,cx,cy,u*.82);vignette.addColorStop(0,'rgba(0,0,0,0)');vignette.addColorStop(.68,'rgba(0,0,0,.12)');vignette.addColorStop(1,'rgba(0,0,0,.68)');ctx.fillStyle=vignette;ctx.fillRect(0,0,w,h);
+ // Fixed, deterministic film grain avoids random flicker between frames.
+ ctx.fillStyle='rgba(255,255,255,.025)';for(const g of grain){const x=(g.x*w+now*.002)%w,y=(g.y*h+now*.001)%h;ctx.fillRect(x,y,1,1);}
+ // Restrained widescreen matte.
+ ctx.fillStyle='rgba(0,0,0,.38)';ctx.fillRect(0,0,w,h*.035);ctx.fillRect(0,h*.965,w,h*.035);
+ if(time<1.5){ctx.fillStyle='rgba(0,0,0,'+(1-fadeIn)+')';ctx.fillRect(0,0,w,h);}if(time>total-1.5){ctx.fillStyle='rgba(0,0,0,'+(1-fadeOut)+')';ctx.fillRect(0,0,w,h);}
+ rafRef.current=requestAnimationFrame(draw);};
+ let lastFrame=0;rafRef.current=requestAnimationFrame(draw);return()=>{alive=false;cancelAnimationFrame(rafRef.current);};
  },[open,started,total]);
  useEffect(()=>()=>{stopAudio();try{wakeRef.current?.release();}catch{}},[stopAudio]);
  if(!open)return null;
- return <div className="doc-root" role="dialog" aria-modal="true" aria-label="우리라는 이름으로"><canvas ref={canvasRef} className="doc-canvas"/>{!started?<div className="doc-intro"><div className="doc-stars">✦　✧　✦　✧</div><div className="doc-overline">A FAMILY STORY · 2026</div><h1>우리라는 이름으로</h1><p>종범 · 민주 · 소은</p><div className="doc-rule"/><span className="doc-note">세 사람의 오늘, 그리고 태어날 아기를 기다리는 네 번째 별.</span><button className="doc-start" onClick={begin}>▶　이야기 시작하기</button><button className="doc-exit" onClick={close}>돌아가기</button><small>90초 시네마틱 애니메이션</small></div>:<><div className="doc-top"><span>2026 · OUR FAMILY STORY</span><button onClick={close} aria-label="닫기">✕</button></div><div className="doc-copy doc-copy-minimal" style={{textAlign:'center',position:'absolute',left:'8%',right:'8%',top:'15%',pointerEvents:'none',textShadow:'0 2px 18px rgba(0,0,0,.9)'}}><div className="doc-act" style={{letterSpacing:'.22em',fontSize:'clamp(10px,1.5vw,14px)',color:'#e8c99b',marginBottom:'14px'}}>{scene.act}</div><h2 key={scene.title} style={{fontFamily:'Georgia,serif',fontWeight:500,fontSize:'clamp(25px,4.4vw,48px)',lineHeight:1.2,color:'#fff7e9',margin:'0 0 14px',animation:'docFadeIn 1.2s ease both'}}>{scene.title}</h2><p key={scene.line} style={{fontSize:'clamp(13px,1.8vw,18px)',lineHeight:1.8,color:'rgba(255,245,230,.88)',maxWidth:'760px',margin:'0 auto',animation:'docFadeIn 1.8s ease both'}}>{scene.line}</p></div><div className="doc-controls"><div className="doc-progress"><i style={{width:(elapsed/total*100)+'%'}}/></div><div className="doc-control-row"><span>{fmt(elapsed)} / {fmt(total)}</span><div><button onClick={()=>{if(elapsed>=total){elapsedRef.current=0;startRef.current=performance.now();setElapsed(0);setPaused(false);startAudio();}else togglePause();}}>{paused?(elapsed>=total?'처음부터 다시 보기':'계속 재생'):'일시정지'}</button><button onClick={close}>끝내기</button></div></div></div>{elapsed>=total&&<div className="doc-end"><div>✦</div><h2>세 사람의 오늘, 네 번째 별의 내일.</h2><p>우리의 우주는 조금 더 넓어집니다.</p><button onClick={close}>플레이룸으로 돌아가기</button></div>}</>}</div>;
+ return <div className="doc-root" role="dialog" aria-modal="true" aria-label="우리라는 이름으로"><canvas ref={canvasRef} className="doc-canvas"/>{!started?<div className="doc-intro"><div className="doc-stars">✦　✧　✦　✧</div><div className="doc-overline">A FAMILY STORY · 2026</div><h1>우리라는 이름으로</h1><p>종범 · 민주 · 소은</p><div className="doc-rule"/><span className="doc-note">세 사람의 오늘, 그리고 태어날 아기를 기다리는 네 번째 별.</span><button className="doc-start" onClick={begin}>▶　이야기 시작하기</button><button className="doc-exit" onClick={close}>돌아가기</button><small>90초 시네마틱 애니메이션</small></div>:<><div className="doc-top"><span>2026 · OUR FAMILY STORY</span><button onClick={close} aria-label="닫기">✕</button></div><div className="doc-copy doc-copy-minimal" style={{textAlign:'center',position:'absolute',left:'8%',right:'8%',top:'auto',bottom:'17%',left:'10%',right:'10%',textAlign:'left',pointerEvents:'none',textShadow:'0 2px 18px rgba(0,0,0,.9)'}}><div className="doc-act" style={{letterSpacing:'.22em',fontSize:'clamp(10px,1.3vw,13px)',color:'#e8c99b',marginBottom:'14px'}}>{scene.act}</div><h2 key={scene.title} style={{fontFamily:'Georgia,serif',fontWeight:500,fontSize:'clamp(27px,4.2vw,50px)',lineHeight:1.2,color:'#fff7e9',margin:'0 0 14px',animation:'docFadeIn 1.2s ease both'}}>{scene.title}</h2><p key={scene.line} style={{fontSize:'clamp(13px,1.55vw,17px)',lineHeight:1.8,color:'rgba(255,245,230,.88)',maxWidth:'760px',margin:'0 auto',animation:'docFadeIn 1.8s ease both'}}>{scene.line}</p></div><div className="doc-controls"><div className="doc-progress"><i style={{width:(elapsed/total*100)+'%'}}/></div><div className="doc-control-row"><span>{fmt(elapsed)} / {fmt(total)}</span><div><button onClick={()=>{if(elapsed>=total){elapsedRef.current=0;startRef.current=performance.now();setElapsed(0);setPaused(false);startAudio();}else togglePause();}}>{paused?(elapsed>=total?'처음부터 다시 보기':'계속 재생'):'일시정지'}</button><button onClick={close}>끝내기</button></div></div></div>{elapsed>=total&&<div className="doc-end"><div>✦</div><h2>세 사람의 오늘, 네 번째 별의 내일.</h2><p>우리의 우주는 조금 더 넓어집니다.</p><button onClick={close}>플레이룸으로 돌아가기</button></div>}</>}</div>;
 }
