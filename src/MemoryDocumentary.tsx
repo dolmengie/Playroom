@@ -1,21 +1,21 @@
 import { useCallback, useEffect, useRef, useState } from 'react';
 
 type Props = { open: boolean; onClose: () => void };
-type Scene = { act: string; title: string; line: string; image: string; duration: number; tint: string };
+type Scene = { act: string; title: string; line: string; duration: number };
 
 const scenes: Scene[] = [
- {act:'기 · 봄날의 시작',title:'네 사람의 이름으로',line:'2026년의 봄. 우리 가족의 이야기는 네 사람의 이름을 품고 시작됐습니다.',image:'https://images.unsplash.com/photo-1470252649378-9c29740c9fa8?w=2200&auto=format&fit=crop&q=85',duration:7,tint:'#f4c98b'},
- {act:'기 · 봄날의 시작',title:'우리의 작은 우주',line:'아빠 종범, 엄마 민주, 씩씩하게 자라는 소은이. 그리고 아직 만나지 못한 찰떡이.',image:'https://images.unsplash.com/photo-1470770841072-f978cf4d019e?w=2200&auto=format&fit=crop&q=85',duration:7,tint:'#b5c9e8'},
- {act:'승 · 바쁜 하루의 온도',title:'아침은 아빠와 함께',line:'아빠는 소은이의 손을 잡고 등원길을 나섭니다. 하루의 시작을 함께하는 마음으로.',image:'https://images.unsplash.com/photo-1503454537195-1dcabb73ffb9?w=2200&auto=format&fit=crop&q=85',duration:8,tint:'#f4c98b'},
- {act:'승 · 바쁜 하루의 온도',title:'저녁은 엄마와 함께',line:'엄마는 회사 일과 하루의 피로를 안고도 소은이를 따뜻하게 맞이했습니다.',image:'https://images.unsplash.com/photo-1511895426328-dc8714191300?w=2200&auto=format&fit=crop&q=85',duration:8,tint:'#e7b8a2'},
- {act:'승 · 바쁜 하루의 온도',title:'조금씩, 씩씩하게',line:'말도 잘하고, 약속도 지키고. 소은이는 어느새 자기만의 속도로 훌쩍 자랐습니다.',image:'https://images.unsplash.com/photo-1502082553048-f009c37129b9?w=2200&auto=format&fit=crop&q=85',duration:7,tint:'#f1d49a'},
- {act:'승 · 바쁜 하루의 온도',title:'함께 본 반짝이는 세상',line:'영화관의 커다란 화면도, 뮤지컬 무대의 반짝임도 우리 가족의 즐거운 추억이 됐습니다.',image:'https://images.unsplash.com/photo-1489599849927-2ee91c63baee?w=2200&auto=format&fit=crop&q=85',duration:7,tint:'#c8b6ed'},
- {act:'전 · 또 하나의 기적',title:'6월, 찾아온 작은 소식',line:'6월. 우리에게 아주 소중한 소식이 찾아왔습니다. 엄마의 배 속에 찰떡이가 함께하기 시작했습니다.',image:'https://images.unsplash.com/photo-1519689680058-324335c77eba?w=2200&auto=format&fit=crop&q=85',duration:8,tint:'#e7b8c7'},
- {act:'전 · 또 하나의 기적',title:'소은이의 빛나는 무대',line:'동시 발표회에서 씩씩하게 자기 이야기를 들려준 소은이. 그 모습이 참 대견했습니다.',image:'https://images.unsplash.com/photo-1503095396549-807759245b35?w=2200&auto=format&fit=crop&q=85',duration:7,tint:'#d8b6e8'},
- {act:'전 · 또 하나의 기적',title:'서로의 하루를 견디며',line:'아빠는 새로운 업무로 더 바빠졌고, 엄마는 임신 중에도 회사와 육아를 함께 해냈습니다.',image:'https://images.unsplash.com/photo-1497366754035-f200968a6e72?w=2200&auto=format&fit=crop&q=85',duration:8,tint:'#b6c8dc'},
- {act:'결 · 사랑은 계속됩니다',title:'정말 고생 많았어요',line:'완벽하지 않아도 괜찮았던 한 해. 서로를 믿고 하루하루를 살아낸 우리 모두, 정말 수고했어요.',image:'https://images.unsplash.com/photo-1511895426328-dc8714191300?w=2200&auto=format&fit=crop&q=85',duration:8,tint:'#edc89d'},
- {act:'결 · 사랑은 계속됩니다',title:'우리 가족의 내일',line:'찰떡이가 태어나면 우리의 우주는 더 커지겠지. 네 사람에서 다섯 사람으로, 사랑도 더 깊어지겠지.',image:'https://images.unsplash.com/photo-1470770841072-f978cf4d019e?w=2200&auto=format&fit=crop&q=85',duration:8,tint:'#e9c5b7'},
- {act:'결 · 사랑은 계속됩니다',title:'사랑하고, 행복하고, 건강하자',line:'2026년 우리 가족 이야기. 앞으로도 서로의 편이 되어주며 오래오래 사랑하고 행복하고 건강하자.',image:'https://images.unsplash.com/photo-1470252649378-9c29740c9fa8?w=2200&auto=format&fit=crop&q=85',duration:7,tint:'#f5d7a2'}
+ {act:'기 · 봄날의 시작',title:'네 사람의 이름으로',line:'2026년의 봄. 우리 가족의 이야기는 네 사람의 이름을 품고 시작됐습니다.',duration:7},
+ {act:'기 · 봄날의 시작',title:'우리의 작은 우주',line:'아빠 종범, 엄마 민주, 씩씩하게 자라는 소은이. 그리고 아직 만나지 못한 찰떡이.',duration:7},
+ {act:'승 · 바쁜 하루의 온도',title:'아침은 아빠와 함께',line:'아빠는 소은이의 손을 잡고 등원길을 나섭니다. 하루의 시작을 함께하는 마음으로.',duration:8},
+ {act:'승 · 바쁜 하루의 온도',title:'저녁은 엄마와 함께',line:'엄마는 회사 일과 하루의 피로를 안고도 소은이를 따뜻하게 맞이했습니다.',duration:8},
+ {act:'승 · 바쁜 하루의 온도',title:'조금씩, 씩씩하게',line:'말도 잘하고, 약속도 지키고. 소은이는 어느새 자기만의 속도로 훌쩍 자랐습니다.',duration:7},
+ {act:'승 · 바쁜 하루의 온도',title:'함께 본 반짝이는 세상',line:'영화관의 커다란 화면도, 뮤지컬 무대의 반짝임도 우리 가족의 즐거운 추억이 됐습니다.',duration:7},
+ {act:'전 · 또 하나의 기적',title:'6월, 찾아온 작은 소식',line:'6월. 우리에게 아주 소중한 소식이 찾아왔습니다. 엄마의 배 속에 찰떡이가 함께하기 시작했습니다.',duration:8},
+ {act:'전 · 또 하나의 기적',title:'소은이의 빛나는 무대',line:'동시 발표회에서 씩씩하게 자기 이야기를 들려준 소은이. 그 모습이 참 대견했습니다.',duration:7},
+ {act:'전 · 또 하나의 기적',title:'서로의 하루를 견디며',line:'아빠는 새로운 업무로 더 바빠졌고, 엄마는 임신 중에도 회사와 육아를 함께 해냈습니다.',duration:8},
+ {act:'결 · 사랑은 계속됩니다',title:'정말 고생 많았어요',line:'완벽하지 않아도 괜찮았던 한 해. 서로를 믿고 하루하루를 살아낸 우리 모두, 정말 수고했어요.',duration:8},
+ {act:'결 · 사랑은 계속됩니다',title:'우리 가족의 내일',line:'찰떡이가 태어나면 우리의 우주는 더 커지겠지. 네 사람에서 다섯 사람으로, 사랑도 더 깊어지겠지.',duration:8},
+ {act:'결 · 사랑은 계속됩니다',title:'사랑하고, 행복하고, 건강하자',line:'2026년 우리 가족 이야기. 앞으로도 서로의 편이 되어주며 오래오래 사랑하고 행복하고 건강하자.',duration:7}
 ];
 
 export default function MemoryDocumentary({open,onClose}:Props){
