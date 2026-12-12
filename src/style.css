@@ -418,3 +418,67 @@ html:has(.brain-home), body:has(.brain-home){height:100%;overflow:hidden}
  .public-room-list{max-height:65px}
  .home-footnote{margin-top:4px}
 }
+
+
+/* Balanced vertical rhythm for the compact home screen */
+.brain-home{padding:0 0 clamp(10px,2.4vh,24px);justify-content:center}
+.brain-home .hero-season{margin-top:clamp(10px,2vh,18px);padding:7px 13px}
+.brain-home h1{margin:clamp(12px,2.2vh,20px) 0 10px;line-height:1.08}
+.brain-home .sub{margin:0 auto clamp(12px,2vh,18px);line-height:1.65}
+.home-promise{margin:clamp(12px,2vh,18px) auto clamp(18px,3vh,28px);gap:clamp(12px,2vw,22px)}
+.home-grid{gap:16px}
+.home-grid .panel{padding:clamp(18px,2.2vh,26px);border-radius:20px}
+.home-grid.admin-grid{grid-template-columns:minmax(0,720px)}
+.panel-icon{width:40px;height:40px}
+.panel-icon svg{width:20px;height:20px}
+.panel h2{font-size:20px;margin:12px 0 5px}
+.panel p{font-size:12px;margin:0 0 14px;line-height:1.55}
+.step-caption{margin:13px 0 9px}
+.panel label{margin:10px 0 6px;font-size:11px}
+.panel input,.panel select{height:42px;font-size:13px}
+.primary,.secondary{min-height:44px;font-size:13px}
+.full{margin-top:14px}
+.home-footnote{margin:clamp(12px,2vh,20px) auto 0;font-size:10px}
+.room-list-head{margin:11px 0 7px}
+.public-room-list{max-height:145px;gap:7px}
+.public-room-item{padding:10px 12px}
+.room-list-empty{padding:14px}
+.team-join-fields{margin-top:12px;padding-top:10px;gap:7px}
+.member-picker{gap:7px;padding:8px}
+@media(max-width:700px){
+ .brain-home{padding:0 0 12px;justify-content:center}
+ .brain-home .hero-season{margin-top:8px;padding:6px 11px}
+ .brain-home h1{font-size:clamp(34px,8.5vw,48px);margin:12px 0 7px}
+ .brain-home .sub{font-size:11px;margin-bottom:10px}
+ .home-promise{margin:10px auto 15px;gap:9px;font-size:9px}
+ .home-grid{gap:10px}
+ .home-grid .panel{padding:15px 15px;border-radius:16px}
+ .panel-icon{width:34px;height:34px}
+ .panel h2{font-size:17px;margin:8px 0 3px}
+ .panel p{font-size:10px;margin-bottom:9px}
+ .step-caption{margin:8px 0 6px}
+ .panel label{margin:7px 0 4px;font-size:10px}
+ .panel input,.panel select{height:38px;font-size:12px}
+ .primary,.secondary{min-height:40px}
+ .full{margin-top:10px}
+ .room-list-head{margin:7px 0 5px}
+ .public-room-list{max-height:100px;gap:5px}
+ .public-room-item{padding:8px 10px}
+ .room-list-empty{padding:10px}
+ .team-join-fields{margin-top:8px;padding-top:8px;gap:5px}
+ .member-picker{max-height:82px;overflow:auto}
+ .home-footnote{margin-top:9px;font-size:9px}
+}
+@media(max-height:700px){
+ .brain-home{padding-bottom:8px}
+ .brain-home .hero-season{margin-top:6px}
+ .brain-home h1{font-size:clamp(30px,5vh,48px);margin:7px 0 5px}
+ .brain-home .sub{margin-bottom:7px}
+ .home-promise{margin:6px auto 9px}
+ .home-grid .panel{padding:12px 14px}
+ .panel p{margin-bottom:6px}
+ .panel label{margin:6px 0 3px}
+ .panel input,.panel select{height:35px}
+ .public-room-list{max-height:70px}
+ .home-footnote{margin-top:6px}
+}
