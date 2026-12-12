@@ -129,6 +129,10 @@ export default {
       const body=await request.json<{teamName?:string;memberNames?:string[];name?:string}>().catch(()=>({}));
       return env.ROOMS.get(env.ROOMS.idFromName(joinMatch[1])).fetch('https://room.internal/join',{method:'POST',body:JSON.stringify({teamName:body.teamName,memberNames:body.memberNames?.length?body.memberNames:[body.name]})});
     }
+    const leaveMatch=url.pathname.match(/^\/api\/rooms\/(\d{6})\/leave$/);
+    if(leaveMatch && request.method==='POST'){
+      return env.ROOMS.get(env.ROOMS.idFromName(leaveMatch[1])).fetch('https://room.internal/leave',{method:'POST',headers:{authorization:request.headers.get('authorization')||''}});
+    }
     const roomMatch=url.pathname.match(/^\/api\/rooms\/(\d{6})\/ws$/);
     if(roomMatch){
       const exists=await env.DB.prepare('SELECT code FROM rooms WHERE code=? AND status=?').bind(roomMatch[1],'active').first();
@@ -198,6 +202,20 @@ export class RoomDurableObject {
       const p:Participant={id:crypto.randomUUID(),teamId:crypto.randomUUID(),teamName,members,token:crypto.randomUUID(),joinedAt:Date.now(),connected:false,score:0};
       room.participants.push(p);await this.save(room);this.broadcast(room);
       return json({participantId:p.id,teamId:p.teamId,token:p.token,room:this.publicState(room)});
+    }
+    if(url.pathname==='/leave'&&request.method==='POST'){
+      const room=await this.getState();if(!room)return json({error:'게임방이 없습니다.'},404);
+      const token=request.headers.get('authorization')?.replace(/^Bearer\\s+/,'')||'';
+      const participant=room.participants.find(p=>p.token===token);
+      if(!participant)return json({error:'참가자 인증 정보가 올바르지 않습니다.'},401);
+      room.participants=room.participants.filter(p=>p.id!==participant.id);
+      delete room.gameAnswers[participant.teamId];
+      await this.save(room);
+      for(const socket of [...this.sockets]){
+        try{const attachment=socket.deserializeAttachment() as {participantId?:string}|null;if(attachment?.participantId===participant.id){this.sockets.delete(socket);socket.close(1000,'participant left room');}}catch{}
+      }
+      this.broadcast(room);
+      return json({ok:true,teamName:participant.teamName});
     }
     if(url.pathname==='/ws'){
       if(request.headers.get('Upgrade')!=='websocket')return new Response('Expected websocket',{status:426});
