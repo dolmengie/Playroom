@@ -32,8 +32,12 @@ function Target({hits,elapsed,reveal}:{hits:number[];elapsed:number;reveal:boole
 export function GameScene({id,round,phase,seconds,duration,scene,answer,audioLabel='',elapsed:elapsedOverride,endsAt,onPop,onMotionCue,example=false}:{id:string;round:number;phase:string;seconds:number;duration:number;scene?:SceneData;answer?:string;audioLabel?:string;elapsed?:number;endsAt?:number|null;onPop?:()=>void;onMotionCue?:(cue:MotionCue)=>void;example?:boolean}){
  const d={...scene,seconds:duration};
  const running=phase==='MEMORIZE';const reveal=phase==='REVEALED';const elapsed=elapsedOverride??Math.max(0,duration-seconds);const animated=['missing-card','balloon-pop','count-fish','can-can','dance-dance','sprint','number-combo','stepping-stones','target'].includes(id);
- const [smooth,setSmooth]=useState(elapsed);
- useEffect(()=>{setSmooth(elapsed);if(elapsedOverride!==undefined||!running||!animated)return;let raf=0;const start=performance.now();const loop=(t:number)=>{setSmooth(Math.max(0,Math.min(duration,endsAt?duration-(endsAt-Date.now())/1000:elapsed+(t-start)/1000)));raf=requestAnimationFrame(loop);};raf=requestAnimationFrame(loop);return()=>cancelAnimationFrame(raf);},[elapsed,running,animated,endsAt,duration,elapsedOverride]);
+ const [clock,setClock]=useState(elapsed);
+ // Examples and answer replays already supply a frame time. Do not copy it via
+ // an effect or restart a second RAF loop on each parent render.
+ const controlled=elapsedOverride!==undefined,frameFallback=endsAt?0:elapsed;
+ const smooth=controlled?elapsedOverride!:!running||!animated?elapsed:clock;
+ useEffect(()=>{if(controlled||!running||!animated)return;let raf=0;const start=performance.now();const loop=(t:number)=>{const value=endsAt?duration-(endsAt-Date.now())/1000:frameFallback+(t-start)/1000;const next=Math.max(0,Math.min(duration,value));setClock(next);if(next<duration)raf=requestAnimationFrame(loop);};loop(start);return()=>cancelAnimationFrame(raf);},[controlled,running,animated,endsAt,duration,frameFallback,id,round]);
  const tokens=d.tokens||[],nums=d.numbers||[],motions=d.motions||[];const lastMotion=useRef('');const cueRef=useRef(onMotionCue);cueRef.current=onMotionCue;const motion=running?motionEvent(id,elapsedOverride??smooth,duration,Math.max(tokens.length,nums.length,motions.length,1)):null;const motionKey=motion?id+':'+motion.key:'';useEffect(()=>{if(!running){lastMotion.current='';return;}if(motion&&motionKey!==lastMotion.current){lastMotion.current=motionKey;cueRef.current?.(motion.cue);}},[running,motionKey]);const hidden=phase==='PAUSED'||(!running&&!reveal&&memory.has(id));
  let art:React.ReactNode;
  if(hidden){art=<div className="gs-memory show-memory"><span aria-hidden="true">{phase==='PAUSED'?'Ⅱ':'?'}</span><strong>{phase==='PAUSED'?'일시 정지':id==='balloon-pop'?'터진 번호를 순서대로 입력하세요':'기억한 내용을 떠올려 보세요'}</strong></div>;}

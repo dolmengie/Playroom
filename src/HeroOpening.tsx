@@ -3,7 +3,6 @@ import {Character,Portrait} from './Character';
 import {OPENING_MS} from './IntroChoreography';
 import {HeroObjectCinema} from './HeroObjectCinema';
 import {HeroAtmosphere} from './HeroAtmosphere';
-import {voiceCueAt,playIntroVoice,INTRO_VOICE_LIMIT} from './introVoice';
 import {cameraAt,propAt,crownAt,shotAt,beatAt,ease,mix,EDIT_RATE,GAME_ART,titleAt,gameCueAt,hostFaceAt,gestureAt,burstAt,tensionAt,BURST_AT} from './HeroBlocking';
 import type {Shot} from './HeroBlocking';
 import './hero-opening.css';
@@ -42,13 +41,11 @@ export function HeroOpening({getAudioTime,finish,voiceEnabled,voiceVolume,duckVo
  const callbacks=useRef({getAudioTime,finish,voiceEnabled,voiceVolume,duckVoice});callbacks.current={getAudioTime,finish,voiceEnabled,voiceVolume,duckVoice};
  const [shot,setShot]=useState<Shot>('arrival');const [face,setFace]=useState(hostFaceAt(0));
  useEffect(()=>{const el=root.current,a=actor.current,w=world.current,e=fx.current;if(!el||!a||!w||!e)return;
- let voicePlayed=false,cancelVoice:(()=>void)|null=null;const stopVoice=()=>{cancelVoice?.();cancelVoice=null;callbacks.current.duckVoice(false);};
+ // Voice is already mixed into the soundtrack at the title cue.
  let raf=0,ended=false,prev:Shot='arrival',prevFace=hostFaceAt(0),last=0;const start=performance.now(),duration=OPENING_MS/1000;
  let envelope:number[]=[];let disposed=false;void fetch('/audio/bgm/intro-cues.json').then(r=>r.ok?r.json():null).then(v=>{if(!disposed&&Array.isArray(v?.energy))envelope=v.energy;}).catch(()=>{});
  const render=(now:number)=>{if(ended)return;const wall=(now-start)/1000,media=callbacks.current.getAudioTime();const actual=Math.max(last,Math.min(duration,media===null?wall:media));last=actual;const t=actual*EDIT_RATE;filmTime.current=t;
- if(!callbacks.current.voiceEnabled||document.hidden||actual>=INTRO_VOICE_LIMIT)stopVoice();
- if(voiceCueAt(actual,voicePlayed,callbacks.current.voiceEnabled&&!document.hidden)){voicePlayed=true;callbacks.current.duckVoice(true);cancelVoice=playIntroVoice(callbacks.current.voiceVolume,()=>callbacks.current.duckVoice(false));}
- if(actual>=duration-.035||wall>30){ended=true;stopVoice();callbacks.current.finish();return;}
+ if(actual>=duration-.035||wall>30){ended=true;callbacks.current.finish();return;}
  const s=shotAt(t);if(s!==prev){prev=s;setShot(s);}const nextFace=hostFaceAt(t);if(nextFace!==prevFace){prevFace=nextFace;setFace(nextFace);}
  const W=el.clientWidth,H=el.clientHeight,U=Math.min(W,H);if(W<2||H<2){raf=requestAnimationFrame(render);return;}
  const amp=envelope[Math.floor(actual*20)]??.45,c=cameraAt(t,W,H),crown=crownAt(t,W,H),title=titleAt(t),blast=burstAt(t),out=Math.max(title.lead,ease((t-BURST_AT)/.20)),charge=ease((t-15.25)/3.65),hit=title.hit;
@@ -65,7 +62,7 @@ export function HeroOpening({getAudioTime,finish,voiceEnabled,voiceVolume,duckVo
  // Trails are drawn from the actual object positions, not decorative unrelated circles.
  const line=paths?.[i];if(line){line.setAttribute('d','M'+old.x+' '+old.y+' Q'+((old.x+q.x)/2)+' '+((old.y+q.y)/2-8)+' '+q.x+' '+q.y);line.setAttribute('opacity',String(q.opacity*(.55*cue.hit+.24*ease((t-12)/.9)*(1-ease((t-17.1)/.7))+.6*ease((t-17.1)/.4))*(1-ease((t-18.5)/.7))));}});
  e.style.opacity='0';raf=requestAnimationFrame(render);
- };const hide=()=>{if(document.hidden)stopVoice();};document.addEventListener('visibilitychange',hide);raf=requestAnimationFrame(render);return()=>{disposed=true;ended=true;cancelAnimationFrame(raf);document.removeEventListener('visibilitychange',hide);stopVoice();};
+ };raf=requestAnimationFrame(render);return()=>{disposed=true;ended=true;cancelAnimationFrame(raf);};
  },[]);
  return <div ref={root} className="hero-opening" data-shot={shot} aria-hidden="true">
  <div ref={world} className="hero-world"><Arena/><div className="hero-gate-light"/><div className="hero-ground-light"/><div className="hero-floor-activation"/></div>

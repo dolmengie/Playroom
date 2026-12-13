@@ -3,6 +3,7 @@ import {TRACKS,holidayProfile,holidayFile,type MotionCue} from './holidayDesign'
 export {TRACKS} from './holidayDesign';
 type Track=keyof typeof TRACKS|'intro';
 type Cue=MotionCue|'resultDrum'|'resultImpact'|'resultWrong'|'resultWin'|'countdown'|'countdownLast'|'click'|'start'|'answer'|'tick'|'reveal'|'correct'|'finish'|'toss'|'eat'|'swap'|'submit'|'pop';
+const INTRO_TRACK_URL='/audio/bgm/v13/intro.wav';
 const ROOT='https://incompetech.com/music/royalty-free/mp3-royaltyfree/';
 export const remoteTrack=(k:keyof typeof TRACKS)=>ROOT+encodeURIComponent(holidayFile(k))+'.mp3';
 export function musicFor(screen:string,host:boolean,id:string|null|undefined,phase:string|undefined,status:string|undefined):Track|null{
@@ -12,7 +13,8 @@ export function musicFor(screen:string,host:boolean,id:string|null|undefined,pha
  if(status==='ENDED')return 'holidayLobby';
  if(!id||phase==='WAITING')return 'holidayLobby';
  if(['ringtone','xylophone','fart-count'].includes(id)&&['INTRO','MEMORIZE','ANSWERING','REVEALED'].includes(phase||''))return null;
- if(phase==='ANSWERING')return 'holidaySneak';
+ // Keep the same bright game track through question, answer and replay; no mood drop or restart.
+ if(phase==='ANSWERING')return holidayProfile(id).track;
  if(['TEAM_REVEAL','TEAM_CONFIRMED'].includes(phase||''))return 'holidayShow';
  return holidayProfile(id).track;
 }
@@ -25,13 +27,13 @@ export function useShowSound(track:Track|null,level:number,enabled:boolean,resul
  desired.current=track;volume.current=level;allowed.current=enabled;
  const play=(a:HTMLAudioElement)=>{if(desired.current==='intro'&&introStopped.current)return;if(!a.paused&&!a.ended)return;void a.play().then(()=>{if(audio.current===a&&!a.paused){setPlaying(true);setBlocked(false);}}).catch(()=>{if(audio.current===a&&a.paused){setPlaying(false);setBlocked(true);}});};
  const start=(force=false)=>{unlocked.current=true;if(force){allowed.current=true;if(volume.current<=0)volume.current=.65;}if(!allowed.current||volume.current<=0||document.hidden)return;try{const C=window.AudioContext||(window as any).webkitAudioContext;if(C){if(!ctx.current||ctx.current.state==='closed')ctx.current=new C();void ctx.current?.resume().catch(()=>{});}}catch{}
- const a=audio.current;if(a&&desired.current){if(desired.current==='intro'&&introStopped.current)return;a.volume=bgmVolume(volume.current,desired.current);if(!a.getAttribute('src'))a.src='/audio/bgm/'+desired.current+(desired.current==='intro'?'.wav':'.mp3');play(a);}};
+ const a=audio.current;if(a&&desired.current){if(desired.current==='intro'&&introStopped.current)return;a.volume=bgmVolume(volume.current,desired.current);if(!a.getAttribute('src'))a.src=desired.current==='intro'?INTRO_TRACK_URL:'/audio/bgm/'+desired.current+'.mp3';play(a);}};
  useEffect(()=>{const a=new Audio();a.loop=true;a.preload='auto';audio.current=a;const onPlaying=()=>{if(audio.current===a){setPlaying(true);setBlocked(false);}};const onPause=()=>{if(audio.current===a)setPlaying(false);};a.addEventListener('playing',onPlaying);a.addEventListener('pause',onPause);a.addEventListener('ended',onPause);
  const unlock=()=>start();const visibility=()=>{if(document.hidden){a.pause();stopNotes();}else if(unlocked.current)start();else if(desired.current&&allowed.current&&volume.current>0)play(a);};
  document.addEventListener('pointerdown',unlock);document.addEventListener('touchend',unlock);document.addEventListener('click',unlock);document.addEventListener('keydown',unlock);document.addEventListener('visibilitychange',visibility);const hide=()=>{a.pause();stopNotes();};window.addEventListener('pagehide',hide);
  return()=>{document.removeEventListener('pointerdown',unlock);document.removeEventListener('touchend',unlock);document.removeEventListener('click',unlock);document.removeEventListener('keydown',unlock);document.removeEventListener('visibilitychange',visibility);window.removeEventListener('pagehide',hide);a.removeEventListener('playing',onPlaying);a.removeEventListener('pause',onPause);a.removeEventListener('ended',onPause);a.pause();a.onerror=null;a.removeAttribute('src');a.load();audio.current=null;active.current=null;stopNotes();const old=ctx.current;ctx.current=null;void old?.close().catch(()=>{});};},[]);
  useEffect(()=>{const a=audio.current;if(!a)return;if(!enabled||!track||level<=0){a.pause();active.current=null;setPlaying(false);setBlocked(false);return;}
- a.volume=bgmVolume(level,track);if(active.current!==track){a.pause();setPlaying(false);active.current=track;a.loop=track!=='intro';let fallback=false,remote=false,holidayFallback=false;const key=track;a.onerror=()=>{if(active.current!==key)return;if(key!=='intro'&&!remote){remote=true;a.src=remoteTrack(key);if(unlocked.current)start();else if(!document.hidden)play(a);}else if(key!=='intro'&&!holidayFallback&&key!=='holidayShow'){holidayFallback=true;a.src='/audio/bgm/holidayShow.mp3';if(unlocked.current)start();else if(!document.hidden)play(a);}else if(key!=='intro'&&!fallback){fallback=true;a.src='/audio/bgm/lobby-fallback.wav';if(unlocked.current)start();else if(!document.hidden)play(a);}else{setPlaying(false);setBlocked(true);}};a.src='/audio/bgm/'+track+(track==='intro'?'.wav':'.mp3');}
+ a.volume=bgmVolume(level,track);if(active.current!==track){a.pause();setPlaying(false);active.current=track;a.loop=track!=='intro';let fallback=false,remote=false,holidayFallback=false;const key=track;a.onerror=()=>{if(active.current!==key)return;if(key!=='intro'&&!remote){remote=true;a.src=remoteTrack(key);if(unlocked.current)start();else if(!document.hidden)play(a);}else if(key!=='intro'&&!holidayFallback&&key!=='holidayShow'){holidayFallback=true;a.src='/audio/bgm/holidayShow.mp3';if(unlocked.current)start();else if(!document.hidden)play(a);}else if(key!=='intro'&&!fallback){fallback=true;a.src='/audio/bgm/lobby-fallback.wav';if(unlocked.current)start();else if(!document.hidden)play(a);}else{setPlaying(false);setBlocked(true);}};a.src=track==='intro'?INTRO_TRACK_URL:'/audio/bgm/'+track+'.mp3';}
  if(track==='intro'&&introStopped.current){setBlocked(false);return;}if(unlocked.current)start();else if(!document.hidden)play(a);else setBlocked(true);
  },[track,enabled,level,resultDucking]);
  useEffect(()=>{stopNotes();},[resultDucking,enabled,level<=0]);

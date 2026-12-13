@@ -29,6 +29,8 @@ export const TRACKS={
   "title": "Dance of the Tuba Plum Fairy",
   "isrc": "USUAN1900027"
  },
+ "holidayTree": {"title":"Oh, Christmas Tree","isrc":"USUAN1100366"},
+ "holidayRap": {"title":"Christmas Rap","isrc":"USUAN1500080"},
  "holidayDrama": {
   "title": "Sugar Plum Breakdown",
   "isrc": "USUAN1100624"
@@ -44,19 +46,19 @@ export const HOLIDAY_PROFILES={
   "trim": "#fff4df"
  },
  "spot-difference": {
-  "track": "holidayCalm",
+  "track": "holidayTree",
   "style": "scarf",
   "color": "#205e50",
   "trim": "#eac56b"
  },
  "missing-card": {
-  "track": "holidaySneak",
+  "track": "holidayTree",
   "style": "vest",
   "color": "#7b3349",
   "trim": "#f2d19b"
  },
  "night-visitor": {
-  "track": "holidaySneak",
+  "track": "holidayComic",
   "style": "detective",
   "color": "#344e50",
   "trim": "#d8b36a"
@@ -68,7 +70,7 @@ export const HOLIDAY_PROFILES={
   "trim": "#f2e5d5"
  },
  "count-fish": {
-  "track": "holidayCalm",
+  "track": "holidayRush",
   "style": "knit",
   "color": "#3f8297",
   "trim": "#f2d1a4"
@@ -80,13 +82,13 @@ export const HOLIDAY_PROFILES={
   "trim": "#f5dda4"
  },
  "number-combo": {
-  "track": "holidaySneak",
+  "track": "holidayTree",
   "style": "knit",
   "color": "#365479",
   "trim": "#a9d7dc"
  },
  "clock": {
-  "track": "holidayCalm",
+  "track": "holidayTree",
   "style": "vest",
   "color": "#776040",
   "trim": "#f4e6bc"
@@ -98,7 +100,7 @@ export const HOLIDAY_PROFILES={
   "trim": "#dc9395"
  },
  "target": {
-  "track": "holidayDrama",
+  "track": "holidayRush",
   "style": "scarf",
   "color": "#9a3c36",
   "trim": "#f6d18a"
@@ -140,19 +142,19 @@ export const HOLIDAY_PROFILES={
   "trim": "#ffe08c"
  },
  "shapes": {
-  "track": "holidaySneak",
+  "track": "holidayTree",
   "style": "knit",
   "color": "#3d7280",
   "trim": "#f4daa7"
  },
  "picture-puzzle": {
-  "track": "holidayCalm",
+  "track": "holidayShow",
   "style": "vest",
   "color": "#785d91",
   "trim": "#e4d5aa"
  },
  "who-is-it": {
-  "track": "holidaySneak",
+  "track": "holidayComic",
   "style": "detective",
   "color": "#6d3549",
   "trim": "#dfb56b"

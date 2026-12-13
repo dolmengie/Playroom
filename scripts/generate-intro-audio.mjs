@@ -56,8 +56,20 @@ try{
  {url:oga+'applause_fireworks.mp3',fallback:mirror+'sci-fi-sounds/explosionCrunch_004.ogg',name:'firework.mp3',at:17.21,duration:1.8,gain:.07,pan:.15},
  {url:mirror+'sci-fi-sounds/spaceEngineSmall_001.ogg',fallback:mirror+'sci-fi-sounds/spaceEngineSmall_002.ogg',name:'flight.ogg',at:15.8,duration:1.1,gain:.075,pan:.3}];
  await Promise.all(extras.map(async e=>{let path;try{path=await fetchFile(e.url,e.name);place(decode(path,e.duration),(e.at+prelude)*.75,e.gain,e.pan,.10,.15);console.log('Published SFX',e.name);}catch(err){path=await fetchFile(e.fallback,e.name+'-fallback.ogg');place(decode(path,e.duration),(e.at+prelude)*.75,e.gain,e.pan,.04,.08);console.warn('Source fallback',e.name,String(err));}}));
+ // Embed the selected real recording in the same media file as the music.
+ // This avoids mobile autoplay restrictions on a second AudioContext/media element.
+ const voiceStart=14.61,voicePath='public/audio/brain-survival-announcer.mp3';
+ const voice=decode(voicePath,3.1);const voiceStats=stats(voice),voiceSeconds=voice.length/2/rate;
+ assert.ok(voiceSeconds>1&&voiceSeconds<3.1&&voiceStats.rms>.025,'Recorded announcer must be audible');
+ const end=voiceStart+voiceSeconds;
+ for(let i=0;i<n;i++){const t=i/rate;const duck=Math.min(1,Math.max(0,(t-(voiceStart-.10))/.10),Math.max(0,(end+.25-t)/.25));const gain=1-.86*duck;bus[2*i]*=gain;bus[2*i+1]*=gain;}
+ // Compress peaks gently, boost quiet speech and keep the voice centered.
+ const compressed=new Float32Array(voice.length);for(let i=0;i<voice.length;i++)compressed[i]=Math.tanh(voice[i]*2.8)/Math.tanh(2.8);
+ place(compressed,voiceStart,.29,0,.008,.035);
+ const cuePath='public/audio/bgm/intro-cues.json';const cueData=JSON.parse(await readFile(cuePath,'utf8'));
+ await writeFile(cuePath,JSON.stringify({...cueData,voice:{start:voiceStart,duration:voiceSeconds,sourceRms:voiceStats.rms,mixed:true}}));
  const {peak,rms}=stats(bus);assert.ok(rms>.035&&peak>.10,'soundtrack inaudible');const norm=Math.min(1,.94/peak);
  const out=Buffer.alloc(44+n*4);out.write('RIFF',0);out.writeUInt32LE(out.length-8,4);out.write('WAVEfmt ',8);out.writeUInt32LE(16,16);out.writeUInt16LE(1,20);out.writeUInt16LE(2,22);out.writeUInt32LE(rate,24);out.writeUInt32LE(rate*4,28);out.writeUInt16LE(4,32);out.writeUInt16LE(16,34);out.write('data',36);out.writeUInt32LE(n*4,40);
  for(let i=0;i<bus.length;i++)out.writeInt16LE(Math.round(Math.max(-1,Math.min(1,bus[i]*norm))*32767),44+i*2);
- await mkdir('public/audio/bgm',{recursive:true});await writeFile('public/audio/bgm/intro.wav',out);console.log('Licensed orchestral soundtrack:',seconds+'s',out.length+' bytes',clips.length+' distinct SFX + additional source clips, RMS '+rms.toFixed(3));
+ await mkdir('public/audio/bgm',{recursive:true});await mkdir('public/audio/bgm/v13',{recursive:true});await writeFile('public/audio/bgm/v13/intro.wav',out);console.log('Licensed orchestral soundtrack:',seconds+'s',out.length+' bytes',clips.length+' distinct SFX + additional source clips, RMS '+rms.toFixed(3));
 }finally{await rm(dir,{recursive:true,force:true});}
