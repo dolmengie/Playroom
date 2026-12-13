@@ -1,7 +1,7 @@
 import assert from 'node:assert/strict';
 import {readFileSync} from 'node:fs';
 import {stripTypeScriptTypes} from 'node:module';
-const {cameraAt,propAt,conductorAt,crownAt,palmsAt,shotAt,beatAt,filmPoseAt,STORY_BEATS,EDIT_RATE,GAME_COUNT,GAME_STARTS,titleAt,gameCueAt,hostFaceAt,palmFlashAt}=await import('data:text/javascript;base64,'+Buffer.from(stripTypeScriptTypes(readFileSync('src/HeroBlocking.ts','utf8'))).toString('base64'));
+const {cameraAt,propAt,conductorAt,crownAt,palmsAt,shotAt,beatAt,filmPoseAt,STORY_BEATS,EDIT_RATE,GAME_COUNT,GAME_STARTS,titleAt,gameCueAt,hostFaceAt,gestureAt}=await import('data:text/javascript;base64,'+Buffer.from(stripTypeScriptTypes(readFileSync('src/HeroBlocking.ts','utf8'))).toString('base64'));
 for(const [w,h] of [[320,570],[390,740],[914,411],[1440,900]]){
  let prev=null;
  for(let n=0;n<=2400;n++){
@@ -10,7 +10,7 @@ for(const [w,h] of [[320,570],[390,740],[914,411],[1440,900]]){
   prev=c;
   for(let i=0;i<GAME_COUNT;i++){const p=propAt(t,i,w,h);assert.ok(Number.isFinite(p.x+p.y+p.size));assert.ok(p.x-p.size/2>=-2&&p.x+p.size/2<=w+2,'prop horizontally inside frame');assert.ok(p.y-p.size/2>=-2&&p.y+p.size/2<=h+2,'prop vertically inside frame');if(t<GAME_STARTS[i])assert.equal(p.opacity,0);if(t>=GAME_STARTS[i]+.72&&t<=17.1)assert.ok(p.opacity>.999,'persistent game');if(t>=13.4&&t<=17.1){const hands=palmsAt(t,w,h);assert.ok(p.y+p.size/2<Math.min(...hands.map(p=>p.y)),'entire object above both palms');assert.ok(p.y+p.size/2<c.headY-Math.min(w,h)*.04,'object above face');}}
   if(t>=12.5&&t<=17.5){const ring=crownAt(t,w,h);assert.ok(ring.y<Math.min(...ring.palms.map(p=>p.y)),'orbital plane above hands');}
-  if(t>=8&&t<19)assert.ok(conductorAt(t).lift>.95,'arms raised while objects orbit');
+  if(t>=12.1&&t<=13.5)assert.ok(conductorAt(t).lift>.95,'assembly cue during lift');if(t>=14.23&&t<17)assert.equal(conductorAt(t).lift,0,'host releases arms after assembly');
  }
 }
 assert.equal(24/EDIT_RATE,18);assert.equal(STORY_BEATS.length,16);for(let i=0;i<STORY_BEATS.length;i++){const [t,id]=STORY_BEATS[i];assert.equal(beatAt(t),id);if(i)assert.ok(t-STORY_BEATS[i-1][0]<=3);}for(let t=0;t<7;t+=.01){const p=filmPoseAt(t);assert.equal(p.walk,0);assert.equal(p.y,0);}assert.equal(GAME_COUNT,5);for(let i=0;i<GAME_COUNT;i++){const s=GAME_STARTS[i];assert.equal(gameCueAt(s-.1,i).phase,'waiting');assert.equal(gameCueAt(s+.2,i).phase,'anticipation');assert.ok(gameCueAt(s+.49,i).hit>.99);assert.equal(gameCueAt(s+1,i).phase,'live');}for(const [w,h] of [[320,570],[390,740],[914,411],[1440,900]])for(let n=1132;n<=1200;n++){const t=n/100,c=cameraAt(t,w,h),ps=Array.from({length:GAME_COUNT},(_,i)=>propAt(t,i,w,h));for(let i=0;i<ps.length;i++){const p=ps[i];assert.ok(Math.abs(p.x-c.x)>=p.size*.5+c.height*.27||Math.abs(p.y-c.headY)>=p.size*.5+c.height*.24,'game avoids face in completed introduction');for(let j=i+1;j<ps.length;j++){const q=ps[j];assert.ok(Math.abs(p.x-q.x)>=(p.size+q.size)*.5||Math.abs(p.y-q.y)>=(p.size+q.size)*.5,'five introductions do not overlap');}}}assert.equal(titleAt(19.6).lead,1);assert.equal(titleAt(19.6).main,0);assert.equal(titleAt(20.5).main,1);
@@ -18,5 +18,6 @@ assert.equal(shotAt(20.2),'title');assert.equal(conductorAt(20.2).lift,0);
 console.log('Hero blocking: 4 viewport sizes, 24s sampled at 100Hz, continuous camera, safe prop bounds, synchronized conducting and overhead orbit clearance.');
 
 assert.equal(hostFaceAt(0),'neutral');assert.equal(hostFaceAt(3),'smile');assert.equal(hostFaceAt(8),'neutral');assert.equal(hostFaceAt(14),'neutral');assert.equal(hostFaceAt(19),'smile');
-for(let i=0;i<2;i++){let active=0;for(let n=0;n<2400;n++){const t=n/100,p=palmFlashAt(t,i);assert.ok(p>=0&&p<=.75);if(p>0)active++;if(t<6.95||t>18.0||t>=8&&t<=12||t>=13&&t<=17)assert.equal(p,0);}assert.ok(active<150,'Hand light active for less than 1.5 editorial seconds');}
-console.log('Expression and temporary hand accents passed.');
+for(let n=0;n<=2400;n++){const t=n/100,p=filmPoseAt(t);assert.equal(p.reach,1,'arm length remains anatomical');if([0,1,2,4,5,11,15,16,19,20,23].some(v=>Math.abs(t-v)<.005)){assert.equal(p.shoulderL,9);assert.equal(p.shoulderR,-9);assert.equal(p.shoulderL+p.elbowL,0);assert.equal(p.shoulderR+p.elbowR,0);}}
+assert.ok(gestureAt(12.5).lift>.99);assert.equal(gestureAt(15).lift,0);
+console.log('Natural arm rest, short presentation and assembly gestures passed.');

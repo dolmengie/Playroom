@@ -47,27 +47,30 @@ export function cameraAt(t:number,W:number,H:number){
 export function hostFaceAt(t:number){
  return t<2.65?'neutral':t<4?'smile':t<18.85?'neutral':'smile';
 }
-// Short, non-periodic gesture accents. There is no continuous light while hands are raised.
-export function palmFlashAt(t:number,i:number){
- const cues=[{at:6.95+i*.10,width:.48,amp:.65},{at:12.22+i*.08,width:.42,amp:.46},{at:17.35+i*.06,width:.50,amp:.75}];
- return Math.max(...cues.map(({at,width,amp})=>{const age=t-at;return age<0||age>=width?0:amp*ease(age/.09)*(1-ease((age-.09)/(width-.09)));}));
+// A host presents the games, then gives one deliberate cue to assemble them.
+// There is no magic coming from the host's hands.
+export function gestureAt(t:number){
+ const beat=(start:number,up:number,hold:number,down:number)=>ease((t-start)/up)*(1-ease((t-hold)/down));
+ const greet=beat(2.65,.32,3.3,.4);
+ const presentL=Math.max(beat(6.55,.3,7.15,.36),beat(8.45,.3,9.05,.36));
+ const presentR=Math.max(beat(7.5,.3,8.1,.36),beat(9.4,.3,10,.36));
+ const lift=beat(11.45,.65,13.5,.72);
+ const finish=beat(17.0,.48,17.85,.64);
+ return {greet,presentL,presentR,lift,finish};
 }
 export function conductorAt(t:number){
- const lift=ease((t-6.05)/1.1)*(1-ease((t-19.15)/.85));
- const walk=0; // planted shoes throughout the entrance
- const sweep=(Math.sin((t-11.7)*2.2)*.65+Math.sin((t-14.2)*3.3)*.35)*ease((t-11.7)/1.2)*(1-ease((t-17)/1.1));
- return {lift,walk,sweep};
+ const g=gestureAt(t);
+ return {lift:g.lift,walk:0,sweep:0};
 }
-// Shared rig angles used by the actor and the palm projection.
 export function filmPoseAt(t:number){
- const cue=conductorAt(t),w=0,lift=cue.lift;
- const greet=ease((t-2.6)/.36)*(1-ease((t-3.65)/.35)),invite=ease((t-5.35)/.35)*(1-ease((t-6.05)/.35));
- const nod=Math.sin(Math.PI*clamp((t-4.1)/.85)), gather=ease((t-16.5)/2.3)*(1-ease((t-19.3)/.6));
- return {...cue,w,y:0,lean:0,head:3*nod-2*lift-3*invite,
- shoulderL:21+greet*76+invite*52+lift*(124+6*cue.sweep+6*gather),
- shoulderR:-21-invite*36+lift*(-124+6*cue.sweep-6*gather),
- elbowL:6+greet*15+invite*25+12*lift-5*gather,
- elbowR:-6-invite*12-12*lift+5*gather,reach:1+.33*lift};
+ const g=gestureAt(t),cue=conductorAt(t);
+ // Upper arm slightly away from the body; forearm vertical at rest.
+ // Arm length is constant, including in the overhead gesture.
+ return {...cue,w:0,y:0,lean:0,head:2*g.greet-2*g.lift+2*g.finish,
+ shoulderL:9+40*g.greet+47*g.presentL+136*g.lift+36*g.finish,
+ shoulderR:-9-47*g.presentR-136*g.lift-36*g.finish,
+ elbowL:-9+48*g.greet+30*g.presentL+22*g.lift+44*g.finish,
+ elbowR:9-30*g.presentR-22*g.lift-44*g.finish,reach:1};
 }
 export function palmsAt(t:number,W:number,H:number){
  const c=cameraAt(t,W,H),p=filmPoseAt(t),k=c.height/249,rot=c.roll*.35*Math.PI/180;
@@ -80,10 +83,11 @@ export function palmsAt(t:number,W:number,H:number){
  };return [arm(-1),arm(1)] as const;
 }
 export function crownAt(t:number,W:number,H:number){
- const U=Math.min(W,H),c=cameraAt(t,W,H),palms=palmsAt(t,W,H),handY=(palms[0].y+palms[1].y)/2;
- const y=Math.max(U*.19,Math.min(c.headY-U*.27,handY-U*.24));
+ const U=Math.min(W,H),c=cameraAt(t,W,H),palms=palmsAt(t,W,H);
+ // The orbit is a stage graphic, not attached to the moving hands.
+ const y=Math.max(U*.19,c.headY-U*.33);
  const surge=ease((t-14.2)/.65)*(1-ease((t-15.65)/.75));
- const radius=Math.min(W*(.30+.025*surge),U*(.95+.09*surge),Math.min(c.x,W-c.x)-U*.15);
+ const radius=Math.min(W*(.34+.02*surge),U*(1.02+.08*surge),Math.min(c.x,W-c.x)-U*.15);
  return {x:c.x,y,radius,ry:U*.072,palms,coreX:W*.5,coreY:Math.max(U*.18,c.headY-U*.29)};
 }
 // Five persistent game worlds enter from distinct edges, fill the frame, and only
@@ -106,7 +110,7 @@ export function propAt(t:number,i:number,W:number,H:number){
  const size=size0*born*pulse*(1+.075*cue.hit)*(1-.23*orbit)*(1-.82*ease((flight-.42)/.58));
  const bx=mix(ex*W,sx*W+Math.sin(phase)*U*.027,born),by=mix(ey*H,sy*H+Math.cos(phase)*U*.025,born);
  const theta=i*Math.PI*2/GAME_COUNT+(t-12)*1.08+ease((t-14.2)/2.3)*1.45+(t>=16.5?Math.pow(t-16.5,2)*.18:0),z=Math.sin(theta);
- const rx=Math.min(W*.36,U*1.1,Math.min(c.x,W-c.x)-U*.15);
+ const rx=crown.radius;
  // An overhead arc with a higher back half avoids the host and keeps five objects distinct.
  const orbitX=crown.x+Math.cos(theta)*rx,orbitY=crown.y+z*crown.ry;
  const pad=size*.5+U*.018;

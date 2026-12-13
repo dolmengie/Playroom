@@ -197,3 +197,14 @@
 .hero-opening[data-shot="orbit"] .hero-game-halo,.hero-opening[data-shot="impact"] .hero-game-halo{opacity:0;}
 @container(max-aspect-ratio:6/5){.hero-film-title .hero-title-lockup p.hero-host-signature{font-size:clamp(26px,10.5cqw,68px);}.hero-game-caption small{display:none;}.hero-prop span.hero-game-caption{min-width:4.2em;padding:.2em .4em;}}
 @media(prefers-reduced-motion:reduce){.hero-game-impact{display:none;}}
+
+/* V9: stage-host body language, not a magician. Effects belong to the objects. */
+.hero-opening .hero-energy,.hero-opening .hero-palm-burst,.hero-opening .hero-palm-link{display:none;}
+.hero-opening .hero-rings i:nth-child(2),.hero-opening .hero-rings i:nth-child(3){display:none;}
+.hero-opening .hero-rings i:first-child{border:1px solid #a6b8d28c;box-shadow:none;opacity:.45;transform:none;}
+.hero-opening .hero-speed-lines,.hero-opening[data-shot="orbit"] .hero-speed-lines,.hero-opening[data-beat="surge"] .hero-speed-lines{opacity:0;}
+.hero-opening[data-shot="impact"] .hero-speed-lines{opacity:calc(var(--charge)*.4);}
+.hero-opening .hero-back-glow{background:radial-gradient(ellipse at var(--ring-x) var(--ring-y),#a8d6ff22,transparent 38%);}
+.hero-opening .hero-game-impact{opacity:calc(var(--game-impact,0)*.52);}
+.hero-opening .hero-actor .jb-character[data-film-arms="rest"] .jb-hand-conductor{display:none;}
+.hero-opening .hero-actor .jb-character[data-film-arms="rest"] .jb-hand-relaxed{display:inline;}
