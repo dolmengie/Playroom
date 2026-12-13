@@ -1,0 +1,37 @@
+/* Clear teaching and input hierarchy. Important text never sits on top of clues. */
+.app.brain-app.family-festival[data-ui-version] .host-input-guide{flex:0 0 auto;order:1;color:#6c4932;font-size:clamp(16px,3.8vmin,24px);font-weight:800;text-align:center;line-height:1.24;max-width:100%;text-wrap:balance}
+.app.brain-app.family-festival[data-ui-version] .brain-stage[data-game-phase="ANSWERING"]:has(.gs-host-options)>.gs-stage:has(.gs-memory){display:none}
+.app.brain-app.family-festival[data-ui-version] .brain-stage[data-game-phase="ANSWERING"]:has(.gs-host-options){justify-content:center}
+.app.brain-app.family-festival[data-ui-version] .brain-stage[data-game-phase="ANSWERING"]>.gs-host-options{order:2;grid-column:1/-1;grid-row:auto;align-self:center;flex:0 0 auto;max-width:min(100%,900px);width:100%;min-height:0}
+.app.brain-app.family-festival[data-ui-version] .brain-stage[data-game-phase="ANSWERING"] .gs-host-options>span{height:auto;min-height:44px;max-height:none;min-width:0;overflow:visible;align-items:center}
+.app.brain-app.family-festival[data-ui-version] .brain-stage[data-game-phase="ANSWERING"] .gs-host-options>span>strong{font-size:clamp(18px,4.6vmin,30px)!important;line-height:1.28;height:auto;max-height:none;min-height:0;overflow:visible;text-overflow:clip;display:block;white-space:normal;overflow-wrap:anywhere}
+.app.brain-app.family-festival[data-ui-version] .brain-stage[data-game-phase="ANSWERING"] .gs-host-options[data-long-options="true"]{grid-template-columns:minmax(0,1fr)}
+.app.brain-app.family-festival[data-ui-version] .player-answer-guide{flex:0 0 auto;display:grid;text-align:center;gap:4px;min-width:0}
+.app.brain-app.family-festival[data-ui-version] .player-answer-guide p{font-size:clamp(14px,3.7vmin,20px);font-weight:800;color:#775737;margin:0;line-height:1.24}
+.app.brain-app.family-festival[data-ui-version] .player-answer-guide .number-pad-title{margin:0;color:#51392b;text-wrap:balance}
+.app.brain-app.family-festival[data-ui-version] .player-card .gs-player-options .number-pad-key{min-height:44px;max-height:none;height:auto}
+.app.brain-app.family-festival[data-ui-version] .player-card .gs-player-options .number-pad-key span{font-size:clamp(17px,4.4vmin,25px);line-height:1.24;white-space:normal;text-wrap:balance}
+.app.brain-app.family-festival[data-ui-version] .tutorial-input-guide{font-size:clamp(14px,3.5vmin,21px);font-weight:800;line-height:1.24;color:#355d42;text-wrap:balance}
+.app.brain-app.family-festival[data-ui-version] .tutorial-heading .round-intro-kicker{font-size:clamp(14px,3.4vmin,20px);color:#886032;letter-spacing:0}
+.app.brain-app.family-festival[data-ui-version] .stage-led-tutorial .tutorial-heading h2{font-size:clamp(18px,4.9vmin,36px);text-wrap:balance;line-height:1.23}
+.app.brain-app.family-festival[data-ui-version] .stage-led-tutorial .tutorial-example-answer{font-size:clamp(17px,4.5vmin,30px);line-height:1.23}
+.app.brain-app.family-festival[data-ui-version] .gs-art .distinct-audio{justify-content:center;gap:clamp(4px,1.5cqh,12px);min-height:0}
+.app.brain-app.family-festival[data-ui-version] .audio-instrument{display:grid;place-items:center;width:min(44cqw,210px);height:min(27cqh,105px);color:#a64b50;flex:0 1 auto;min-height:0}
+.app.brain-app.family-festival[data-ui-version] .audio-instrument svg{width:100%;height:100%;max-height:100%;object-fit:contain}
+.app.brain-app.family-festival[data-ui-version] [data-audio-kind="ringtone"] .audio-instrument svg{width:min(100%,80px);stroke-width:1.5}
+.app.brain-app.family-festival[data-ui-version] .audio-kind-label{font-size:clamp(15px,3.8vmin,24px);font-weight:900;color:#745034}
+.app.brain-app.family-festival[data-ui-version] .distinct-audio .gs-equalizer{height:clamp(10px,12cqh,65px)}
+.app.brain-app.family-festival[data-ui-version] .gs-art .distinct-audio .gs-audio-refs span{font-size:clamp(14px,3.5vmin,22px);padding:4px 8px}
+.app.brain-app.family-festival[data-ui-version] .ringtone-proof{height:100%;width:100%;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:8px;text-align:center;color:#315c46}
+.app.brain-app.family-festival[data-ui-version] .ringtone-proof svg{width:clamp(32px,13vmin,85px);height:auto}
+.app.brain-app.family-festival[data-ui-version] .ringtone-proof strong{font-size:clamp(20px,5.4vmin,38px)}
+.app.brain-app.family-festival[data-ui-version] .ringtone-proof p{font-size:clamp(15px,3.8vmin,23px);margin:0;color:#52624e;text-wrap:balance}
+@media(orientation:landscape) and (max-height:520px){
+ .app.brain-app.family-festival[data-ui-version] .host-screening:not(.is-rice) .brain-stage[data-game-phase="ANSWERING"]:has(.gs-host-options){display:flex;flex-direction:column;justify-content:center}
+ .app.brain-app.family-festival[data-ui-version] .brain-stage[data-game-phase="ANSWERING"] .gs-host-options[data-long-options="true"]{grid-template-columns:repeat(2,minmax(0,1fr))}
+ .app.brain-app.family-festival[data-ui-version] .brain-stage[data-game-phase="ANSWERING"] .gs-host-options>span>strong{font-size:clamp(17px,4.6dvh,26px)!important}
+ .app.brain-app.family-festival[data-ui-version] .host-input-guide{font-size:clamp(14px,3.6dvh,18px)}
+ .app.brain-app.family-festival[data-ui-version] .stage-led-tutorial .tutorial-example-answer{font-size:clamp(16px,4.2dvh,23px)}
+ .app.brain-app.family-festival[data-ui-version] .player-answer-guide p{font-size:14px}
+ .app.brain-app.family-festival[data-ui-version] .player-game-layout.is-rice.phase-answering .player-answer-guide{grid-column:1;grid-row:3}
+}

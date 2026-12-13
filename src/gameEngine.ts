@@ -58,7 +58,8 @@ export function answerEvidence(id:string,r:number,c:{options:string[];answer?:nu
  case 'night-visitor':case 'who-is-it':return (d?.clues||[]).join(' / ')+' → 모든 단서와 일치: '+a;
  case 'balloon-pop':return '터진 순서: '+n.join(' → ');
  case 'count-fish':return (r===0?'전체':r===1?'파란 물고기':'복어')+'만 세면 '+a+'입니다.';
- case 'ringtone':case 'xylophone':return a+' 비교 음원과 문제 음원의 음 높이·순서·쉼이 같습니다. 재연과 비교표를 확인하세요.';
+ case 'ringtone':return a+' 실제 전화벨이 마지막 문제 벨소리와 동일합니다.';
+ case 'xylophone':return a+' 실로폰 연주와 마지막 연주의 음 높이와 순서가 같습니다.';
  case 'number-combo':return '등장 순서: '+t.join(' → ');
  case 'clock':return '짧은 바늘은 '+n[0]+'시, 긴 바늘은 '+n[1]+'분입니다.';
  case 'watermelon-seeds':return '전체 '+(n[0]+n[1])+'개 − 흰 씨 '+n[1]+'개 = 검은 씨 '+n[0]+'개';

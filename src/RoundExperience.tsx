@@ -1,6 +1,7 @@
 import { useId, useEffect, useRef } from 'react';
 import type {ReactNode} from 'react';
 import {tutorials} from './tutorialExamples';
+import {gameUx} from './gameUx';
 import { GameMascot } from './Character';
 import { GameBackdrop } from './GamePresentation';
 import {BookOpen} from 'lucide-react';
@@ -10,7 +11,7 @@ export function GamePhaseSlate({stage,title,round,total,paused,countdown}:{stage
 }
 export function RoundIntro({title,instruction,round,total,seconds,paused,gameId,prompt,demo,showAnswer}:{title:string;instruction:string;round:number;total:number;seconds:number;paused:boolean;gameId:string;prompt?:string;demo?:ReactNode;showAnswer?:boolean}){
  const sample=tutorials[gameId];
- return <section className="round-intro tutorial-intro stage-led-tutorial" data-briefing-stage="demo" aria-label="게임 설명 예시"><GameBackdrop id={gameId}/><header className="tutorial-heading"><span className="round-intro-kicker">연습 예시 · {round+1}/{total}</span><h2>{sample?.question||prompt||title}</h2></header><div className="tutorial-copy stage-teaching-band" data-example-revealed={!!showAnswer}><strong className="tutorial-example-answer" data-example-revealed={!!showAnswer}>{showAnswer?'예시 정답 · '+sample?.answer:sample?.action||instruction}</strong>{paused&&<b className="tutorial-paused">일시정지</b>}</div><div className="round-intro-visual tutorial-visual">{demo||<GameMascot id={gameId} phase="INTRO" seconds={seconds} round={round}/>}</div></section>;
+ return <section className="round-intro tutorial-intro stage-led-tutorial" data-briefing-stage="demo" aria-label="게임 설명 예시"><GameBackdrop id={gameId}/><header className="tutorial-heading"><span className="round-intro-kicker">{title} · {showAnswer?'예시 정답':'연습 문제'}</span><h2>{sample?.question||prompt||title}</h2></header><div className="tutorial-copy stage-teaching-band" data-example-revealed={!!showAnswer}><strong className="tutorial-example-answer" data-example-revealed={!!showAnswer}>{showAnswer?'예시 정답 · '+sample?.answer:sample?.action||instruction}</strong>{showAnswer&&<span className="tutorial-input-guide">{gameUx(gameId)[1]}</span>}{paused&&<b className="tutorial-paused">일시정지</b>}</div><div className="round-intro-visual tutorial-visual">{demo||<GameMascot id={gameId} phase="INTRO" seconds={seconds} round={round}/>}</div></section>;
 }
 export function BalloonAnswerPad({value,onChange,length,min=1,max,unique=true,numeric=false,disabled}:{value:string;onChange:(s:string)=>void;length:number;min?:number;max:number;unique?:boolean;numeric?:boolean;disabled:boolean}){
  return <div className="balloon-answer-pad"><div className="balloon-answer-slots" aria-label="입력한 답변">{Array.from({length:numeric?Math.max(1,value.length):length},(_,i)=><span key={i} data-filled={!!value[i]}>{value[i]||'·'}</span>)}</div><div className="balloon-answer-keys">{Array.from({length:max-min+1},(_,i)=>String(i+min)).map(n=><button type="button" key={n} className="balloon-answer-key" disabled={disabled||(unique&&value.includes(n))||value.length>=length} onClick={()=>onChange(value+n)}>{n}</button>)}<button type="button" className="balloon-answer-key erase" disabled={disabled||!value} onClick={()=>onChange(value.slice(0,-1))} aria-label="마지막 번호 지우기">⌫</button></div></div>;
