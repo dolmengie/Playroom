@@ -76,7 +76,7 @@ const [publicRooms,setPublicRooms]=useState<PublicRoom[]>([]);const [roomsLoadin
  useEffect(()=>{if(!room?.gameId)setSelectedCategory(null);},[room?.gameId]);
  useEffect(()=>{if(screen!=='home'&&screen!=='join')return;let active=true;const load=async()=>{try{setRoomsLoading(true);const data=await api('/api/rooms');if(active)setPublicRooms(data.rooms||[]);}catch{}finally{if(active)setRoomsLoading(false);}};void load();const id=window.setInterval(load,4000);return()=>{active=false;window.clearInterval(id);};},[screen]);
  useEffect(()=>{if(!room?.endsAt||!['MEMORIZE','ANSWERING'].includes(room.gamePhase)){setSeconds(0);return;}const tick=()=>setSeconds(Math.max(0,Math.ceil((room.endsAt!-Date.now())/1000)));tick();const id=window.setInterval(tick,250);return()=>window.clearInterval(id);},[room?.endsAt,room?.gamePhase]);
- useEffect(()=>{if(!isHost)return;for(const [id,stream] of Object.entries(cameraStreams)){const el=document.getElementById(`team-video-${id}`) as HTMLVideoElement|null;if(el&&el.srcObject!==stream)el.srcObject=stream;if(el&&el.paused)void el.play().catch(()=>{});}},[cameraStreams,room?.participants,room?.gamePhase,isHost]);
+ // CameraFeed owns video attachment, playback and fallback state.
  useEffect(()=>()=>{if(isHost){Object.values(peerConnections.current).forEach(pc=>pc.close());peerConnections.current={};}},[isHost]);
  // Keep participant camera peer connections alive for the whole room session.
  // The host only renders the received streams during the answer-reveal phase.
