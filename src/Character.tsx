@@ -120,7 +120,7 @@ export function Character({face='neutral',costume='basic',motion='idle',prop='',
  useEffect(()=>{let id=0;const start=motion==='cinematic-host'&&cinematicStart!==undefined?cinematicStart:performance.now(),reduced=window.matchMedia('(prefers-reduced-motion: reduce)').matches;
  const previous=smoothTransitions?lastPose.current:null;
  const render=(now:number)=>{const elapsed=Math.max(0,now-start)*speed/(durations[motion]||1700);const hostTime=elapsed*7600;const cinematicTime=hostTime<4250?hostTime:hostTime<6250?4250:hostTime-2000;const t=reduced?0:progress??(motion==='cinematic-host'?clamp(cinematicTime/5600):once?Math.min(1,elapsed):elapsed%1);const p=poseAt(motion,t);
- const filmT=filmClock?.()??0,film=motion==='film-host'?filmPoseAt(filmT):null;
+ const filmT=filmClock?.()??0,stage=motion==='film-host'?characterSvg.current?.closest('.hero-opening'):null,fw=stage?.clientWidth||914,fh=stage?.clientHeight||411,film=motion==='film-host'?filmPoseAt(filmT,fw,fh):null;
  if(film){const w=film.w,lift=film.lift;p.x=0;p.y=film.y;p.r=0;p.lean=film.lean;p.head=film.head;p.sx=p.sy=1;p.shoulderL=film.shoulderL;p.shoulderR=film.shoulderR;p.elbowL=film.elbowL;p.elbowR=film.elbowR;p.hipL=3+24*w;p.hipR=-3-24*w;p.kneeL=22*Math.max(0,-w);p.kneeR=-22*Math.max(0,w);characterSvg.current?.setAttribute('data-conducting',lift>.35?'true':'false');characterSvg.current?.setAttribute('data-film-face',filmFace.current);characterSvg.current?.setAttribute('data-film-arms',Math.abs(p.shoulderL-9)<.1&&Math.abs(p.shoulderR+9)<.1?'rest':lift>.8?'assemble':'present');}
  // The host summons and conducts the game world, with both open hands above shoulder level.
  const conduct=motion==='cinematic-host'&&!reduced?orbitCue(hostTime/1000):{lift:0,angle:0,sweep:0};
@@ -139,12 +139,12 @@ export function Character({face='neutral',costume='basic',motion='idle',prop='',
  if(previous&&!reduced){const blend=ease((now-start)/260);for(const k of Object.keys(p) as (keyof Pose)[])p[k]=previous.pose[k]+(p[k]-previous.pose[k])*blend;ankleL=previous.ankleL+(ankleL-previous.ankleL)*blend;ankleR=previous.ankleR+(ankleR-previous.ankleR)*blend;formal=previous.formal+(formal-previous.formal)*blend;follow=previous.follow+(follow-previous.follow)*blend;}
  lastPose.current={pose:{...p},ankleL,ankleR,formal,follow};
  const pivot=motion==='roll'?112:motion==='crawl'?124:183;transform('root','translate('+p.x+' '+p.y+') translate(80 '+pivot+') rotate('+p.r+') scale('+direction*p.sx+' '+p.sy+') translate(-80 -'+pivot+')');
- transform('torso','translate(80 164) scale('+(1+.045*formal)+' '+(1-.29*formal)+') translate(-80 -164) rotate('+p.lean+' 80 164)');transform('head','translate(0 '+(formal*9)+') rotate('+p.head+' 80 122)');
+ transform('torso','translate(80 164) scale('+(1+.045*formal)+' '+(1-.29*formal)+') translate(-80 -164) rotate('+p.lean+' 80 164)');transform('head',film?'translate('+(film.lookX*5)+' '+(film.lookY*3)+') rotate('+p.head+' 80 82) translate(80 82) scale('+(1-.075*Math.abs(film.lookX))+' '+(1-.035*Math.abs(film.lookY))+') translate(-80 -82)':'translate(0 '+(formal*9)+') rotate('+p.head+' 80 122)');if(film){characterSvg.current?.setAttribute('data-film-look-x',film.lookX.toFixed(3));characterSvg.current?.setAttribute('data-film-look-y',film.lookY.toFixed(3));}
  const advance=(x:number,y:number,len:number,deg:number)=>{const a=deg*Math.PI/180;return [x-len*Math.sin(a),y+len*Math.cos(a)] as const;};
  const line=(key:string,d:string)=>{limbs.current[key]?.setAttribute('d',d);limbs.current[key+'-shade']?.setAttribute('d',d);};
  for(const [side,x,a,b] of [['l',SHOULDER.left,p.shoulderL,p.elbowL],['r',SHOULDER.right,p.shoulderR,p.elbowR]] as const){
   if(film){
-   const j=armJointsAt(filmT,side==='l'?-1:1);
+   const j=armJointsAt(filmT,side==='l'?-1:1,fw,fh);
    // Full visible shoulder-to-wrist chain. Separate sleeve geometry makes shoulder rotation readable.
    transform('film-upper-'+side,'translate('+j.sx+' '+j.sy+') rotate('+j.a+')');
    transform('film-lower-'+side,'translate('+j.ex+' '+j.ey+') rotate('+(j.a+j.b)+')');

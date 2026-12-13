@@ -1,7 +1,7 @@
 import assert from 'node:assert/strict';
 import {readFileSync} from 'node:fs';
 import {stripTypeScriptTypes} from 'node:module';
-const {cameraAt,propAt,conductorAt,crownAt,palmsAt,shotAt,beatAt,filmPoseAt,STORY_BEATS,EDIT_RATE,GAME_COUNT,GAME_STARTS,titleAt,gameCueAt,hostFaceAt,gestureAt,armJointsAt}=await import('data:text/javascript;base64,'+Buffer.from(stripTypeScriptTypes(readFileSync('src/HeroBlocking.ts','utf8'))).toString('base64'));
+const {cameraAt,propAt,conductorAt,crownAt,palmsAt,shotAt,beatAt,filmPoseAt,STORY_BEATS,EDIT_RATE,GAME_COUNT,GAME_STARTS,titleAt,gameCueAt,hostFaceAt,gestureAt,armJointsAt,gameSlotAt,projectJoint}=await import('data:text/javascript;base64,'+Buffer.from(stripTypeScriptTypes(readFileSync('src/HeroBlocking.ts','utf8'))).toString('base64'));
 for(const [w,h] of [[320,570],[390,740],[914,411],[1440,900]]){
  let prev=null;
  for(let n=0;n<=2400;n++){
@@ -17,11 +17,18 @@ assert.equal(24/EDIT_RATE,18);assert.equal(STORY_BEATS.length,16);for(let i=0;i<
 assert.equal(shotAt(20.2),'title');assert.equal(conductorAt(20.2).lift,0);
 console.log('Hero blocking: 4 viewport sizes, 24s sampled at 100Hz, continuous camera, safe prop bounds, synchronized conducting and overhead orbit clearance.');
 
-assert.equal(hostFaceAt(0),'neutral');assert.equal(hostFaceAt(3),'smile');assert.equal(hostFaceAt(8),'neutral');assert.equal(hostFaceAt(14),'neutral');assert.equal(hostFaceAt(19),'smile');
-for(let n=0;n<=2400;n++){const t=n/100,p=filmPoseAt(t);assert.equal(p.reach,1,'arm length remains anatomical');if([0,1,2,4,5,11,15,16,19,20,23].some(v=>Math.abs(t-v)<.005)){assert.equal(p.shoulderL,9);assert.equal(p.shoulderR,-9);assert.equal(p.shoulderL+p.elbowL,0);assert.equal(p.shoulderR+p.elbowR,0);}}
+assert.equal(hostFaceAt(0),'neutral');assert.equal(hostFaceAt(3),'smile');assert.equal(hostFaceAt(8),'smile');assert.equal(hostFaceAt(10.8),'surprise');assert.equal(hostFaceAt(12.5),'smile');assert.equal(hostFaceAt(14),'neutral');assert.equal(hostFaceAt(19),'smile');
+for(let n=0;n<=2400;n++){const t=n/100,p=filmPoseAt(t);assert.equal(p.reach,1,'arm length remains anatomical');if([0,1,2,4,5,15,16,19,20,23].some(v=>Math.abs(t-v)<.005)){assert.equal(p.shoulderL,9);assert.equal(p.shoulderR,-9);assert.equal(p.shoulderL+p.elbowL,0);assert.equal(p.shoulderR+p.elbowR,0);}}
 assert.ok(gestureAt(12.5).lift>.99);assert.equal(gestureAt(15).lift,0);
 console.log('Natural arm rest, short presentation and assembly gestures passed.');
 
 for(let n=0;n<=2400;n++){const t=n/100;for(const side of [-1,1]){const j=armJointsAt(t,side);assert.ok(Math.abs(Math.hypot(j.ex-j.sx,j.ey-j.sy)-22)<1e-8);assert.ok(Math.abs(Math.hypot(j.wx-j.ex,j.wy-j.ey)-19)<1e-8);}}
-const rest=armJointsAt(0,-1),present=armJointsAt(6.9,-1);assert.ok(Math.abs(present.a-rest.a)>60);assert.ok(present.sy<rest.sy-3);assert.ok(Math.abs(present.ex-rest.ex)>10);assert.ok(Math.abs(filmPoseAt(6.9).lean)>3);assert.equal(filmPoseAt(15).lean,0);
+const rest=armJointsAt(0,-1),present=armJointsAt(6.9,-1);assert.ok(Math.abs(present.a-rest.a)>60);assert.ok(present.sy<rest.sy-3);assert.ok(Math.abs(present.ex-rest.ex)>10);assert.ok(Math.abs(filmPoseAt(6.9).lean)>3);assert.ok(Math.abs(filmPoseAt(15).lean)<2);
 console.log('Shoulder translation, upper-arm rotation, elbow chain and chest participation passed.');
+
+for(const [w,h] of [[320,570],[390,740],[914,411],[1440,900]])for(let i=0;i<4;i++){
+ const t=GAME_STARTS[i]+.25,side=i%2===0?-1:1,j=armJointsAt(t,side,w,h),s=projectJoint(t,j.sx,j.sy,w,h),p=projectJoint(t,j.wx,j.wy,w,h),q=gameSlotAt(t,i,w,h);
+ const dx=p.x-s.x,dy=p.y-s.y,tx=q.x-s.x,ty=q.y-s.y,cos=(dx*tx+dy*ty)/(Math.hypot(dx,dy)*Math.hypot(tx,ty));
+ assert.ok(cos>.94,'hand direction matches game target');assert.ok(filmPoseAt(t,w,h).lookX*side>.7,'head turns toward game');
+}
+assert.ok(filmPoseAt(12.5).lookY<-.7);assert.ok(filmPoseAt(17.5).lookY<-.7);console.log('Shared game targets, directed body acting and gathering attention passed.');

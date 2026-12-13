@@ -43,54 +43,88 @@ export function cameraAt(t:number,W:number,H:number){
  const height=get(2)*U,x=get(1)*W,headY=get(3)*H,centerY=headY+.15*height;
  return {x,headY,centerY,height,bg:get(4),pan:get(5)*U,roll:get(6),footY:headY+.55*height};
 }
-// Acting follows narrative intent rather than holding a permanent grin.
-export function hostFaceAt(t:number){
- return t<2.65?'neutral':t<4?'smile':t<18.85?'neutral':'smile';
+// Shared game targets: the presenter, props and camera use the same screen coordinates.
+export function gameSlotAt(t:number,i:number,W:number,H:number){
+ const U=Math.min(W,H),wide=W/H>1.2,spots=wide?[[.15,.24],[.85,.24],[.13,.72],[.87,.72],[.5,.135]]:[[.22,.22],[.78,.22],[.22,.69],[.78,.69],[.5,.105]];
+ const [sx,sy]=spots[i],phase=t*1.75+i*1.47;
+ return {x:sx*W+Math.sin(phase)*U*.027,y:sy*H+Math.cos(phase)*U*.025};
 }
-// A host presents the games, then gives one deliberate cue to assemble them.
-// There is no magic coming from the host's hands.
+export function hostFaceAt(t:number){
+ if(t<2.65)return 'neutral';
+ if(t<4.3)return 'smile';
+ if(t<6.45)return 'neutral';
+ if(t<8.35)return 'smile';
+ if(t<10.3)return 'neutral';
+ if(t<11.55)return 'surprise';
+ if(t<13.95)return 'smile';
+ if(t<17.8)return 'neutral';
+ return 'smile';
+}
 export function gestureAt(t:number){
  const beat=(start:number,up:number,hold:number,down:number)=>ease((t-start)/up)*(1-ease((t-hold)/down));
  const greet=beat(2.65,.32,3.3,.4);
- const presentL=Math.max(beat(6.55,.3,7.15,.36),beat(8.45,.3,9.05,.36));
- const presentR=Math.max(beat(7.5,.3,8.1,.36),beat(9.4,.3,10,.36));
+ const aims=GAME_STARTS.map(start=>beat(start-.36,.32,start+.48,.38));
+ const presentL=Math.max(aims[0],aims[2],aims[4]),presentR=Math.max(aims[1],aims[3],aims[4]);
  const lift=beat(11.45,.65,13.5,.72);
- const finish=beat(17.0,.48,17.85,.64);
- return {greet,presentL,presentR,lift,finish};
+ const finish=beat(16.75,.52,18.05,.65);
+ return {greet,presentL,presentR,lift,finish,aims};
 }
-export function conductorAt(t:number){
- const g=gestureAt(t);
- return {lift:g.lift,walk:0,sweep:0};
-}
-export function filmPoseAt(t:number){
- const g=gestureAt(t),cue=conductorAt(t),follow=gestureAt(t-.12);
- // Lead with the shoulder and chest; elbow follows 90ms later in real time.
+export function conductorAt(t:number){const g=gestureAt(t);return {lift:g.lift,walk:0,sweep:0};}
+export function filmPoseAt(t:number,W=914,H=411){
+ const g=gestureAt(t),cue=conductorAt(t),follow=gestureAt(t-.12),c=cameraAt(t,W,H);
  const left=Math.max(g.greet,g.presentL,g.lift,g.finish),right=Math.max(g.presentR,g.lift,g.finish);
- const lean=4.5*(g.presentR-g.presentL)-3*g.greet;
- return {...cue,w:0,y:0,lean,head:-lean*.65+2*g.greet-2*g.lift+2*g.finish,
- shoulderL:9+55*g.greet+77*g.presentL+119*g.lift+56*g.finish,
- shoulderR:-9-77*g.presentR-119*g.lift-56*g.finish,
- elbowL:-9+29*follow.greet+14*follow.presentL+35*follow.lift+26*follow.finish,
- elbowR:9-14*follow.presentR-35*follow.lift-26*follow.finish,reach:1,
- shoulderXL:54-2.5*left,shoulderXR:106+2.5*right,shoulderYL:132-4*left,shoulderYR:132-4*right,upper:22,lower:19};
+ let lookX=0,lookY=0;
+ for(let i=0;i<GAME_COUNT;i++){
+  const age=t-GAME_STARTS[i],weight=ease((age+.52)/.32)*(1-ease((age-.52)/.32)),slot=gameSlotAt(t,i,W,H);
+  lookX+=Math.sign(slot.x-c.x)*weight*(i===4?.12:1);lookY+=Math.max(-1,Math.min(1,(slot.y-c.headY)/(H*.25)))*weight;
+ }
+ const orbitLook=ease((t-11.45)/.5)*(1-ease((t-16.5)/.45));
+ lookX+=Math.sin((t-12)*1.12)*.32*orbitLook;lookY-=.85*orbitLook+.9*g.finish;
+ lookX=Math.max(-1,Math.min(1,lookX));lookY=Math.max(-1,Math.min(1,lookY));
+ const lean=4*lookX*(1-g.lift)*(1-g.finish)-2*g.greet;
+ const shoulderXL=54-2.5*left,shoulderXR=106+2.5*right,shoulderYL=132-4*left,shoulderYR=132-4*right;
+ const aimAngle=(side:number,i:number)=>{
+  const slot=gameSlotAt(t,i,W,H),k=c.height/249,rot=(c.roll*.35+lean)*Math.PI/180;
+  const sx=side===-1?shoulderXL:shoulderXR,sy=side===-1?shoulderYL:shoulderYR,tilt=lean*Math.PI/180;
+  const tx=80+(sx-80)*Math.cos(tilt)-(sy-164)*Math.sin(tilt),ty=164+(sx-80)*Math.sin(tilt)+(sy-164)*Math.cos(tilt),r=c.roll*.35*Math.PI/180;
+  const x=c.x+((tx-80)*Math.cos(r)-(ty-100.5)*Math.sin(r))*k,y=c.centerY+((tx-80)*Math.sin(r)+(ty-100.5)*Math.cos(r))*k;
+  const dx=slot.x-x,dy=slot.y-y,lx=dx*Math.cos(rot)+dy*Math.sin(rot),ly=-dx*Math.sin(rot)+dy*Math.cos(rot);
+  let angle=Math.atan2(-lx,ly)*180/Math.PI;
+  if(i===4)angle=side===-1?Math.min(166,Math.max(115,angle<0?angle+360:angle)):Math.max(-166,Math.min(-115,angle>0?angle-360:angle));
+  return angle;
+ };
+ const arm=(side:number)=>{
+  let shoulder=side===-1?9+55*g.greet:-9,elbow=side===-1?-9+29*follow.greet:9;
+  for(let i=0;i<GAME_COUNT;i++)if(i===4||i%2===(side===-1?0:1)){
+   const weight=g.aims[i],angle=aimAngle(side,i);
+   shoulder=mix(shoulder,angle-side*-5,weight);elbow=mix(elbow,side*-9,follow.aims[i]);
+  }
+  shoulder=mix(shoulder,side*-128,g.lift);elbow=mix(elbow,side*-26,follow.lift);
+  // Gathering: shoulders turn toward the center, forearms close inward.
+  shoulder=mix(shoulder,side*-143,g.finish);elbow=mix(elbow,side*-24,follow.finish);
+  return {shoulder,elbow};
+ };
+ const l=arm(-1),r=arm(1);
+ return {...cue,w:0,y:0,lean,head:-lean*.55+10*lookX+2*g.greet+2*g.finish,
+ shoulderL:l.shoulder,shoulderR:r.shoulder,elbowL:l.elbow,elbowR:r.elbow,reach:1,
+ shoulderXL,shoulderXR,shoulderYL,shoulderYR,upper:22,lower:19,lookX,lookY};
 }
-// The exact same joint chain drives the renderer and the screen-space test.
-export function armJointsAt(t:number,side:number){
- const p=filmPoseAt(t),a=(side===-1?p.shoulderL:p.shoulderR)*Math.PI/180,b=(side===-1?p.elbowL:p.elbowR)*Math.PI/180;
+export function armJointsAt(t:number,side:number,W=914,H=411){
+ const p=filmPoseAt(t,W,H),a=(side===-1?p.shoulderL:p.shoulderR)*Math.PI/180,b=(side===-1?p.elbowL:p.elbowR)*Math.PI/180;
  const sx=side===-1?p.shoulderXL:p.shoulderXR,sy=side===-1?p.shoulderYL:p.shoulderYR;
  const ex=sx-p.upper*Math.sin(a),ey=sy+p.upper*Math.cos(a);
  const wx=ex-p.lower*Math.sin(a+b),wy=ey+p.lower*Math.cos(a+b);
  return {sx,sy,ex,ey,wx,wy,a:a*180/Math.PI,b:b*180/Math.PI};
 }
+export function projectJoint(t:number,x:number,y:number,W:number,H:number){
+ const c=cameraAt(t,W,H),p=filmPoseAt(t,W,H),k=c.height/249,rot=c.roll*.35*Math.PI/180,tilt=p.lean*Math.PI/180;
+ const tx=80+(x-80)*Math.cos(tilt)-(y-164)*Math.sin(tilt),ty=164+(x-80)*Math.sin(tilt)+(y-164)*Math.cos(tilt);
+ const dx=(tx-80)*k,dy=(ty-100.5)*k;
+ return {x:c.x+dx*Math.cos(rot)-dy*Math.sin(rot),y:c.centerY+dx*Math.sin(rot)+dy*Math.cos(rot)};
+}
 export function palmsAt(t:number,W:number,H:number){
- const c=cameraAt(t,W,H),p=filmPoseAt(t),k=c.height/249,rot=c.roll*.35*Math.PI/180,tilt=p.lean*Math.PI/180;
- const arm=(side:number)=>{
-  const j=armJointsAt(t,side),angle=(j.a+j.b)*Math.PI/180;
-  const x=j.wx-9*Math.sin(angle),y=j.wy+9*Math.cos(angle);
-  const tx=80+(x-80)*Math.cos(tilt)-(y-164)*Math.sin(tilt),ty=164+(x-80)*Math.sin(tilt)+(y-164)*Math.cos(tilt);
-  const dx=(tx-80)*k,dy=(ty-100.5)*k;
-  return {x:c.x+dx*Math.cos(rot)-dy*Math.sin(rot),y:c.centerY+dx*Math.sin(rot)+dy*Math.cos(rot)};
- };return [arm(-1),arm(1)] as const;
+ const arm=(side:number)=>{const j=armJointsAt(t,side,W,H),angle=(j.a+j.b)*Math.PI/180;return projectJoint(t,j.wx-9*Math.sin(angle),j.wy+9*Math.cos(angle),W,H);};
+ return [arm(-1),arm(1)] as const;
 }
 export function crownAt(t:number,W:number,H:number){
  const U=Math.min(W,H),c=cameraAt(t,W,H),palms=palmsAt(t,W,H);
@@ -111,14 +145,13 @@ export function propAt(t:number,i:number,W:number,H:number){
  const U=Math.min(W,H),wide=W/H>1.2,c=cameraAt(t,W,H),crown=crownAt(t,W,H);
  const start=GAME_STARTS[i],cue=gameCueAt(t,i),born=ease((t-start)/.72),orbit=ease((t-12)/1.4),flight=ease((t-17.1-i*.09)/1.85);
  if(born===0)return {x:c.x,y:c.headY,size:0,born,flight,z:0,opacity:0,roll:0};
- const spots=wide?[[.15,.24],[.85,.24],[.13,.72],[.87,.72],[.5,.135]]:[[.22,.22],[.78,.22],[.22,.69],[.78,.69],[.5,.105]];
  const edges=[[.04,.06],[.96,.06],[.035,.88],[.965,.88],[.5,.035]];
- const [sx,sy]=spots[i],[ex,ey]=edges[i],phase=t*1.75+i*1.47;
+ const slot=gameSlotAt(t,i,W,H),[ex,ey]=edges[i],phase=t*1.75+i*1.47;
  const side=i%2===0?-1:1;
  const size0=U*(wide?(i===4?.215:.255):.205),pulse=1+.035*Math.sin(phase);
  // Intro position is clamped by the growing object radius; no clipped labels.
  const size=size0*born*pulse*(1+.075*cue.hit)*(1-.23*orbit)*(1-.82*ease((flight-.42)/.58));
- const bx=mix(ex*W,sx*W+Math.sin(phase)*U*.027,born),by=mix(ey*H,sy*H+Math.cos(phase)*U*.025,born);
+ const bx=mix(ex*W,slot.x,born),by=mix(ey*H,slot.y,born);
  const theta=i*Math.PI*2/GAME_COUNT+(t-12)*1.08+ease((t-14.2)/2.3)*1.45+(t>=16.5?Math.pow(t-16.5,2)*.18:0),z=Math.sin(theta);
  const rx=crown.radius;
  // An overhead arc with a higher back half avoids the host and keeps five objects distinct.
