@@ -1,0 +1,2 @@
+# Buttonless intro autoplay
+Try audible playback immediately. Start visual within 250 ms even if autoplay is denied. No sound-start gate; when blocked, a non-interactive hint explains first-touch activation. First touch/click/keyboard gesture retries audio and seeks to elapsed cinematic time. Respect stored mute/volume settings. Skip stops intro; replay restarts score. Chrome/browser autoplay permission cannot be forced. Browser tests cover allowed and denied paths.

@@ -1,6 +1,6 @@
 import {useEffect,useLayoutEffect,useRef,useState} from 'react';
 import type {CSSProperties} from 'react';
-import {ArrowRight, Sparkles, Trophy, Volume2} from 'lucide-react';
+import {ArrowRight, Sparkles, Trophy} from 'lucide-react';
 import {Character,Portrait} from './Character';
 import {CinemaLighting} from './CinemaLighting';
 const sparks=Array.from({length:26},(_,i)=>({x:(i*37+11)%98,y:(i*53+9)%92,size:2+(i%4)*1.5,delay:-(i%7)*.54,duration:3.8+(i%5)*.64}));
@@ -22,18 +22,20 @@ function CinematicActor({phase}:{phase:IntroPhase}){
  const motion=phase==='arrive'?'walk':phase==='run'?'run':phase==='jump'?'jump':phase==='bow'?'formal-bow':(phase==='present'||phase==='orbit')?'present':phase==='greet'?'greet':'idle';
  return <div className="cinema-actor" data-motion={motion} aria-hidden="true"><div className="cinema-actor-shadow"/><div className="cinema-actor-body"><Character face="neutral" costume="tuxedo" motion="cinematic-host" once direction={1}/></div><div className="cinema-speed-lines"><i/><i/><i/></div></div>;
 }
-export function WelcomeStage({enter,needsSound,enableSound,audioReady,restartSound}:{enter:()=>void;needsSound:boolean;enableSound:()=>void;audioReady:boolean;restartSound:()=>void}){
+export function WelcomeStage({enter,audioBlocked,audioReady,restartSound,beginSoundClock,stopSound}:{enter:()=>void;audioBlocked:boolean;audioReady:boolean;restartSound:()=>void;beginSoundClock:()=>void;stopSound:()=>void}){
  const [phase,setPhase]=useState<IntroPhase>(()=>reduced()?'ready':'waiting');
  const [playId,setPlayId]=useState(0);
  const stage=useRef<HTMLElement>(null),anchor=useRef<HTMLDivElement>(null),heading=useRef<HTMLHeadingElement>(null),entry=useRef<HTMLButtonElement>(null);
  const ready=phase==='ready',waiting=phase==='waiting',playing=!ready&&!waiting;
- useEffect(()=>{if(waiting&&audioReady)setPhase('arrive');},[waiting,audioReady]);
+ useEffect(()=>{if(!waiting)return;if(audioReady){setPhase('arrive');return;}const timer=window.setTimeout(()=>setPhase('arrive'),250);return()=>window.clearTimeout(timer);},[waiting,audioReady]);
+ const soundClock=useRef(beginSoundClock);soundClock.current=beginSoundClock;
+ useEffect(()=>{if(playing)soundClock.current();},[playing,playId]);
  useLayoutEffect(()=>{const el=stage.current,target=anchor.current,title=heading.current;if(!el||!target||!title)return;
  const measure=()=>{const a=el.getBoundingClientRect(),b=target.getBoundingClientRect();const x=b.left+b.width/2-a.left,y=b.top+b.height/2-a.top;const tx=b.left-a.left+target.clientLeft+title.offsetLeft+title.offsetWidth/2,ty=b.top-a.top+target.clientTop+title.offsetTop+title.offsetHeight/2;el.style.setProperty('--impact-x',x+'px');el.style.setProperty('--impact-y',y+'px');el.style.setProperty('--greet-x',(a.width*.5-x)+'px');el.style.setProperty('--greet-y',(a.height*.43-y)+'px');el.style.setProperty('--title-x',tx+'px');el.style.setProperty('--title-y',ty+'px');el.style.setProperty('--title-dx',(a.width/2-tx)+'px');el.style.setProperty('--title-dy',(a.height/2-ty)+'px');el.style.setProperty('--title-w',title.offsetWidth+'px');el.style.setProperty('--title-h',title.offsetHeight+'px');el.style.setProperty('--title-font',getComputedStyle(title).fontSize);el.style.setProperty('--title-cover',String(Math.max(1.05,Math.min(a.width*.95/Math.max(1,title.offsetWidth),a.height*.88/Math.max(1,title.offsetHeight)))));};
  measure();const ro=new ResizeObserver(measure);ro.observe(el);ro.observe(target);ro.observe(title);return()=>ro.disconnect();},[playId]);
  useEffect(()=>{if(ready)return;const media=window.matchMedia('(prefers-reduced-motion: reduce)');const stop=()=>{if(media.matches)setPhase('ready');};media.addEventListener('change',stop);return()=>media.removeEventListener('change',stop);},[ready]);
  useEffect(()=>{if(reduced()){setPhase('ready');return;}if(!playing)return;const timers=timeline.map(([ms,next])=>window.setTimeout(()=>setPhase(prev=>prev==='ready'?'ready':next),ms));return()=>timers.forEach(window.clearTimeout);},[playId,playing]);
- const skip=()=>{setPhase('ready');window.requestAnimationFrame(()=>entry.current?.focus({preventScroll:true}));};
+ const skip=()=>{stopSound();setPhase('ready');window.requestAnimationFrame(()=>entry.current?.focus({preventScroll:true}));};
  const replay=()=>{if(reduced())return;restartSound();setPhase('waiting');setPlayId(n=>n+1);};
  return <section ref={stage} className={'welcome-stage cinema-stage'+(ready?' cinema-ready':waiting?' cinema-waiting':' cinema-playing')} data-intro-phase={phase} aria-label="브레인 서바이버 시작 화면">
   <StageLights/>
@@ -47,8 +49,7 @@ export function WelcomeStage({enter,needsSound,enableSound,audioReady,restartSou
   </div>
   <div className="welcome-action"><button ref={entry} type="button" className="welcome-enter" disabled={!ready} onClick={enter}><span className="welcome-button-glint" aria-hidden="true"/><span>입장하기</span><ArrowRight size={22}/></button><div className="welcome-caption"><Trophy size={14}/> 함께 웃고, 함께 도전하는 시간</div></div>
   {playing&&<div className="cinema-animation" key={playId} aria-hidden="true"><div className="cinema-proscenium"/><div className="cinema-stage-podium"/><CinematicActor phase={phase}/><div className="cinema-title-trim"/><div className="cinema-impact-flash"/><div className="cinema-flying-title">브레인<span>서바이버</span></div></div>}
-  {waiting&&<div className="cinema-audio-gate"><button type="button" className="welcome-enter cinema-audio-start" onClick={enableSound}><Volume2 size={22}/> 소리와 함께 시작</button><button type="button" className="cinema-silent" onClick={()=>setPhase('arrive')}>무음으로 보기</button></div>}
-  {!waiting&&needsSound&&<button type="button" className="cinema-sound" onClick={enableSound} aria-label="소리 켜기"><Volume2 size={15}/> 소리 켜기</button>}
+  {playing&&audioBlocked&&<span className="cinema-audio-hint" role="status">화면을 터치하면 소리가 나옵니다</span>}
   {!ready?<button type="button" className="cinema-skip" onClick={skip}>건너뛰기 <span aria-hidden="true">»</span></button>:<button type="button" className="cinema-skip cinema-replay" onClick={replay} disabled={reduced()}>오프닝 다시 보기</button>}
  </section>;
 }
