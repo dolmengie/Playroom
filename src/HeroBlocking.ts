@@ -27,7 +27,7 @@ const keys:Key[]=[
 export const STORY_BEATS=[
  [0,'gate'],[1.15,'reveal'],[2.65,'greeting'],[4,'portrait'],[5.35,'challenge'],
  [6.8,'game-one'],[7.75,'game-two'],[8.7,'game-three'],[9.65,'game-four'],[10.6,'game-five'],
- [12,'orbit'],[14.2,'surge'],[16.5,'focus'],[17.1,'gather'],[19.2,'host-title'],[20.2,'title'],[22.05,'finale']
+ [12,'orbit'],[14.2,'surge'],[16.5,'focus'],[17.1,'gather'],[18.58,'wink'],[19.2,'host-title'],[20.2,'title'],[22.05,'finale']
 ] as const;
 export function beatAt(t:number){let beat:string=STORY_BEATS[0][1];for(const [at,name] of STORY_BEATS){if(t<at)break;beat=name;}return beat;}
 export function titleAt(t:number){
@@ -58,7 +58,9 @@ export function hostFaceAt(t:number){
  if(t<11.55)return 'surprise';
  if(t<13.95)return 'smile';
  if(t<16.45)return 'neutral';
- if(t<18.85)return 'focus';
+ if(t<18.42)return 'effort';
+ if(t<18.58)return 'smile';
+ if(t<19.55)return 'wink';
  return 'smile';
 }
 export function gestureAt(t:number){
@@ -67,13 +69,13 @@ export function gestureAt(t:number){
  const aims=GAME_STARTS.map(start=>beat(start-.36,.32,start+.48,.38));
  const presentL=Math.max(aims[0],aims[2],aims[4]),presentR=Math.max(aims[1],aims[3],aims[4]);
  const lift=beat(11.45,.65,13.5,.72);
- const finish=beat(16.4,.38,18.35,.45);
- return {greet,presentL,presentR,lift,finish,aims};
+ const finish=beat(16.4,.38,18.18,.32),point=beat(18.42,.25,19.25,.42);
+ return {greet,presentL,presentR,lift,finish,aims,point};
 }
 export function conductorAt(t:number){const g=gestureAt(t);return {lift:g.lift,walk:0,sweep:0};}
 export function filmPoseAt(t:number,W=914,H=411){
  const g=gestureAt(t),cue=conductorAt(t),follow=gestureAt(t-.12),c=cameraAt(t,W,H);
- const left=Math.max(g.greet,g.presentL,g.lift,g.finish),right=Math.max(g.presentR,g.lift,g.finish);
+ const left=Math.max(g.greet,g.presentL,g.lift,g.finish),right=Math.max(g.presentR,g.lift,g.finish,g.point);
  let lookX=0,lookY=0;
  for(let i=0;i<GAME_COUNT;i++){
   const age=t-GAME_STARTS[i],weight=ease((age+.52)/.32)*(1-ease((age-.52)/.32)),slot=gameSlotAt(t,i,W,H);
@@ -82,7 +84,7 @@ export function filmPoseAt(t:number,W=914,H=411){
  const orbitLook=ease((t-11.45)/.5)*(1-ease((t-16.5)/.45));
  lookX+=Math.sin((t-12)*1.12)*.32*orbitLook;lookY-=.85*orbitLook+.9*g.finish;
  lookX=Math.max(-1,Math.min(1,lookX));lookY=Math.max(-1,Math.min(1,lookY));
- const lean=4*lookX*(1-g.lift)*(1-g.finish)-2*g.greet;
+ const lean=4*lookX*(1-g.lift)*(1-g.finish)-2*g.greet-5*g.point;
  const shoulderXL=54-2.5*left,shoulderXR=106+2.5*right,shoulderYL=132-4*left,shoulderYR=132-4*right;
  const aimAngle=(side:number,i:number)=>{
   const slot=gameSlotAt(t,i,W,H),k=c.height/249,rot=(c.roll*.35+lean)*Math.PI/180;
@@ -103,12 +105,12 @@ export function filmPoseAt(t:number,W=914,H=411){
   shoulder=mix(shoulder,side*-128,g.lift);elbow=mix(elbow,side*-26,follow.lift);
   // Gathering: shoulders turn toward the center, forearms close inward.
   const raise=ease((t-16.95)/.55),close=ease((t-17.5)/.55);shoulder=mix(shoulder,side*-(20+110*raise+31*close),g.finish);elbow=mix(elbow,side*(104*(1-raise)-14*raise-19*close),follow.finish);
-  return {shoulder,elbow};
+  if(side===1){shoulder=mix(shoulder,-34,g.point);elbow=mix(elbow,-102,g.point);}return {shoulder,elbow};
  };
  const l=arm(-1),r=arm(1);
- return {...cue,w:0,y:0,lean,head:-lean*.55+10*lookX+2*g.greet+4*g.finish*(1-ease((t-17.25)/.5)),
+ return {...cue,w:0,y:0,lean,head:-lean*.55+10*lookX+2*g.greet+4*g.finish*(1-ease((t-17.25)/.5))+5*g.point,
  shoulderL:l.shoulder,shoulderR:r.shoulder,elbowL:l.elbow,elbowR:r.elbow,reach:1,
- shoulderXL,shoulderXR,shoulderYL,shoulderYR,upper:22,lower:19,lookX,lookY};
+ shoulderXL,shoulderXR,shoulderYL,shoulderYR,upper:22,lower:19,lookX,lookY,point:g.point};
 }
 export function armJointsAt(t:number,side:number,W=914,H=411){
  const p=filmPoseAt(t,W,H),a=(side===-1?p.shoulderL:p.shoulderR)*Math.PI/180,b=(side===-1?p.elbowL:p.elbowR)*Math.PI/180;
@@ -144,7 +146,7 @@ export function gameCueAt(t:number,i:number){
 }
 export function propAt(t:number,i:number,W:number,H:number){
  const U=Math.min(W,H),wide=W/H>1.2,c=cameraAt(t,W,H),crown=crownAt(t,W,H);
- const start=GAME_STARTS[i],cue=gameCueAt(t,i),born=ease((t-start)/.72),orbit=ease((t-12)/1.4),flight=ease((t-17.1-i*.09)/1.85);
+ const start=GAME_STARTS[i],cue=gameCueAt(t,i),born=ease((t-start)/.72),orbit=ease((t-12)/1.4),flight=ease((t-17.1-i*.055)/1.08);
  if(born===0)return {x:c.x,y:c.headY,size:0,born,flight,z:0,opacity:0,roll:0};
  const slot=gameSlotAt(t,i,W,H),phase=t*1.75+i*1.47;
  // The presenter initiates the action: game travels from the indicated hand toward its zone.

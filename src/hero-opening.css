@@ -218,3 +218,8 @@
 /* V11: the target responds to the presenter's cue, not to continuous hand illumination. */
 .hero-game-halo{opacity:calc(var(--plate,0)*(.32 + .68*var(--game-attention,0)));}
 .hero-prop .hero-game-caption{border-left-width:calc(2px + 2px*var(--game-attention,0));}
+
+/* V17: foreshortened camera-facing pointing hand, used only after convergence. */
+.hero-actor .jb-film-arm .jb-hand-point{display:none}
+.hero-actor .jb-film-arm [data-hand-point="true"] .jb-hand-point{display:inline}
+.hero-actor .jb-film-arm [data-hand-point="true"] .jb-hand-conductor,.hero-actor .jb-film-arm [data-hand-point="true"] .jb-hand-relaxed{display:none!important}
