@@ -5,12 +5,13 @@
   "type": "module",
   "scripts": {
     "dev": "vite",
-    "build": "npm run test:game && npm run prepare:audio && tsc -b && vite build && npm run test:layout",
+    "build": "npm run test:game && npm run test:audio && npm run prepare:audio && tsc -b && vite build && npm run test:layout",
     "deploy": "npm run build && wrangler deploy",
     "cf-typegen": "wrangler types",
     "test:game": "node scripts/verify-games.mjs",
     "test:layout": "node scripts/verify-layout.mjs",
-    "prepare:audio": "node scripts/prepare-audio.mjs"
+    "prepare:audio": "node scripts/prepare-audio.mjs",
+    "test:audio": "node scripts/verify-audio.mjs"
   },
   "dependencies": {
     "@vitejs/plugin-react": "latest",

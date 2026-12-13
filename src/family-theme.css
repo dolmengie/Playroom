@@ -1,0 +1,86 @@
+/* 2026 Family Festival — warm paper, tactile cards, festive accents.
+   Layout and game art remain separate from the presentation theme. */
+:root{color-scheme:light;background:#fff7ec;color:#302e32}
+body:has(.family-festival){background:#fff7ec;color:#302e32}
+.app.brain-app.family-festival{--panel:#fffdf8;--text:#302e32;--muted:#645a58;--accent:#ad4738;--border:#e5d6c8;color:#302e32;background:radial-gradient(ellipse at 10% 0%,#ffecd5 0,transparent 48%),radial-gradient(ellipse at 96% 100%,#e0f1e6 0,transparent 44%),#fff8ef;isolation:isolate}
+.app.brain-app.family-festival:before{display:none}
+.family-festival .hero-orbit{opacity:.13;border-color:#cba88e;box-shadow:none}
+.app.brain-app.family-festival h1,.app.brain-app.family-festival h2,.app.brain-app.family-festival h3,.app.brain-app.family-festival .brain-section-title,.app.brain-app.family-festival .challenge-prompt,.app.brain-app.family-festival .rice-thief-instruction{color:#302e32;text-shadow:none}
+.app.brain-app.family-festival p,.app.brain-app.family-festival label,.app.brain-app.family-festival .sub,.app.brain-app.family-festival .home-footnote,.app.brain-app.family-festival .brain-answer-count,.app.brain-app.family-festival .rice-thief-caption,.app.brain-app.family-festival .player-progress-state p{color:#62534e}
+.app.brain-app.family-festival .brain-home h1 em{color:#ad4738;background:none;filter:none}
+.app.brain-app.family-festival .eyebrow,.app.brain-app.family-festival .brain-game-category,.app.brain-app.family-festival .brain-stage-label{color:#9b4334;letter-spacing:.045em}
+.app.brain-app.family-festival .hero-season,.app.brain-app.family-festival .role-tag,.app.brain-app.family-festival .status-pill{background:#fce4d7;color:#763d30;border:1px solid #e9c9b8;box-shadow:none}
+.app.brain-app.family-festival .hero-season span{color:#326d59}
+.app.brain-app.family-festival .home-promise,.app.brain-app.family-festival .home-promise span,.app.brain-app.family-festival .home-promise svg{color:#446b59}
+.app.brain-app.family-festival :is(.panel,.brain-main,.player-card,.join-full-panel,.participants,.brain-stage,.brain-instruction,.show-audio-panel,.jb-lab,.game-heading,.host-actions,.host-reveal-fixed){background:#fffdf8;color:#302e32;border-color:#e6d8cb;box-shadow:0 3px 12px #7554370b}
+.app.brain-app.family-festival .panel{border-radius:18px}
+.app.brain-app.family-festival .panel:before,.app.brain-app.family-festival .brain-main:before{display:none}
+.app.brain-app.family-festival .brain-stage{background:#fff8ec;box-shadow:inset 0 1px 0 #fff}
+.app.brain-app.family-festival .brain-instruction{background:#f8efdf}
+.app.brain-app.family-festival .jb-hero-art:before{background:radial-gradient(circle,#ffd58e,transparent 73%)}
+.app.brain-app.family-festival .panel-icon{background:#fbe3d2;color:#9d4434;box-shadow:none}
+.app.brain-app.family-festival .panel-icon.blue{background:#daeee2;color:#28694f}
+.app.brain-app.family-festival .step-caption,.app.brain-app.family-festival .step-caption b{color:#884a38;background:#f8e8da}
+.app.brain-app.family-festival :is(input:not([type=checkbox]):not([type=range]),select,textarea){background:#fff;color:#302e32;border:1px solid #cfbcae;box-shadow:none}
+.app.brain-app.family-festival input::placeholder{color:#77695f}
+.app.brain-app.family-festival :is(.primary,.host-reveal-fixed .primary){background:#b54838;color:#fff;border:1px solid #9d3c2f;box-shadow:0 3px 0 #8f342b22;text-shadow:none;filter:none}
+.app.brain-app.family-festival :is(.secondary,.back,.icon-btn,.admin-access,.admin-logout,.sound-toggle){background:#fff9f0;color:#523d32;border:1px solid #dfcbb8;box-shadow:none}
+.app.brain-app.family-festival .admin-access:has(svg){color:#365e4c}
+.app.brain-app.family-festival button:disabled{opacity:.55;cursor:not-allowed}
+.app.brain-app.family-festival button:focus-visible,.app.brain-app.family-festival input:focus-visible{outline:3px solid #337e68;outline-offset:2px}
+.app.brain-app.family-festival :is(.brain-category-card,.brain-game-card,.brain-game-card.available){background:#fcebdc;border:1px solid #e8cfbb;color:#44352e;box-shadow:0 3px 0 #b48b6c14}
+.app.brain-app.family-festival :is(.brain-category-card,.brain-game-card):nth-child(3n+2){background:#e7f2e6;border-color:#c6dec9}
+.app.brain-app.family-festival :is(.brain-category-card,.brain-game-card):nth-child(3n){background:#f9e6eb;border-color:#e9c9d5}
+.app.brain-app.family-festival :is(.brain-category-card,.brain-game-card) strong{color:#392e2d}
+.app.brain-app.family-festival :is(.brain-category-card,.brain-game-card) :is(small,span,em){color:#6b4e42}
+.app.brain-app.family-festival .brain-game-card:hover,.app.brain-app.family-festival .brain-category-card:hover{border-color:#aa6e4d;box-shadow:none}
+.app.brain-app.family-festival :is(.public-room-item,.join-room-summary,.member-option,.join-member-picker label,.join-form-section,.join-room-kicker){background:#fff5e8;color:#4f433a;border-color:#e6d5c6}
+.app.brain-app.family-festival .public-room-item :is(b,strong,small,span),.app.brain-app.family-festival .join-full-panel :is(strong,small){color:#51463d}
+.app.brain-app.family-festival .timer-number{color:#a13e30;font-variant-numeric:tabular-nums}
+.app.brain-app.family-festival .live-dot,.app.brain-app.family-festival .dot.connected{background:#2a8861;box-shadow:none}
+.app.brain-app.family-festival .connection,.app.brain-app.family-festival .connection.online{color:#37614c}
+.app.brain-app.family-festival .number-pad-key{background:#fff6e8;color:#44352f;border:1px solid #ddc5ae;box-shadow:0 2px 0 #bd9a7724}
+.app.brain-app.family-festival .number-pad-key.selected{background:#a34538;color:#fff;border-color:#903a2d}
+.app.brain-app.family-festival .number-pad-key b,.app.brain-app.family-festival .number-pad-key span{color:inherit!important}
+.app.brain-app.family-festival .submitted{background:#e2f2e7;color:#276145;border-color:#b8d8c1}
+.app.brain-app.family-festival .gs-art{background:#fffefa;color:#302e32;box-shadow:none;border:1px solid #e8dbce}
+.app.brain-app.family-festival .gs-host-options span{background:#fff4e7!important;border-color:#ddc9b6;color:#3f322c!important}
+.app.brain-app.family-festival .gs-host-options strong{color:#3f322c!important}
+.app.brain-app.family-festival .gs-host-options b{color:#9c4030!important}
+.app.brain-app.family-festival .gs-audio-refs span{background:#efe9e0;color:#59463c}
+.app.brain-app.family-festival .gs-audio-refs .active{background:#ae4938;color:#fff}
+.app.brain-app.family-festival .gs-equalizer i{background:#3a826a}
+.app.brain-app.family-festival .gs-equalizer.silent i{animation:none;transform:scaleY(.2)}
+.app.brain-app.family-festival .gs-audio-label{color:#332f2e;font-size:clamp(15px,4vmin,26px);text-align:center;line-height:1.2}
+.app.brain-app.family-festival .gs-audio{width:100%}
+.app.brain-app.family-festival .show-audio-panel a{color:#8d4030}
+.app.brain-app.family-festival .show-audio-backdrop,.app.brain-app.family-festival .jb-lab-backdrop{background:#57463a75}
+.app.brain-app.family-festival .jb-lab-preview{background:radial-gradient(ellipse,#fff4d9,#e6e9e0)}
+.app.brain-app.family-festival .jb-lab-face{color:#51463d}
+.app.brain-app.family-festival .host-camera-caption,.app.brain-app.family-festival .player-self-camera>span{background:#302e32bd;color:#fff}
+.app.brain-app.family-festival .jb-camera-placeholder{background:radial-gradient(ellipse,#f5e9dc,#dfd4c9);color:#998575}
+.app.brain-app.family-festival .jb-camera-placeholder span{color:#45392f;background:none}
+.app.brain-app.family-festival .game-heading{display:grid;grid-template-columns:auto auto minmax(0,1fr);align-items:center;gap:5px;padding:4px 6px;min-height:0;flex:0 0 auto;overflow:visible}
+.app.brain-app.family-festival .game-heading-right{display:contents}
+.app.brain-app.family-festival .game-heading-right>.connection{display:none}
+.app.brain-app.family-festival .game-heading>.back{grid-column:1;grid-row:1;white-space:nowrap;margin:0;min-height:30px}
+.app.brain-app.family-festival .game-heading-right>.sound-toggle{grid-column:2;grid-row:1;min-width:30px;min-height:30px;margin:0}
+.app.brain-app.family-festival .host-team-status{grid-column:3;grid-row:1;display:grid;grid-template-columns:repeat(var(--team-count,4),minmax(0,1fr));width:100%;max-width:100%;min-width:0;gap:3px;overflow:visible;justify-content:stretch;align-items:stretch}
+.app.brain-app.family-festival .host-team-status-item{display:flex;flex-wrap:wrap;justify-content:center;align-items:center;gap:2px 3px;min-width:0;max-width:100%;padding:3px 4px;height:auto;white-space:normal;overflow:visible;border-radius:8px;background:#f5e9da;color:#57483d;border:1px solid #e5d1bf;box-shadow:none}
+.app.brain-app.family-festival .host-team-status-item b,.app.brain-app.family-festival .host-team-status-item small{color:#57483d;font-size:clamp(10px,2.3vmin,13px);line-height:1.15;min-width:0;white-space:normal;overflow-wrap:anywhere;text-overflow:clip}
+.app.brain-app.family-festival .host-team-status-item i{flex:0 0 auto;width:7px;height:7px}
+.app.brain-app.family-festival .host-team-status-item:has(.dot.connected){background:#e5f1e7;border-color:#bad6c0}
+@media(max-width:650px) and (orientation:portrait){
+ .app.brain-app.family-festival .game-heading{grid-template-columns:auto auto minmax(0,1fr);grid-template-rows:auto auto}
+ .app.brain-app.family-festival .host-team-status{grid-column:1/-1;grid-row:2;grid-template-columns:repeat(min(4,var(--team-count,4)),minmax(0,1fr));gap:3px}
+ .app.brain-app.family-festival .host-team-status-item b,.app.brain-app.family-festival .host-team-status-item small{font-size:clamp(10px,2.8vw,13px)}
+ .app.brain-app.family-festival .brain-stage>.gs-stage{margin-inline:0}
+}
+@media(orientation:landscape) and (max-height:520px){
+ .app.brain-app.family-festival .game-heading{padding:2px 4px;gap:3px}
+ .app.brain-app.family-festival .host-team-status{grid-template-columns:repeat(min(8,var(--team-count,4)),minmax(0,1fr))}
+ .app.brain-app.family-festival .host-team-status-item{padding:2px;gap:2px}
+ .app.brain-app.family-festival .host-team-status-item b,.app.brain-app.family-festival .host-team-status-item small{font-size:clamp(9px,2.3dvh,12px)}
+ .app.brain-app.family-festival .gs-audio-label{font-size:clamp(12px,4dvh,18px)}
+}
+@media(prefers-reduced-motion:reduce){.family-festival button,.family-festival .hero-orbit{transition:none;animation:none}}

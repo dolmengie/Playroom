@@ -147,7 +147,9 @@ export default {
       if(result.ok) await env.DB.prepare('UPDATE rooms SET status=? WHERE code=?').bind('ended',endMatch[1]).run();
       return result;
     }
-    return env.ASSETS.fetch(request);
+    const asset=await env.ASSETS.fetch(request);
+    if(asset.headers.get('content-type')?.includes('text/html')){const headers=new Headers(asset.headers);headers.set('Cache-Control','no-store, max-age=0');return new Response(asset.body,{status:asset.status,statusText:asset.statusText,headers});}
+    return asset;
   }
 };
 
@@ -273,7 +275,7 @@ export class RoomDurableObject {
     if(!connected&&room.status==='PLAYING'){
       room.pausedRemaining=room.endsAt?Math.max(0,room.endsAt-Date.now()):null;room.endsAt=null;room.status='PAUSED';room.hostDisconnectedPause=true;await this.state.storage.deleteAlarm();
     }else if(connected&&room.hostDisconnectedPause){
-      room.status='PLAYING';if(room.pausedRemaining!==null&&room.pausedRemaining!==undefined){room.endsAt=Date.now()+room.pausedRemaining;await this.state.storage.setAlarm(room.endsAt);}room.pausedRemaining=null;room.hostDisconnectedPause=false;
+      room.status='PLAYING';if(room.pausedRemaining!==null&&room.pausedRemaining!==undefined){room.endsAt=Date.now()+(room.gamePhase==='MEMORIZE'&&room.gameId&&['ringtone','xylophone','fart-count'].includes(room.gameId)?getChallenge(room.gameId,room.roundIndex).seconds*1000:room.pausedRemaining);await this.state.storage.setAlarm(room.endsAt);}room.pausedRemaining=null;room.hostDisconnectedPause=false;
     }
     await this.save(room);this.broadcast(room);
   }
@@ -303,6 +305,9 @@ export class RoomDurableObject {
         room.gameId=data.gameId;room.gamePhase='WAITING';room.roundIndex=0;room.gameAnswers={};room.status='LOBBY';room.endsAt=null;
       }else if(data.type==='GAME_START'){
         if(!room.gameId||room.status==='ENDED')return;room.status='PLAYING';room.gamePhase='MEMORIZE';room.gameAnswers={};const challenge=getChallenge(room.gameId!,room.roundIndex);room.endsAt=Date.now()+challenge.seconds*1000;await this.state.storage.setAlarm(room.endsAt);
+      }else if(data.type==='GAME_AUDIO_RESTART'){
+        if(room.status!=='PLAYING'||room.gamePhase!=='MEMORIZE'||!room.gameId||!['ringtone','xylophone','fart-count'].includes(room.gameId))return;
+        room.endsAt=Date.now()+getChallenge(room.gameId,room.roundIndex).seconds*1000;await this.state.storage.setAlarm(room.endsAt);
       }else if(data.type==='GAME_SHUFFLE'||data.type==='GAME_REVEAL'){
         return;
       }else if(data.type==='GAME_TEAMS_REVEAL'){

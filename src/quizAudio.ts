@@ -1,0 +1,27 @@
+// PCM renderer shared with the regression tests. Phone speakers reproduce the
+// upper harmonics much better than a quiet low-frequency oscillator.
+export const AUDIO_RATE=24000;
+export function audioPlan(id:string,notes:number[],references:number[][]=[]){
+ const interval=id==='fart-count'?.66:id==='ringtone'?.44:.5;
+ const batches=references.length?[...references,notes]:[notes];
+ let time=.45;
+ const steps=batches.map((tones,index)=>{const label=references.length?(index<references.length?(index+1)+'번 비교 음원':'문제 음원'):'문제 음원';const start=time;time+=tones.length*interval+1.05;return {label,start,tones,interval};});
+ return {steps,duration:time+.25};
+}
+export function renderTone(id:string,hz:number,rate=AUDIO_RATE){
+ const dur=id==='fart-count'?.43:id==='ringtone'?.34:.38;
+ const n=Math.round(rate*dur),out=new Float32Array(n);if(!hz)return out;
+ const f=id==='fart-count'?hz*2.8:hz;
+ for(let i=0;i<n;i++){const t=i/rate,attack=Math.min(1,t/.014),release=Math.min(1,(dur-t)/.045),envelope=attack*release;
+ let y=0;
+ if(id==='ringtone'){const a=2*Math.PI*f*t; y=(Math.sin(a)+.32*Math.sin(a*2)+.16*Math.sin(a*3))*.62*envelope;}
+ else if(id==='xylophone'){const a=2*Math.PI*f*t;y=(Math.sin(a)+.42*Math.sin(a*3.98)*Math.exp(-t*13)+.16*Math.sin(a*2))*Math.exp(-t*3.6)*.59*envelope;}
+ else {const a=2*Math.PI*f*(t-.65*t*t/(2*dur));y=(Math.sin(a)+.45*Math.sin(a*2)+.23*Math.sin(a*3)+.12*Math.sin(a*5))*.52*envelope*(.82+.18*Math.sin(t*105));}
+ out[i]=Math.max(-.94,Math.min(.94,y));}
+ return out;
+}
+export function renderRound(id:string,notes:number[],references:number[][]=[],rate=AUDIO_RATE){
+ const plan=audioPlan(id,notes,references),pcm=new Float32Array(Math.ceil(plan.duration*rate));
+ for(const step of plan.steps)step.tones.forEach((hz,i)=>{if(hz)pcm.set(renderTone(id,hz,rate),Math.round((step.start+i*step.interval)*rate));});
+ return {pcm,plan};
+}
