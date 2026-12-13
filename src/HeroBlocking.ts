@@ -2,6 +2,7 @@
 // Anchor the shoes in wide shots and the face in portrait shots; interpolate the camera,
 // rather than jumping the actor between unrelated positions.
 export type Shot='arrival'|'portrait'|'summon'|'orbit'|'impact'|'title';
+export const EDIT_RATE=4/3;
 export const clamp=(x:number)=>Math.max(0,Math.min(1,x));
 export const ease=(x:number)=>{const t=clamp(x);return t*t*(3-2*t);};
 export const mix=(a:number,b:number,t:number)=>a+(b-a)*t;
@@ -10,8 +11,8 @@ type Key=[number,number,number,number,number,number,number];
 // t, horizontal anchor, actor height / short side, head center / viewport H, arena zoom, horizontal parallax / short side, roll.
 // A camera moves toward a planted host, rather than simulating forward movement with cycling legs.
 const keys:Key[]=[
- [0,.50,.54,.46,1.02,.025,0],[1.0,.50,.57,.46,1.07,.018,0],
- [2.2,.50,.70,.43,1.22,0,0],[3.8,.50,.80,.40,1.30,0,0],
+ [0,.50,.74,.43,1.03,.025,0],[1.0,.50,.74,.43,1.08,.018,0],
+ [2.2,.50,.74,.43,1.18,0,0],[3.8,.50,.74,.43,1.27,0,0],
  [4.65,.50,1.72,.40,1.64,-.035,-2],[5.55,.50,1.78,.40,1.69,-.025,-2],
  [7.45,.50,.72,.49,1.18,0,0],[9.5,.50,.72,.49,1.18,0,0],
  [11.8,.50,.72,.49,1.19,0,0],[13.25,.47,.74,.49,1.25,.075,2.5],
@@ -51,9 +52,9 @@ export function filmPoseAt(t:number){
  const greet=ease((t-2.6)/.36)*(1-ease((t-3.65)/.35)),invite=ease((t-5.35)/.35)*(1-ease((t-6.35)/.40));
  const nod=Math.sin(Math.PI*clamp((t-4.1)/.85)), gather=ease((t-16.5)/2.3)*(1-ease((t-19.3)/.6));
  return {...cue,w,y:0,lean:0,head:3*nod-2*lift-3*invite,
- shoulderL:21+greet*(76+5*Math.sin(t*14))+invite*52+lift*(124+6*cue.sweep+6*gather),
+ shoulderL:21+greet*76+invite*52+lift*(124+6*cue.sweep+6*gather),
  shoulderR:-21-invite*36+lift*(-124+6*cue.sweep-6*gather),
- elbowL:6+greet*(15+8*Math.sin(t*14))+invite*25+12*lift-5*gather,
+ elbowL:6+greet*15+invite*25+12*lift-5*gather,
  elbowR:-6-invite*12-12*lift+5*gather,reach:1+.33*lift};
 }
 export function palmsAt(t:number,W:number,H:number){

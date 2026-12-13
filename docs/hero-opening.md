@@ -29,3 +29,7 @@ Tests sample 100 Hz at four viewport sizes and add a browser assertion against a
 - **Camera**: push into the stationary host as doors part, portrait framing, pull back to the arena, surge and final lockup.
 - **Visual detail**: three pairs of actual game mini-actions (rice toss/card shuffle, clock/balloon, dart/xylophone) in short angled comic cut-ins, while six physical objects remain overhead.
 - **Music/effects**: re-cued gate and gesture effects, second surge, title reveal and final sparkle, preserving Pathfinder and 24 seconds. Browser checks six prop palm clearance and all three panels. Subjective playback quality not certified by coordinate tests.
+
+## V5 ten-perspective review (18 real seconds, 24 virtual editorial seconds)
+1. Opaque ivory/gold title, responsive line breaks and bounds. 2. Snap-scale title accent and expanding shockwave. 3. 25% shorter, 14 beats retained. 4. Planted host, single greeting. 5. Initial actor size fixed; camera environment moves. 6. Navy/gold grading and rim light. 7. Six physically lit Three.js game props, vector fallback on unsupported/slow GPUs. 8. Existing hand/crown projection retained. 9. Larger, shorter comic cut-ins. 10. Pathfinder continuous ending and retimed SFX, Canvas depth dust and shockwaves.
+Browser assertions check opaque title and viewport fit; subjective visual quality still requires playback review.
