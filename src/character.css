@@ -53,8 +53,7 @@
 .app.brain-app .jb-team-camera-grid.confirmed .jb-team-camera-tile:not(:has(.host-camera-mark)) .host-camera-caption{padding-left:8px}
 
 /* Source sticker edge cleanup: adjacent sheet cells left thin horizontal pixels. */
-.app.brain-app .jb-portrait{clip-path:inset(3.3% 0 0);object-position:center}
-.app.brain-app .jb-face-neutral,.app.brain-app .jb-face-smile,.app.brain-app .jb-face-laugh{clip-path:inset(.6% 0 0)}
+/* Portrait clipping is applied in intrinsic SVG coordinates, independent of viewport size. */
 .gs-stage{display:grid;grid-template-columns:minmax(60px,24%) minmax(0,1fr);align-items:center;gap:clamp(5px,1.1vw,16px);min-height:clamp(105px,25vh,230px);padding:clamp(12px,2.5vh,25px) clamp(6px,1.6vw,18px) clamp(5px,1vh,12px);box-sizing:border-box;max-width:100%;width:100%;margin:auto}
 .gs-stage.gs-full{grid-template-columns:minmax(0,1fr)}.gs-host{height:clamp(80px,23vh,210px);min-width:0;display:flex;justify-content:center;align-items:center}.gs-art{min-width:0;min-height:0;display:grid;place-items:center;padding:clamp(4px,.8vw,12px);background:#ffffffd9;border:1px solid #fff;border-radius:14px;box-shadow:0 4px 18px #35455c13;color:#27344b}
 .gs-comparison{width:100%;display:grid;grid-template-columns:1fr 1fr;gap:5px}.gs-comparison section{min-width:0;display:grid;gap:4px}.gs-comparison small{font-weight:700;font-size:clamp(9px,1.4vmin,13px)}

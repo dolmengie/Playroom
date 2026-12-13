@@ -1,13 +1,12 @@
 import {Character,GameMascot} from './Character';
-import {getDesignedRound} from './roundDesign';
+export type SceneData={tokens?:string[];other?:string[];numbers?:number[];motions?:string[];audio?:number[];marks?:number[]};
 import {GameBackdrop} from './GamePresentation';
 import {useEffect,useState} from 'react';
 const colors=['#e77c87','#71b7df','#f1bd5d','#8ac59e'];
 const memory=new Set(['missing-card','number-combo','count-fish','can-can','dance-dance','stepping-stones','ringtone','xylophone','fart-count','balloon-pop']);
 const audioIds=new Set(['ringtone','xylophone','fart-count']);
 export const isAudioGame=(id:string|null|undefined)=>!!id&&audioIds.has(id);
-export function playRoundAudio(ctx:AudioContext,id:string,round:number){
- const notes=getDesignedRound(id,round)?.audio||[];const nodes:OscillatorNode[]=[];
+export function playRoundAudio(ctx:AudioContext,id:string,notes:number[]){const nodes:OscillatorNode[]=[];
  const interval=id==='fart-count'?.58:id==='ringtone'?.34:.45;
  notes.forEach((hz,i)=>{if(!hz)return;const osc=ctx.createOscillator(),gain=ctx.createGain(),start=ctx.currentTime+.06+i*interval,end=start+(id==='fart-count'?.31:.26);osc.type=id==='fart-count'?'sawtooth':id==='xylophone'?'sine':'triangle';osc.frequency.setValueAtTime(hz,start);if(id==='fart-count')osc.frequency.exponentialRampToValueAtTime(hz*.53,end);gain.gain.setValueAtTime(.0001,start);gain.gain.exponentialRampToValueAtTime(id==='fart-count'?.045:.12,start+.025);gain.gain.exponentialRampToValueAtTime(.0001,end);osc.connect(gain);gain.connect(ctx.destination);osc.start(start);osc.stop(end+.02);nodes.push(osc);osc.onended=()=>{osc.disconnect();gain.disconnect();};});return ()=>nodes.forEach(n=>{try{n.stop();}catch{}});
 }
@@ -20,14 +19,14 @@ function Balloon({kind,index}:{kind:string;index:number}){return <div className=
 function Melon({black,white}:{black:number;white:number}){return <svg className="gs-wide-svg" viewBox="0 0 400 190" role="img" aria-label="수박 단면"><path d="M30 25H370A170 155 0 0 1 30 25Z" fill="#38875f"/><path d="M43 25H357A157 142 0 0 1 43 25Z" fill="#d4ebac"/><path d="M52 25H348A148 134 0 0 1 52 25Z" fill="#f57b81"/>{Array.from({length:black+white},(_,i)=>{const row=Math.floor(i/5),col=i%5,x=100+col*49+(row%2)*8,y=47+row*33;return <ellipse key={i} cx={x} cy={y} rx="3.6" ry="7.6" transform={'rotate('+((i%5)-2)*13+' '+x+' '+y+')'} fill={i<black?'#302631':'#fff0d8'}/>})}</svg>}
 function Target({hits}:{hits:number[]}){const radius:Record<number,number>={10:70,30:52,60:32,100:0};return <div className="gs-target"><svg viewBox="0 0 230 200" role="img" aria-label="화살 과녁">{[88,66,42,19].map((r,i)=><circle key={r} cx="105" cy="100" r={r} fill={['#ebf1f8','#82b8d7','#e58a8c','#f4cb64'][i]} stroke="#516279" strokeWidth="1.5"/>)}{hits.map((v,i)=>{const a=(i*110+25)*Math.PI/180,r=radius[v],x=105+Math.cos(a)*r,y=100+Math.sin(a)*r;return <g key={i}><path d={'M'+(x+36)+' '+(y-29)+'L'+x+' '+y} stroke="#293c52" strokeWidth="3"/><path d={'M'+(x+2)+' '+(y-10)+'L'+x+' '+y+'l10 -1'} fill="none" stroke="#293c52" strokeWidth="3"/><circle cx={x} cy={y} r="3.5" fill="#263a58"/></g>})}</svg><div className="gs-legend">{[10,30,60,100].map((v,i)=><span key={v}><i style={{background:['#ebf1f8','#82b8d7','#e58a8c','#f4cb64'][i]}}/>{v}점</span>)}</div></div>}
 const puzzleIcons:Record<string,string>={'하늘':'☁️','나무':'🌳','땅':'🌱','귀':'👂','얼굴':'🐻','몸통':'👕','산':'⛰️','집':'🏠','길':'🛤️'};
-export function GameScene({id,round,phase,seconds,elapsed:elapsedOverride}:{id:string;round:number;phase:string;seconds:number;elapsed?:number}){
- const d=getDesignedRound(id,round);
- const running=phase==='MEMORIZE';const reveal=phase==='REVEALED';const elapsed=elapsedOverride??Math.max(0,(d?.seconds||0)-seconds);
+export function GameScene({id,round,phase,seconds,duration,scene,answer,elapsed:elapsedOverride}:{id:string;round:number;phase:string;seconds:number;duration:number;scene?:SceneData;answer?:string;elapsed?:number}){
+ const d={...scene,seconds:duration};
+ const running=phase==='MEMORIZE';const reveal=phase==='REVEALED';const elapsed=elapsedOverride??Math.max(0,duration-seconds);const animated=['count-fish','can-can','dance-dance','sprint'].includes(id);
  const [smooth,setSmooth]=useState(elapsed);
- useEffect(()=>{setSmooth(elapsed);if(!running)return;let raf=0;const start=performance.now();const loop=(t:number)=>{setSmooth(elapsed+Math.min(.999,(t-start)/1000));raf=requestAnimationFrame(loop);};raf=requestAnimationFrame(loop);return()=>cancelAnimationFrame(raf);},[elapsed,running]);
- if(!d)return null;const tokens=d.tokens||[],nums=d.numbers||[],motions=d.motions||[];const hidden=!running&&!reveal&&memory.has(id);
+ useEffect(()=>{setSmooth(elapsed);if(!running||!animated)return;let raf=0;const start=performance.now();const loop=(t:number)=>{setSmooth(elapsed+Math.min(.999,(t-start)/1000));raf=requestAnimationFrame(loop);};raf=requestAnimationFrame(loop);return()=>cancelAnimationFrame(raf);},[elapsed,running,animated]);
+ const tokens=d.tokens||[],nums=d.numbers||[],motions=d.motions||[];const hidden=phase==='PAUSED'||(!running&&!reveal&&memory.has(id));
  let art:React.ReactNode;
- if(hidden){art=<div className="gs-memory"><Character face="neutral" motion="hold"/><strong>기억한 내용을 떠올려 보세요!</strong></div>;}
+ if(hidden){art=<div className="gs-memory"><Character face="neutral" motion="hold"/><strong>{phase==='PAUSED'?'일시 정지':'기억한 내용을 떠올려 보세요!'}</strong></div>;}
  else if(id==='spot-difference'){art=<div className="gs-comparison">{[tokens,d.other||[]].map((row,i)=><section key={i}><small>{i===0?'첫 번째 그림':'두 번째 그림'}</small><div className="gs-tile-row">{row.map((v,k)=>tile(v,k))}</div></section>)}</div>;}
  else if(id==='missing-card'){art=<div className="gs-card-row">{tokens.map((v,k)=>tile((reveal||running&&elapsed<d.seconds*.48)?v:d.marks?.includes(k)?'❔':v,k,'gs-playing-card'))}</div>;}
  else if(id==='balloon-pop'){art=<div className="gs-balloon-row">{tokens.map((v,i)=><Balloon key={i} kind={v} index={i}/>)}</div>;}
@@ -36,7 +35,7 @@ export function GameScene({id,round,phase,seconds,elapsed:elapsedOverride}:{id:s
  else if(id==='clock'){art=<Clock hour={nums[0]} minute={nums[1]}/>;}
  else if(id==='watermelon-seeds'){art=<Melon black={nums[0]} white={nums[1]}/>;}
  else if(id==='target'){art=<Target hits={nums}/>;}
- else if(isAudioGame(id)){art=<div className="gs-audio"><div className="gs-equalizer" aria-hidden="true">{Array.from({length:7},(_,i)=><i key={i} style={{animationDelay:(i*.13)+'s'}}/>)}</div><strong>{reveal?d.options[d.answer]:'소리에 집중하세요'}</strong></div>;}
+ else if(isAudioGame(id)){art=<div className="gs-audio"><div className="gs-equalizer" aria-hidden="true">{Array.from({length:7},(_,i)=><i key={i} style={{animationDelay:(i*.13)+'s'}}/>)}</div><strong>{reveal?answer:'소리에 집중하세요'}</strong></div>;}
  else if(id==='can-can'||id==='dance-dance'){const span=d.seconds/motions.length,active=Math.min(motions.length-1,Math.floor(smooth/span));const p=(smooth-active*span)/span;art=<div className={'gs-dancers '+(id==='can-can'?'gs-trio':'')}>{(id==='can-can'?motions:[motions[active]]).map((m,k)=><div key={k} className={id==='can-can'&&k===active?'active':''}><Character costume="dance" face={k===active||id==='dance-dance'?'smile':'neutral'} motion={reveal||id==='can-can'&&k!==active?'idle':m} progress={reveal?undefined:(Math.min(1,p*1.7)%1)}/></div>)}</div>;}
  else if(id==='sprint'){const total=round===1?100:nums[2],start=round===1?0:nums[0],end=round===1?nums[0]:nums[1],pos=running?start+(end-start)*Math.min(1,smooth/Math.max(1,d.seconds*.65)):end;art=<div className="gs-race">{Array.from({length:round===1?3:1},(_,i)=><div key={i} className="gs-track"><span className="gs-runner" style={{left:(8+pos/total*76)+'%'}}><Character costume="sport" face="neutral" motion={running&&pos<end?'run':'idle'}/></span><span className="gs-finish">🏁</span><small>{Math.round(pos)}m</small></div>)}<div className="gs-track-labels"><span>0m</span><span>50m</span><span>100m</span></div></div>;}
  else if(id==='stepping-stones'){const active=Math.min(nums.length-1,Math.floor(elapsed/(d.seconds/nums.length)));art=<div className="gs-stone-grid" style={{gridTemplateColumns:'repeat('+(d.marks?.[0]||2)+',1fr)'}}>{nums.map((n,row)=>Array.from({length:d.marks?.[0]||2},(_,col)=><div key={row+'-'+col} className={'gs-stone '+((reveal||row===active)&&col===n?'lit':'')}>{(d.marks?.[0]||2)===4?col+1:''}</div>))}</div>;}

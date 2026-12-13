@@ -1,5 +1,6 @@
 import type { BrainGameId } from '../src/brainGames';
 import { getChallenge } from '../src/gameEngine';
+import { getDesignedRound } from '../src/roundDesign';
 
 export interface Env {
   ROOMS: DurableObjectNamespace;
@@ -167,7 +168,8 @@ export class RoomDurableObject {
   private challenge(room:RoomState){
     if(!room.gameId)return null;
     const c=getChallenge(room.gameId,room.roundIndex);
-    return {title:room.gameId==='rice-thief'?'떡 먹은 종범이':undefined,prompt:c.prompt,visual:c.visual,options:c.options,instruction:c.instruction,seconds:c.seconds,startSlot:c.startSlot??0,swaps:c.swaps??[],correctAnswer:['REVEALED','TEAM_REVEAL','TEAM_CONFIRMED'].includes(room.gamePhase)?c.answer:undefined};
+    const d=getDesignedRound(room.gameId,room.roundIndex);const reveal=['REVEALED','TEAM_REVEAL','TEAM_CONFIRMED'].includes(room.gamePhase);const memory=['missing-card','number-combo','count-fish','can-can','dance-dance','stepping-stones','ringtone','xylophone','fart-count','balloon-pop'].includes(room.gameId);const show=room.gamePhase==='MEMORIZE'||reveal||(!memory&&room.gamePhase==='ANSWERING');const scene=d&&show?{tokens:d.tokens,other:d.other,numbers:d.numbers,motions:d.motions,audio:d.audio,marks:d.marks}:undefined;
+    return {title:room.gameId==='rice-thief'?'떡 먹은 종범이':undefined,prompt:c.prompt,visual:show?c.visual:'',options:c.options,instruction:c.instruction,seconds:c.seconds,startSlot:room.gamePhase==='MEMORIZE'||reveal?(c.startSlot??0):0,swaps:c.swaps??[],scene,correctAnswer:reveal?c.answer:undefined};
   }
   private publicState(room:RoomState){
     const c=room.gameId?getChallenge(room.gameId,room.roundIndex):null;
