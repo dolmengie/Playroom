@@ -37,3 +37,5 @@ Browser assertions check opaque title and viewport fit; subjective visual qualit
 ## V6 five-game constellation and sequential title
 Real duration 18 seconds; virtual 24. Five games (rice, cards, clock, target, xylophone) enter from five distinct screen zones; each remains visible and animated until shared convergence. Name appears at 14.4s and main title at 15.15s, aligned with existing score accent. 
 Ten-point review: (1) title order independently clocked; (2) title impact scale only on main line; (3) five persistent objects, no disposable panels; (4) screen zones responsive; (5) larger object sizes; (6) existing overhead hand clearance preserved; (7) no walking or surprise face change; (8) 3D/vector renderer parity; (9) continuous audio clock, existing accent; (10) regression tests for visibility, title order, and viewport bounds. Subjective playback not certified.
+
+Second review: wide-screen fifth object moved upward, reduced slightly, and given a side caption to prevent face overlap; actual animated rice/card/clock/target/xylophone details added to both renderers. Added introduction spacing and face-exclusion tests.

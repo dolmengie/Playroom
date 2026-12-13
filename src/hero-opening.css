@@ -168,3 +168,13 @@
 .hero-title-burst{opacity:calc(var(--main-title)*.18 + var(--hit)*.54);}
 .hero-title-host-rule{opacity:var(--host-title);}
 @container(max-aspect-ratio:6/5){.hero-film-title .hero-title-lockup h2{font-size:clamp(34px,min(19cqw,13cqh),110px);}}
+
+/* The upper central game leaves the host's face unobstructed; place its caption laterally on wide stages. */
+@container(min-aspect-ratio:6/5){.hero-prop[data-game-index="4"] span{left:103%;top:35%;bottom:auto;transform:none;}}
+.hero-prop .hero-action-rice{animation:hero-rice-toss 1.35s ease-in-out infinite;}
+.hero-prop .hero-action-card{transform-origin:54px 58px;animation:hero-card-shuffle 1.45s ease-in-out infinite;}
+.hero-prop .hero-action-clock{transform-origin:60px 66px;animation:hero-clock-spin 2.8s linear infinite;}
+.hero-prop .hero-action-arrow{animation:hero-arrow-hit 1.45s ease-in-out infinite;}
+.hero-prop .hero-action-mallet{transform-origin:77px 95px;animation:hero-mallet-strike .75s ease-in-out infinite;}
+.hero-opening[data-shot="orbit"] .hero-prop svg *,.hero-opening[data-shot="impact"] .hero-prop svg *{animation:none;}
+.hero-title-lockup h2{will-change:transform,opacity;}

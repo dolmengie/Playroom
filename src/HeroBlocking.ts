@@ -83,11 +83,11 @@ export function propAt(t:number,i:number,W:number,H:number){
  const U=Math.min(W,H),wide=W/H>1.2,c=cameraAt(t,W,H),crown=crownAt(t,W,H);
  const start=GAME_STARTS[i],born=ease((t-start)/.72),orbit=ease((t-12)/1.4),flight=ease((t-17.1-i*.09)/1.85);
  if(born===0)return {x:c.x,y:c.headY,size:0,born,flight,z:0,opacity:0,roll:0};
- const spots=wide?[[.15,.24],[.85,.24],[.13,.72],[.87,.72],[.5,.17]]:[[.22,.22],[.78,.22],[.22,.69],[.78,.69],[.5,.105]];
+ const spots=wide?[[.15,.24],[.85,.24],[.13,.72],[.87,.72],[.5,.135]]:[[.22,.22],[.78,.22],[.22,.69],[.78,.69],[.5,.105]];
  const edges=[[.04,.06],[.96,.06],[.035,.88],[.965,.88],[.5,.035]];
  const [sx,sy]=spots[i],[ex,ey]=edges[i],phase=t*1.75+i*1.47;
  const side=i%2===0?-1:1;
- const size0=U*(wide?.255:.205),pulse=1+.035*Math.sin(phase);
+ const size0=U*(wide?(i===4?.215:.255):.205),pulse=1+.035*Math.sin(phase);
  // Intro position is clamped by the growing object radius; no clipped labels.
  const size=size0*born*pulse*(1-.23*orbit)*(1-.82*ease((flight-.42)/.58));
  const bx=mix(ex*W,sx*W+Math.sin(phase)*U*.027,born),by=mix(ey*H,sy*H+Math.cos(phase)*U*.025,born);
