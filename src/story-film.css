@@ -23,3 +23,8 @@
 .story-stage .cinema-skip{z-index:12}
 @media(orientation:landscape){.story-stage .welcome-logo h1{font-size:clamp(26px,min(5.9vw,10dvh),76px)}}
 @media(prefers-reduced-motion:reduce){.story-film{display:none!important}}
+
+/* Keep the typography readable during the hero shot, including the viewport edges. */
+.story-stage .welcome-logo h1{white-space:nowrap;max-width:100%}
+.story-stage .welcome-logo-shine{pointer-events:none}
+.story-playing .welcome-logo{overflow:visible!important}
