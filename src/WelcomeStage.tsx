@@ -1,6 +1,6 @@
 import {useEffect,useLayoutEffect,useRef,useState} from 'react';
 import type {CSSProperties} from 'react';
-import {ArrowRight, Sparkles, Trophy} from 'lucide-react';
+import {ArrowRight, Sparkles, Trophy, Volume2} from 'lucide-react';
 import {Portrait} from './Character';
 import {HeroOpening} from './HeroOpening';
 import {OPENING_MS} from './IntroChoreography';
@@ -18,7 +18,7 @@ export function LobbyLights(){return <StageLights compact/>;}
 export const WELCOME_DURATION=OPENING_MS;
 type IntroPhase='ready'|'waiting'|'film';
 const reduced=()=>typeof window!=='undefined'&&window.matchMedia('(prefers-reduced-motion: reduce)').matches;
-export function WelcomeStage({enter,audioReady,audioEnabled,restartSound,stopSound,getIntroTime,voiceVolume,duckVoice}:{enter:()=>void;audioReady:boolean;audioEnabled:boolean;restartSound:()=>void;stopSound:()=>void;getIntroTime:()=>number|null;voiceVolume:number;duckVoice:(on:boolean)=>void}){
+export function WelcomeStage({enter,audioReady,audioEnabled,restartSound,stopSound,getIntroTime,voiceVolume,duckVoice,welcomeMusicBlocked,startWelcomeMusic}:{welcomeMusicBlocked:boolean;startWelcomeMusic:()=>void;enter:()=>void;audioReady:boolean;audioEnabled:boolean;restartSound:()=>void;stopSound:()=>void;getIntroTime:()=>number|null;voiceVolume:number;duckVoice:(on:boolean)=>void}){
  const [phase,setPhase]=useState<IntroPhase>('ready');
  const [playId,setPlayId]=useState(0);
  const stage=useRef<HTMLElement>(null),anchor=useRef<HTMLDivElement>(null),heading=useRef<HTMLHeadingElement>(null),entry=useRef<HTMLButtonElement>(null);
@@ -42,6 +42,7 @@ export function WelcomeStage({enter,audioReady,audioEnabled,restartSound,stopSou
   </div>
   <div className="welcome-action"><button ref={entry} type="button" className="welcome-enter" disabled={!ready} onClick={startOpening}><span className="welcome-button-glint" aria-hidden="true"/><span>{waiting?'오프닝 준비 중':'입장하기'}</span><ArrowRight size={22}/></button><div className="welcome-caption"><Trophy size={14}/> 함께 웃고, 함께 도전하는 시간</div></div>
   {playing&&<HeroOpening key={playId} getAudioTime={getIntroTime} voiceEnabled={audioEnabled} voiceVolume={voiceVolume} duckVoice={duckVoice} finish={()=>{stopRef.current();finishRef.current();}}/>}
+  {ready&&audioEnabled&&welcomeMusicBlocked&&<button type="button" className="welcome-music-unlock" onClick={startWelcomeMusic}><Volume2 size={17}/> 배경음악 켜기</button>}
   {!ready&&<button type="button" className="cinema-skip hero-skip" onClick={skip}>건너뛰기 <span aria-hidden="true">»</span></button>}
  </section>;
 }

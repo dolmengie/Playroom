@@ -1,0 +1,67 @@
+/* Readability hierarchy: primary choices, instructions, timers, status and detail.
+   Keep the champagne theme, normal-sized menu cards and the clue artwork. */
+.app.brain-app.family-festival[data-ui-version]{
+ --read-primary:clamp(18px,4.8vmin,32px);
+ --read-choice:clamp(18px,4.7vmin,30px);
+ --read-support:clamp(15px,3.65vmin,23px);
+ --read-status:clamp(13px,3.1vmin,18px);
+}
+.app.brain-app.family-festival[data-ui-version] .welcome-music-unlock{position:absolute;z-index:12;bottom:max(12px,env(safe-area-inset-bottom));right:max(12px,env(safe-area-inset-right));display:inline-flex;align-items:center;gap:6px;border:1px solid #d8b580;background:#fffcf2;color:#76502c;border-radius:20px;min-height:36px;padding:5px 11px;font-weight:800;font-size:var(--read-status);box-shadow:0 2px 8px #895d2b1a}
+.app.brain-app.family-festival[data-ui-version] .stage-game-hud{gap:clamp(4px,1.2vmin,10px);padding-right:36px}
+.app.brain-app.family-festival[data-ui-version] .stage-game-hud .brain-stage-label{font-size:var(--read-support);font-weight:850;line-height:1.25;color:#65452f;white-space:normal;overflow:visible;text-overflow:clip}
+.app.brain-app.family-festival[data-ui-version] :is(.stage-clock,.stage-submissions){font-size:var(--read-support);padding:3px 8px;line-height:1.2}
+.app.brain-app.family-festival[data-ui-version] .host-game-layout .brain-stage>.stage-question{font-size:clamp(20px,5.3vmin,43px);padding:clamp(4px,1.25vmin,10px);text-wrap:balance}
+.app.brain-app.family-festival[data-ui-version] .host-game-layout .brain-stage>.gs-host-options{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:clamp(5px,1.5vmin,12px);width:min(100%,1000px);align-self:center;flex:0 0 auto;margin:0 auto;padding:3px}
+.app.brain-app.family-festival[data-ui-version] .gs-host-options>span{display:flex;align-items:center;justify-content:flex-start;gap:clamp(5px,1.5vmin,12px);background:#fffaf1!important;border:1px solid #dfc197;border-radius:10px;min-height:clamp(42px,12vmin,72px);padding:clamp(5px,1.4vmin,12px);box-shadow:0 2px 5px #ad87561a;font-size:var(--read-choice);line-height:1.24}
+.app.brain-app.family-festival[data-ui-version] .gs-host-options>span>b{display:grid;place-items:center;flex:none;min-width:1.6em;min-height:1.6em;background:#f3e0bc;border-radius:50%;color:#9b3f44!important;font-size:.94em;font-weight:900}
+.app.brain-app.family-festival[data-ui-version] .gs-host-options>span>strong{display:block;min-width:0;font-size:var(--read-choice);font-weight:850;color:#573b2e!important;white-space:normal;overflow-wrap:anywhere;line-height:1.24}
+.app.brain-app.family-festival[data-ui-version] .brain-stage[data-game-phase="ANSWERING"]:has(.gs-host-options)>.gs-stage:has(.gs-memory){flex:0 1 auto;min-height:0;max-height:clamp(48px,18dvh,120px);padding:0 3px;overflow:hidden}
+.app.brain-app.family-festival[data-ui-version] .brain-stage[data-game-phase="ANSWERING"]:has(.gs-host-options) .gs-memory{display:flex;flex-direction:row;align-items:center;justify-content:center;gap:8px;min-height:0;padding:4px;text-align:center}
+.app.brain-app.family-festival[data-ui-version] .brain-stage[data-game-phase="ANSWERING"]:has(.gs-host-options) .gs-memory>span{display:none}
+.app.brain-app.family-festival[data-ui-version] .gs-memory strong{font-size:var(--read-primary);line-height:1.24;text-wrap:balance}
+.app.brain-app.family-festival[data-ui-version] .player-card .number-pad-title{font-size:var(--read-primary);line-height:1.25;text-wrap:balance;color:#65412d}
+.app.brain-app.family-festival[data-ui-version] .gs-player-options .number-pad-key{min-height:44px;padding:clamp(5px,1.35vmin,10px);border-radius:10px;overflow:visible}
+.app.brain-app.family-festival[data-ui-version] .gs-player-options .number-pad-key span{font-size:var(--read-choice);font-weight:800;line-height:1.25;white-space:normal;overflow-wrap:anywhere}
+.app.brain-app.family-festival[data-ui-version] .gs-player-options .number-pad-key b{font-size:var(--read-primary)}
+.app.brain-app.family-festival[data-ui-version] .player-card :is(.player-answer-phase,.submitted,.submit){font-size:var(--read-support);line-height:1.25;text-wrap:balance}
+.app.brain-app.family-festival[data-ui-version] .player-progress-state h2{font-size:clamp(20px,5.3vmin,40px);line-height:1.2;text-wrap:balance}
+.app.brain-app.family-festival[data-ui-version] .player-progress-state p{font-size:var(--read-support);line-height:1.3;text-wrap:balance}
+.app.brain-app.family-festival[data-ui-version] .player-progress-state .status-pill{font-size:var(--read-status)}
+.app.brain-app.family-festival[data-ui-version] :is(.round-intro-kicker,.tutorial-paused,.tutorial-real-task,.tutorial-question,.answer-replay-chip,.answer-replay,.sound-play){font-size:var(--read-support);line-height:1.22}
+.app.brain-app.family-festival[data-ui-version] .phase-slate-round{font-size:var(--read-support)}
+.app.brain-app.family-festival[data-ui-version] .answer-evidence>span{font-size:var(--read-primary);line-height:1.24;color:#35553f;text-wrap:pretty}
+.app.brain-app.family-festival[data-ui-version] .answer-evidence strong{font-size:clamp(22px,5.7vmin,44px);line-height:1.2}
+.app.brain-app.family-festival[data-ui-version] :is(.gs-dancer-index,.rice-correct-label,.rice-number,.gs-audio-refs span,.gs-track-labels span,.gs-track small,.gs-suspects small,.gs-suspects b,.gs-evidence b,.gs-legend,.audio-proof-track b,.audio-proof strong,.audio-proof-notes span){font-size:var(--read-support);line-height:1.22;font-weight:800}
+.app.brain-app.family-festival[data-ui-version] .gs-dancer-index{padding:3px 9px;border-radius:8px;background:#6d4432}
+.app.brain-app.family-festival[data-ui-version] .rice-thief-arena[data-actor-count] .rice-number{font-size:clamp(14px,3.4vmin,23px);padding:1px 4px}
+.app.brain-app.family-festival[data-ui-version] .rice-scene-callout span{font-size:clamp(16px,min(5cqw,8cqh),37px)}
+.app.brain-app.family-festival[data-ui-version] .tutorial-visual .rice-scene-callout span{font-size:clamp(14px,min(4.8cqw,9cqh),28px)}
+.app.brain-app.family-festival[data-ui-version] .gs-audio-label{font-size:var(--read-primary)}
+.app.brain-app.family-festival[data-ui-version] :is(.show-score-pill,.jb-camera-placeholder span,.jb-camera-relay-label,.player-camera-details small){font-size:var(--read-status);line-height:1.2}
+.app.brain-app.family-festival[data-ui-version] .jb-fit-caption>span{white-space:nowrap;overflow:hidden;text-overflow:ellipsis;font-size:clamp(14px,3.5vmin,22px);line-height:1.2}
+.app.brain-app.family-festival[data-ui-version] .host-team-status-item :is(b,small){font-size:var(--read-status);line-height:1.2}
+.app.brain-app.family-festival[data-ui-version] .game-heading .connection{color:#6d5238;font-size:var(--read-status)}
+.app.brain-app.family-festival[data-ui-version] .game-heading .connection.online{color:#326447}
+.app.brain-app.family-festival[data-ui-version] .game-heading .back{font-size:var(--read-status)}
+.app.brain-app.family-festival[data-ui-version] :is(.join-camera-choice,.player-camera-details p,.brain-home .sub,.brain-home .home-create-heading p,.brain-home .host-resume p){font-size:var(--read-support);line-height:1.3}
+.app.brain-app.family-festival[data-ui-version] .brain-home .home-footnote{font-size:var(--read-status)}
+.app.brain-app.family-festival[data-ui-version] .host-game-layout .compact-game-menu .menu-text small{font-size:clamp(12px,2.9vmin,16px);line-height:1.25}
+@media(orientation:landscape) and (max-height:520px){
+ .app.brain-app.family-festival[data-ui-version]{--read-primary:clamp(18px,4.9dvh,27px);--read-choice:clamp(17px,4.7dvh,24px);--read-support:clamp(14px,3.8dvh,20px);--read-status:clamp(12px,3.2dvh,16px)}
+ .app.brain-app.family-festival[data-ui-version] .host-game-layout .brain-stage>.gs-host-options{gap:5px;padding:1px}
+ .app.brain-app.family-festival[data-ui-version] .gs-host-options>span{min-height:38px;padding:4px 8px}
+ .app.brain-app.family-festival[data-ui-version] .host-game-layout .brain-stage>.stage-question{font-size:clamp(18px,5.1dvh,29px)}
+ .app.brain-app.family-festival[data-ui-version] .answer-evidence>span{font-size:var(--read-support)}
+ .app.brain-app.family-festival[data-ui-version] .answer-evidence strong{font-size:clamp(20px,5.3dvh,30px)}
+ .app.brain-app.family-festival[data-ui-version] .host-team-status-item{padding:2px 3px}
+}
+@media(orientation:portrait) and (max-width:380px){
+ .app.brain-app.family-festival[data-ui-version] .gs-host-options[data-long-options="true"]{grid-template-columns:minmax(0,1fr)}
+ .app.brain-app.family-festival[data-ui-version] .gs-host-options>span{min-height:40px;padding:4px 6px}
+ .app.brain-app.family-festival[data-ui-version] .host-team-status-item :is(b,small){font-size:12px}
+ .app.brain-app.family-festival[data-ui-version] .brain-home .sub{font-size:13px}
+}
+@media(max-height:340px) and (orientation:landscape){
+ .app.brain-app.family-festival[data-ui-version] .brain-stage[data-game-phase="ANSWERING"]:has(.gs-host-options)>.gs-stage:has(.gs-memory){max-height:40px}
+ .app.brain-app.family-festival[data-ui-version] .welcome-music-unlock{min-height:30px;bottom:7px;right:7px}
+}

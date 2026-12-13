@@ -1,8 +1,8 @@
 // Preserve the original backing mix at its original gain; only the voice
 // may be limited when the combined signal runs out of digital headroom.
-export const ANNOUNCER_GAP=.2,ANNOUNCER_BOOST=1.5;
+export const ANNOUNCER_GAP=.3,ANNOUNCER_BOOST=2.25;
 // The source's measured quiet interval separates the Korean name and English title.
-// Replace that interval (rather than adding to it) with exactly 200 ms.
+// Replace that interval (rather than adding to it) with exactly 300 ms.
 export function paceAnnouncer(voice,rate){
  const left=Math.round(.64*rate),right=Math.round(.70*rate),gap=Math.round(ANNOUNCER_GAP*rate),frames=voice.length/2;
  if(frames<=right)throw Error('Announcer source too short');
@@ -23,7 +23,7 @@ export function mixAnnouncer(bus,voice,rate,start,boost=ANNOUNCER_BOOST){
  const compressed=new Float32Array(voice.length);
  let sum=0;for(let i=0;i<voice.length;i++){const x=Math.tanh(voice[i]*2.8)/Math.tanh(2.8);compressed[i]=x;sum+=x*x;}
  const gain=boost*Math.min(.39/Math.max(Math.sqrt(sum/voice.length),1e-9),.92/Math.max(peakOf(compressed),1e-9));
- const offset=Math.round(start*rate),frames=Math.floor(voice.length/2),release=1-Math.exp(-1/(rate*.018));
+ const offset=Math.round(start*rate),frames=Math.floor(voice.length/2),release=1-Math.exp(-1/(rate*.006));
  let limiter=1,addedSquares=0,backingSquares=0,addedPeak=0,limitedFrames=0;
  for(let f=0;f<frames&&offset+f<bus.length/2;f++){
   const t=f/rate,tail=(frames-f)/rate,env=Math.min(1,t/.008,tail/.035);
