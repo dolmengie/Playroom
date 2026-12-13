@@ -86,12 +86,14 @@ const JAWS:Record<string,string>={
  cry:'M0 10H328V220H274Q260 236 254 239Q246 255 225 267Q201 276 174 274Q145 275 121 265Q98 254 86 240Q70 236 56 220H0Z',
  amazed:'M0 5H308V217H267Q255 229 244 232Q233 246 219 255Q198 265 174 264Q147 265 124 254Q104 244 91 231Q72 230 61 217H0Z'
 };
-export function Character({face='neutral',costume='basic',motion='idle',prop='',effect='',hand='relaxed',speed=1,direction=1,progress,small=false,hatColor,badge,jerseyColor}:{face?:string;costume?:string;motion?:string;prop?:string;effect?:string;hand?:string;speed?:number;direction?:number;progress?:number;small?:boolean;hatColor?:string;badge?:'star'|'moon';jerseyColor?:string}){
+export function Character({face='neutral',costume='basic',motion='idle',prop='',effect='',hand='relaxed',speed=1,direction=1,progress,small=false,hatColor,badge,jerseyColor,smoothTransitions=false,once=false}:{face?:string;costume?:string;motion?:string;prop?:string;effect?:string;hand?:string;speed?:number;direction?:number;progress?:number;small?:boolean;hatColor?:string;badge?:'star'|'moon';jerseyColor?:string;smoothTransitions?:boolean;once?:boolean}){
  const uid=useId().replace(/:/g,'_');const refs=useRef<Record<string,SVGGElement|null>>({});const shadow=useRef<SVGEllipseElement>(null);const limbs=useRef<Record<string,SVGPathElement|null>>({});
+ const lastPose=useRef<{pose:Pose;ankleL:number;ankleR:number;formal:number;follow:number}|null>(null);
  const attach=(key:string)=>(node:SVGGElement|null)=>{refs.current[key]=node};
  const transform=(key:string,value:string)=>refs.current[key]?.setAttribute('transform',value);
  useEffect(()=>{let id=0;const start=performance.now(),reduced=window.matchMedia('(prefers-reduced-motion: reduce)').matches;
- const render=(now:number)=>{const t=reduced?0:progress??((now-start)*speed/(durations[motion]||1700))%1;const p=poseAt(motion,t);
+ const previous=smoothTransitions?lastPose.current:null;
+ const render=(now:number)=>{const elapsed=(now-start)*speed/(durations[motion]||1700);const t=reduced?0:progress??(once?Math.min(1,elapsed):elapsed%1);const p=poseAt(motion,t);
  const gait=['walk','run','moonwalk','sneak','step','shuffle'].includes(motion);const grounded=['idle','breathe','blink','wave','greet','hold','point','play','tap','eat','chew','laugh','cry','clap','angry','shy','sad','nod','shake','salute','bow','formal-bow','present','balance','disco','twist','swing','land','squat','sit'].includes(motion);
  let ankleL=0,ankleR=0;const phase=t*2*Math.PI;
  if(gait){const stride=motion==='run'?17:motion==='sneak'?7:12;const stridePhase=(t%1+1)%1;const step=(offset:number)=>{const z=(stridePhase+offset)%1;return z<.57?{x:stride*(1-2*z/.57),lift:0}:{x:stride*(-1+2*(z-.57)/.43),lift:Math.sin(Math.PI*(z-.57)/.43)*(motion==='run'?13:8)};};const l=step(0),r=step(.5);p.x=2.5*Math.sin(phase);const maxY=(dx:number)=>Math.sqrt(Math.max(1,36.7*36.7-dx*dx));p.y=Math.max(2+2*Math.cos(phase*2),36-l.lift-maxY(l.x-p.x),36-r.lift-maxY(r.x-p.x));p.lean=(motion==='run'?11:4)+3*Math.sin(phase);p.head=-p.lean*.55+2*Math.sin(phase-.5);p.shoulderL=23*Math.sin(phase+.65);p.shoulderR=-23*Math.sin(phase+.65);p.elbowL=25+12*Math.sin(phase+.9);p.elbowR=-25+12*Math.sin(phase+.9);const a=legIK(l.x-p.x,36-p.y-l.lift,1),b=legIK(r.x-p.x,36-p.y-r.lift,-1);p.hipL=a[0];p.kneeL=a[1];p.hipR=b[0];p.kneeR=b[1];ankleL=-a[0]-a[1];ankleR=-b[0]-b[1];}
@@ -99,9 +101,11 @@ export function Character({face='neutral',costume='basic',motion='idle',prop='',
  p.x=0;p.y=0;p.r=0;p.lean=0;p.sx=1;p.sy=1;p.head=.65*Math.sin(phase);p.shoulderL=21+1.2*Math.sin(phase);p.shoulderR=-21-1.2*Math.sin(phase);p.elbowL=-3;p.elbowR=3;p.hipL=3;p.hipR=-3;p.kneeL=-3;p.kneeR=3;ankleL=0;ankleR=0;
  }else if(grounded){p.x+=1.4*Math.sin(phase);const maxDy=Math.sqrt(Math.max(1,36.7*36.7-(p.x/p.sx)**2));p.y=Math.max(p.y+2,21-p.sy*(maxDy-16));const dy=(204-p.y-183)/p.sy+183-167;const a=legIK(-p.x/p.sx,dy,1),b=legIK(-p.x/p.sx,dy,-1);p.hipL=a[0];p.kneeL=a[1];p.hipR=b[0];p.kneeR=b[1];ankleL=-a[0]-a[1];ankleR=-b[0]-b[1];}
  // Continuous sleeve/trouser paths share their shoulder and hip anchors with the torso.
- const follow=Math.sin(phase-.65);
+ let follow=Math.sin(phase-.65),formal=motion==='formal-bow'?ease(t/.30)*ease((1-t)/.32):0;
+ if(previous&&!reduced){const blend=ease((now-start)/260);for(const k of Object.keys(p) as (keyof Pose)[])p[k]=previous.pose[k]+(p[k]-previous.pose[k])*blend;ankleL=previous.ankleL+(ankleL-previous.ankleL)*blend;ankleR=previous.ankleR+(ankleR-previous.ankleR)*blend;formal=previous.formal+(formal-previous.formal)*blend;follow=previous.follow+(follow-previous.follow)*blend;}
+ lastPose.current={pose:{...p},ankleL,ankleR,formal,follow};
  const pivot=motion==='roll'?112:motion==='crawl'?124:183;transform('root','translate('+p.x+' '+p.y+') translate(80 '+pivot+') rotate('+p.r+') scale('+direction*p.sx+' '+p.sy+') translate(-80 -'+pivot+')');
- const formal=motion==='formal-bow'?ease(t/.30)*ease((1-t)/.32):0;transform('torso','translate(80 164) scale('+(1+.045*formal)+' '+(1-.29*formal)+') translate(-80 -164) rotate('+p.lean+' 80 164)');transform('head','translate(0 '+(formal*9)+') rotate('+p.head+' 80 122)');
+ transform('torso','translate(80 164) scale('+(1+.045*formal)+' '+(1-.29*formal)+') translate(-80 -164) rotate('+p.lean+' 80 164)');transform('head','translate(0 '+(formal*9)+') rotate('+p.head+' 80 122)');
  const advance=(x:number,y:number,len:number,deg:number)=>{const a=deg*Math.PI/180;return [x-len*Math.sin(a),y+len*Math.cos(a)] as const;};
  const line=(key:string,d:string)=>{limbs.current[key]?.setAttribute('d',d);limbs.current[key+'-shade']?.setAttribute('d',d);};
  for(const [side,x,a,b] of [['l',SHOULDER.left,p.shoulderL,p.elbowL],['r',SHOULDER.right,p.shoulderR,p.elbowR]] as const){
@@ -112,7 +116,7 @@ export function Character({face='neutral',costume='basic',motion='idle',prop='',
   const handTransform='translate('+w[0]+' '+w[1]+') rotate('+(a+b+(side==='l'?1:-1)*follow*4)+')';
   transform('hand'+side,handTransform);transform('front-hand'+side,handTransform);
   // Raised forearms can pass in front of the head; the shoulder remains behind the torso.
-  const foreground=w[1]<SHOULDER.y+2&&['cheer','celebrate','wave','greet','eat','chew','throw','catch','lift','stretch','salute','jump','hop','bounce','shock','hide','disco','twist','swing','reveal','point','present'].includes(motion);
+  const foreground=w[1]<SHOULDER.y+2&&(smoothTransitions||['cheer','celebrate','wave','greet','eat','chew','throw','catch','lift','stretch','salute','jump','hop','bounce','shock','hide','disco','twist','swing','reveal','point','present'].includes(motion));
   line('front-arm'+side,'M'+(e[0]+(x-e[0])*.18)+' '+(e[1]+(y-e[1])*.18)+' Q'+e[0]+' '+e[1]+' '+(e[0]+(w[0]-e[0])*.35)+' '+(e[1]+(w[1]-e[1])*.35)+' L'+w[0]+' '+w[1]);
   refs.current['front-'+side]?.setAttribute('visibility',foreground?'visible':'hidden');
   refs.current['hand'+side]?.setAttribute('visibility',foreground?'hidden':'visible');
@@ -124,7 +128,7 @@ export function Character({face='neutral',costume='basic',motion='idle',prop='',
  }
  shadow.current?.setAttribute('rx',String(30-Math.min(12,Math.max(0,-p.y)*.3)));shadow.current?.setAttribute('opacity',String(.19-Math.min(.1,Math.max(0,-p.y)*.003)));
  if(progress===undefined&&!reduced)id=requestAnimationFrame(render);
- };render(start);return()=>cancelAnimationFrame(id);},[motion,speed,direction,progress]);
+ };render(start);return()=>cancelAnimationFrame(id);},[motion,speed,direction,progress,smoothTransitions,once]);
  const headFace=validFace(rigFaces[face]||face);const faceCenters:Record<string,number>={neutral:175,smile:175,laugh:179,surprise:176,shy:174,angry:183,sulky:179,sad:169,cry:173,amazed:173};const headX=80-(faceCenters[headFace]||175)*.44;const chinOffset=headFace==='amazed'?4:headFace==='shy'||headFace==='surprise'?-2:0;
  const [light,dark]=jerseyColor?[jerseyColor,jerseyColor]:(palette[costume]||palette.basic);
  const fill=(n:string)=>'url(#'+uid+n+')';
