@@ -310,6 +310,7 @@ export class RoomDurableObject {
       return;
     }
     if(role==='host'){
+      if(room.status==='ENDED'){socket.send(JSON.stringify({type:'ERROR',message:'종료된 게임방입니다. 새 게임방을 만들어주세요.'}));return;}
       if(data.type==='SELECT_GAME'){
         if(!GAME_IDS.includes(data.gameId)||room.status==='ENDED')return;
         room.gameId=data.gameId;room.gamePhase='WAITING';room.roundIndex=0;room.gameAnswers={};room.status='LOBBY';room.endsAt=null;
@@ -329,7 +330,8 @@ export class RoomDurableObject {
       }else if(data.type==='GAME_RESET'){
         room.status='LOBBY';room.gameId=null;room.gamePhase='WAITING';room.roundIndex=0;room.gameAnswers={};room.endsAt=null;room.scoredRounds=[];room.participants.forEach(p=>p.score=0);await this.state.storage.deleteAlarm();
       }else if(data.type==='GAME_END'){
-        room.status='ENDED';room.endsAt=null;await this.state.storage.deleteAlarm();
+        // End only the mini-game. Keep the room, participants and earned points.
+        room.status='LOBBY';room.gameId=null;room.gamePhase='WAITING';room.roundIndex=0;room.gameAnswers={};room.endsAt=null;room.pausedRemaining=null;room.hostDisconnectedPause=false;await this.state.storage.deleteAlarm();
       }else if(data.type==='GAME_PAUSE'){
         if(room.status!=='PLAYING')return;room.status='PAUSED';room.pausedRemaining=room.endsAt?Math.max(0,room.endsAt-Date.now()):null;room.endsAt=null;await this.state.storage.deleteAlarm();
       }else if(data.type==='GAME_RESUME'){
