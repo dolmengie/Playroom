@@ -30,9 +30,9 @@ export function useShowSound(track:Track|null,level:number,enabled:boolean){
  const a=audio.current;if(a&&desired.current){void a.play().then(()=>setBlocked(false)).catch(()=>setBlocked(true));}};
  useEffect(()=>{const a=new Audio();a.loop=true;a.preload='none';audio.current=a;
  const unlock=()=>start();const visibility=()=>{if(document.hidden){a.pause();}else if(unlocked.current)start();};
- document.addEventListener('pointerdown',unlock);document.addEventListener('keydown',unlock);document.addEventListener('visibilitychange',visibility);window.addEventListener('pagehide',visibility);
- return()=>{document.removeEventListener('pointerdown',unlock);document.removeEventListener('keydown',unlock);document.removeEventListener('visibilitychange',visibility);window.removeEventListener('pagehide',visibility);a.pause();a.removeAttribute('src');a.load();audio.current=null;void ctx.current?.close().catch(()=>{});};},[]);
- useEffect(()=>{const a=audio.current;if(!a)return;if(!enabled||!track||level<=0){a.pause();active.current=null;return;}
+ document.addEventListener('pointerdown',unlock);document.addEventListener('keydown',unlock);document.addEventListener('visibilitychange',visibility);const hide=()=>a.pause();window.addEventListener('pagehide',hide);
+ return()=>{document.removeEventListener('pointerdown',unlock);document.removeEventListener('keydown',unlock);document.removeEventListener('visibilitychange',visibility);window.removeEventListener('pagehide',hide);a.pause();a.removeAttribute('src');a.load();audio.current=null;void ctx.current?.close().catch(()=>{});};},[]);
+ useEffect(()=>{const a=audio.current;if(!a)return;if(!enabled||!track||level<=0){a.pause();active.current=null;setBlocked(false);return;}
  a.volume=Math.min(1,level*.32);if(active.current!==track){a.pause();active.current=track;let remote=false;const key=track;a.onerror=()=>{if(active.current!==key)return;if(!remote){remote=true;a.src=remoteTrack(key);if(unlocked.current)start();}else setBlocked(true);};a.src='/audio/bgm/'+track+'.mp3';}
  if(unlocked.current)start();else setBlocked(true);
  },[track,enabled,level]);

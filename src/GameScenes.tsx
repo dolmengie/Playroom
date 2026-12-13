@@ -6,9 +6,9 @@ const colors=['#e77c87','#71b7df','#f1bd5d','#8ac59e'];
 const memory=new Set(['missing-card','number-combo','count-fish','can-can','dance-dance','stepping-stones','ringtone','xylophone','fart-count','balloon-pop']);
 const audioIds=new Set(['ringtone','xylophone','fart-count']);
 export const isAudioGame=(id:string|null|undefined)=>!!id&&audioIds.has(id);
-export function playRoundAudio(ctx:AudioContext,id:string,notes:number[]){const nodes:OscillatorNode[]=[];
+export function playRoundAudio(ctx:AudioContext,id:string,notes:number[],volume=1){const nodes:OscillatorNode[]=[];
  const interval=id==='fart-count'?.58:id==='ringtone'?.34:.45;
- notes.forEach((hz,i)=>{if(!hz)return;const osc=ctx.createOscillator(),gain=ctx.createGain(),start=ctx.currentTime+.06+i*interval,end=start+(id==='fart-count'?.31:.26);osc.type=id==='fart-count'?'sawtooth':id==='xylophone'?'sine':'triangle';osc.frequency.setValueAtTime(hz,start);if(id==='fart-count')osc.frequency.exponentialRampToValueAtTime(hz*.53,end);gain.gain.setValueAtTime(.0001,start);gain.gain.exponentialRampToValueAtTime(id==='fart-count'?.045:.12,start+.025);gain.gain.exponentialRampToValueAtTime(.0001,end);osc.connect(gain);gain.connect(ctx.destination);osc.start(start);osc.stop(end+.02);nodes.push(osc);osc.onended=()=>{osc.disconnect();gain.disconnect();};});return ()=>nodes.forEach(n=>{try{n.stop();}catch{}});
+ notes.forEach((hz,i)=>{if(!hz)return;const osc=ctx.createOscillator(),gain=ctx.createGain(),start=ctx.currentTime+.06+i*interval,end=start+(id==='fart-count'?.31:.26);osc.type=id==='fart-count'?'sawtooth':id==='xylophone'?'sine':'triangle';osc.frequency.setValueAtTime(hz,start);if(id==='fart-count')osc.frequency.exponentialRampToValueAtTime(hz*.53,end);gain.gain.setValueAtTime(.0001,start);gain.gain.exponentialRampToValueAtTime(Math.max(.0002,(id==='fart-count'?.045:.12)*volume),start+.025);gain.gain.exponentialRampToValueAtTime(.0001,end);osc.connect(gain);gain.connect(ctx.destination);osc.start(start);osc.stop(end+.02);nodes.push(osc);osc.onended=()=>{osc.disconnect();gain.disconnect();};});return ()=>nodes.forEach(n=>{try{n.stop();}catch{}});
 }
 const tile=(value:string,index:number,cls='')=><div key={index} className={'gs-tile '+cls}>{value||'?'}</div>;
 const clockPoint=(angle:number,r:number)=>[100+Math.sin(angle*Math.PI/180)*r,100-Math.cos(angle*Math.PI/180)*r];
