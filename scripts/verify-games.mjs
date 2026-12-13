@@ -9,7 +9,7 @@ for(const {id} of BRAIN_GAMES)for(let r=0;r<3;r++){const c=getChallenge(id,r);as
  else{const d=getDesignedRound(id,r);switch(id){
  case 'spot-difference':expected=d.tokens.filter((x,i)=>x!==d.other[i]).length+'개';break;
  case 'missing-card':expected=d.tokens[d.marks[0]];break;
- case 'night-visitor':case 'who-is-it':{const matches=d.tokens.map((v,i)=>({row:v.split('|'),i})).filter(v=>d.marks.every(k=>v.row[k]===d.other[k]));assert.equal(matches.length,1,id);expected=d.labels[matches[0].i];break;}
+ case 'night-visitor':case 'who-is-it':{const fields=['모자 색','배지','소품'];const matches=d.tokens.map((v,i)=>({row:v.split('|'),i})).filter(v=>d.clues.every(clue=>{const [field,val]=clue.split(': '),k=fields.indexOf(field);assert.ok(k>=0);return val.endsWith(' 아님')?v.row[k]!==val.slice(0,-3):v.row[k]===val;}));assert.equal(matches.length,1,id);expected=d.labels[matches[0].i];break;}
  case 'balloon-pop':expected=d.tokens.filter(x=>x===(r===1?'heart':'star')).length+'개';break;
  case 'count-fish':expected=d.tokens.filter(x=>r===0||x===(r===1?'blue':'puffer')).length+'마리';assert.ok((d.tokens.length-1)*.83+4.2<d.seconds,id);break;
  case 'ringtone':case 'xylophone':{const matches=d.references.map((v,i)=>({v,i})).filter(x=>JSON.stringify(x.v)===JSON.stringify(d.audio));assert.equal(matches.length,1,id);expected=(matches[0].i+1)+'번';assert.ok(d.references.concat([d.audio]).reduce((a,v)=>a+v.length*(id==='ringtone'?.34:.45)+.9,0)<d.seconds,id);break;}
@@ -19,7 +19,7 @@ for(const {id} of BRAIN_GAMES)for(let r=0;r<3;r++){const c=getChallenge(id,r);as
  case 'target':expected=targetPoints(d.numbers).reduce((a,p)=>a+scoreAt(p.x,p.y),0)+'점';break;
  case 'fart-count':expected=d.audio.filter(Boolean).length+'번';assert.ok(d.audio.length*.58<d.seconds);break;
  case 'can-can':case 'dance-dance':expected=d.motions.map(m=>MOTION_NAMES[m]).join('-');break;
- case 'sprint':expected=(100-d.numbers[d.marks[0]])+'m';break;
+ case 'sprint':expected=(r===0?100-d.numbers[0]:r===1?200-d.numbers[0]-d.numbers[1]:d.numbers[2]-d.numbers[0])+'m';break;
  case 'stepping-stones':expected=d.numbers.map(n=>String(n+1)).join('-');assert.ok(d.numbers.every(n=>n>=0&&n<d.marks[0]));break;
  case 'shapes':expected=d.other[(d.tokens.length-1)%d.other.length];break;
  case 'picture-puzzle':expected=[0,1,2,3].map(x=>String(d.numbers.indexOf(x)+1)).join('-');break;

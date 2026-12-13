@@ -123,3 +123,5 @@
 .app.brain-app .gs-memory{color:#273750}
 .app.brain-app .host-game-layout .brain-main{flex:1 1 0}
 @media(max-height:500px){.app.brain-app .gs-wide-svg,.app.brain-app .gs-clock,.app.brain-app .gs-target svg{height:clamp(65px,19dvh,110px)}.app.brain-app .gs-host-options span{min-height:23px;font-size:clamp(10px,2.6vmin,14px);padding:2px 5px}.app.brain-app .gs-comparison-grid{grid-template-columns:repeat(6,minmax(0,1fr))}.app.brain-app .gs-wrap{grid-template-columns:repeat(12,minmax(0,1fr))}.gs-suspects svg{height:clamp(30px,9dvh,60px)}}
+
+.app.brain-app .gs-puzzle{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:5px}.app.brain-app .gs-puzzle>div{width:100%;min-height:0}.app.brain-app .gs-puzzle>div svg{max-height:clamp(35px,9dvh,95px)}.app.brain-app .gs-suspects small{color:#263650}.app.brain-app .gs-suspects b{color:#263650}
