@@ -3,6 +3,7 @@ import type {CSSProperties} from 'react';
 import {ArrowRight, Sparkles, Trophy} from 'lucide-react';
 import {Portrait} from './Character';
 import {HeroOpening} from './HeroOpening';
+import {primeIntroVoice} from './introVoice';
 import {OPENING_MS} from './IntroChoreography';
 const sparks=Array.from({length:26},(_,i)=>({x:(i*37+11)%98,y:(i*53+9)%92,size:2+(i%4)*1.5,delay:-(i%7)*.54,duration:3.8+(i%5)*.64}));
 function StageLights({compact=false}:{compact?:boolean}){
@@ -18,7 +19,7 @@ export function LobbyLights(){return <StageLights compact/>;}
 export const WELCOME_DURATION=OPENING_MS;
 type IntroPhase='ready'|'waiting'|'film';
 const reduced=()=>typeof window!=='undefined'&&window.matchMedia('(prefers-reduced-motion: reduce)').matches;
-export function WelcomeStage({enter,audioReady,audioEnabled,restartSound,stopSound,getIntroTime}:{enter:()=>void;audioReady:boolean;audioEnabled:boolean;restartSound:()=>void;stopSound:()=>void;getIntroTime:()=>number|null}){
+export function WelcomeStage({enter,audioReady,audioEnabled,restartSound,stopSound,getIntroTime,voiceVolume,duckVoice}:{enter:()=>void;audioReady:boolean;audioEnabled:boolean;restartSound:()=>void;stopSound:()=>void;getIntroTime:()=>number|null;voiceVolume:number;duckVoice:(on:boolean)=>void}){
  const [phase,setPhase]=useState<IntroPhase>('ready');
  const [playId,setPlayId]=useState(0);
  const stage=useRef<HTMLElement>(null),anchor=useRef<HTMLDivElement>(null),heading=useRef<HTMLHeadingElement>(null),entry=useRef<HTMLButtonElement>(null);
@@ -30,7 +31,7 @@ export function WelcomeStage({enter,audioReady,audioEnabled,restartSound,stopSou
  measure();let frame=requestAnimationFrame(measure);void document.fonts?.ready.then(()=>{if(el.isConnected)measure();});const ro=new ResizeObserver(measure);ro.observe(el);ro.observe(target);ro.observe(title);return()=>{cancelAnimationFrame(frame);ro.disconnect();};},[playId]);
  useEffect(()=>{if(ready)return;const media=window.matchMedia('(prefers-reduced-motion: reduce)');const stop=()=>{if(media.matches){stopRef.current();finishRef.current();}};media.addEventListener('change',stop);return()=>media.removeEventListener('change',stop);},[ready]);
  const skip=()=>{stopSound();enter();};
- const startOpening=()=>{if(!ready)return;if(reduced()){enter();return;}restartSound();setPhase('waiting');setPlayId(n=>n+1);};
+ const startOpening=()=>{if(!ready)return;primeIntroVoice();if(reduced()){enter();return;}restartSound();setPhase('waiting');setPlayId(n=>n+1);};
  return <section ref={stage} className={'welcome-stage cinema-stage'+(playing?' cinema-playing':' cinema-ready')} data-intro-phase={phase} aria-label="브레인 서바이버 시작 화면">
   <StageLights/>
   <div className="welcome-frame" aria-hidden="true"><i/><i/><i/><i/></div>
@@ -41,7 +42,7 @@ export function WelcomeStage({enter,audioReady,audioEnabled,restartSound,stopSou
    <div className="welcome-ribbon"><span/> BRAIN SURVIVOR <span/></div><p className="welcome-tagline">오늘의 주인공은 우리 가족!</p></div>
   </div>
   <div className="welcome-action"><button ref={entry} type="button" className="welcome-enter" disabled={!ready} onClick={startOpening}><span className="welcome-button-glint" aria-hidden="true"/><span>{waiting?'오프닝 준비 중':'입장하기'}</span><ArrowRight size={22}/></button><div className="welcome-caption"><Trophy size={14}/> 함께 웃고, 함께 도전하는 시간</div></div>
-  {playing&&<HeroOpening key={playId} getAudioTime={getIntroTime} finish={()=>{stopRef.current();finishRef.current();}}/>}
+  {playing&&<HeroOpening key={playId} getAudioTime={getIntroTime} voiceEnabled={audioEnabled} voiceVolume={voiceVolume} duckVoice={duckVoice} finish={()=>{stopRef.current();finishRef.current();}}/>}
   {!ready&&<button type="button" className="cinema-skip hero-skip" onClick={skip}>건너뛰기 <span aria-hidden="true">»</span></button>}
  </section>;
 }
