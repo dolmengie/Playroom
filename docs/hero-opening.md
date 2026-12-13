@@ -22,3 +22,10 @@
 4. Story: approach, smile, raise hands, summon, crown orbit, gather overhead, musical title accent.
 5. Effects/audio: palm-linked light rays, overhead arcs, trails and impact glow share crown coordinates and soundtrack clock. Same licensed recording.
 Tests sample 100 Hz at four viewport sizes and add a browser assertion against actual rendered palms. These check blocking, not subjective visual quality.
+
+## Five-perspective V4: storytelling density and entrance
+- **Story**: 14 named beats, including an opening gate, reveal, greeting, close portrait, invitation, three game-action pairs, orbit, surge, gather, release, title, finale. No extra duration.
+- **Character**: deliberately replace the sliding walk with a planted stage entrance. Stable legs, wave, nod, invitation gesture, lift and gathering. No footstep SFX for non-walking action.
+- **Camera**: push into the stationary host as doors part, portrait framing, pull back to the arena, surge and final lockup.
+- **Visual detail**: three pairs of actual game mini-actions (rice toss/card shuffle, clock/balloon, dart/xylophone) in short angled comic cut-ins, while six physical objects remain overhead.
+- **Music/effects**: re-cued gate and gesture effects, second surge, title reveal and final sparkle, preserving Pathfinder and 24 seconds. Browser checks six prop palm clearance and all three panels. Subjective playback quality not certified by coordinate tests.

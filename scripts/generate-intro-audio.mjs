@@ -39,10 +39,10 @@ try{
 
  // Absolute picture times minus the three-second lead-in, using the existing licensed clips.
  const clips=[
- [-1.8,'impact-sounds/footstep_wood_000.ogg',.20,.035,-.25],[-.8,'impact-sounds/footstep_wood_001.ogg',.20,.035,.22],[.35,'impact-sounds/footstep_wood_002.ogg',.22,.035,-.22],
- [1.05,'impact-sounds/impactBell_heavy_001.ogg',.65,.045,.28],[3.2,'rpg-audio/cloth1.ogg',.48,.045,-.16],
+ [-2.65,'interface-sounds/open_002.ogg',.55,.045,-.12],[-1.85,'impact-sounds/impactBell_heavy_001.ogg',.65,.035,.14],[-.35,'rpg-audio/cloth1.ogg',.48,.045,-.12],
+ [1.05,'impact-sounds/impactBell_heavy_001.ogg',.65,.045,.28],[2.35,'interface-sounds/glass_003.ogg',.45,.045,-.16],
  [4.6,'interface-sounds/glass_003.ogg',.45,.062,.26],[5.15,'interface-sounds/open_002.ogg',.55,.063,-.45],
- [5.95,'interface-sounds/drop_002.ogg',.32,.05,.46],[6.75,'impact-sounds/impactGlass_light_002.ogg',.55,.05,-.38],
+ [6.0,'interface-sounds/drop_002.ogg',.32,.05,.46],[7.35,'impact-sounds/impactGlass_light_002.ogg',.55,.05,-.38],
  [7.5,'rpg-audio/cloth4.ogg',.45,.045,.4],[10.15,'interface-sounds/open_004.ogg',.46,.065,.3],
  [13.2,'sci-fi-sounds/explosionCrunch_002.ogg',.65,.07,0],
  [17.2,'impact-sounds/impactMetal_heavy_002.ogg',.70,.085,0],[17.21,'sci-fi-sounds/explosionCrunch_003.ogg',.65,.075,0]];

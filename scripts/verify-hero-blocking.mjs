@@ -1,7 +1,7 @@
 import assert from 'node:assert/strict';
 import {readFileSync} from 'node:fs';
 import {stripTypeScriptTypes} from 'node:module';
-const {cameraAt,propAt,conductorAt,crownAt,palmsAt,shotAt}=await import('data:text/javascript;base64,'+Buffer.from(stripTypeScriptTypes(readFileSync('src/HeroBlocking.ts','utf8'))).toString('base64'));
+const {cameraAt,propAt,conductorAt,crownAt,palmsAt,shotAt,beatAt,comicAt,filmPoseAt,STORY_BEATS}=await import('data:text/javascript;base64,'+Buffer.from(stripTypeScriptTypes(readFileSync('src/HeroBlocking.ts','utf8'))).toString('base64'));
 for(const [w,h] of [[320,570],[390,740],[914,411],[1440,900]]){
  let prev=null;
  for(let n=0;n<=2400;n++){
@@ -13,5 +13,6 @@ for(const [w,h] of [[320,570],[390,740],[914,411],[1440,900]]){
   if(t>=8&&t<19)assert.ok(conductorAt(t).lift>.95,'arms raised while objects orbit');
  }
 }
+assert.equal(STORY_BEATS.length,14);for(let i=0;i<STORY_BEATS.length;i++){const [t,id]=STORY_BEATS[i];assert.equal(beatAt(t),id);if(i)assert.ok(t-STORY_BEATS[i-1][0]<=3);}for(let t=0;t<7;t+=.01){const p=filmPoseAt(t);assert.equal(p.walk,0);assert.equal(p.y,0);}for(const [t,i] of [[7.9,0],[9.3,1],[10.7,2]])assert.equal(comicAt(t).index,i);assert.equal(comicAt(12).index,-1);
 assert.equal(shotAt(20.2),'title');assert.equal(conductorAt(20.2).lift,0);
 console.log('Hero blocking: 4 viewport sizes, 24s sampled at 100Hz, continuous camera, safe prop bounds, synchronized conducting and overhead orbit clearance.');

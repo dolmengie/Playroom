@@ -1,22 +1,22 @@
 import {useEffect,useRef,useState} from 'react';
 import {Character} from './Character';
 import {OPENING_MS} from './IntroChoreography';
-import {cameraAt,propAt,conductorAt,crownAt,shotAt,ease,mix} from './HeroBlocking';
+import {cameraAt,propAt,conductorAt,crownAt,shotAt,beatAt,comicAt,ease,mix} from './HeroBlocking';
 import type {Shot} from './HeroBlocking';
 import './hero-opening.css';
 
 const names=['떡 먹은 종범이','없는 카드 찾기','시계 문제','풍선 터트리기','과녁 문제','실로폰 음 맞히기'];
 const shortNames=['떡 찾기','카드','시계','풍선','과녁','실로폰'];
 const seed=(i:number)=>{const n=Math.sin(i*127.1+31.7)*43758.5453;return n-Math.floor(n);};
-function GameArt({index}:{index:number}){
- const id='hero-object-'+index;
+function GameArt({index,prefix='hero-object'}:{index:number;prefix?:string}){
+ const id=prefix+'-'+index;
  return <svg viewBox="0 0 120 120" aria-hidden="true"><defs><linearGradient id={id+'g'} x1="0" x2=".85" y2="1"><stop stopColor="#fff7cf"/><stop offset=".3" stopColor="#e8b857"/><stop offset=".67" stopColor="#aa5b25"/><stop offset="1" stopColor="#fff1ae"/></linearGradient><linearGradient id={id+'b'} x2=".65" y2="1"><stop stopColor="#78d9ff"/><stop offset=".45" stopColor="#2678b9"/><stop offset="1" stopColor="#102b58"/></linearGradient><linearGradient id={id+'r'} x2=".7" y2="1"><stop stopColor="#ffbba3"/><stop offset=".4" stopColor="#f36b56"/><stop offset="1" stopColor="#832749"/></linearGradient></defs>
- {index===0?<g stroke="#5f392c" strokeWidth="3"><ellipse cx="60" cy="84" rx="49" ry="16" fill={'url(#'+id+'g)'}/><path d="M19 77Q27 65 45 68L87 68Q101 70 101 80Q98 94 62 94Q26 93 19 77" fill="#b8753e"/>{[0,1,2].map((k)=><g key={k} transform={'translate('+(27+k*22)+' '+(57-k%2*13)+') rotate('+(-13+k*11)+')'}><rect width="28" height="29" rx="11" fill="#fff2da"/><path d="M5 8Q14 2 23 8" fill="none" stroke="#fff" strokeWidth="4"/></g>)}<path d="M13 81Q60 100 107 81" fill="none" stroke="#f9dd8a"/></g>:
- index===1?<g stroke="#523860" strokeWidth="2.5"><rect x="25" y="15" width="58" height="85" rx="8" fill={'url(#'+id+'b)'} transform="rotate(-19 54 58)"/><rect x="37" y="17" width="58" height="85" rx="8" fill="#fff4da" transform="rotate(11 66 59)"/><path d="M66 76C21 45 55 25 66 48C85 23 111 50 66 76Z" fill={'url(#'+id+'r)'}/><text x="45" y="36" fill="#9b3344" stroke="none" fontSize="17" fontWeight="900">A</text></g>:
- index===2?<g stroke="#4e3456" strokeWidth="3"><path d="M29 95L21 110M91 95L99 110" stroke={'url(#'+id+'g)'} strokeWidth="9"/><circle cx="60" cy="65" r="43" fill={'url(#'+id+'g)'}/><circle cx="60" cy="65" r="35" fill="#fff5db"/>{Array.from({length:12},(_,k)=><path key={k} d="M60 33V39" transform={'rotate('+(k*30)+' 60 65)'} stroke="#25344b" strokeWidth="2"/>)}<path d="M60 44V66L83 77" fill="none" stroke="#294363" strokeWidth="5" strokeLinecap="round"/><circle cx="60" cy="65" r="5" fill="#dc625a"/><ellipse cx="28" cy="22" rx="16" ry="11" fill={'url(#'+id+'g)'} transform="rotate(-30 28 22)"/><ellipse cx="92" cy="22" rx="16" ry="11" fill={'url(#'+id+'g)'} transform="rotate(30 92 22)"/></g>:
- index===3?<g><path d="M60 89Q79 98 56 112" fill="none" stroke="#ffe0a0" strokeWidth="3"/><path d="M55 83L65 83L70 93H50Z" fill="#ca4552"/><ellipse cx="60" cy="49" rx="38" ry="45" fill={'url(#'+id+'r)'} stroke="#542a55" strokeWidth="3"/><path d="M35 42Q35 17 55 15" fill="none" stroke="#ffe9e2" strokeWidth="8" strokeLinecap="round" opacity=".78"/></g>:
- index===4?<g stroke="#51374f" strokeWidth="2.5"><circle cx="49" cy="49" r="37" fill={'url(#'+id+'g)'}/>{[31,24,17,10].map((r,k)=><circle key={r} cx="49" cy="49" r={r} fill={k%2?'#fff1d5':'#df5d62'}/>)}<path d="M49 49L93 10" stroke="#f7d78a" strokeWidth="7"/><path d="M76 13L99 5L92 28Z" fill={'url(#'+id+'b)'}/><path d="M50 83L94 108" stroke="#715035" strokeWidth="8"/></g>:
- <g stroke="#49355b" strokeWidth="2.5"><rect x="10" y="47" width="100" height="44" rx="10" fill={'url(#'+id+'g)'} transform="rotate(-12 60 69)"/>{[0,1,2,3,4].map((k)=><rect key={k} x={18+k*17} y={28+k*5} width="14" height={61-k*7} rx="5" fill={['#e86469','#f1ac58','#f3df85','#55c8ba','#5f9fef'][k]} transform="rotate(-12 60 60)"/>)}<path d="M77 95L106 12" stroke="#fff0ba" strokeWidth="6" strokeLinecap="round"/><circle cx="107" cy="12" r="9" fill={'url(#'+id+'r)'}/></g>}
+ {index===0?<g stroke="#5f392c" strokeWidth="3"><ellipse cx="60" cy="84" rx="49" ry="16" fill={'url(#'+id+'g)'}/><path d="M19 77Q27 65 45 68L87 68Q101 70 101 80Q98 94 62 94Q26 93 19 77" fill="#b8753e"/>{[0,1,2].map((k)=><g key={k} transform={'translate('+(27+k*22)+' '+(57-k%2*13)+') rotate('+(-13+k*11)+')'}><g className={k===1?'hero-action-rice':undefined}><rect width="28" height="29" rx="11" fill="#fff2da"/><path d="M5 8Q14 2 23 8" fill="none" stroke="#fff" strokeWidth="4"/></g></g>)}<path d="M13 81Q60 100 107 81" fill="none" stroke="#f9dd8a"/></g>:
+ index===1?<g stroke="#523860" strokeWidth="2.5"><g className="hero-action-card"><rect x="25" y="15" width="58" height="85" rx="8" fill={'url(#'+id+'b)'} transform="rotate(-19 54 58)"/></g><rect x="37" y="17" width="58" height="85" rx="8" fill="#fff4da" transform="rotate(11 66 59)"/><path d="M66 76C21 45 55 25 66 48C85 23 111 50 66 76Z" fill={'url(#'+id+'r)'}/><text x="45" y="36" fill="#9b3344" stroke="none" fontSize="17" fontWeight="900">A</text></g>:
+ index===2?<g stroke="#4e3456" strokeWidth="3"><path d="M29 95L21 110M91 95L99 110" stroke={'url(#'+id+'g)'} strokeWidth="9"/><circle cx="60" cy="65" r="43" fill={'url(#'+id+'g)'}/><circle cx="60" cy="65" r="35" fill="#fff5db"/>{Array.from({length:12},(_,k)=><path key={k} d="M60 33V39" transform={'rotate('+(k*30)+' 60 65)'} stroke="#25344b" strokeWidth="2"/>)}<path className="hero-action-clock" d="M60 44V66L83 77" fill="none" stroke="#294363" strokeWidth="5" strokeLinecap="round"/><circle cx="60" cy="65" r="5" fill="#dc625a"/><ellipse cx="28" cy="22" rx="16" ry="11" fill={'url(#'+id+'g)'} transform="rotate(-30 28 22)"/><ellipse cx="92" cy="22" rx="16" ry="11" fill={'url(#'+id+'g)'} transform="rotate(30 92 22)"/></g>:
+ index===3?<g><path d="M60 89Q79 98 56 112" fill="none" stroke="#ffe0a0" strokeWidth="3"/><path d="M55 83L65 83L70 93H50Z" fill="#ca4552"/><g className="hero-action-balloon"><ellipse cx="60" cy="49" rx="38" ry="45" fill={'url(#'+id+'r)'} stroke="#542a55" strokeWidth="3"/><path d="M35 42Q35 17 55 15" fill="none" stroke="#ffe9e2" strokeWidth="8" strokeLinecap="round" opacity=".78"/></g></g>:
+ index===4?<g stroke="#51374f" strokeWidth="2.5"><circle cx="49" cy="49" r="37" fill={'url(#'+id+'g)'}/>{[31,24,17,10].map((r,k)=><circle key={r} cx="49" cy="49" r={r} fill={k%2?'#fff1d5':'#df5d62'}/>)}<g className="hero-action-arrow"><path d="M49 49L93 10" stroke="#f7d78a" strokeWidth="7"/><path d="M76 13L99 5L92 28Z" fill={'url(#'+id+'b)'}/></g><path d="M50 83L94 108" stroke="#715035" strokeWidth="8"/></g>:
+ <g stroke="#49355b" strokeWidth="2.5"><rect x="10" y="47" width="100" height="44" rx="10" fill={'url(#'+id+'g)'} transform="rotate(-12 60 69)"/>{[0,1,2,3,4].map((k)=><rect key={k} x={18+k*17} y={28+k*5} width="14" height={61-k*7} rx="5" fill={['#e86469','#f1ac58','#f3df85','#55c8ba','#5f9fef'][k]} transform="rotate(-12 60 60)"/>)}<g className="hero-action-mallet"><path d="M77 95L106 12" stroke="#fff0ba" strokeWidth="6" strokeLinecap="round"/><circle cx="107" cy="12" r="9" fill={'url(#'+id+'r)'}/></g></g>}
  </svg>;
 }
 function Arena(){
@@ -34,18 +34,18 @@ export function HeroOpening({getAudioTime,finish}:{getAudioTime:()=>number|null;
  const root=useRef<HTMLDivElement>(null),actor=useRef<HTMLDivElement>(null),world=useRef<HTMLDivElement>(null),props=useRef<(HTMLDivElement|null)[]>([]),fx=useRef<HTMLDivElement>(null),shadow=useRef<HTMLDivElement>(null),trails=useRef<SVGSVGElement>(null);
  const filmTime=useRef(0);const getFilmTime=useRef(()=>filmTime.current).current;
  const callbacks=useRef({getAudioTime,finish});callbacks.current={getAudioTime,finish};
- const [shot,setShot]=useState<Shot>('arrival');
+ const [shot,setShot]=useState<Shot>('arrival');const [comic,setComic]=useState(-1);
  useEffect(()=>{const el=root.current,a=actor.current,w=world.current,e=fx.current;if(!el||!a||!w||!e)return;
- let raf=0,ended=false,prev:Shot='arrival',last=0;const start=performance.now(),duration=OPENING_MS/1000;
+ let raf=0,ended=false,prev:Shot='arrival',prevComic=-1,last=0;const start=performance.now(),duration=OPENING_MS/1000;
  let envelope:number[]=[];let disposed=false;void fetch('/audio/bgm/intro-cues.json').then(r=>r.ok?r.json():null).then(v=>{if(!disposed&&Array.isArray(v?.energy))envelope=v.energy;}).catch(()=>{});
  const render=(now:number)=>{if(ended)return;const wall=(now-start)/1000,media=callbacks.current.getAudioTime();const t=Math.max(last,Math.min(duration,media===null?wall:media));last=t;filmTime.current=t;
  if(t>=duration-.035||wall>45){ended=true;callbacks.current.finish();return;}
  const s=shotAt(t);if(s!==prev){prev=s;setShot(s);}
  const W=el.clientWidth,H=el.clientHeight,U=Math.min(W,H);if(W<2||H<2){raf=requestAnimationFrame(render);return;}
  const amp=envelope[Math.floor(t*20)]??.45,c=cameraAt(t,W,H),crown=crownAt(t,W,H),pose=conductorAt(t),out=ease((t-20.05)/.6),charge=ease((t-17.1)/2.8),hit=Math.exp(-Math.pow((t-20.2)/.22,2));
- const actorH=c.height;
+ const actorH=c.height,mini=comicAt(t);if(mini.index!==prevComic){prevComic=mini.index;setComic(mini.index);}el.dataset.beat=beatAt(t);el.style.setProperty('--door',String(ease((t-.35)/1.85)));el.style.setProperty('--comic-opacity',String(mini.opacity));el.style.setProperty('--surge',String(ease((t-14.2)/.45)*(1-ease((t-15.75)/.65))));el.style.setProperty('--finale',String(ease((t-21.65)/.5)*(1-ease((t-23.7)/.3))));
  a.style.width=actorH*184/249+'px';a.style.height=actorH+'px';a.style.transform='translate3d('+c.x+'px,'+c.centerY+'px,0) translate(-50%,-50%) rotate('+c.roll*.35+'deg)';a.style.opacity=String(1-out);
- a.style.filter='brightness('+mix(.19,1.04,ease((t-.15)/3.0))+') drop-shadow(0 0 '+(3+pose.lift*amp*9)+'px #70caff66) drop-shadow(2px 4px 2px #05081caa)';
+ a.style.filter='brightness('+mix(.28,1.04,ease((t-.35)/2.15))+') drop-shadow(0 0 '+(3+pose.lift*amp*9)+'px #70caff66) drop-shadow(2px 4px 2px #05081caa)';
  if(shadow.current){const sh=shadow.current;sh.style.width=actorH*.39+'px';sh.style.height=actorH*.072+'px';sh.style.transform='translate3d('+c.x+'px,'+c.footY+'px,0) translate(-50%,-50%)';sh.style.opacity=String(.72*(1-out)*(1-ease((actorH/U-1)/.4)));}
  w.style.transform='translate3d('+c.pan+'px,'+((c.bg-1)*H*.09)+'px,0) scale('+c.bg+') rotate('+(-c.roll)+'deg)';
  el.style.setProperty('--power',String(pose.lift*(.50+amp*.50)*(1-out)));el.style.setProperty('--charge',String(charge*(1-out)));el.style.setProperty('--hit',String(hit));el.style.setProperty('--reveal',String(out));el.style.setProperty('--light',String(.25+amp*.35));el.style.setProperty('--ring-turn',(t*24)+'deg');
@@ -59,13 +59,15 @@ export function HeroOpening({getAudioTime,finish}:{getAudioTime:()=>number|null;
  };raf=requestAnimationFrame(render);return()=>{disposed=true;ended=true;cancelAnimationFrame(raf);};
  },[]);
  return <div ref={root} className="hero-opening" data-shot={shot} aria-hidden="true">
- <div ref={world} className="hero-world"><Arena/><div className="hero-gate-light"/><div className="hero-ground-light"/></div>
+ <div ref={world} className="hero-world"><Arena/><div className="hero-gate-light"/><div className="hero-ground-light"/><div className="hero-floor-activation"/></div>
+ <div className="hero-doorway"><div className="hero-door left"><i/><b/></div><div className="hero-door right"><i/><b/></div><div className="hero-door-flare"/></div>
  <div className="hero-back-glow"/><div className="hero-rings"><i/><i/><i/></div>
  <div ref={shadow} className="hero-contact-shadow"/><div ref={actor} className="hero-actor"><Character face="smile" costume="tuxedo" motion="film-host" filmClock={getFilmTime} cleanFace direction={1}/></div>
  <svg ref={trails} className="hero-trails" aria-hidden="true"><defs><linearGradient id="hero-palm-ray" x1="0" y1="1" x2="0" y2="0"><stop stopColor="#fff6cc"/><stop offset=".55" stopColor="#8bdcff"/><stop offset="1" stopColor="#ffd991"/></linearGradient></defs>{[0,1].map(i=><path className="hero-palm-link" key={'link'+i} fill="none" stroke="url(#hero-palm-ray)" strokeWidth="2.6" strokeLinecap="round" opacity="0"/>)}{names.map((n,i)=><path className="hero-object-trail" key={n} fill="none" stroke={i%2?'#88d5ff':'#ffdb91'} strokeWidth="3" strokeLinecap="round" opacity="0"/>)}{[0,1].map(i=><circle className="hero-palm-light" key={'palm'+i} fill="#fff4c8" opacity="0"/>)}</svg>
  {names.map((n,i)=><div className="hero-prop" key={n} ref={node=>{props.current[i]=node;}}><GameArt index={i}/><span title={n}>{shortNames[i]}</span></div>)}
+ {comic>=0&&<div className="hero-comic-pair" key={comic} data-comic-pair={comic}>{[comic*2,comic*2+1].map((i)=><div className={'hero-comic-cut cut-'+i} key={i}><div className="hero-comic-streak"/><GameArt index={i} prefix={'comic-'+comic}/><strong>{['떡을 찾아라!','기억하라!','시간을 맞혀라!','순간을 잡아라!','정확하게!','소리에 집중!'][i]}</strong></div>)}</div>}
  <div ref={fx} className="hero-energy">{Array.from({length:34},(_,i)=><i key={i} style={{left:(seed(i+3)*100)+'%',top:(seed(i+99)*100)+'%',animationDelay:(-seed(i+15)*3)+'s',animationDuration:(1.1+seed(i+45)*2)+'s'}}/>)}</div>
- <div className="hero-speed-lines"/><div className="hero-impact-glow"/><div className="hero-accent"/><div className="hero-title-core"/><div className="hero-vignette"/><div className="hero-film-bars"/>
- <div className="hero-film-title"><div className="hero-title-emblem" aria-hidden="true">✦</div><div className="hero-title-rule"/><p>박종범의</p><h2>브레인<span>서바이버</span></h2><div className="hero-title-rule"/><small>2026 FAMILY GAME SHOW</small></div>
+ <div className="hero-speed-lines"/><div className="hero-impact-glow"/><div className="hero-accent"/><div className="hero-title-core"/><div className="hero-final-stars">{Array.from({length:22},(_,i)=><i key={i} style={{left:(8+seed(i+201)*84)+'%',top:(10+seed(i+301)*80)+'%',animationDelay:(-seed(i+401)*1.7)+'s'}}/>)}</div><div className="hero-vignette"/><div className="hero-film-bars"/>
+ <div className="hero-film-title"><div className="hero-title-emblem" aria-hidden="true">✦</div><div className="hero-title-rule"/><p>박종범의</p><h2><span className="hero-title-first">브레인</span><span className="hero-title-second">서바이버</span></h2><div className="hero-title-rule"/><small>2026 FAMILY GAME SHOW</small></div>
  </div>;
 }
