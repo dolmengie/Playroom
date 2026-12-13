@@ -147,3 +147,34 @@
 @keyframes cinema-lens-fade{0%,100%{opacity:0}20%{opacity:.92}55%{opacity:.45}}
 @media(orientation:landscape) and (max-height:420px){.cinema-stage-podium{top:calc(43% + 26.4dvh)}.cinema-greeting,.cinema-host-caption{top:84%}}
 @media(prefers-reduced-motion:reduce){.cinema-flying-title,.cinema-light-rig{display:none!important}}
+
+/* Film-style final pass: remove the floating decorative floor and keep title/CTA in one composition. */
+.cinema-stage{background:radial-gradient(ellipse at 50% 39%,#263b3d 0,#142c30 28%,#101d28 57%,#080e18 100%)}
+.cinema-stage .luminous-atmosphere{opacity:.33}
+.cinema-stage .luminous-beam,.cinema-stage .luminous-floor,.cinema-stage .luminous-orbits{display:none}
+.cinema-stage .luminous-halo{background:radial-gradient(ellipse,#b97d4942,transparent 62%)}
+.cinema-light-canvas{position:absolute;inset:0;width:100%;height:100%;z-index:1;pointer-events:none;mix-blend-mode:screen}
+.cinema-stage .welcome-frame{z-index:2;opacity:.7}
+.cinema-stage .welcome-kicker,.cinema-stage .welcome-composition,.cinema-stage .welcome-action{z-index:3}
+.cinema-stage .welcome-composition{gap:clamp(6px,1.5vmin,13px);align-content:center;max-width:760px}
+.cinema-stage .welcome-logo-wrap{display:flex;flex-direction:column;align-items:center;gap:clamp(6px,1.6vmin,13px)}
+.cinema-stage .welcome-logo-wrap .welcome-ribbon{margin:0}
+.app.brain-app.family-festival .cinema-stage .welcome-tagline{font-size:clamp(14px,3.9vmin,22px);line-height:1.35;font-weight:750;margin:0;text-align:center;letter-spacing:-.025em;color:#fff0cf}
+.cinema-stage .welcome-logo{background:linear-gradient(145deg,#2f4841,#102e2d 48%,#17242c);border:2px solid #e8c57e;box-shadow:0 3px 0 #9b6b35,0 6px 0 #634026,0 12px 23px #02091088,inset 0 0 0 3px #d3ac6630,inset 0 0 26px #ffd69c20}
+.app.brain-app.family-festival .cinema-stage .welcome-logo h1,.cinema-flying-title{font-weight:1000;text-shadow:0 1px 0 #e7bd71,0 2px 0 #c28e46,0 3px 0 #ab7437,0 4px 0 #7a4e28,0 7px 0 #4c2e1e,0 10px 16px #02080c}
+.cinema-stage .welcome-portrait{inset:8%;background:radial-gradient(circle,#f7dfa0,#ab773f)}
+.cinema-stage .welcome-medallion{width:clamp(68px,min(26vw,19dvh),148px)}
+.cinema-stage .welcome-action{width:min(100%,340px);gap:8px}
+.cinema-stage .welcome-enter{box-shadow:0 3px 0 #9b6833,0 8px 22px #0007,inset 0 1px 0 #fff8e2}
+.cinema-stage .welcome-caption{font-size:clamp(10px,2.8vmin,14px)}
+.cinema-stage .welcome-composition .welcome-tagline{grid-column:auto}
+.cinema-stage .cinema-actor{width:clamp(115px,min(62vw,48dvh),335px)}
+.cinema-stage .cinema-actor-body{filter:drop-shadow(2px 4px 3px #01070c99) drop-shadow(-1px -1px 1px #ffe6bd45)}
+.cinema-stage .cinema-stage-podium{top:calc(43% + min(41vw,32dvh,225px));width:min(74vw,75dvh);height:clamp(19px,6.5dvh,55px);background:radial-gradient(ellipse at 50% 28%,#f4c87e48,transparent 64%),linear-gradient(#263a3a,#112126);border:1px solid #b98c5e80;box-shadow:0 6px 0 #0b141b,0 7px 0 #815a36,0 7px 22px #02090ddd}
+.cinema-stage .cinema-title-trim{position:absolute;left:var(--impact-x);top:var(--impact-y);width:clamp(30px,12vmin,100px);aspect-ratio:1;border:1px solid #ffe7ac80;border-radius:50%;box-shadow:0 0 26px #ffd38a66;animation:cinema-ring .75s 5.7s both}
+.cinema-playing .welcome-logo-slot{isolation:isolate}
+.cinema-stage .cinema-flying-title{z-index:8}
+.cinema-ready .welcome-composition{animation:none}
+@media(orientation:portrait){.cinema-stage{grid-template-rows:auto minmax(0,1fr) auto;gap:clamp(5px,1.5dvh,14px)}.cinema-stage .welcome-logo-wrap{width:min(94%,620px)}.cinema-stage .welcome-composition{align-self:center}.cinema-stage .welcome-action{align-self:start}.cinema-stage .welcome-medallion{width:clamp(65px,min(29vw,18dvh),150px)}}
+@media(orientation:landscape){.cinema-stage .welcome-composition{grid-template-columns:auto minmax(0,1fr);grid-template-rows:minmax(0,1fr);max-width:min(90%,900px);gap:clamp(9px,3vw,35px)}.cinema-stage .welcome-medallion{width:clamp(72px,29dvh,160px)}.cinema-stage .welcome-logo-wrap{width:100%}}
+@media(prefers-reduced-motion:reduce){.cinema-light-canvas{display:none!important}}

@@ -1,0 +1,41 @@
+import {useEffect,useRef} from 'react';
+import type {RefObject} from 'react';
+const clamp=(n:number)=>Math.max(0,Math.min(1,n));
+const smooth=(n:number)=>{const x=clamp(n);return x*x*(3-2*x);};
+const rand=(n:number)=>{const x=Math.sin(n*127.1+311.7)*43758.5453;return x-Math.floor(x);};
+export function CinemaLighting({stage}:{stage:RefObject<HTMLElement|null>}){
+ const ref=useRef<HTMLCanvasElement>(null);
+ useEffect(()=>{
+ const canvas=ref.current,el=stage.current;if(!canvas||!el)return;const ctx=canvas.getContext('2d',{alpha:true});if(!ctx)return;
+ let w=1,h=1,dpr=1,frame=0,origin=performance.now();
+ const resize=()=>{const r=el.getBoundingClientRect();w=Math.max(1,r.width);h=Math.max(1,r.height);dpr=Math.min(1.6,devicePixelRatio||1,Math.sqrt(1250000/(w*h)));canvas.width=Math.round(w*dpr);canvas.height=Math.round(h*dpr);};
+ resize();const ro=new ResizeObserver(resize);ro.observe(el);
+ const particles=Array.from({length:72},(_,i)=>({x:rand(i+1)*2-1,y:rand(i+173)*2-1,z:rand(i+397)*1.7+.15,r:rand(i+562)*1.6+.5,phase:rand(i+827)*Math.PI*2}));
+ const bursts=Array.from({length:78},(_,i)=>({a:i*2.399963,vel:.18+rand(i+71)*.85,depth:rand(i+17)*.65+.35,size:rand(i+99)*2.5+.6}));
+ const glow=(x:number,y:number,r:number,color:string,a:number)=>{if(a<=.002||r<=0)return;const g=ctx.createRadialGradient(x,y,0,x,y,r);g.addColorStop(0,'rgba(255,247,213,'+a+')');g.addColorStop(.13,color+Math.min(1,a*.8)+')');g.addColorStop(.4,color+(a*.18)+')');g.addColorStop(1,color+'0)');ctx.fillStyle=g;ctx.fillRect(x-r,y-r,r*2,r*2);};
+ const draw=(now:number)=>{
+  const sec=(now-origin)/1000;if(sec>8.4)return;ctx.setTransform(dpr,0,0,dpr,0,0);ctx.clearRect(0,0,w,h);
+  const u=Math.min(w,h),cx=w/2,cy=h*.43;
+  const cs=getComputedStyle(el),ix=parseFloat(cs.getPropertyValue('--impact-x'))||cx,iy=parseFloat(cs.getPropertyValue('--impact-y'))||cy;
+  const arrival=smooth(sec/.65),host=arrival*(1-smooth((sec-4.7)/.9)),flight=smooth((sec-4.4)/.65)*(1-smooth((sec-5.65)/.6)),impact=Math.max(0,sec-5.56),energy=sec<5.56?0:Math.exp(-impact*3.25)*smooth(impact/.09);
+  ctx.globalCompositeOperation='screen';
+  // Light cones with multiple nested penumbras; beams originate at their visible lamps.
+  for(let j=0;j<4;j++){const lx=w*(.12+j*.253),ly=h*.035,tx=cx+Math.sin(sec*.54+j*1.8)*w*.21,ty=h*.73,dx=tx-lx,dy=ty-ly,len=Math.hypot(dx,dy),ang=Math.atan2(dy,dx);ctx.save();ctx.translate(lx,ly);ctx.rotate(ang-Math.PI/2);
+   const g=ctx.createLinearGradient(0,0,0,len);g.addColorStop(0,'rgba(255,231,170,'+(.25*host)+')');g.addColorStop(.45,'rgba(255,214,133,'+(.085*host)+')');g.addColorStop(1,'rgba(255,214,133,0)');ctx.fillStyle=g;
+   for(let k=0;k<5;k++){const width=u*(.075+k*.026);ctx.globalAlpha=(5-k)/12;ctx.beginPath();ctx.moveTo(-2,0);ctx.quadraticCurveTo(-width*.44,len*.48,-width,len);ctx.lineTo(width,len);ctx.quadraticCurveTo(width*.44,len*.48,2,0);ctx.closePath();ctx.fill();}
+   ctx.restore();ctx.globalAlpha=1;glow(lx,ly,u*.065,'rgba(255,193,103,',.84*host);
+  }
+  // Camera push through metallic curved ribbons. Perspective projection gives genuine relative depth.
+  for(let k=0;k<6;k++){const alpha=flight*(1-k*.1);if(alpha<=0)continue;const z=.55+k*.22-(sec-4.4)*.18,rr=u*(.26+k*.09)/Math.max(.35,z),a=sec*1.22+k*.74;ctx.save();ctx.translate(cx,cy);ctx.rotate(a*.37);ctx.scale(1,.38+.055*k);const grad=ctx.createLinearGradient(-rr,-rr,rr,rr);grad.addColorStop(0,'rgba(255,185,77,0)');grad.addColorStop(.35,'rgba(255,213,135,'+(.56*alpha)+')');grad.addColorStop(.52,'rgba(255,249,215,'+(.88*alpha)+')');grad.addColorStop(.7,'rgba(176,101,34,'+(.35*alpha)+')');grad.addColorStop(1,'rgba(255,185,77,0)');ctx.strokeStyle=grad;ctx.lineWidth=2+k*.9;ctx.beginPath();ctx.arc(0,0,rr,a,a+Math.PI*1.35);ctx.stroke();ctx.restore();}
+  // Depth-of-field dust, subtly parallaxed by the camera push.
+  for(const p of particles){const z=Math.max(.3,p.z+1-flight*.35),x=cx+p.x*w*.64/z+Math.sin(sec*.34+p.phase)*9,y=cy+p.y*h*.68/z+Math.cos(sec*.28+p.phase)*11,op=(.12+.17*(.5+.5*Math.sin(sec*.85+p.phase)))*arrival*(1-.6*smooth((sec-7.2)/.6));ctx.fillStyle='rgba(255,221,161,'+op+')';ctx.beginPath();ctx.arc(x,y,Math.max(.6,p.r/z),0,Math.PI*2);ctx.fill();}
+  if(sec>=5.56&&impact<2.3){glow(ix,iy,u*(.22+impact*.75),'rgba(255,190,82,',Math.min(.9,energy*1.28));glow(ix,iy,u*.17,'rgba(255,232,168,',energy);for(const b of bursts){const distance=u*b.vel*(1-Math.exp(-impact*2.4)),x=ix+Math.cos(b.a)*distance,y=iy+Math.sin(b.a)*distance*b.depth+impact*impact*u*.035,alpha=Math.max(0,(1-impact/1.55))*smooth(impact/.055),tail=u*.022*b.vel*alpha;if(alpha<.01)continue;ctx.strokeStyle='rgba(255,199,94,'+alpha*.72+')';ctx.lineWidth=b.size;ctx.beginPath();ctx.moveTo(x-Math.cos(b.a)*tail,y-Math.sin(b.a)*tail);ctx.lineTo(x,y);ctx.stroke();ctx.fillStyle='rgba(255,245,204,'+alpha+')';ctx.beginPath();ctx.arc(x,y,b.size*.7,0,Math.PI*2);ctx.fill();}
+   const a=Math.max(0,1-impact/1.2)*smooth(impact/.06);const flare=ctx.createLinearGradient(0,0,w,0);flare.addColorStop(0,'rgba(255,211,134,0)');flare.addColorStop(clamp(ix/w),'rgba(255,247,214,'+a*.82+')');flare.addColorStop(1,'rgba(255,211,134,0)');ctx.fillStyle=flare;ctx.fillRect(0,iy-1,w,2);glow(ix+(cx-ix)*1.9,iy+(h*.5-iy)*1.9,u*.11,'rgba(170,232,218,',a*.2);
+  }
+  const land=sec-6.84;if(land>0&&land<.95){const a=Math.sin(Math.PI*clamp(land/.95));glow(ix,iy,u*.28,'rgba(255,204,117,',a*.32);}
+  ctx.globalCompositeOperation='source-over';frame=requestAnimationFrame(draw);
+ };
+ frame=requestAnimationFrame(draw);return()=>{cancelAnimationFrame(frame);ro.disconnect();};
+ },[stage]);
+ return <canvas ref={ref} className="cinema-light-canvas" aria-hidden="true"/>;
+}
