@@ -33,3 +33,16 @@
 @keyframes answer-reveal-in{from{opacity:.5}to{opacity:1}}
 @media(max-height:520px) and (orientation:landscape){.app.brain-app.family-festival .round-intro-rule{font-size:10px}.app.brain-app.family-festival .join-camera-choice{font-size:11px}}
 @media(prefers-reduced-motion:reduce){.app.brain-app.family-festival .gs-art[data-phase="REVEALED"]{animation:none}}
+
+/* Second game-art review: preserve actual clue data; reveal highlighting only after answer closes. */
+.app.brain-app.family-festival .gs-compare-cell{min-width:0;min-height:0;display:grid;place-items:stretch;position:relative}
+.app.brain-app.family-festival .gs-compare-cell .gs-tile{width:100%;height:100%;box-sizing:border-box;min-width:0}
+.app.brain-app.family-festival .gs-compare-cell.is-different:after{content:"";position:absolute;inset:1px;border:3px solid #bd4d49;border-radius:8px;pointer-events:none}
+.app.brain-app.family-festival .gs-card-designed{position:relative;isolation:isolate;background:linear-gradient(140deg,#fffdf6,#dfebf4);border:1px solid #829ab1;color:#263e57}
+.app.brain-app.family-festival .gs-card-designed>b{font-size:1.02em;line-height:1;z-index:2}
+.app.brain-app.family-festival .gs-card-corner{position:absolute;top:4%;left:7%;font-size:.38em;font-weight:850}
+.app.brain-app.family-festival .gs-card-suit{position:absolute;right:7%;bottom:4%;font-size:.40em;color:#59748c}
+.app.brain-app.family-festival .gs-card-designed.is-card-back{background:repeating-linear-gradient(45deg,#284660 0 5px,#365c7b 5px 10px);color:#fff5d8;border:2px solid #bda46e}
+.app.brain-app.family-festival .gs-card-designed.is-card-answer{outline:3px solid #38876c;outline-offset:-3px}
+.app.brain-app.family-festival .gs-audio[data-audio-state="done"] .gs-equalizer i{animation:none;transform:scaleY(.18)}
+.app.brain-app.family-festival .gs-stone[data-step]{outline:2px solid #ffefb9;outline-offset:-2px}

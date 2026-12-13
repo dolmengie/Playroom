@@ -16,3 +16,6 @@ Scope: welcome retained, home/create, team join, host game menu, 20 game definit
 | 10 | 오프닝과 메인/사회자/참가자 디자인 분리 | 남색·금색·청록 디자인 토큰, 타이틀/헤더/메뉴/답변/카메라 공통 테마 적용, 모션 제한 | 마지막 스타일 시트 및 기존 레이아웃 보존 |
 
 No game rules, answer timing, score values or title choreography changed intentionally. Camera consent is opt-in before entry, requested asynchronously after entry. Existing browser tests extended for input gating and optional camera. All twenty game-specific bespoke art upgrades remain a follow-up, not certified.
+
+## Second source-review cycle: game-specific art and answer clarity
+Clock metallic rim, fish depth shading, watermelon lighting, target arrow flight and separated repeated-score impacts, comparison differences highlighted after reveal, designed playing cards and back, richer puzzle artwork, safe stepping-stone timing and reveal, audio completed-state styling, clues labeled. No score or answer change. Added worst-case repeated target impact spacing test. Not a complete visual review of every game; browser build still separate.

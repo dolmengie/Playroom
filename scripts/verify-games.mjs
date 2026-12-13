@@ -27,3 +27,6 @@ for(const seed of [undefined,1,2,3,17,99,1234,4294967295])for(const {id} of BRAI
  }assert.equal(d.solution,expected,id+' solution');}
  assert.equal(c.options[c.answer],expected,id+' round '+r);count++;}
 console.log('Independently solved '+count+' rounds across all 20 games.');
+
+for(const score of [10,30,60,100]){const p=targetPoints(Array(7).fill(score));for(let i=0;i<p.length;i++)for(let j=i+1;j<p.length;j++)assert.ok(Math.hypot(p[i].x-p[j].x,p[i].y-p[j].y)>9,'same-score arrows remain distinct');assert.ok(p.every(v=>scoreAt(v.x,v.y)===score));}
+console.log('Target repeated-score separation passed.');
