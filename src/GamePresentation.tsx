@@ -1,4 +1,4 @@
-import {useEffect,useRef,useState} from 'react';
+import {useEffect,useRef,useState,useId} from 'react';
 import type {CSSProperties} from 'react';
 const places:Record<string,[string,string,string,string]> = {
 'rice-thief':['park','야외 게임 마당','#d9ecf5','#94be86'],
@@ -23,10 +23,10 @@ const places:Record<string,[string,string,string,string]> = {
 'who-is-it':['quiz','퀴즈 쇼 스튜디오','#dce5f6','#a3b0d2']};
 export function GameBackdrop({id}:{id:string}){
  const [type,label,sky,floor]=places[id]||places['rice-thief'];
- const outdoor=['park','picnic','track','river','festival','night'].includes(type);
+ const outdoor=['park','picnic','track','river','festival','night'].includes(type);const uid=useId().replace(/:/g,'_');const night=type==='night';
  return <div className={'jb-backdrop jb-bg-'+type} aria-hidden="true" style={{'--jb-sky':sky,'--jb-floor':floor} as CSSProperties}>
  <svg viewBox="0 0 960 300" preserveAspectRatio="xMidYMid slice" focusable="false">
- <rect width="960" height="300" fill={sky}/><rect y="211" width="960" height="89" fill={floor}/>
+ <defs><linearGradient id={uid+'sky'} x2="0" y2="1"><stop stopColor={sky}/><stop offset="1" stopColor={night?'#78869b':'#fff2d9'}/></linearGradient><linearGradient id={uid+'floor'} x2="0" y2="1"><stop stopColor={floor}/><stop offset="1" stopColor={night?'#273f50':'#738e77'}/></linearGradient><radialGradient id={uid+'light'}><stop stopColor="#fff5d6" stopOpacity=".55"/><stop offset="1" stopColor="#fff5d6" stopOpacity="0"/></radialGradient></defs><rect width="960" height="300" fill={'url(#'+uid+'sky)'}/><ellipse cx="480" cy="95" rx="510" ry="220" fill={'url(#'+uid+'light)'}/><rect y="211" width="960" height="89" fill={'url(#'+uid+'floor)'}/>
  {outdoor?<g opacity=".55">{type==='night'?<><circle cx="810" cy="45" r="26" fill="#fff2bd"/><circle cx="821" cy="38" r="25" fill={sky}/><path d="M0 180 100 99 160 155 220 111 325 211H0Z" fill="#25354d"/><path d="M740 211V135L835 68 930 135V211" fill="#65708c"/><rect x="807" y="132" width="47" height="49" rx="4" fill="#ffe0a0"/></>:<><path d="M0 171Q103 65 250 172T530 163T960 154V214H0Z" fill="#b1d1bc"/><path d="M0 197Q137 130 308 194T642 185T960 178V215H0Z" fill="#8fb9a5"/><g fill="#fff" opacity=".75"><ellipse cx="135" cy="43" rx="66" ry="16"/><ellipse cx="104" cy="32" rx="31" ry="18"/><ellipse cx="775" cy="53" rx="73" ry="15"/></g></>}{type==='park'||type==='picnic'?<g><path d="M64 200V114M896 200V121" stroke="#927c61" strokeWidth="12"/><g fill="#6caa7e"><circle cx="63" cy="97" r="45"/><circle cx="896" cy="101" r="44"/></g></g>:null}{type==='festival'?<g stroke="#ad789d" strokeWidth="3"><path d="M0 25Q480 130 960 25" fill="none"/>{Array.from({length:12},(_,i)=><path key={i} d={'M'+(25+i*79)+' '+(30+Math.sin(i/11*Math.PI)*51)+'l24 39 23 -36Z'} fill={i%2?'#e3a36e':'#aa8ed3'}/>)}</g>:null}{type==='track'?<g fill="none" stroke="#fff" strokeWidth="3"><path d="M0 232H960M0 260H960M0 288H960"/><path d="M770 211 805 300M780 211 815 300" strokeDasharray="9 7"/></g>:null}{type==='river'?<path d="M0 242Q200 190 430 244T960 235V300H0Z" fill="#74b8cc"/>:null}{type==='picnic'?<path d="M600 232 805 232 855 280 550 280Z" fill="#f3c3ba"/>:null}</g>:<g opacity=".45">
  <path d="M0 211H960" stroke="#fff" strokeWidth="4"/>
  {['gallery','classroom','control','range','quiz'].includes(type)&&<><rect x="42" y="38" width="220" height="121" rx="9" fill="#f8fbff" stroke="#899db7" strokeWidth="5"/><rect x="698" y="38" width="220" height="121" rx="9" fill="#f8fbff" stroke="#899db7" strokeWidth="5"/><path d="M50 145H254M706 145H910" stroke="#bbc9d7" strokeWidth="6"/></>}
@@ -36,7 +36,7 @@ export function GameBackdrop({id}:{id:string}){
  {['music','comedy','theater','dance'].includes(type)&&<><path d="M0 0H155Q100 125 25 206H0ZM960 0H805Q860 125 935 206H960Z" fill={type==='dance'?'#897ec5':'#b378a5'}/><path d="M180 0 340 211H80ZM780 0 880 211H620Z" fill="#fff" opacity=".45"/><path d="M0 250H960M0 280H960" stroke="#fff" strokeWidth="3"/></>}
  {type==='dance'&&<g stroke="#fff" strokeWidth="2"><path d="M360 211 240 300M480 211V300M600 211 720 300"/></g>}
  </g>}
- </svg><span className="jb-place-label" aria-hidden="true">{label}</span></div>;
+ <g opacity=".15" stroke={night?'#aab8d2':'#4a665c'} strokeWidth="1.3">{[0,1,2,3,4,5,6].map(i=><path key={i} d={'M'+(400+i*25)+' 211L'+(-200+i*230)+' 300'} fill="none"/>)}{[228,253,285].map(y=><path key={y} d={'M0 '+y+'H960'} />)}</g></svg><span className="jb-place-label" aria-hidden="true">{label}</span></div>;
 }
 export function TeamCameraCaption({team,members}:{team:string;members:string[]}){
  const outer=useRef<HTMLDivElement>(null),line=useRef<HTMLSpanElement>(null);

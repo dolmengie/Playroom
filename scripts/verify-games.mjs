@@ -4,14 +4,14 @@ import {stripTypeScriptTypes} from 'node:module';
 const load=async(path,replacements={})=>{let code=stripTypeScriptTypes(readFileSync(path,'utf8'));for(const [k,v] of Object.entries(replacements))code=code.replaceAll("'"+k+"'",JSON.stringify(v)).replaceAll('"'+k+'"',JSON.stringify(v));return 'data:text/javascript;base64,'+Buffer.from(code).toString('base64');};
 const designURL=await load('src/roundDesign.ts');const {getDesignedRound,DESIGNED_IDS,MOTION_NAMES}=await import(designURL);const {getChallenge}=await import(await load('src/gameEngine.ts',{'./roundDesign':designURL}));const {BRAIN_GAMES}=await import(await load('src/brainGames.ts'));const {melonSeeds,targetPoints,scoreAt}=await import(await load('src/sceneGeometry.ts'));
 assert.equal(BRAIN_GAMES.length,20);assert.equal(DESIGNED_IDS.length,19);let count=0;
-for(const {id} of BRAIN_GAMES)for(let r=0;r<3;r++){const c=getChallenge(id,r);assert.equal(c.options.length,4,id);assert.equal(new Set(c.options).size,4,id);assert.ok(Number.isInteger(c.answer)&&c.answer>=0&&c.answer<4,id);assert.ok(c.seconds>0&&c.prompt&&c.instruction,id);let expected;
+for(const seed of [undefined,1,2,3,17,99,1234,4294967295])for(const {id} of BRAIN_GAMES)for(let r=0;r<3;r++){const c=getChallenge(id,r,seed);assert.equal(c.options.length,4,id);assert.equal(new Set(c.options).size,4,id);assert.ok(Number.isInteger(c.answer)&&c.answer>=0&&c.answer<4,id);assert.ok(c.seconds>0&&c.prompt&&c.instruction,id);let expected;
  if(id==='rice-thief'){const a=[0,1,2,3];for(const [x,y] of c.swaps){assert.ok(x!==y&&x>=0&&x<4&&y>=0&&y<4);[a[x],a[y]]=[a[y],a[x]];}expected=(a.indexOf(c.startSlot)+1)+'번 종범이';}
- else{const d=getDesignedRound(id,r);switch(id){
+ else{const d=getDesignedRound(id,r,seed);switch(id){
  case 'spot-difference':expected=d.tokens.filter((x,i)=>x!==d.other[i]).length+'개';break;
  case 'missing-card':expected=d.tokens[d.marks[0]];break;
  case 'night-visitor':case 'who-is-it':{const fields=['모자 색','배지','소품'];const matches=d.tokens.map((v,i)=>({row:v.split('|'),i})).filter(v=>d.clues.every(clue=>{const [field,val]=clue.split(': '),k=fields.indexOf(field);assert.ok(k>=0);return val.endsWith(' 아님')?v.row[k]!==val.slice(0,-3):v.row[k]===val;}));assert.equal(matches.length,1,id);expected=d.labels[matches[0].i];break;}
- case 'balloon-pop':assert.equal(d.numbers.length,[4,5,6][r]);assert.equal(new Set(d.numbers).size,d.numbers.length);assert.ok(d.numbers.every(n=>n>=1&&n<=d.marks[0]));expected=d.numbers.join('');break;
- case 'count-fish':expected=d.tokens.filter(x=>r===0||x===(r===1?'blue':'puffer')).length+'마리';assert.ok((d.tokens.length-1)*.83+4.2<d.seconds,id);break;
+ case 'balloon-pop':assert.equal(d.numbers.length,[5,7,9][r]);assert.equal(new Set(d.numbers).size,d.numbers.length);assert.ok(d.numbers.every(n=>n>=1&&n<=d.marks[0]));expected=d.numbers.join('');break;
+ case 'count-fish':expected=d.tokens.filter(x=>r===0||x===(r===1?'blue':'puffer')).length+'마리';assert.ok((d.tokens.length-1)*.76+4.2<d.seconds,id);break;
  case 'ringtone':case 'xylophone':{const matches=d.references.map((v,i)=>({v,i})).filter(x=>JSON.stringify(x.v)===JSON.stringify(d.audio));assert.equal(matches.length,1,id);expected=(matches[0].i+1)+'번';assert.ok(d.references.concat([d.audio]).reduce((a,v)=>a+v.length*(id==='ringtone'?.34:.45)+.9,0)<d.seconds,id);break;}
  case 'number-combo':expected=d.tokens.join('');assert.ok(d.tokens.length*1.5<=d.seconds);break;
  case 'clock':expected=d.numbers[0]+'시 '+d.numbers[1]+'분';break;

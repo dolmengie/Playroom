@@ -57,7 +57,7 @@ html:fullscreen,html:-webkit-full-screen{background:#fff9ef}
 .app.brain-app.family-festival.immersive-game .control-top{margin:0;flex:0 0 auto}
 .app.brain-app.family-festival.immersive-game .brain-game-head h2{margin:0}
 .app.brain-app.family-festival.immersive-game .brain-game-head p{margin:2px 0 0}
-.app.brain-app.family-festival .host-game-layout .brain-category-grid,.app.brain-app.family-festival .host-game-layout .brain-game-grid{flex:1 1 0;min-height:0;align-content:stretch;grid-auto-rows:minmax(min-content,1fr)}
+.app.brain-app.family-festival .host-game-layout .brain-category-grid,.app.brain-app.family-festival .host-game-layout .brain-game-grid{flex:0 0 auto;min-height:0;align-content:start;grid-auto-rows:auto}
 .app.brain-app.family-festival .player-game-layout .number-pad{max-width:none}
 .app.brain-app.family-festival .player-game-layout .player-progress-state,.app.brain-app.family-festival .player-game-layout .waiting-state{flex:1 1 0;min-height:0}
 .app.brain-app.family-festival .player-game-layout .player-confirmed-state .player-self-camera{flex:1 1 0;width:100%;max-width:none;height:auto;min-height:0}

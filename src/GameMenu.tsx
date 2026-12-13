@@ -1,0 +1,13 @@
+import {ArrowLeft,ChevronRight,Eye,Brain,Zap,Search,Headphones,Activity,Image,Layers,Moon,Fish,Phone,Binary,Clock,Target,Music,Wind,Footprints,Shapes,Puzzle,PartyPopper,CakeSlice,CircleDot} from 'lucide-react';
+import {BRAIN_GAMES} from './brainGames';
+import type {BrainGameId} from './brainGames';
+import type {CSSProperties} from 'react';
+const categories=['관찰력','기억력','순발력','추리력','청각','신체'] as const;
+const categoryIcons=[Eye,Brain,Zap,Search,Headphones,Activity];
+const gameIcons:Record<BrainGameId,typeof Eye>={'rice-thief':CakeSlice,'spot-difference':Image,'missing-card':Layers,'night-visitor':Moon,'balloon-pop':PartyPopper,'count-fish':Fish,'ringtone':Phone,'number-combo':Binary,'clock':Clock,'watermelon-seeds':CircleDot,'target':Target,'xylophone':Music,'fart-count':Wind,'can-can':Music,'sprint':Footprints,'stepping-stones':Footprints,'dance-dance':Activity,'shapes':Shapes,'picture-puzzle':Puzzle,'who-is-it':Search};
+const tones=['#356b90','#7a58a5','#b26732','#397b6a','#a04e69','#657b3a'];
+export function GameMenu({category,selectCategory,selectGame,connected}:{category:string|null;selectCategory:(s:string|null)=>void;selectGame:(id:BrainGameId)=>void;connected:boolean}){
+const chosen=categories.findIndex(c=>c===category);
+return <section className="compact-game-menu" aria-label="게임 선택">{category?<div className="brain-category-heading"><button className="back" onClick={()=>selectCategory(null)}><ArrowLeft size={16}/> 주제 목록</button><h2>{category} <small>{BRAIN_GAMES.filter(g=>g.category===category).length}개</small></h2></div>:<h2 className="brain-section-title">게임 주제 선택</h2>}
+{category?<div className="brain-game-grid" data-category={category}>{BRAIN_GAMES.filter(g=>g.category===category).map(g=>{const Icon=gameIcons[g.id];return <button data-game={g.id} key={g.id} className="brain-game-card available" disabled={!connected} onClick={()=>selectGame(g.id)} style={{'--tile-accent':tones[chosen]||tones[0]} as CSSProperties}><span className="menu-icon"><Icon size={26}/></span><span className="menu-text"><strong>{g.title}</strong><small>{g.description}</small></span><ChevronRight className="menu-chevron" size={16}/></button>})}</div>:<div className="brain-category-grid">{categories.map((cat,i)=>{const Icon=categoryIcons[i];return <button data-category={cat} key={cat} className="brain-category-card" onClick={()=>selectCategory(cat)} style={{'--tile-accent':tones[i]} as CSSProperties}><span className="menu-icon"><Icon size={26}/></span><span className="menu-text"><strong>{cat}</strong><small>{BRAIN_GAMES.filter(g=>g.category===cat).length}개 게임</small></span><ChevronRight className="menu-chevron" size={16}/></button>})}</div>}</section>;
+}
