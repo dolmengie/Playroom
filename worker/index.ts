@@ -300,7 +300,7 @@ export class RoomDurableObject {
         if(!GAME_IDS.includes(data.gameId)||room.status==='ENDED')return;
         room.gameId=data.gameId;room.gamePhase='WAITING';room.roundIndex=0;room.gameAnswers={};room.status='LOBBY';room.endsAt=null;
       }else if(data.type==='GAME_START'){
-        if(!room.gameId||room.status==='ENDED'||room.participants.length!==room.teamNames.length||room.participants.some(p=>!p.connected))return;room.status='PLAYING';room.gamePhase='MEMORIZE';room.gameAnswers={};const challenge=getChallenge(room.gameId!,room.roundIndex);room.endsAt=Date.now()+challenge.seconds*1000;await this.state.storage.setAlarm(room.endsAt);
+        if(!room.gameId||room.status==='ENDED')return;room.status='PLAYING';room.gamePhase='MEMORIZE';room.gameAnswers={};const challenge=getChallenge(room.gameId!,room.roundIndex);room.endsAt=Date.now()+challenge.seconds*1000;await this.state.storage.setAlarm(room.endsAt);
       }else if(data.type==='GAME_SHUFFLE'||data.type==='GAME_REVEAL'){
         return;
       }else if(data.type==='GAME_TEAMS_REVEAL'){
