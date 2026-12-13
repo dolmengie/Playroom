@@ -23,6 +23,9 @@ type RoomState = {
   roundIndex:number; gameAnswers:Record<string,number>;
   scoredRounds?: string[];
 };
+const ANSWER_SECONDS = 10;
+const ROUND_COUNT = 3;
+const ROUND_POINTS = 100;
 const GAME_IDS: BrainGameId[] = ['rice-thief','spot-difference','missing-card','night-visitor','balloon-pop','count-fish','ringtone','number-combo','clock','watermelon-seeds','target','xylophone','fart-count','can-can','sprint','stepping-stones','dance-dance','shapes','picture-puzzle','who-is-it'];
 const json = (data: unknown, status=200) => new Response(JSON.stringify(data), { status, headers: { 'content-type':'application/json; charset=utf-8', 'access-control-allow-origin':'*' } });
 const randomCode = () => String(Math.floor(100000 + Math.random()*900000));
@@ -179,7 +182,7 @@ export class RoomDurableObject {
     const challenge=this.challenge(room);
     return {code:room.code,title:room.title,status:room.status,hostConnected:room.hostConnected??false,startedAt:room.startedAt,endsAt:room.endsAt,pausedRemaining:room.pausedRemaining??null,teamNames:room.teamNames,memberRoster:room.memberRoster,
       participants:room.participants.map(p=>({id:p.id,teamId:p.teamId,name:p.teamName,teamName:p.teamName,members:p.members,joinedAt:p.joinedAt,connected:p.connected,score:p.score})),
-      gameId:room.gameId,gamePhase:room.gamePhase,roundIndex:room.roundIndex,roundCount:3,game:challenge,
+      gameId:room.gameId,gamePhase:room.gamePhase,roundIndex:room.roundIndex,roundCount:ROUND_COUNT,answerSeconds:ANSWER_SECONDS,game:challenge,
       correctSlot:['REVEALED','TEAM_REVEAL','TEAM_CONFIRMED'].includes(room.gamePhase)&&room.gameId==='rice-thief'?c?.answer:undefined,
       gameAnswersCount:Object.keys(room.gameAnswers).length,answeredTeamIds:Object.keys(room.gameAnswers),
       gameResults:['REVEALED','TEAM_REVEAL','TEAM_CONFIRMED'].includes(room.gamePhase)?room.participants.map(p=>({id:p.id,teamId:p.teamId,name:p.teamName,members:p.members,choice:room.gameAnswers[p.teamId]??null,correct:room.gameAnswers[p.teamId]===c?.answer})):undefined};
@@ -254,9 +257,9 @@ export class RoomDurableObject {
     return json({error:'Not found'},404);
   }
   async alarm(){
-    const room=await this.getState();if(!room||!room.endsAt||Date.now()<room.endsAt)return;
+    const room=await this.getState();if(!room||room.status!=='PLAYING'||!room.endsAt||Date.now()<room.endsAt)return;
     if(room.gamePhase==='MEMORIZE'){
-      room.gamePhase='ANSWERING';room.endsAt=Date.now()+15000;await this.state.storage.setAlarm(room.endsAt);
+      room.gamePhase='ANSWERING';room.endsAt=Date.now()+ANSWER_SECONDS*1000;await this.state.storage.setAlarm(room.endsAt);
       await this.save(room);this.broadcast(room);return;
     }
     if(room.gamePhase==='ANSWERING'){this.reveal(room);await this.save(room);this.broadcast(room);}
@@ -266,14 +269,16 @@ export class RoomDurableObject {
     const c=room.gameId?getChallenge(room.gameId,room.roundIndex):null;
     const key=`${room.gameId}:${room.roundIndex}`;
     if(c&&!room.scoredRounds?.includes(key)){
-      for(const p of room.participants)if(room.gameAnswers[p.teamId]===c.answer)p.score+=100;
+      for(const p of room.participants)if(room.gameAnswers[p.teamId]===c.answer)p.score+=ROUND_POINTS;
       room.scoredRounds=[...(room.scoredRounds??[]),key];
     }
   }
   private async endRoom(){const room=await this.getState();if(!room||room.status==='ENDED')return;room.status='ENDED';room.endsAt=null;await this.state.storage.deleteAlarm();await this.save(room);this.broadcast(room);}
   private async setHostConnected(connected:boolean){
-    const room=await this.getState();if(!room)return;room.hostConnected=connected;
-    if(!connected&&room.status==='PLAYING'){
+    const room=await this.getState();if(!room)return;
+    if(!connected&&[...this.sockets].some(s=>{try{return s.readyState===WebSocket.OPEN&&(s.deserializeAttachment() as any)?.role==='host';}catch{return false;}}))return;
+    room.hostConnected=connected;
+    if(!connected&&room.status==='PLAYING'&&room.endsAt!==null){
       room.pausedRemaining=room.endsAt?Math.max(0,room.endsAt-Date.now()):null;room.endsAt=null;room.status='PAUSED';room.hostDisconnectedPause=true;await this.state.storage.deleteAlarm();
     }else if(connected&&room.hostDisconnectedPause){
       room.status='PLAYING';if(room.pausedRemaining!==null&&room.pausedRemaining!==undefined){room.endsAt=Date.now()+(room.gamePhase==='MEMORIZE'&&room.gameId&&['ringtone','xylophone','fart-count'].includes(room.gameId)?getChallenge(room.gameId,room.roundIndex).seconds*1000:room.pausedRemaining);await this.state.storage.setAlarm(room.endsAt);}room.pausedRemaining=null;room.hostDisconnectedPause=false;
@@ -312,10 +317,10 @@ export class RoomDurableObject {
     if(role==='host'){
       if(room.status==='ENDED'){socket.send(JSON.stringify({type:'ERROR',message:'종료된 게임방입니다. 새 게임방을 만들어주세요.'}));return;}
       if(data.type==='SELECT_GAME'){
-        if(!GAME_IDS.includes(data.gameId)||room.status==='ENDED')return;
-        room.gameId=data.gameId;room.gamePhase='WAITING';room.roundIndex=0;room.gameAnswers={};room.status='LOBBY';room.endsAt=null;
+        if(!GAME_IDS.includes(data.gameId)||room.gameId!==null||room.status!=='LOBBY')return;
+        room.gameId=data.gameId;room.gamePhase='WAITING';room.roundIndex=0;room.gameAnswers={};room.status='LOBBY';room.endsAt=null;room.pausedRemaining=null;room.hostDisconnectedPause=false;await this.state.storage.deleteAlarm();
       }else if(data.type==='GAME_START'){
-        if(!room.gameId||room.status==='ENDED')return;room.status='PLAYING';room.gamePhase='MEMORIZE';room.gameAnswers={};const challenge=getChallenge(room.gameId!,room.roundIndex);room.endsAt=Date.now()+challenge.seconds*1000;await this.state.storage.setAlarm(room.endsAt);
+        if(!room.gameId||room.gamePhase!=='WAITING'||room.status!=='LOBBY')return;room.status='PLAYING';room.gamePhase='MEMORIZE';room.gameAnswers={};const challenge=getChallenge(room.gameId!,room.roundIndex);room.endsAt=Date.now()+challenge.seconds*1000;await this.state.storage.setAlarm(room.endsAt);
       }else if(data.type==='GAME_AUDIO_RESTART'){
         if(room.status!=='PLAYING'||room.gamePhase!=='MEMORIZE'||!room.gameId||!['ringtone','xylophone','fart-count'].includes(room.gameId))return;
         room.endsAt=Date.now()+getChallenge(room.gameId,room.roundIndex).seconds*1000;await this.state.storage.setAlarm(room.endsAt);
@@ -326,24 +331,27 @@ export class RoomDurableObject {
       }else if(data.type==='GAME_TEAMS_CONFIRM'){
         if(room.gamePhase!=='TEAM_REVEAL')return;room.gamePhase='TEAM_CONFIRMED';
       }else if(data.type==='GAME_NEXT'){
-        if(room.gamePhase!=='TEAM_CONFIRMED'||room.roundIndex>=2)return;room.roundIndex++;room.gamePhase='WAITING';room.gameAnswers={};room.endsAt=null;await this.state.storage.deleteAlarm();
+        if(room.gamePhase!=='TEAM_CONFIRMED'||room.roundIndex>=ROUND_COUNT-1)return;room.roundIndex++;room.status='LOBBY';room.gamePhase='WAITING';room.gameAnswers={};room.endsAt=null;await this.state.storage.deleteAlarm();
       }else if(data.type==='GAME_RESET'){
-        room.status='LOBBY';room.gameId=null;room.gamePhase='WAITING';room.roundIndex=0;room.gameAnswers={};room.endsAt=null;room.scoredRounds=[];room.participants.forEach(p=>p.score=0);await this.state.storage.deleteAlarm();
+        room.status='LOBBY';room.gameId=null;room.gamePhase='WAITING';room.roundIndex=0;room.gameAnswers={};room.endsAt=null;room.scoredRounds=[];room.pausedRemaining=null;room.hostDisconnectedPause=false;room.participants.forEach(p=>p.score=0);await this.state.storage.deleteAlarm();
       }else if(data.type==='GAME_END'){
         // End only the mini-game. Keep the room, participants and earned points.
         room.status='LOBBY';room.gameId=null;room.gamePhase='WAITING';room.roundIndex=0;room.gameAnswers={};room.endsAt=null;room.pausedRemaining=null;room.hostDisconnectedPause=false;await this.state.storage.deleteAlarm();
       }else if(data.type==='GAME_PAUSE'){
-        if(room.status!=='PLAYING')return;room.status='PAUSED';room.pausedRemaining=room.endsAt?Math.max(0,room.endsAt-Date.now()):null;room.endsAt=null;await this.state.storage.deleteAlarm();
+        if(room.status!=='PLAYING'||!room.endsAt)return;room.status='PAUSED';room.pausedRemaining=room.endsAt?Math.max(0,room.endsAt-Date.now()):null;room.endsAt=null;await this.state.storage.deleteAlarm();
       }else if(data.type==='GAME_RESUME'){
-        if(room.status!=='PAUSED')return;room.status='PLAYING';if(room.pausedRemaining!==null&&room.pausedRemaining!==undefined){room.endsAt=Date.now()+room.pausedRemaining;await this.state.storage.setAlarm(room.endsAt);}room.pausedRemaining=null;
+        if(room.status!=='PAUSED')return;room.status='PLAYING';if(room.pausedRemaining!==null&&room.pausedRemaining!==undefined){room.endsAt=Date.now()+(room.gamePhase==='MEMORIZE'&&room.gameId&&['ringtone','xylophone','fart-count'].includes(room.gameId)?getChallenge(room.gameId,room.roundIndex).seconds*1000:room.pausedRemaining);await this.state.storage.setAlarm(room.endsAt);}room.pausedRemaining=null;room.hostDisconnectedPause=false;
       }else return;
       await this.save(room);this.broadcast(room);return;
     }
     if(role==='player'&&data.type==='GAME_ANSWER'){
-      if(room.status!=='PLAYING'||room.gamePhase!=='ANSWERING'||Date.now()>(room.endsAt||0))return;
+      const rejectAnswer=(message:string)=>socket.send(JSON.stringify({type:'ERROR',message,command:'GAME_ANSWER'}));
+      if(room.status!=='PLAYING'||room.gamePhase!=='ANSWERING'||Date.now()>=(room.endsAt||0)){rejectAnswer('답변 시간이 끝났거나 일시정지되었습니다.');return;}
+      if((data.gameId!==undefined&&data.gameId!==room.gameId)||(data.roundIndex!==undefined&&data.roundIndex!==room.roundIndex)){rejectAnswer('이전 라운드 답변입니다. 현재 문제를 확인해주세요.');return;}
       const a=socket.deserializeAttachment() as {participantId?:string}|null;const p=room.participants.find(x=>x.id===a?.participantId);
       const c=room.gameId?getChallenge(room.gameId,room.roundIndex):null;
-      if(!p||room.gameAnswers[p.teamId]!==undefined||!Number.isInteger(data.choice)||data.choice<0||data.choice>3||!c||data.choice>=c.options.length)return;
+      if(!p||!Number.isInteger(data.choice)||data.choice<0||!c||data.choice>=c.options.length){rejectAnswer('유효한 답변을 선택해주세요.');return;}
+      if(room.gameAnswers[p.teamId]!==undefined){socket.send(JSON.stringify({type:'STATE',room:this.publicState(room)}));return;}
       room.gameAnswers[p.teamId]=data.choice;await this.save(room);this.broadcast(room);
     }
   }

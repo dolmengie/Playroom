@@ -1,0 +1,11 @@
+/* Broadcast polish: shared tokens, no viewport or fullscreen lifecycle changes. */
+.family-festival{--show-ink:#173c32;--show-accent:#207451;--show-urgent:#b02b32;--show-focus:#164e9a;--show-surface:#fffdf7}
+.app.brain-app.family-festival button:focus-visible,.app.brain-app.family-festival input:focus-visible{outline:3px solid var(--show-focus);outline-offset:2px}
+.app.brain-app.family-festival .brain-stage-label[data-phase="MEMORIZE"],.app.brain-app.family-festival .brain-stage-label[data-phase="ANSWERING"]{position:relative;isolation:isolate;overflow:hidden;padding-bottom:5px;color:var(--show-ink);background:linear-gradient(to right,var(--show-accent) var(--time-left),#dce8df var(--time-left)) bottom/100% 3px no-repeat;font-variant-numeric:tabular-nums}
+.app.brain-app.family-festival .brain-stage-label[data-urgent="true"]{color:var(--show-urgent);background-image:linear-gradient(to right,var(--show-urgent) var(--time-left),#f3dad7 var(--time-left))}
+.app.brain-app.family-festival .timer-number,.app.brain-app.family-festival .brain-answer-count{font-variant-numeric:tabular-nums}
+.app.brain-app.family-festival .show-connection-warning{position:fixed;z-index:13500;top:max(6px,env(safe-area-inset-top));left:50%;transform:translateX(-50%);max-width:90%;padding:5px 9px;border-radius:8px;background:#fff3d3;color:#604313;border:1px solid #d9b36a;display:flex;align-items:center;gap:5px;font-size:clamp(11px,2.8vmin,15px);font-weight:750;pointer-events:none}
+.app.brain-app.family-festival .show-score-pill{position:absolute;right:6px;top:6px;z-index:3;background:#173c32ee;color:white;padding:3px 6px;border-radius:6px;font-size:clamp(10px,2.8vmin,17px);font-weight:800;line-height:1.2;font-variant-numeric:tabular-nums}
+.app.brain-app.family-festival .number-pad-key[aria-pressed="true"]{outline:2px solid #883c32;outline-offset:1px}
+.app.brain-app.family-festival .number-pad-key:disabled[aria-pressed="true"]{opacity:1}
+@media(prefers-reduced-motion:reduce){.app.brain-app.family-festival button{transition:none!important}.app.brain-app.family-festival .number-pad-key.selected{transform:none}}

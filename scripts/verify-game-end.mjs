@@ -15,3 +15,26 @@ for(const phase of ['WAITING','MEMORIZE','ANSWERING','REVEALED','TEAM_REVEAL','T
  await room.handleMessage(socket,'host',{type:'SELECT_GAME',gameId:'clock'});assert.equal(state.gameId,'clock');await room.handleMessage(socket,'host',{type:'GAME_START'});assert.equal(state.gamePhase,'MEMORIZE');assert.equal(state.status,'PLAYING');assert.ok(alarm>Date.now());assert.equal(state.participants[0].score,200);count++;
 }
 console.log('Mini-game end, preserved room and next-game start verified in '+count+' server scenarios.');
+
+/* Regression scenarios for duplicate commands, stale answers and timed rounds. */
+{
+ const player={id:'p',teamId:'a',teamName:'A팀',members:['가족'],token:'p',joinedAt:0,connected:true,score:0};
+ let state={code:'123456',title:'test',hostToken:'host',status:'LOBBY',hostConnected:true,startedAt:0,endsAt:null,participants:[player],teamNames:['A팀','B팀'],memberRoster:['가족'],gameId:'clock',gamePhase:'WAITING',roundIndex:0,gameAnswers:{},scoredRounds:[]};
+ let alarm=null;const messages=[];const host={readyState:1,send:m=>messages.push(JSON.parse(m))};const participant={...host,deserializeAttachment:()=>({participantId:'p'})};
+ const room=new RoomDurableObject({storage:{get:async()=>structuredClone(state),put:async(k,v)=>{state=structuredClone(v)},deleteAlarm:async()=>{alarm=null},setAlarm:async t=>{alarm=t}}});room.sockets.add(host);room.sockets.add(participant);
+ await room.handleMessage(host,'host',{type:'GAME_START'});
+ const first=state.endsAt;await room.handleMessage(host,'host',{type:'GAME_START'});assert.equal(state.endsAt,first);
+ await room.handleMessage(host,'host',{type:'SELECT_GAME',gameId:'target'});assert.equal(state.gameId,'clock');
+ state.endsAt=Date.now()-1;await room.alarm();assert.equal(state.gamePhase,'ANSWERING');assert.ok(state.endsAt-Date.now()>9500&&state.endsAt-Date.now()<=10000);
+ const challenge=room.challenge(state);
+ await room.handleMessage(participant,'player',{type:'GAME_ANSWER',choice:0,gameId:'clock',roundIndex:2});assert.deepEqual(state.gameAnswers,{});assert.equal(messages.at(-1).command,'GAME_ANSWER');
+ await room.handleMessage(participant,'player',{type:'GAME_ANSWER',choice:1,gameId:'clock',roundIndex:0});assert.equal(state.gameAnswers.a,1);
+ await room.handleMessage(participant,'player',{type:'GAME_ANSWER',choice:2,gameId:'clock',roundIndex:0});assert.equal(state.gameAnswers.a,1);assert.equal(messages.at(-1).room.gameAnswersCount,1);
+ await room.handleMessage(host,'host',{type:'GAME_PAUSE'});assert.equal(state.status,'PAUSED');assert.equal(alarm,null);
+ await room.handleMessage(host,'host',{type:'GAME_RESUME'});assert.equal(state.status,'PLAYING');assert.ok(state.endsAt>Date.now());
+ state.endsAt=Date.now()-1;await room.alarm();assert.equal(state.gamePhase,'REVEALED');assert.ok(state.scoredRounds.includes('clock:0'));
+ const score=state.participants[0].score;await room.alarm();assert.equal(state.participants[0].score,score);
+ await room.handleMessage(host,'host',{type:'GAME_TEAMS_REVEAL'});await room.handleMessage(host,'host',{type:'GAME_TEAMS_CONFIRM'});await room.handleMessage(host,'host',{type:'GAME_NEXT'});assert.equal(state.status,'LOBBY');assert.equal(state.roundIndex,1);assert.equal(state.gamePhase,'WAITING');
+ await room.handleMessage(host,'host',{type:'GAME_START'});assert.equal(state.gamePhase,'MEMORIZE');
+ console.log('Round lifecycle, 10-second deadline, duplicate/stale answers, pause and next round verified.');
+}
