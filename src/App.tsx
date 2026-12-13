@@ -69,7 +69,7 @@ function RoundBriefing({room,seconds,audioContext,volume}:{room:PublicRoom;secon
  // The displayed phase uses the latest corrected deadline, not stale component state.
  const time=briefingAt(total,read());
  const id=room.gameId||'',title=BRAIN_GAMES.find(g=>g.id===id)?.title||'',sample=tutorials[id];
- if(time.stage!=='demo')return <GamePhaseSlate key={time.stage} stage={time.stage} title={title} round={room.roundIndex} total={room.roundCount} paused={paused}/>;
+ if(time.stage!=='demo')return <GamePhaseSlate key={time.stage} stage={time.stage} title={title} round={room.roundIndex} total={room.roundCount} paused={paused} countdown={time.countdown}/>;
  return <RoundIntro title={title} instruction={room.game?.instruction||''} round={room.roundIndex} total={room.roundCount} seconds={Math.ceil(time.demoRemaining)} paused={paused} gameId={id} prompt={room.game?.prompt} demo={<TutorialDemo key={id+':'+room.roundIndex} id={id} seconds={time.demoRemaining} total={time.demoDuration} endsAt={room.endsAt===null?null:room.endsAt-START_SLATE_SECONDS*1000} paused={paused} audioContext={audioContext} volume={volume}/>} showAnswer={time.demoElapsed>=(sample?.duration||4)}/>;
 }
 export default function App(){

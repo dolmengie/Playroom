@@ -172,3 +172,11 @@
 .app.brain-app.family-festival .player-game-layout.phase-intro .game-phase-slate{border-radius:7px}
 .app.brain-app.family-festival .rice-thief-arena .rice-scene-callout[data-rice-cue="track"] span{box-shadow:0 2px 7px #102e2555}
 @media(orientation:landscape) and (max-height:520px){.app.brain-app.family-festival .stage-led-tutorial .tutorial-heading{padding:2px 5px}.app.brain-app.family-festival .stage-led-tutorial .stage-teaching-band{padding:3px 5px}.app.brain-app.family-festival .stage-led-tutorial .tutorial-example-answer{font-size:clamp(13px,3.8dvh,20px)}}
+
+/* V23: readable synchronized five-second start count, no extra scene time. */
+.app.brain-app.family-festival .phase-slate-start .phase-slate-body{gap:clamp(3px,1.2cqh,12px)}
+.app.brain-app.family-festival .phase-slate-start .phase-slate-body h2{font-size:clamp(25px,min(12cqw,14cqh),100px)}
+.app.brain-app.family-festival .phase-slate-countdown{display:grid;place-items:center;width:min(44cqw,43cqh);height:min(44cqw,43cqh);flex:none;border:2px solid #f6d48f;border-radius:50%;background:radial-gradient(circle,#415675,#12243b 72%);box-shadow:0 0 18px #f6ce7255,inset 0 0 16px #e4be6633}
+.app.brain-app.family-festival .phase-countdown-number{font-size:min(32cqw,32cqh);font-weight:1000;line-height:1;color:#fff2c4;font-variant-numeric:tabular-nums;text-shadow:0 3px 0 #9b723d,0 5px 12px #040c19;animation:phase-number-in .24s ease-out both}
+@keyframes phase-number-in{from{transform:scale(.72);opacity:.5}to{transform:scale(1);opacity:1}}
+@media(prefers-reduced-motion:reduce){.app.brain-app.family-festival .phase-countdown-number{animation:none}}
