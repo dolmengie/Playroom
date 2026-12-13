@@ -36,10 +36,9 @@ export function useGameFullscreen(active:boolean){
    enter('auto');
   };
   if(navigator.userActivation?.isActive&&!firstInteraction.current)enter('auto');
-  document.addEventListener('pointerup',attempt,true);
-  document.addEventListener('click',attempt,true);
-  document.addEventListener('keydown',attempt,true);
-  return()=>{document.removeEventListener('pointerup',attempt,true);document.removeEventListener('click',attempt,true);document.removeEventListener('keydown',attempt,true);};
+  document.addEventListener('click',attempt);
+  document.addEventListener('keydown',attempt);
+  return()=>{document.removeEventListener('click',attempt);document.removeEventListener('keydown',attempt);};
  },[]);
  useEffect(()=>{if(previous.current&&!active){if(owner.current==='game')exit();else setFallback(false);}previous.current=active;},[active]);
  return {native,fallback,notice,enter,exit,toggle};

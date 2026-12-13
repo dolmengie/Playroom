@@ -22,3 +22,8 @@ html:fullscreen,html:-webkit-full-screen{background:#fff9ef}
 }
 @media(max-width:400px){.app.brain-app.family-festival .brain-home .fullscreen-toggle span{display:none}.app.brain-app.family-festival .brain-home .admin-toolbar .fullscreen-toggle{min-width:32px}}
 @media(orientation:landscape) and (max-height:520px){.app.brain-app.family-festival.immersive-game .brain-game-head p{font-size:clamp(10px,2.8dvh,13px)}}
+
+/* Use the complete available viewport in game mode, including wide monitors. */
+.app.brain-app.family-festival.immersive-game .game-layout{width:100%;max-width:none}
+.app.brain-app.family-festival.immersive-game .brain-host-layout{max-width:none}
+@media(max-width:650px){.app.brain-app.family-festival .brain-home .admin-toolbar{gap:3px}.app.brain-app.family-festival .brain-home .admin-toolbar .fullscreen-toggle span{display:none}.app.brain-app.family-festival .brain-home .admin-toolbar .fullscreen-toggle{padding-inline:5px;min-width:30px}.app.brain-app.family-festival .brain-home .admin-toolbar button{padding-inline:clamp(4px,1.2vw,8px)}}
