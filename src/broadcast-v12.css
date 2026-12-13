@@ -241,3 +241,7 @@
 @keyframes result-jolt{0%,100%{translate:0 0}25%,75%{translate:-2px 0}50%{translate:2px 0}}
 @keyframes result-jolt-mirror{0%,100%{translate:0 0}25%,75%{translate:-2px 0}50%{translate:2px 0}}
 @media(prefers-reduced-motion:reduce){.app.brain-app.family-festival .result-fx *,.app.brain-app.family-festival .result-fx,.app.brain-app.family-festival .host-camera-mark,.app.brain-app.family-festival [data-result-fx] video{animation:none!important}.app.brain-app.family-festival .result-confetti,.app.brain-app.family-festival .result-rain{display:none}}
+
+.app.brain-app.family-festival .player-self-camera>.host-camera-mark{top:6px;left:6px;bottom:auto}
+.app.brain-app.family-festival :is(.jb-team-camera-tile,.player-self-camera)[data-outcome=absent]>.host-camera-mark{background:#e5e7eb;color:#667085;border-color:#a0a8b3;box-shadow:none}
+.app.brain-app.family-festival .result-score-rise{pointer-events:none}

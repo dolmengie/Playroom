@@ -10,7 +10,7 @@ export function resultPlan(hasWrong:boolean,hasCorrect:boolean):ResultSegment[]{
  return segments;
 }
 export function resultAt(elapsed:number,hasWrong:boolean,hasCorrect:boolean){
- const plan=resultPlan(hasWrong,hasCorrect),time=Math.max(0,Number.isFinite(elapsed)?elapsed:0),segment=plan.find(s=>time<s.end);
+ const plan=resultPlan(hasWrong,hasCorrect),time=Math.max(0,Number.isNaN(elapsed)?0:elapsed),segment=plan.find(s=>time<s.end);
  return {stage:segment?.stage||'done' as ResultStage,age:segment?time-segment.start:0,marks:time>=1000,active:!!segment,total:plan[plan.length-1].end};
 }
 export function resultLocalStart(serverStart:number|undefined,serverNow:number|undefined,received:number,scope:string,previous:{scope:string;local:number}|null){

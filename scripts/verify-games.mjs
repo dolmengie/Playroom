@@ -69,3 +69,5 @@ for(let pass=0;pass<10;pass++)for(let teams=1;teams<=12;teams++)for(let mask=0;m
  assert.equal(resultLocalStart(1000,10000,19000,'new',local).local,10000);
  resultChecks++;
 }console.log('Result timeline audit: '+resultChecks+' group scenarios across 10 varied passes.');
+
+assert.equal(resultAt(Infinity,true,true).stage,'done');assert.equal(resultAt(-10,true,true).stage,'suspense');assert.equal(resultAt(NaN,true,true).stage,'suspense');assert.deepEqual(resultPlan(false,false).map(s=>s.stage),['suspense','impact']);assert.deepEqual(resultPlan(false,true).map(s=>s.stage),['suspense','impact','win']);assert.deepEqual(resultPlan(true,false).map(s=>s.stage),['suspense','impact','wrong']);
