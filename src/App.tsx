@@ -39,28 +39,32 @@ function RiceThiefStage({game,phase,endsAt}:{game:{startSlot:number;swaps:[numbe
   const update=()=>setElapsed(Math.max(0,(Date.now()-startedAt)/1000));
   update();const id=window.setInterval(update,90);return()=>window.clearInterval(id);
  },[phase,endsAt,game.seconds]);
- const shuffleStart=3.5;
- const interval=Math.max(.5,(game.seconds-shuffleStart-.45)/Math.max(1,game.swaps.length));
+ const tossStart=1.15;
+ const tossEnd=2.05;
+ const shuffleStart=5.2;
+ const interval=Math.max(1.55,(game.seconds-shuffleStart-1.15)/Math.max(1,game.swaps.length));
  const step=phase==='MEMORIZE'?Math.min(game.swaps.length,Math.max(0,Math.floor((elapsed-shuffleStart)/interval)+1)):game.swaps.length;
  const positions=[0,1,2,3];
  for(const [a,b] of game.swaps.slice(0,step))[positions[a],positions[b]]=[positions[b],positions[a]];
- const eating=phase==='MEMORIZE'&&elapsed>=1.25&&elapsed<3.5;
+ const tossing=phase==='MEMORIZE'&&elapsed>=tossStart&&elapsed<tossEnd;
+ const eating=phase==='MEMORIZE'&&elapsed>=tossEnd&&elapsed<4.85;
  const numbersVisible=phase!=='MEMORIZE';
  return <div className="rice-thief-game">
-  <div className="rice-thief-instruction">{phase==='MEMORIZE'?(eating?'냠냠! 누가 떡을 먹었는지 기억해!':'종범이들이 나타났어요! 떡을 먹는 종범이를 기억하세요.'):'떡 먹은 종범이는 몇 번일까요?'}</div>
-  <div className="rice-thief-arena" aria-label="종범이 네 명의 자리 바꾸기">
+  <div className="rice-thief-instruction">{phase==='MEMORIZE'?(elapsed<tossStart?'종범이들이 준비됐어요! 떡을 던질게요!':tossing?'날아오는 떡을 받아먹어요!':eating?'냠냠! 떡을 맛있게 먹는 중!':'이제 종범이들이 움직이기 시작해요! 끝까지 따라가세요.'):'떡 먹은 종범이는 몇 번일까요?'}</div>
+  <div className="rice-thief-arena" aria-label="종범이 네 명이 점프하고 기어가고 구르며 자리를 바꾸는 장면">
    <div className="rice-stage-floor"/>
    {[0,1,2,3].map(character=>{
     const slot=positions.indexOf(character);
     const target=character===game.startSlot;
     const isCorrect=phase==='REVEALED'&&target;
-    const moveName=step%2===0?'rice-hop-a':'rice-hop-b';
+    const movement=(character+step-1)%3;
+    const movementClass=movement===0?'rice-move-jump':movement===1?'rice-move-crawl':'rice-move-roll';
     return <div key={character} className={`rice-actor ${eating&&target?'rice-eating':''} ${isCorrect?'rice-answer-reveal':''}`} style={{left:`${slot*25}%`}}>
      {numbersVisible&&<span className="rice-number">{slot+1}</span>}
-     <div className="rice-actor-motion" style={{animationName:phase==='MEMORIZE'&&step>0?moveName:'none'}}>
+     <div className={`rice-actor-motion ${phase==='MEMORIZE'&&step>0?movementClass:''}`}>
       <JongbeomCharacter eating={eating&&target}/>
      </div>
-     {eating&&target&&<span className="rice-toss-trail">🍡</span>}
+     {tossing&&target&&<span className="rice-toss-trail">🍡</span>}
      {isCorrect&&<span className="rice-correct-label">정답!</span>}
     </div>;
    })}
