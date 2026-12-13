@@ -36,7 +36,7 @@ console.log('Mini-game end, preserved room and next-game start verified in '+cou
  state.endsAt=Date.now()-1;await room.alarm();assert.equal(state.gamePhase,'REVEALED');assert.ok(state.scoredRounds.includes('clock:0'));
  const score=state.participants[0].score;await room.alarm();assert.equal(state.participants[0].score,score);
  await room.handleMessage(host,'host',{type:'GAME_TEAMS_REVEAL'});await room.handleMessage(host,'host',{type:'GAME_TEAMS_CONFIRM'});await room.handleMessage(host,'host',{type:'GAME_NEXT'});assert.equal(state.status,'LOBBY');assert.equal(state.roundIndex,1);assert.equal(state.gamePhase,'WAITING');
- await room.handleMessage(host,'host',{type:'GAME_START'});assert.equal(state.gamePhase,'INTRO');assert.equal(room.publicState(state).introSeconds,5);assert.ok(state.endsAt-Date.now()>4800&&state.endsAt-Date.now()<=5000);state.endsAt=Date.now()-1;await room.alarm();assert.equal(state.gamePhase,'MEMORIZE');assert.ok(state.endsAt-Date.now()>8800&&state.endsAt-Date.now()<=9000);
+ await room.handleMessage(host,'host',{type:'GAME_START'});assert.equal(state.gamePhase,'INTRO');assert.equal(room.publicState(state).introSeconds,5);assert.ok(state.endsAt-Date.now()>4800&&state.endsAt-Date.now()<=5000);state.endsAt=Date.now()-1;await room.alarm();assert.equal(state.gamePhase,'MEMORIZE');assert.ok(state.endsAt-Date.now()>5800&&state.endsAt-Date.now()<=6000);
  console.log('Round lifecycle, 10-second deadline, duplicate/stale answers, pause and next round verified.');
 }
 

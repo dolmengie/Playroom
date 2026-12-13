@@ -196,3 +196,13 @@
  .app.brain-app.family-festival .jb-team-camera-grid{grid-template-columns:repeat(var(--jb-landscape-columns),minmax(0,1fr))!important;grid-template-rows:repeat(var(--jb-landscape-rows),minmax(0,1fr))!important}
  .app.brain-app.family-festival .player-game-layout .player-camera-stage{grid-template-columns:minmax(0,1fr) minmax(0,2.35fr);grid-template-rows:minmax(0,1fr);gap:clamp(6px,1.6vmin,16px)}
 }
+
+/* V28: compact evidence band and progressive actor/input density. */
+.app.brain-app.family-festival .answer-evidence{display:flex;flex-wrap:wrap;align-items:center;justify-content:center;gap:3px 10px;max-height:32%;font-size:clamp(12px,2.65vmin,22px)!important}
+.app.brain-app.family-festival .answer-evidence strong{font-size:clamp(15px,3.6vmin,30px);color:#fff5db}
+.app.brain-app.family-festival .answer-evidence>span{font-weight:700;line-height:1.24;color:#fff5db;overflow-wrap:anywhere;text-align:center}
+.app.brain-app.family-festival .answer-evidence .answer-replay{font-size:clamp(11px,2.5vmin,17px);min-height:0;padding:5px 9px}
+.app.brain-app.family-festival .rice-number-options{grid-template-columns:repeat(3,minmax(0,1fr))}
+.app.brain-app.family-festival .gs-solved-tile,.app.brain-app.family-festival .gs-suspects>[data-solved="true"]{outline:3px solid #3aa67c;border-radius:9px;background:#d8f4df}
+.app.brain-app.family-festival .gs-puzzle{min-height:0;max-height:100%;width:100%}
+.app.brain-app.family-festival .gs-puzzle>div{min-height:0;flex:1 1 0}

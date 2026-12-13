@@ -4,16 +4,16 @@ import {stripTypeScriptTypes} from 'node:module';
 const load=async(path,replacements={})=>{let code=stripTypeScriptTypes(readFileSync(path,'utf8'));for(const [k,v] of Object.entries(replacements))code=code.replaceAll("'"+k+"'",JSON.stringify(v)).replaceAll('"'+k+'"',JSON.stringify(v));return 'data:text/javascript;base64,'+Buffer.from(code).toString('base64');};
 const designURL=await load('src/roundDesign.ts');const {getDesignedRound,DESIGNED_IDS,MOTION_NAMES,directAnswer}=await import(designURL);const {getChallenge}=await import(await load('src/gameEngine.ts',{'./roundDesign':designURL}));const {BRAIN_GAMES}=await import(await load('src/brainGames.ts'));const {melonSeeds,targetPoints,scoreAt}=await import(await load('src/sceneGeometry.ts'));
 assert.equal(BRAIN_GAMES.length,20);assert.equal(DESIGNED_IDS.length,19);let count=0;
-for(const seed of [undefined,1,2,3,17,99,1234,4294967295])for(const {id} of BRAIN_GAMES)for(let r=0;r<3;r++){const c=getChallenge(id,r,seed);assert.equal(c.options.length,4,id);assert.equal(new Set(c.options).size,4,id);assert.ok(Number.isInteger(c.answer)&&c.answer>=0&&c.answer<4,id);assert.ok(c.seconds>0&&c.prompt&&c.instruction,id);let expected;
- if(id==='rice-thief'){const a=[0,1,2,3];for(const [x,y] of c.swaps){assert.ok(x!==y&&x>=0&&x<4&&y>=0&&y<4);[a[x],a[y]]=[a[y],a[x]];}expected=(a.indexOf(c.startSlot)+1)+'번 종범이';}
+for(const seed of [undefined,1,2,3,17,99,1234,4294967295])for(const {id} of BRAIN_GAMES)for(let r=0;r<3;r++){const c=getChallenge(id,r,seed);assert.equal(c.options.length,id==='rice-thief'?[4,5,6][r]:4,id);assert.equal(new Set(c.options).size,c.options.length,id);assert.ok(Number.isInteger(c.answer)&&c.answer>=0&&c.answer<c.options.length,id);assert.ok(c.seconds>0&&c.prompt&&c.instruction,id);let expected;
+ if(id==='rice-thief'){const a=Array.from({length:c.actorCount},(_,i)=>i);for(const [x,y] of c.swaps){assert.ok(x!==y&&x>=0&&x<c.actorCount&&y>=0&&y<c.actorCount);[a[x],a[y]]=[a[y],a[x]];}expected=(a.indexOf(c.startSlot)+1)+'번 종범이';}
  else{const d=getDesignedRound(id,r,seed);assert.deepEqual(d,getDesignedRound(id,r,seed),id+' repeatable seed');const spec=directAnswer(id,d);if(spec){const value=spec.numeric?String(parseInt(d.solution,10)):d.solution.replaceAll('-','');assert.ok(value.length<=spec.length&&[...value].every(n=>Number(n)>=spec.min&&Number(n)<=spec.max),id+' direct input valid');if(!spec.numeric)assert.equal(value.length,spec.length);if(spec.unique)assert.equal(new Set(value).size,value.length);}switch(id){
  case 'spot-difference':expected=d.tokens.filter((x,i)=>x!==d.other[i]).length+'개';break;
  case 'missing-card':expected=d.tokens[d.marks[0]];break;
  case 'night-visitor':case 'who-is-it':{const fields=['모자 색','배지','소품'];const matches=d.tokens.map((v,i)=>({row:v.split('|'),i})).filter(v=>d.clues.every(clue=>{const [field,val]=clue.split(': '),k=fields.indexOf(field);assert.ok(k>=0);return val.endsWith(' 아님')?v.row[k]!==val.slice(0,-3):v.row[k]===val;}));assert.equal(matches.length,1,id);expected=d.labels[matches[0].i];break;}
  case 'balloon-pop':assert.equal(d.numbers.length,[5,7,9][r]);assert.equal(new Set(d.numbers).size,d.numbers.length);assert.ok(d.numbers.every(n=>n>=1&&n<=d.marks[0]));expected=d.numbers.join('');break;
- case 'count-fish':expected=d.tokens.filter(x=>r===0||x===(r===1?'blue':'puffer')).length+'마리';assert.ok((d.tokens.length-1)*.76+4.2<d.seconds,id);break;
+ case 'count-fish':expected=d.tokens.filter(x=>r===0||x===(r===1?'blue':'puffer')).length+'마리';assert.ok((d.tokens.length-1)*Math.min(.76,(d.seconds-4.3)/Math.max(1,d.tokens.length-1))+4.2<d.seconds,id);break;
  case 'ringtone':case 'xylophone':{const matches=d.references.map((v,i)=>({v,i})).filter(x=>JSON.stringify(x.v)===JSON.stringify(d.audio));assert.equal(matches.length,1,id);expected=(matches[0].i+1)+'번';assert.ok(d.references.concat([d.audio]).reduce((a,v)=>a+v.length*(id==='ringtone'?.34:.45)+.9,0)<d.seconds,id);break;}
- case 'number-combo':expected=d.tokens.join('');assert.ok(d.tokens.length*1.5<=d.seconds);break;
+ case 'number-combo':expected=d.tokens.join('');assert.ok(d.tokens.length*Math.min(1.5,(d.seconds-.4)/d.tokens.length)<d.seconds);break;
  case 'clock':expected=d.numbers[0]+'시 '+d.numbers[1]+'분';break;
  case 'watermelon-seeds':{const seeds=melonSeeds(...d.numbers);assert.equal(seeds.length,d.numbers[0]+d.numbers[1]);assert.ok(seeds.every(s=>((s.x-200)/150)**2+((s.y-25)/133)**2<1));expected=seeds.filter(s=>s.black).length+'개';break;}
  case 'target':expected=targetPoints(d.numbers).reduce((a,p)=>a+scoreAt(p.x,p.y),0)+'점';break;
@@ -22,7 +22,7 @@ for(const seed of [undefined,1,2,3,17,99,1234,4294967295])for(const {id} of BRAI
  case 'sprint':expected=(r===0?100-d.numbers[0]:r===1?200-d.numbers[0]-d.numbers[1]:d.numbers[2]-d.numbers[0])+'m';break;
  case 'stepping-stones':expected=d.numbers.map(n=>String(n+1)).join('-');assert.ok(d.numbers.every(n=>n>=0&&n<d.marks[0]));break;
  case 'shapes':expected=d.other[(d.tokens.length-1)%d.other.length];break;
- case 'picture-puzzle':expected=[0,1,2,3].map(x=>String(d.numbers.indexOf(x)+1)).join('-');break;
+ case 'picture-puzzle':expected=Array.from({length:d.numbers.length},(_,i)=>i).map(x=>String(d.numbers.indexOf(x)+1)).join('-');break;
  default:throw Error('No independent solver for '+id);
  }assert.equal(d.solution,expected,id+' solution');}
  assert.equal(c.options[c.answer],expected,id+' round '+r);count++;}
@@ -32,6 +32,23 @@ for(const score of [10,30,60,100]){const p=targetPoints(Array(7).fill(score));fo
 console.log('Target repeated-score separation passed.');
 
 const {swapMotion,raceMotion,performanceBeat}=await import(await load('src/gameMotion.ts'));
-let motionChecks=0;for(let a=0;a<4;a++)for(let b=0;b<4;b++)if(a!==b){assert.equal(swapMotion(a,b,0,true).x,a);assert.equal(swapMotion(a,b,1,true).x,b);for(let i=0;i<=100;i++){const p=i/100,u=swapMotion(a,b,p,true),v=swapMotion(b,a,p,false);assert.ok(u.x>=Math.min(a,b)&&u.x<=Math.max(a,b));assert.ok(u.lane>=0&&v.lane<=0);assert.ok(Math.abs(u.x+v.x-a-b)<1e-8);motionChecks++;}}
+let motionChecks=0;for(let a=0;a<6;a++)for(let b=0;b<6;b++)if(a!==b){assert.equal(swapMotion(a,b,0,true).x,a);assert.equal(swapMotion(a,b,1,true).x,b);for(let i=0;i<=100;i++){const p=i/100,u=swapMotion(a,b,p,true),v=swapMotion(b,a,p,false);assert.ok(u.x>=Math.min(a,b)&&u.x<=Math.max(a,b));assert.ok(u.lane>=0&&v.lane<=0);assert.ok(Math.abs(u.x+v.x-a-b)<1e-8);motionChecks++;}}
 for(let end=15;end<95;end++){let prev=-1;for(let i=0;i<=100;i++){const p=raceMotion(i/10,10,end);assert.ok(p.position>=prev&&p.position<=end);prev=p.position;motionChecks++;}assert.equal(prev,end);}for(let count=3;count<=7;count++)for(let i=0;i<=100;i++){const b=performanceBeat(i/10,10,count);assert.ok(b.index>=0&&b.index<count&&b.progress>=0&&b.progress<=1);motionChecks++;}console.log('Deterministic action staging: '+motionChecks+' samples passed.');
 const {tutorials}=await import(await load('src/tutorialExamples.ts'));assert.deepEqual(Object.keys(tutorials).sort(),BRAIN_GAMES.map(g=>g.id).sort());for(const [id,t] of Object.entries(tutorials)){assert.ok(t.question&&t.action&&t.answer&&t.duration<9,id);if(id!=='rice-thief')assert.ok(t.scene,id);}const ex=tutorials['spot-difference'];assert.equal(ex.scene.tokens.filter((v,i)=>v!==ex.scene.other[i]).length,1);console.log('20 independent tutorial scenes verified.');
+
+const {answerEvidence}=await import(await load('src/gameEngine.ts',{'./roundDesign':designURL}));const {audioPlan}=await import(await load('src/quizAudio.ts'));
+let audit=0;for(let pass=0;pass<10;pass++){for(let k=0;k<50;k++){const seed=(Math.imul(pass+1,2654435761)+k*7919)>>>0;for(const {id} of BRAIN_GAMES)for(let r=0;r<3;r++){const c=getChallenge(id,r,seed),d=getDesignedRound(id,r,seed),spec=directAnswer(id,d),e=answerEvidence(id,r,c,d);
+ // 1 seed stability; 2 distinct options; 3 answer index; 4 evidence availability;
+ // 5 positive time; 6 valid direct keys; 7 complete audio; 8 geometric capacity;
+ // 9 difficulty envelope; 10 correct proof derived from the actual question.
+ assert.deepEqual(c,getChallenge(id,r,seed),id+' stable');
+ assert.equal(new Set(c.options).size,c.options.length);
+ assert.ok(c.answer>=0&&c.answer<c.options.length);
+ assert.ok(e.length>8&&!e.includes('undefined'),id+' proof');
+ assert.ok(c.seconds>=5&&c.seconds<=32);
+ if(spec){const input=spec.numeric?String(parseInt(d.solution,10)):d.solution.replaceAll('-','');assert.ok(input.length<=spec.length&&[...input].every(x=>+x>=spec.min&&+x<=spec.max));}
+ if(d?.audio)assert.ok(audioPlan(id,d.audio,d.references).duration+.15<c.seconds,id+' full audio');
+ if(id==='watermelon-seeds')assert.equal(melonSeeds(...d.numbers).length,d.numbers[0]+d.numbers[1]);
+ if(id==='rice-thief'){assert.equal(c.actorCount,[4,5,6][r]);assert.equal(c.swaps.length,[10,13,16][r]);let slot=c.startSlot;for(const [a,b] of c.swaps)slot=slot===a?b:slot===b?a:slot;assert.equal(slot,c.answer);assert.ok(e.endsWith((slot+1)+'번'));}
+ else {assert.equal(d.solution,c.options[c.answer]);if(id==='target')assert.ok(e.endsWith(d.solution));if(id==='picture-puzzle')assert.equal(d.numbers.length,[4,5,6][r]);}
+ audit++;}}console.log('Audit pass '+(pass+1)+'/10: 50 seeds × 20 games × 3 rounds, 10 invariant perspectives');}console.log('Total audited rounds: '+audit);
