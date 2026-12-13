@@ -32,3 +32,9 @@
 @keyframes film-letter-forge{0%{opacity:0;transform:translateZ(240px) translateY(20px) rotateY(-65deg) scale(1.7)}60%{opacity:1;transform:translateZ(-15px) rotateY(8deg) scale(.94)}100%{opacity:1;transform:none}}
 @keyframes film-title-flight{0%{opacity:0;transform:translate(-50%,-50%) translate(var(--title-dx),var(--title-dy)) scale(calc(var(--title-cover)*1.25))}18%,48%{opacity:1;transform:translate(-50%,-50%) translate(var(--title-dx),var(--title-dy)) scale(var(--title-cover))}90%{opacity:1;transform:translate(-50%,-50%) scale(1)}100%{opacity:0;transform:translate(-50%,-50%) scale(1)}}
 @media(prefers-reduced-motion:reduce){.film-world,.film-camera{display:none!important}}
+
+.cinema-stage .cinema-flying-title{display:flex;flex-direction:column;gap:0;justify-content:center;align-items:center;line-height:1.04}
+.film-word{display:flex;justify-content:center;align-items:center;white-space:nowrap;line-height:1.04}
+.film-word .film-letter:nth-child(n){margin:0;grid-column:auto;grid-row:auto;color:inherit}
+.film-word:nth-child(2){color:#fff0cc}
+@media(orientation:landscape){.cinema-stage .cinema-flying-title{flex-direction:row;gap:.16em}}
