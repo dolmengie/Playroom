@@ -6,7 +6,7 @@ export const EDIT_RATE=4/3;
 export const GAME_ART=[0,1,2,4,5] as const;
 export const GAME_COUNT=GAME_ART.length;
 export const GAME_STARTS=[6.8,7.75,8.7,9.65,10.6] as const;
-export const TITLE_PRE=19.2,TITLE_HIT=20.2;
+export const EFFORT_START=15.25,BURST_AT=19,TITLE_PRE=19.48,TITLE_HIT=20.2;
 export const clamp=(x:number)=>Math.max(0,Math.min(1,x));
 export const ease=(x:number)=>{const t=clamp(x);return t*t*(3-2*t);};
 export const mix=(a:number,b:number,t:number)=>a+(b-a)*t;
@@ -27,7 +27,7 @@ const keys:Key[]=[
 export const STORY_BEATS=[
  [0,'gate'],[1.15,'reveal'],[2.65,'greeting'],[4,'portrait'],[5.35,'challenge'],
  [6.8,'game-one'],[7.75,'game-two'],[8.7,'game-three'],[9.65,'game-four'],[10.6,'game-five'],
- [12,'orbit'],[14.2,'surge'],[16.5,'focus'],[17.1,'gather'],[18.58,'wink'],[19.2,'host-title'],[20.2,'title'],[22.05,'finale']
+ [12,'orbit'],[14.2,'surge'],[15.25,'focus'],[17.1,'gather'],[19,'burst'],[19.48,'host-title'],[20.2,'title'],[22.05,'finale']
 ] as const;
 export function beatAt(t:number){let beat:string=STORY_BEATS[0][1];for(const [at,name] of STORY_BEATS){if(t<at)break;beat=name;}return beat;}
 export function titleAt(t:number){
@@ -57,10 +57,8 @@ export function hostFaceAt(t:number){
  if(t<10.3)return 'neutral';
  if(t<11.55)return 'surprise';
  if(t<13.95)return 'smile';
- if(t<16.45)return 'neutral';
- if(t<18.42)return 'effort';
- if(t<18.58)return 'smile';
- if(t<19.55)return 'wink';
+ if(t<EFFORT_START)return 'neutral';
+ if(t<BURST_AT)return 'effort';
  return 'smile';
 }
 export function gestureAt(t:number){
@@ -69,13 +67,16 @@ export function gestureAt(t:number){
  const aims=GAME_STARTS.map(start=>beat(start-.36,.32,start+.48,.38));
  const presentL=Math.max(aims[0],aims[2],aims[4]),presentR=Math.max(aims[1],aims[3],aims[4]);
  const lift=beat(11.45,.65,13.5,.72);
- const finish=beat(16.4,.38,18.18,.32),point=beat(18.42,.25,19.25,.42);
- return {greet,presentL,presentR,lift,finish,aims,point};
+ const finish=beat(15.35,.65,18.84,.34);
+ return {greet,presentL,presentR,lift,finish,aims};
 }
+// Single burst, not a repeating strobe; the flash dissipates over the first title reveal.
+export function burstAt(t:number){const age=t-BURST_AT,spread=ease(age/.19),flash=spread*(1-ease((age-.36)/.66));return {spread,flash,ring:ease(age/.72),afterglow:ease(age/.12)*(1-ease((age-.25)/1.1))};}
+export function tensionAt(t:number){return ease((t-EFFORT_START)/.45)*(.55+.45*ease((t-16)/2.8))*(1-ease((t-18.84)/.16));}
 export function conductorAt(t:number){const g=gestureAt(t);return {lift:g.lift,walk:0,sweep:0};}
 export function filmPoseAt(t:number,W=914,H=411){
  const g=gestureAt(t),cue=conductorAt(t),follow=gestureAt(t-.12),c=cameraAt(t,W,H);
- const left=Math.max(g.greet,g.presentL,g.lift,g.finish),right=Math.max(g.presentR,g.lift,g.finish,g.point);
+ const left=Math.max(g.greet,g.presentL,g.lift,g.finish),right=Math.max(g.presentR,g.lift,g.finish);
  let lookX=0,lookY=0;
  for(let i=0;i<GAME_COUNT;i++){
   const age=t-GAME_STARTS[i],weight=ease((age+.52)/.32)*(1-ease((age-.52)/.32)),slot=gameSlotAt(t,i,W,H);
@@ -84,8 +85,8 @@ export function filmPoseAt(t:number,W=914,H=411){
  const orbitLook=ease((t-11.45)/.5)*(1-ease((t-16.5)/.45));
  lookX+=Math.sin((t-12)*1.12)*.32*orbitLook;lookY-=.85*orbitLook+.9*g.finish;
  lookX=Math.max(-1,Math.min(1,lookX));lookY=Math.max(-1,Math.min(1,lookY));
- const lean=4*lookX*(1-g.lift)*(1-g.finish)-2*g.greet-5*g.point;
- const shoulderXL=54-2.5*left,shoulderXR=106+2.5*right,shoulderYL=132-4*left,shoulderYR=132-4*right;
+ const strain=tensionAt(t),shake=Math.sin(t*39)*strain,lean=4*lookX*(1-g.lift)*(1-g.finish)-2*g.greet+1.25*shake;
+ const shoulderXL=54-2.5*left,shoulderXR=106+2.5*right,shoulderYL=132-4*left+shake*.65,shoulderYR=132-4*right-shake*.65;
  const aimAngle=(side:number,i:number)=>{
   const slot=gameSlotAt(t,i,W,H),k=c.height/249,rot=(c.roll*.35+lean)*Math.PI/180;
   const sx=side===-1?shoulderXL:shoulderXR,sy=side===-1?shoulderYL:shoulderYR,tilt=lean*Math.PI/180;
@@ -105,12 +106,12 @@ export function filmPoseAt(t:number,W=914,H=411){
   shoulder=mix(shoulder,side*-128,g.lift);elbow=mix(elbow,side*-26,follow.lift);
   // Gathering: shoulders turn toward the center, forearms close inward.
   const raise=ease((t-16.95)/.55),close=ease((t-17.5)/.55);shoulder=mix(shoulder,side*-(20+110*raise+31*close),g.finish);elbow=mix(elbow,side*(104*(1-raise)-14*raise-19*close),follow.finish);
-  if(side===1){shoulder=mix(shoulder,-34,g.point);elbow=mix(elbow,-102,g.point);}return {shoulder,elbow};
+  shoulder+=side*shake*1.6;elbow+=side*Math.sin(t*39-.8)*strain*2.3;return {shoulder,elbow};
  };
  const l=arm(-1),r=arm(1);
- return {...cue,w:0,y:0,lean,head:-lean*.55+10*lookX+2*g.greet+4*g.finish*(1-ease((t-17.25)/.5))+5*g.point,
+ return {...cue,w:0,y:0,lean,head:-lean*.55+10*lookX+2*g.greet+4*g.finish*(1-ease((t-17.25)/.5))+shake*.8,
  shoulderL:l.shoulder,shoulderR:r.shoulder,elbowL:l.elbow,elbowR:r.elbow,reach:1,
- shoulderXL,shoulderXR,shoulderYL,shoulderYR,upper:22,lower:19,lookX,lookY,point:g.point};
+ shoulderXL,shoulderXR,shoulderYL,shoulderYR,upper:22,lower:19,lookX,lookY,strain};
 }
 export function armJointsAt(t:number,side:number,W=914,H=411){
  const p=filmPoseAt(t,W,H),a=(side===-1?p.shoulderL:p.shoulderR)*Math.PI/180,b=(side===-1?p.elbowL:p.elbowR)*Math.PI/180;
@@ -146,7 +147,7 @@ export function gameCueAt(t:number,i:number){
 }
 export function propAt(t:number,i:number,W:number,H:number){
  const U=Math.min(W,H),wide=W/H>1.2,c=cameraAt(t,W,H),crown=crownAt(t,W,H);
- const start=GAME_STARTS[i],cue=gameCueAt(t,i),born=ease((t-start)/.72),orbit=ease((t-12)/1.4),flight=ease((t-17.1-i*.055)/1.08);
+ const start=GAME_STARTS[i],cue=gameCueAt(t,i),born=ease((t-start)/.72),orbit=ease((t-12)/1.4),flight=Math.pow(ease((t-17.1-i*.055)/1.65),1.5);
  if(born===0)return {x:c.x,y:c.headY,size:0,born,flight,z:0,opacity:0,roll:0};
  const slot=gameSlotAt(t,i,W,H),phase=t*1.75+i*1.47;
  // The presenter initiates the action: game travels from the indicated hand toward its zone.
@@ -156,7 +157,7 @@ export function propAt(t:number,i:number,W:number,H:number){
  // Intro position is clamped by the growing object radius; no clipped labels.
  const size=size0*born*pulse*(1+.075*cue.hit)*(1-.23*orbit)*(1-.82*ease((flight-.42)/.58));
  const bx=mix(origin.x,slot.x,born),by=mix(origin.y,slot.y,born);
- const theta=i*Math.PI*2/GAME_COUNT+(t-12)*1.08+ease((t-14.2)/2.3)*1.45+(t>=16.45?Math.pow(t-16.45,2)*.44:0),z=Math.sin(theta);
+ const theta=i*Math.PI*2/GAME_COUNT+(t-12)*1.08+ease((t-14.2)/2.3)*1.45+(t>=EFFORT_START?Math.pow(t-EFFORT_START,2)*.35:0),z=Math.sin(theta);
  const rx=crown.radius;
  // An overhead arc with a higher back half avoids the host and keeps five objects distinct.
  const orbitX=crown.x+Math.cos(theta)*rx,orbitY=crown.y+z*crown.ry;

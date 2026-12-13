@@ -223,3 +223,9 @@
 .hero-actor .jb-film-arm .jb-hand-point{display:none}
 .hero-actor .jb-film-arm [data-hand-point="true"] .jb-hand-point{display:inline}
 .hero-actor .jb-film-arm [data-hand-point="true"] .jb-hand-conductor,.hero-actor .jb-film-arm [data-hand-point="true"] .jb-hand-relaxed{display:none!important}
+
+/* V18: one expanding full-frame gold-white exposure, then a smooth fade to the existing banner. */
+.hero-opening{--fusion-flash:0;--fusion-spread:0;--fusion-afterglow:0}
+.hero-fusion-flash{position:absolute;inset:0;z-index:60;pointer-events:none;opacity:var(--fusion-flash);background:radial-gradient(ellipse at 50% var(--core-y),#fff 0%,#fffdf0 38%,#fff3cf 100%);clip-path:circle(calc(150% * var(--fusion-spread)) at 50% var(--core-y));}
+.hero-opening[data-beat="burst"] .hero-title-core{opacity:0}
+@media(prefers-reduced-motion:reduce){.hero-fusion-flash{opacity:calc(var(--fusion-flash)*.25);clip-path:none}}

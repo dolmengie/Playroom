@@ -44,7 +44,7 @@ try{
  [4.6,'interface-sounds/glass_003.ogg',.45,.062,.26],[5.15,'interface-sounds/open_002.ogg',.55,.063,-.45],
  [6.0,'interface-sounds/drop_002.ogg',.32,.05,.46],[7.35,'impact-sounds/impactGlass_light_002.ogg',.55,.05,-.38],
  [7.5,'rpg-audio/cloth4.ogg',.45,.045,.4],[10.15,'interface-sounds/open_004.ogg',.46,.065,.3],
- [13.2,'sci-fi-sounds/explosionCrunch_002.ogg',.65,.07,0],
+ [13.2,'sci-fi-sounds/engineCircular_002.ogg',1.95,.045,0],[16.0,'sci-fi-sounds/explosionCrunch_002.ogg',.85,.11,0],
  [17.2,'impact-sounds/impactMetal_heavy_002.ogg',.70,.085,0],[17.21,'sci-fi-sounds/explosionCrunch_003.ogg',.65,.075,0]];
  const files=await Promise.all(clips.map(async (c,i)=>({c,path:await fetchFile(mirror+c[1],'effect-'+i+'.ogg')})));
  for(const {c,path} of files){const [at,name,dur,gain,pan]=c;place(decode(path,dur),(at+prelude)*.75,gain,pan);console.log('SFX',at+prelude,name);}
