@@ -1,0 +1,23 @@
+import { useId } from 'react';
+import { GameMascot } from './Character';
+import { GameBackdrop } from './GamePresentation';
+
+export function RoundIntro({title,instruction,round,total,seconds,paused,gameId}:{title:string;instruction:string;round:number;total:number;seconds:number;paused:boolean;gameId:string}){
+ return <section className="round-intro" aria-label="게임 설명"><GameBackdrop id={gameId}/><div className="round-intro-visual"><GameMascot id={gameId}/></div><div className="round-intro-copy"><span className="round-intro-kicker">ROUND {round+1}/{total} · {['기본','도전','고난도'][round]||'도전'}</span><h2>{title}</h2><p>{instruction}</p><strong>{paused?'일시정지':seconds>0?seconds+'초 후 시작':'곧 시작'}</strong></div></section>;
+}
+export function BalloonAnswerPad({value,onChange,length,max,disabled}:{value:string;onChange:(s:string)=>void;length:number;max:number;disabled:boolean}){
+ return <div className="balloon-answer-pad"><div className="balloon-answer-slots" aria-label="입력한 풍선 순서">{Array.from({length},(_,i)=><span key={i} data-filled={!!value[i]}>{value[i]||'·'}</span>)}</div><div className="balloon-answer-keys">{Array.from({length:max},(_,i)=>String(i+1)).map(n=><button type="button" key={n} className="balloon-answer-key" disabled={disabled||value.includes(n)||value.length>=length} onClick={()=>onChange(value+n)}>{n}</button>)}<button type="button" className="balloon-answer-key erase" disabled={disabled||!value} onClick={()=>onChange(value.slice(0,-1))} aria-label="마지막 번호 지우기">⌫</button></div></div>;
+}
+const hues=['#e85969','#347fbe','#e3a33b','#398b65','#845ab4','#de7350','#338eaa','#b65f91','#7a913d'];
+export function BalloonArena({count,order,elapsed,duration,reveal}:{count:number;order:number[];elapsed:number;duration:number;reveal:boolean}){
+ const uid=useId().replace(/:/g,'_');
+ const step=(duration-3)/Math.max(1,order.length),start=2;
+ const cols=count===6?3:count===8?4:3,rows=Math.ceil(count/cols),width=cols*140,height=rows*132;
+ return <svg className="gs-wide-svg balloon-arena" viewBox={`0 0 ${width} ${height}`} role="img" aria-label={reveal?'풍선 터진 순서 공개':'번호 풍선 상영'}>
+ <defs>{hues.map((color,i)=><radialGradient key={i} id={uid+i} cx="33%" cy="23%" r="82%"><stop stopColor="#fff" stopOpacity=".82"/><stop offset=".30" stopColor={color}/><stop offset="1" stopColor={color} stopOpacity=".72"/></radialGradient>)}</defs>
+ {Array.from({length:count},(_,i)=>{const n=i+1,k=order.indexOf(n),age=k<0?-1:elapsed-start-k*step,popped=k>=0&&age>=0;const x=(i%cols)*140+70,y=Math.floor(i/cols)*132+61;const color=hues[i];const t=Math.max(0,Math.min(1,age/.52));return <g key={n} transform={`translate(${x} ${y})`} data-balloon={n} data-popped={popped}>
+ {(!popped||reveal)&&<g opacity={reveal&&k<0?.35:1} transform={`translate(0 ${reveal?0:Math.sin(elapsed*2+i)*3})`}><path d="M0 44Q-12 55 0 65T-4 74" stroke="#5b7180" strokeWidth="2" fill="none"/><ellipse rx="41" ry="46" fill={`url(#${uid+i})`} stroke={color} strokeWidth="1.5"/><path d="M0 43l-5 9h10Z" fill={color}/><ellipse cx="-19" cy="-20" rx="8" ry="13" fill="white" opacity=".38" transform="rotate(22 -19 -20)"/><text y="9" textAnchor="middle" fontSize="29" fontWeight="900" fill="#fff" stroke="#253749" strokeWidth=".8" paintOrder="stroke">{n}</text></g>}
+ {!reveal&&popped&&age<.52&&<g opacity={1-t}>{Array.from({length:12},(_,j)=>{const angle=j*Math.PI/6,r=22+54*t;return <path key={j} d={`M${Math.cos(angle)*r} ${Math.sin(angle)*r}l${Math.cos(angle)*12} ${Math.sin(angle)*12}`} stroke={j%2?color:'#ffdc72'} strokeWidth="5" strokeLinecap="round"/>})}<circle r={18+t*43} fill="none" stroke={color} strokeWidth="4"/></g>}
+ {reveal&&k>=0&&<g transform="translate(38 -38)"><circle r="17" fill="#173c32" stroke="#fff" strokeWidth="2"/><text y="5" textAnchor="middle" fontSize="15" fontWeight="900" fill="#fff">{k+1}</text></g>}
+ </g>})}</svg>;
+}

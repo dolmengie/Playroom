@@ -19,11 +19,12 @@ type RoomState = {
   participants: Participant[]; pausedRemaining?: number|null;
   teamNames: string[]; memberRoster: string[];
   gameId: BrainGameId|null;
-  gamePhase:'WAITING'|'MEMORIZE'|'ANSWERING'|'REVEALED'|'TEAM_REVEAL'|'TEAM_CONFIRMED';
+  gamePhase:'WAITING'|'INTRO'|'MEMORIZE'|'ANSWERING'|'REVEALED'|'TEAM_REVEAL'|'TEAM_CONFIRMED';
   roundIndex:number; gameAnswers:Record<string,number>;
   scoredRounds?: string[];
 };
 const ANSWER_SECONDS = 10;
+const INTRO_SECONDS = 5;
 const ROUND_COUNT = 3;
 const ROUND_POINTS = 100;
 const GAME_IDS: BrainGameId[] = ['rice-thief','spot-difference','missing-card','night-visitor','balloon-pop','count-fish','ringtone','number-combo','clock','watermelon-seeds','target','xylophone','fart-count','can-can','sprint','stepping-stones','dance-dance','shapes','picture-puzzle','who-is-it'];
@@ -175,14 +176,14 @@ export class RoomDurableObject {
     if(!room.gameId)return null;
     const c=getChallenge(room.gameId,room.roundIndex);
     const d=getDesignedRound(room.gameId,room.roundIndex);const reveal=['REVEALED','TEAM_REVEAL','TEAM_CONFIRMED'].includes(room.gamePhase);const memory=['missing-card','number-combo','count-fish','can-can','dance-dance','stepping-stones','ringtone','xylophone','fart-count','balloon-pop'].includes(room.gameId);const show=room.gamePhase==='MEMORIZE'||reveal||(!memory&&room.gamePhase==='ANSWERING');const scene=d&&show?{tokens:d.tokens,other:d.other,numbers:d.numbers,motions:d.motions,audio:d.audio,marks:d.marks,references:d.references,clues:d.clues,labels:d.labels}:undefined;
-    return {title:room.gameId==='rice-thief'?'떡 먹은 종범이':undefined,prompt:c.prompt,visual:show?c.visual:'',options:c.options,instruction:c.instruction,seconds:c.seconds,startSlot:room.gamePhase==='MEMORIZE'||reveal?(c.startSlot??0):0,swaps:c.swaps??[],scene,correctAnswer:reveal?c.answer:undefined};
+    return {title:room.gameId==='rice-thief'?'떡 먹은 종범이':undefined,prompt:c.prompt,visual:show?c.visual:'',options:room.gameId==='balloon-pop'&&!reveal?[]:c.options,instruction:c.instruction,sequenceLength:room.gameId==='balloon-pop'?d?.numbers?.length:undefined,sequenceMax:room.gameId==='balloon-pop'?d?.marks?.[0]:undefined,seconds:c.seconds,startSlot:room.gamePhase==='MEMORIZE'||reveal?(c.startSlot??0):0,swaps:c.swaps??[],scene,correctAnswer:reveal?c.answer:undefined};
   }
   private publicState(room:RoomState){
     const c=room.gameId?getChallenge(room.gameId,room.roundIndex):null;
     const challenge=this.challenge(room);
     return {code:room.code,title:room.title,status:room.status,hostConnected:room.hostConnected??false,startedAt:room.startedAt,endsAt:room.endsAt,pausedRemaining:room.pausedRemaining??null,teamNames:room.teamNames,memberRoster:room.memberRoster,
       participants:room.participants.map(p=>({id:p.id,teamId:p.teamId,name:p.teamName,teamName:p.teamName,members:p.members,joinedAt:p.joinedAt,connected:p.connected,score:p.score})),
-      gameId:room.gameId,gamePhase:room.gamePhase,roundIndex:room.roundIndex,roundCount:ROUND_COUNT,answerSeconds:ANSWER_SECONDS,game:challenge,
+      gameId:room.gameId,gamePhase:room.gamePhase,roundIndex:room.roundIndex,roundCount:ROUND_COUNT,answerSeconds:ANSWER_SECONDS,introSeconds:INTRO_SECONDS,game:challenge,
       correctSlot:['REVEALED','TEAM_REVEAL','TEAM_CONFIRMED'].includes(room.gamePhase)&&room.gameId==='rice-thief'?c?.answer:undefined,
       gameAnswersCount:Object.keys(room.gameAnswers).length,answeredTeamIds:Object.keys(room.gameAnswers),
       gameResults:['REVEALED','TEAM_REVEAL','TEAM_CONFIRMED'].includes(room.gamePhase)?room.participants.map(p=>({id:p.id,teamId:p.teamId,name:p.teamName,members:p.members,choice:room.gameAnswers[p.teamId]??null,correct:room.gameAnswers[p.teamId]===c?.answer})):undefined};
@@ -258,6 +259,7 @@ export class RoomDurableObject {
   }
   async alarm(){
     const room=await this.getState();if(!room||room.status!=='PLAYING'||!room.endsAt||Date.now()<room.endsAt)return;
+    if(room.gamePhase==='INTRO'&&room.gameId){room.gamePhase='MEMORIZE';room.endsAt=Date.now()+getChallenge(room.gameId,room.roundIndex).seconds*1000;await this.state.storage.setAlarm(room.endsAt);await this.save(room);this.broadcast(room);return;}
     if(room.gamePhase==='MEMORIZE'){
       room.gamePhase='ANSWERING';room.endsAt=Date.now()+ANSWER_SECONDS*1000;await this.state.storage.setAlarm(room.endsAt);
       await this.save(room);this.broadcast(room);return;
@@ -320,7 +322,7 @@ export class RoomDurableObject {
         if(!GAME_IDS.includes(data.gameId)||room.gameId!==null||room.status!=='LOBBY')return;
         room.gameId=data.gameId;room.gamePhase='WAITING';room.roundIndex=0;room.gameAnswers={};room.status='LOBBY';room.endsAt=null;room.pausedRemaining=null;room.hostDisconnectedPause=false;await this.state.storage.deleteAlarm();
       }else if(data.type==='GAME_START'){
-        if(!room.gameId||room.gamePhase!=='WAITING'||room.status!=='LOBBY')return;room.status='PLAYING';room.gamePhase='MEMORIZE';room.gameAnswers={};const challenge=getChallenge(room.gameId!,room.roundIndex);room.endsAt=Date.now()+challenge.seconds*1000;await this.state.storage.setAlarm(room.endsAt);
+        if(!room.gameId||room.gamePhase!=='WAITING'||room.status!=='LOBBY')return;room.status='PLAYING';room.gamePhase='INTRO';room.gameAnswers={};room.endsAt=Date.now()+INTRO_SECONDS*1000;await this.state.storage.setAlarm(room.endsAt);
       }else if(data.type==='GAME_AUDIO_RESTART'){
         if(room.status!=='PLAYING'||room.gamePhase!=='MEMORIZE'||!room.gameId||!['ringtone','xylophone','fart-count'].includes(room.gameId))return;
         room.endsAt=Date.now()+getChallenge(room.gameId,room.roundIndex).seconds*1000;await this.state.storage.setAlarm(room.endsAt);
@@ -350,9 +352,12 @@ export class RoomDurableObject {
       if((data.gameId!==undefined&&data.gameId!==room.gameId)||(data.roundIndex!==undefined&&data.roundIndex!==room.roundIndex)){rejectAnswer('이전 라운드 답변입니다. 현재 문제를 확인해주세요.');return;}
       const a=socket.deserializeAttachment() as {participantId?:string}|null;const p=room.participants.find(x=>x.id===a?.participantId);
       const c=room.gameId?getChallenge(room.gameId,room.roundIndex):null;
-      if(!p||!Number.isInteger(data.choice)||data.choice<0||!c||data.choice>=c.options.length){rejectAnswer('유효한 답변을 선택해주세요.');return;}
+      if(!p||!c){rejectAnswer('유효한 답변을 선택해주세요.');return;}
       if(room.gameAnswers[p.teamId]!==undefined){socket.send(JSON.stringify({type:'STATE',room:this.publicState(room)}));return;}
-      room.gameAnswers[p.teamId]=data.choice;await this.save(room);this.broadcast(room);
+      let choice=data.choice;
+      if(room.gameId==='balloon-pop'){const design=getDesignedRound(room.gameId,room.roundIndex),order=design?.numbers||[],max=design?.marks?.[0]||0;const input=data.sequence;if(typeof input!=='string'||input.length!==order.length||!/^\d+$/.test(input)||new Set(input).size!==input.length||[...input].some(n=>Number(n)<1||Number(n)>max)){rejectAnswer('서로 다른 풍선 번호를 순서대로 입력해주세요.');return;}choice=input===order.join('')?c.answer:-1;}
+      else if(!Number.isInteger(choice)||choice<0||choice>=c.options.length){rejectAnswer('유효한 답변을 선택해주세요.');return;}
+      room.gameAnswers[p.teamId]=choice;await this.save(room);this.broadcast(room);
     }
   }
 }

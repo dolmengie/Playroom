@@ -84,7 +84,7 @@ const JAWS:Record<string,string>={
  cry:'M0 10H328V220H274Q260 236 254 239Q246 255 225 267Q201 276 174 274Q145 275 121 265Q98 254 86 240Q70 236 56 220H0Z',
  amazed:'M0 5H308V217H267Q255 229 244 232Q233 246 219 255Q198 265 174 264Q147 265 124 254Q104 244 91 231Q72 230 61 217H0Z'
 };
-export function Character({face='neutral',costume='basic',motion='idle',prop='',effect='',hand='relaxed',speed=1,direction=1,progress,small=false}:{face?:string;costume?:string;motion?:string;prop?:string;effect?:string;hand?:string;speed?:number;direction?:number;progress?:number;small?:boolean}){
+export function Character({face='neutral',costume='basic',motion='idle',prop='',effect='',hand='relaxed',speed=1,direction=1,progress,small=false,hatColor,badge,jerseyColor}:{face?:string;costume?:string;motion?:string;prop?:string;effect?:string;hand?:string;speed?:number;direction?:number;progress?:number;small?:boolean;hatColor?:string;badge?:'star'|'moon';jerseyColor?:string}){
  const uid=useId().replace(/:/g,'_');const refs=useRef<Record<string,SVGGElement|null>>({});const shadow=useRef<SVGEllipseElement>(null);const limbs=useRef<Record<string,SVGPathElement|null>>({});
  const attach=(key:string)=>(node:SVGGElement|null)=>{refs.current[key]=node};
  const transform=(key:string,value:string)=>refs.current[key]?.setAttribute('transform',value);
@@ -124,7 +124,7 @@ export function Character({face='neutral',costume='basic',motion='idle',prop='',
  if(progress===undefined&&!reduced)id=requestAnimationFrame(render);
  };render(start);return()=>cancelAnimationFrame(id);},[motion,speed,direction,progress]);
  const headFace=validFace(rigFaces[face]||face);const faceCenters:Record<string,number>={neutral:175,smile:175,laugh:179,surprise:176,shy:174,angry:183,sulky:179,sad:169,cry:173,amazed:173};const headX=80-(faceCenters[headFace]||175)*.44;const chinOffset=headFace==='amazed'?4:headFace==='shy'||headFace==='surprise'?-2:0;
- const [light,dark]=palette[costume]||palette.basic;
+ const [light,dark]=jerseyColor?[jerseyColor,jerseyColor]:(palette[costume]||palette.basic);
  const fill=(n:string)=>'url(#'+uid+n+')';
  const asset=(folder:string,name:string,x:number,y:number,w:number,h:number)=><image href={ROOT+folder+'/'+name} x={x} y={y} width={w} height={h}/>;
  const skin=fill('skin'),cloth=fill('cloth'),pants=fill('pants'),shoe=fill('shoe');
@@ -143,8 +143,8 @@ export function Character({face='neutral',costume='basic',motion='idle',prop='',
  <path d="M69 124 Q80 132 91 124" fill="none" stroke={light} strokeWidth="2.4" strokeLinecap="round"/>
  <path d="M68 145 Q80 152 92 145 L90 156 Q80 161 70 156Z" fill={light} opacity=".16"/>
  <path d="M78 135 V148 M82 135 V148" stroke={light} strokeWidth="1.5" strokeLinecap="round"/>
- <path d="M68 111Q80 115 92 111L91 124Q80 130 69 124Z" fill={skin}/>
- <g ref={attach('head')}><svg x={headX} y={-2+chinOffset} width="144.32" height="132" viewBox="0 0 328 300" overflow="visible"><image href={ROOT+'faces/'+headFace+'.webp'} width="328" height="300" clipPath={'url(#'+uid+'headclip)'}/></svg></g>
+ <path d="M68 111Q80 115 92 111L91 124Q80 130 69 124Z" fill={skin}/>{badge&&<g transform="translate(92 140)"><circle r="8" fill="#f8f0cf" stroke="#5c4c32"/>{badge==='star'?<path d="M0 -6 2 -2 6 -2 3 1 4 5 0 3 -4 5 -3 1 -6 -2 -2 -2Z" fill="#ad7723"/>:<path d="M2 -5A5 5 0 1 0 4 4A5 5 0 0 1 2 -5Z" fill="#5965a4"/>}</g>}
+ <g ref={attach('head')}><svg x={headX} y={-2+chinOffset} width="144.32" height="132" viewBox="0 0 328 300" overflow="visible"><image href={ROOT+'faces/'+headFace+'.webp'} width="328" height="300" clipPath={'url(#'+uid+'headclip)'}/></svg>{hatColor&&<g><path d="M28 39Q38 4 80 3Q122 4 132 39L126 50H34Z" fill={hatColor} stroke="#293b4b" strokeWidth="2"/><path d="M31 40Q80 54 129 40L139 48Q80 68 21 48Z" fill={hatColor} stroke="#293b4b" strokeWidth="2"/><path d="M49 20Q77 7 102 16" fill="none" stroke="#fff" opacity=".35" strokeWidth="5" strokeLinecap="round"/></g>}</g>
  {frontArm(true)}{frontArm(false)}
  {effect&&asset('effects',effect+'.svg',119,10,40,40)}
  </g></g></svg>;

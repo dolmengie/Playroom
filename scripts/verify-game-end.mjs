@@ -5,14 +5,14 @@ const load=(p,replacements={})=>{let code=stripTypeScriptTypes(readFileSync(p,'u
 const design=load('src/roundDesign.ts'),engine=load('src/gameEngine.ts',{'./roundDesign':design});
 const {RoomDurableObject}=await import(load('worker/index.ts',{'../src/gameEngine':engine,'../src/roundDesign':design}));
 let count=0;
-for(const phase of ['WAITING','MEMORIZE','ANSWERING','REVEALED','TEAM_REVEAL','TEAM_CONFIRMED'])for(const status of ['PLAYING','PAUSED']){
+for(const phase of ['WAITING','INTRO','MEMORIZE','ANSWERING','REVEALED','TEAM_REVEAL','TEAM_CONFIRMED'])for(const status of ['PLAYING','PAUSED']){
  const player={id:'p',teamId:'a',teamName:'A팀',members:['가족'],token:'p',joinedAt:0,connected:true,score:200};
  let state={code:'123456',title:'test',hostToken:'host',status,hostConnected:true,hostDisconnectedPause:true,startedAt:0,endsAt:Date.now()+10000,pausedRemaining:10000,participants:[player],teamNames:['A팀','B팀'],memberRoster:['가족'],gameId:'rice-thief',gamePhase:phase,roundIndex:2,gameAnswers:{a:0},scoredRounds:['rice-thief:0','rice-thief:1']};
  let alarm=state.endsAt;const msgs=[];const socket={readyState:1,send:m=>msgs.push(JSON.parse(m))};
  const room=new RoomDurableObject({storage:{get:async()=>structuredClone(state),put:async(k,v)=>{state=structuredClone(v)},deleteAlarm:async()=>{alarm=null},setAlarm:async t=>{alarm=t}}});room.sockets.add(socket);
  await room.handleMessage(socket,'host',{type:'GAME_END'});
  assert.equal(state.status,'LOBBY');assert.equal(state.gameId,null);assert.equal(state.gamePhase,'WAITING');assert.equal(state.roundIndex,0);assert.equal(state.endsAt,null);assert.equal(state.pausedRemaining,null);assert.equal(state.hostDisconnectedPause,false);assert.deepEqual(state.gameAnswers,{});assert.equal(alarm,null);assert.deepEqual(state.participants,[player]);assert.deepEqual(state.scoredRounds,['rice-thief:0','rice-thief:1']);assert.equal(msgs.at(-1).room.gameId,null);
- await room.handleMessage(socket,'host',{type:'SELECT_GAME',gameId:'clock'});assert.equal(state.gameId,'clock');await room.handleMessage(socket,'host',{type:'GAME_START'});assert.equal(state.gamePhase,'MEMORIZE');assert.equal(state.status,'PLAYING');assert.ok(alarm>Date.now());assert.equal(state.participants[0].score,200);count++;
+ await room.handleMessage(socket,'host',{type:'SELECT_GAME',gameId:'clock'});assert.equal(state.gameId,'clock');await room.handleMessage(socket,'host',{type:'GAME_START'});assert.equal(state.gamePhase,'INTRO');assert.equal(state.status,'PLAYING');assert.ok(alarm>Date.now());assert.equal(state.participants[0].score,200);count++;
 }
 console.log('Mini-game end, preserved room and next-game start verified in '+count+' server scenarios.');
 
@@ -25,6 +25,7 @@ console.log('Mini-game end, preserved room and next-game start verified in '+cou
  await room.handleMessage(host,'host',{type:'GAME_START'});
  const first=state.endsAt;await room.handleMessage(host,'host',{type:'GAME_START'});assert.equal(state.endsAt,first);
  await room.handleMessage(host,'host',{type:'SELECT_GAME',gameId:'target'});assert.equal(state.gameId,'clock');
+ state.endsAt=Date.now()-1;await room.alarm();assert.equal(state.gamePhase,'MEMORIZE');assert.ok(state.endsAt>Date.now());
  state.endsAt=Date.now()-1;await room.alarm();assert.equal(state.gamePhase,'ANSWERING');assert.ok(state.endsAt-Date.now()>9500&&state.endsAt-Date.now()<=10000);
  const challenge=room.challenge(state);
  await room.handleMessage(participant,'player',{type:'GAME_ANSWER',choice:0,gameId:'clock',roundIndex:2});assert.deepEqual(state.gameAnswers,{});assert.equal(messages.at(-1).command,'GAME_ANSWER');
@@ -35,6 +36,17 @@ console.log('Mini-game end, preserved room and next-game start verified in '+cou
  state.endsAt=Date.now()-1;await room.alarm();assert.equal(state.gamePhase,'REVEALED');assert.ok(state.scoredRounds.includes('clock:0'));
  const score=state.participants[0].score;await room.alarm();assert.equal(state.participants[0].score,score);
  await room.handleMessage(host,'host',{type:'GAME_TEAMS_REVEAL'});await room.handleMessage(host,'host',{type:'GAME_TEAMS_CONFIRM'});await room.handleMessage(host,'host',{type:'GAME_NEXT'});assert.equal(state.status,'LOBBY');assert.equal(state.roundIndex,1);assert.equal(state.gamePhase,'WAITING');
- await room.handleMessage(host,'host',{type:'GAME_START'});assert.equal(state.gamePhase,'MEMORIZE');
+ await room.handleMessage(host,'host',{type:'GAME_START'});assert.equal(state.gamePhase,'INTRO');
  console.log('Round lifecycle, 10-second deadline, duplicate/stale answers, pause and next round verified.');
+}
+
+{
+ const player={id:'p',teamId:'a',teamName:'A팀',members:[],token:'p',joinedAt:0,connected:true,score:0};let state={code:'123456',title:'test',hostToken:'host',status:'PLAYING',hostConnected:true,startedAt:0,endsAt:Date.now()+10000,participants:[player],teamNames:['A팀','B팀'],memberRoster:[],gameId:'balloon-pop',gamePhase:'ANSWERING',roundIndex:1,gameAnswers:{},scoredRounds:[]};
+ const messages=[],host={readyState:1,send:m=>messages.push(JSON.parse(m))},participant={...host,deserializeAttachment:()=>({participantId:'p'})};const room=new RoomDurableObject({storage:{get:async()=>structuredClone(state),put:async(k,v)=>{state=structuredClone(v)},deleteAlarm:async()=>{},setAlarm:async()=>{}}});room.sockets.add(host);
+ assert.deepEqual(room.publicState(state).game.options,[]);assert.equal(room.publicState(state).game.scene,undefined);
+ await room.handleMessage(participant,'player',{type:'GAME_ANSWER',choice:0,sequence:'77777',gameId:'balloon-pop',roundIndex:1});assert.deepEqual(state.gameAnswers,{});
+ await room.handleMessage(participant,'player',{type:'GAME_ANSWER',sequence:'72581',gameId:'balloon-pop',roundIndex:1});assert.equal(room.publicState(state).gameAnswersCount,1);
+ state.endsAt=Date.now()-1;await room.alarm();assert.equal(state.participants[0].score,100);assert.equal(room.publicState(state).gameResults[0].correct,true);
+ state={...state,gamePhase:'ANSWERING',endsAt:Date.now()+10000,gameAnswers:{},scoredRounds:[]};await room.handleMessage(participant,'player',{type:'GAME_ANSWER',sequence:'27581',gameId:'balloon-pop',roundIndex:1});assert.equal(state.gameAnswers.a,-1);state.endsAt=Date.now()-1;await room.alarm();assert.equal(state.participants[0].score,100);assert.equal(room.publicState(state).gameResults[0].correct,false);
+ console.log('Balloon exact ordered input, invalid sequences, hidden solutions and scoring passed.');
 }

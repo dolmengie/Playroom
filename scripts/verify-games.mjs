@@ -10,7 +10,7 @@ for(const {id} of BRAIN_GAMES)for(let r=0;r<3;r++){const c=getChallenge(id,r);as
  case 'spot-difference':expected=d.tokens.filter((x,i)=>x!==d.other[i]).length+'개';break;
  case 'missing-card':expected=d.tokens[d.marks[0]];break;
  case 'night-visitor':case 'who-is-it':{const fields=['모자 색','배지','소품'];const matches=d.tokens.map((v,i)=>({row:v.split('|'),i})).filter(v=>d.clues.every(clue=>{const [field,val]=clue.split(': '),k=fields.indexOf(field);assert.ok(k>=0);return val.endsWith(' 아님')?v.row[k]!==val.slice(0,-3):v.row[k]===val;}));assert.equal(matches.length,1,id);expected=d.labels[matches[0].i];break;}
- case 'balloon-pop':expected=d.tokens.filter(x=>x===(r===1?'heart':'star')).length+'개';break;
+ case 'balloon-pop':assert.equal(d.numbers.length,[4,5,6][r]);assert.equal(new Set(d.numbers).size,d.numbers.length);assert.ok(d.numbers.every(n=>n>=1&&n<=d.marks[0]));expected=d.numbers.join('');break;
  case 'count-fish':expected=d.tokens.filter(x=>r===0||x===(r===1?'blue':'puffer')).length+'마리';assert.ok((d.tokens.length-1)*.83+4.2<d.seconds,id);break;
  case 'ringtone':case 'xylophone':{const matches=d.references.map((v,i)=>({v,i})).filter(x=>JSON.stringify(x.v)===JSON.stringify(d.audio));assert.equal(matches.length,1,id);expected=(matches[0].i+1)+'번';assert.ok(d.references.concat([d.audio]).reduce((a,v)=>a+v.length*(id==='ringtone'?.34:.45)+.9,0)<d.seconds,id);break;}
  case 'number-combo':expected=d.tokens.join('');assert.ok(d.tokens.length*1.5<=d.seconds);break;

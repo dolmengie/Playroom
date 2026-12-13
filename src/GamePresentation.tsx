@@ -36,7 +36,7 @@ export function GameBackdrop({id}:{id:string}){
  {['music','comedy','theater','dance'].includes(type)&&<><path d="M0 0H155Q100 125 25 206H0ZM960 0H805Q860 125 935 206H960Z" fill={type==='dance'?'#897ec5':'#b378a5'}/><path d="M180 0 340 211H80ZM780 0 880 211H620Z" fill="#fff" opacity=".45"/><path d="M0 250H960M0 280H960" stroke="#fff" strokeWidth="3"/></>}
  {type==='dance'&&<g stroke="#fff" strokeWidth="2"><path d="M360 211 240 300M480 211V300M600 211 720 300"/></g>}
  </g>}
- </svg><span className="jb-place-label">{label}</span></div>;
+ </svg><span className="jb-place-label" aria-hidden="true">{label}</span></div>;
 }
 export function TeamCameraCaption({team,members}:{team:string;members:string[]}){
  const outer=useRef<HTMLDivElement>(null),line=useRef<HTMLSpanElement>(null);
