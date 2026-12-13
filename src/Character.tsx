@@ -19,6 +19,22 @@ function keyframes(t:number,frames:Frame[]):Pose{
  const [a,p]=full[index-1],[b,q]=full[index];const u=ease((t-a)/(b-a));const out={...rest};for(const k of Object.keys(out) as (keyof Pose)[])out[k]=p[k]+(q[k]-p[k])*u;return out;
 }
 // The opening is a single non-looping performance; no pose resets at shot boundaries.
+const FILM_HOST:Frame[]=[
+[0,{shoulderL:8,shoulderR:-8,hipL:1,hipR:-1,kneeL:0,kneeR:0}],
+[.20,{shoulderL:8,shoulderR:-8,hipL:1,hipR:-1,kneeL:0,kneeR:0}],
+[.28,{shoulderL:10,shoulderR:-12,hipL:1,hipR:-1,kneeL:0,kneeR:0,head:2}],
+[.40,{shoulderL:65,shoulderR:-8,elbowL:35,head:-3,hipL:1,hipR:-1,kneeL:0,kneeR:0}],
+[.53,{shoulderL:72,shoulderR:-28,elbowL:28,elbowR:-18,head:-2,hipL:1,hipR:-1,kneeL:0,kneeR:0}],
+[.60,{shoulderL:60,shoulderR:-38,elbowL:32,elbowR:-12,head:1,hipL:1,hipR:-1,kneeL:0,kneeR:0}],
+[.72,{shoulderL:55,shoulderR:-26,elbowL:16,hipL:1,hipR:-1,kneeL:0,kneeR:0}],
+[.79,{shoulderL:8,shoulderR:-8,hipL:1,hipR:-1,kneeL:0,kneeR:0}],
+[.84,{shoulderL:6,shoulderR:-6,head:5,hipL:1,hipR:-1,kneeL:0,kneeR:0}],
+[.875,{shoulderL:10,shoulderR:-10,hipL:1,hipR:-1,kneeL:0,kneeR:0}],
+[.90,{shoulderL:25,shoulderR:-16,elbowL:22,hipL:12,hipR:-12,kneeL:5,kneeR:-5,lean:6}],
+[.935,{shoulderL:15,shoulderR:-28,elbowR:-22,hipL:-16,hipR:16,kneeL:15,kneeR:-15,lean:9}],
+[.96,{shoulderL:35,shoulderR:-24,hipL:12,hipR:-12,kneeL:-14,kneeR:14,y:4,lean:8}],
+[1,{shoulderL:70,shoulderR:-50,elbowL:18,hipL:-12,hipR:12,kneeL:18,kneeR:-18,y:-12,lean:8}]
+];
 const HOST_PERFORMANCE:Frame[]=[
 [0,{shoulderL:8,shoulderR:-8,hipL:12,hipR:-10,kneeL:9,kneeR:-9}],
 [.06,{shoulderL:15,shoulderR:-6,hipL:-12,hipR:12,kneeL:10,kneeR:-12,y:-1}],
@@ -44,6 +60,7 @@ const THROW:Frame[]=[[0,{shoulderL:35,elbowL:65,head:6}],[.25,{y:5,lean:-9,shoul
 export function poseAt(motion:string,p:number):Pose{
  const t=clamp(p),w=Math.sin(t*2*Math.PI),q=Math.sin(t*4*Math.PI),h=Math.sin(t*Math.PI),v={...rest};
  switch(motion){
+ case 'film-host':return keyframes(t,FILM_HOST);
  case 'cinematic-host':return keyframes(t,HOST_PERFORMANCE);
  case 'jump':case 'hop':case 'bounce':return keyframes(t,JUMP);
  case 'roll':return keyframes(t,ROLL);
@@ -87,7 +104,7 @@ export function poseAt(motion:string,p:number):Pose{
  }return v;
 }
 const SHOULDER={left:65,right:95,y:135,upper:19,lower:17,width:13};
-const durations:Record<string,number>={idle:2700,breathe:3200,blink:2100,walk:1050,run:650,jump:1350,roll:1600,crawl:1800,chew:780,wave:1900,greet:1900,'formal-bow':1500,'cinematic-host':5600,present:900,cheer:1600,cancan:1350,disco:1800,throw:1450,catch:1200};
+const durations:Record<string,number>={idle:2700,breathe:3200,blink:2100,walk:1050,run:650,jump:1350,roll:1600,crawl:1800,chew:780,wave:1900,greet:1900,'formal-bow':1500,'cinematic-host':5600,'film-host':10000,present:900,cheer:1600,cancan:1350,disco:1800,throw:1450,catch:1200};
 const palette:Record<string,[string,string]>={basic:['#536483','#17243d'],suit:['#526075','#202939'],tuxedo:['#35434d','#101c27'],sport:['#40a5d7','#20547d'],detective:['#ad8d64','#66523d'],diver:['#439aa7','#254c63'],pajamas:['#a48eca','#5b5186'],chef:['#f5f2ed','#b3bac7'],magician:['#8b62a9','#3c2a66'],dance:['#d06b9b','#653970'],hero:['#e4686a','#9e304c']};
 const validFace=(f:string)=>FACES.includes(f as typeof FACES[number])?f:'neutral';
 // Some original stickers include a hand, a fork or symbols. UI uses them unaltered; full-body animation crops the shoulder strip and uses the existing clean expressions where necessary.
@@ -123,7 +140,8 @@ export function Character({face='neutral',costume='basic',motion='idle',prop='',
  p.x=0;p.y=0;p.r=0;p.lean=0;p.sx=1;p.sy=1;p.head=.65*Math.sin(phase);p.shoulderL=21+1.2*Math.sin(phase);p.shoulderR=-21-1.2*Math.sin(phase);p.elbowL=-3;p.elbowR=3;p.hipL=3;p.hipR=-3;p.kneeL=-3;p.kneeR=3;ankleL=0;ankleR=0;
  }else if(grounded){p.x+=1.4*Math.sin(phase);const maxDy=Math.sqrt(Math.max(1,36.7*36.7-(p.x/p.sx)**2));p.y=Math.max(p.y+2,21-p.sy*(maxDy-16));const dy=(204-p.y-183)/p.sy+183-167;const a=legIK(-p.x/p.sx,dy,1),b=legIK(-p.x/p.sx,dy,-1);p.hipL=a[0];p.kneeL=a[1];p.hipR=b[0];p.kneeR=b[1];ankleL=-a[0]-a[1];ankleR=-b[0]-b[1];}
  // Continuous sleeve/trouser paths share their shoulder and hip anchors with the torso.
- let follow=Math.sin(phase-.65),formal=motion==='cinematic-host'?.92*ease((t-.40)/.08)*ease((.65-t)/.09):motion==='formal-bow'?ease(t/.30)*ease((1-t)/.32):0;
+ let follow=Math.sin(phase-.65),formal=motion==='film-host'?.88*ease((t-.79)/.035)*ease((.875-t)/.035):motion==='cinematic-host'?.92*ease((t-.40)/.08)*ease((.65-t)/.09):motion==='formal-bow'?ease(t/.30)*ease((1-t)/.32):0;
+ if(motion==='film-host'){ankleL=-(p.hipL+p.kneeL);ankleR=-(p.hipR+p.kneeR);follow=0;}
  if(motion==='cinematic-host'){const planted=ease((t-.12)/.07)*ease((.85-t)/.07);p.x*=1-planted;p.y*=1-planted;p.hipL+=(1-p.hipL)*planted;p.hipR+=(-1-p.hipR)*planted;p.kneeL*=1-planted;p.kneeR*=1-planted;ankleL=-(p.hipL+p.kneeL);ankleR=-(p.hipR+p.kneeR);follow=0;}
  if(previous&&!reduced){const blend=ease((now-start)/260);for(const k of Object.keys(p) as (keyof Pose)[])p[k]=previous.pose[k]+(p[k]-previous.pose[k])*blend;ankleL=previous.ankleL+(ankleL-previous.ankleL)*blend;ankleR=previous.ankleR+(ankleR-previous.ankleR)*blend;formal=previous.formal+(formal-previous.formal)*blend;follow=previous.follow+(follow-previous.follow)*blend;}
  lastPose.current={pose:{...p},ankleL,ankleR,formal,follow};
@@ -139,7 +157,7 @@ export function Character({face='neutral',costume='basic',motion='idle',prop='',
   const handTransform='translate('+w[0]+' '+w[1]+') rotate('+(a+b+(side==='l'?1:-1)*follow*4)+')';
   transform('hand'+side,handTransform);transform('front-hand'+side,handTransform);
   // Raised forearms can pass in front of the head; the shoulder remains behind the torso.
-  const foreground=w[1]<SHOULDER.y+2&&(motion==='cinematic-host'||smoothTransitions||['cheer','celebrate','wave','greet','eat','chew','throw','catch','lift','stretch','salute','jump','hop','bounce','shock','hide','disco','twist','swing','reveal','point','present'].includes(motion));
+  const foreground=w[1]<SHOULDER.y+2&&(motion==='film-host'||motion==='cinematic-host'||smoothTransitions||['cheer','celebrate','wave','greet','eat','chew','throw','catch','lift','stretch','salute','jump','hop','bounce','shock','hide','disco','twist','swing','reveal','point','present'].includes(motion));
   line('front-arm'+side,'M'+(e[0]+(x-e[0])*.18)+' '+(e[1]+(y-e[1])*.18)+' Q'+e[0]+' '+e[1]+' '+(e[0]+(w[0]-e[0])*.35)+' '+(e[1]+(w[1]-e[1])*.35)+' L'+w[0]+' '+w[1]);
   refs.current['front-'+side]?.setAttribute('visibility',foreground?'visible':'hidden');
   refs.current['hand'+side]?.setAttribute('visibility',foreground?'hidden':'visible');

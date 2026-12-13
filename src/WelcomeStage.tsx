@@ -2,7 +2,7 @@ import {useEffect,useLayoutEffect,useRef,useState} from 'react';
 import type {CSSProperties} from 'react';
 import {ArrowRight, Sparkles, Trophy} from 'lucide-react';
 import {Character,Portrait} from './Character';
-import {CinemaLighting} from './CinemaLighting';
+import {FilmWorld} from './FilmWorld';
 const sparks=Array.from({length:26},(_,i)=>({x:(i*37+11)%98,y:(i*53+9)%92,size:2+(i%4)*1.5,delay:-(i%7)*.54,duration:3.8+(i%5)*.64}));
 function StageLights({compact=false}:{compact?:boolean}){
  return <div className={'luminous-atmosphere'+(compact?' compact':'')} aria-hidden="true">
@@ -14,16 +14,16 @@ function StageLights({compact=false}:{compact?:boolean}){
 }
 export function LobbyLights(){return <StageLights compact/>;}
 // One finite cinematic. All times are in milliseconds from the same start.
-export const WELCOME_DURATION=8200;
-type IntroPhase='arrive'|'greet'|'bow'|'present'|'run'|'jump'|'impact'|'title'|'settle'|'reveal'|'ready';
-const timeline:readonly [number,IntroPhase][]=[[1100,'greet'],[2250,'bow'],[3750,'present'],[4500,'run'],[5150,'jump'],[5600,'impact'],[5800,'title'],[6850,'settle'],[7250,'reveal'],[WELCOME_DURATION,'ready']];
+export const WELCOME_DURATION=15000;
+type IntroPhase='genesis'|'arrive'|'conjure'|'orbit'|'bow'|'run'|'jump'|'impact'|'title'|'settle'|'reveal'|'ready';
+const timeline:readonly [number,IntroPhase][]=[[2000,'arrive'],[4000,'conjure'],[6000,'orbit'],[8000,'bow'],[8750,'run'],[9450,'jump'],[10000,'impact'],[10300,'title'],[12600,'settle'],[13000,'reveal'],[WELCOME_DURATION,'ready']];
 const reduced=()=>typeof window!=='undefined'&&window.matchMedia('(prefers-reduced-motion: reduce)').matches;
 function CinematicActor({phase}:{phase:IntroPhase}){
- const motion=phase==='arrive'?'walk':phase==='run'?'run':phase==='jump'?'jump':phase==='bow'?'formal-bow':phase==='present'?'present':phase==='greet'?'greet':'idle';
- return <div className="cinema-actor" data-motion={motion} aria-hidden="true"><div className="cinema-actor-shadow"/><div className="cinema-actor-body"><Character face="smile" cleanFace costume="tuxedo" motion="cinematic-host" once direction={1}/></div><div className="cinema-speed-lines"><i/><i/><i/></div></div>;
+ const motion=phase==='arrive'?'walk':phase==='run'?'run':phase==='jump'?'jump':phase==='bow'?'formal-bow':phase==='conjure'?'conjure':'idle';
+ return <div className="cinema-actor" data-motion={motion} aria-hidden="true"><div className="cinema-actor-shadow"/><div className="cinema-actor-body"><Character face="smile" cleanFace costume="tuxedo" motion="film-host" once direction={1}/></div><div className="cinema-speed-lines"><i/><i/><i/></div></div>;
 }
 export function WelcomeStage({enter}:{enter:()=>void}){
- const [phase,setPhase]=useState<IntroPhase>(()=>reduced()?'ready':'arrive');
+ const [phase,setPhase]=useState<IntroPhase>(()=>reduced()?'ready':'genesis');
  const [playId,setPlayId]=useState(0);
  const stage=useRef<HTMLElement>(null),anchor=useRef<HTMLDivElement>(null),heading=useRef<HTMLHeadingElement>(null),entry=useRef<HTMLButtonElement>(null);
  const ready=phase==='ready';
@@ -33,10 +33,10 @@ export function WelcomeStage({enter}:{enter:()=>void}){
  useEffect(()=>{if(ready)return;const media=window.matchMedia('(prefers-reduced-motion: reduce)');const stop=()=>{if(media.matches)setPhase('ready');};media.addEventListener('change',stop);return()=>media.removeEventListener('change',stop);},[ready]);
  useEffect(()=>{if(reduced()){setPhase('ready');return;}const timers=timeline.map(([ms,next])=>window.setTimeout(()=>setPhase(prev=>prev==='ready'?'ready':next),ms));return()=>timers.forEach(window.clearTimeout);},[playId]);
  const skip=()=>{setPhase('ready');window.requestAnimationFrame(()=>entry.current?.focus({preventScroll:true}));};
- const replay=()=>{if(reduced())return;setPhase('arrive');setPlayId(n=>n+1);};
+ const replay=()=>{if(reduced())return;setPhase('genesis');setPlayId(n=>n+1);};
  return <section ref={stage} className={'welcome-stage cinema-stage'+(ready?' cinema-ready':' cinema-playing')} data-intro-phase={phase} aria-label="브레인 서바이버 시작 화면">
   <StageLights/>
-  {!ready&&<CinemaLighting key={playId} stage={stage}/>}
+  {!ready&&<FilmWorld key={playId} stage={stage}/>}
   <div className="welcome-frame" aria-hidden="true"><i/><i/><i/><i/></div>
   <header className="welcome-kicker"><span/><Sparkles size={15}/> 2026 FAMILY GAME SHOW <span/></header>
   <div className="welcome-composition">
@@ -45,7 +45,7 @@ export function WelcomeStage({enter}:{enter:()=>void}){
    <div className="welcome-ribbon"><span/> BRAIN SURVIVOR <span/></div><p className="welcome-tagline">오늘의 주인공은 우리 가족!</p></div>
   </div>
   <div className="welcome-action"><button ref={entry} type="button" className="welcome-enter" disabled={!ready} onClick={enter}><span className="welcome-button-glint" aria-hidden="true"/><span>입장하기</span><ArrowRight size={22}/></button><div className="welcome-caption"><Trophy size={14}/> 함께 웃고, 함께 도전하는 시간</div></div>
-  {!ready&&<div className="cinema-animation" key={playId} aria-hidden="true"><div className="cinema-proscenium"/><div className="cinema-stage-podium"/><CinematicActor phase={phase}/><div className="cinema-title-trim"/><div className="cinema-impact-flash"/><div className="cinema-flying-title">브레인<span>서바이버</span></div></div>}
+  {!ready&&<div className="cinema-animation" key={playId} aria-hidden="true"><div className="film-camera"><div className="cinema-stage-podium"/><CinematicActor phase={phase}/><div className="film-hand-orb"/></div><div className="cinema-title-trim"/><div className="cinema-impact-flash"/><div className="cinema-flying-title">{["브","레","인","서","바","이","버"].map((ch,i)=><span key={i} className={"film-letter letter-"+i} style={{"--letter":i} as CSSProperties}>{ch}</span>)}</div></div>}
   {!ready?<button type="button" className="cinema-skip" onClick={skip}>건너뛰기 <span aria-hidden="true">»</span></button>:<button type="button" className="cinema-skip cinema-replay" onClick={replay} disabled={reduced()}>오프닝 다시 보기</button>}
  </section>;
 }
