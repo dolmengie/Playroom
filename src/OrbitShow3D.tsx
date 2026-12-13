@@ -2,7 +2,7 @@ import {useEffect,useRef} from 'react';
 import type {RefObject} from 'react';
 import * as THREE from 'three';
 import {RoomEnvironment} from 'three/addons/environments/RoomEnvironment.js';
-import {orbitCue,openingClock} from './IntroChoreography';
+import {orbitCue,openingClock,PRELUDE_SECONDS} from './IntroChoreography';
 
 const clamp=(x:number)=>Math.max(0,Math.min(1,x));
 const smooth=(x:number)=>{const t=clamp(x);return t*t*(3-2*t);};
@@ -48,7 +48,7 @@ export function OrbitShow3D({stage}:{stage:RefObject<HTMLElement|null>}){
  const resize=()=>{const r=el.getBoundingClientRect();aspect=Math.max(.1,r.width/Math.max(1,r.height));camera.aspect=aspect;camera.updateProjectionMatrix();vh=2*Math.tan(THREE.MathUtils.degToRad(camera.fov/2))*10;vw=vh*aspect;renderer.setPixelRatio(Math.min(1.45,devicePixelRatio||1,Math.sqrt(1300000/Math.max(1,r.width*r.height))));renderer.setSize(Math.max(1,r.width),Math.max(1,r.height),false);};
  resize();const ro=new ResizeObserver(resize);ro.observe(el);el.dataset.orbitRenderer='webgl';
  const lost=(e:Event)=>{e.preventDefault();el.dataset.orbitRenderer='canvas';cancelAnimationFrame(raf);};target.addEventListener('webglcontextlost',lost);
- const render=(now:number)=>{if(disposed)return;const t=(now-origin)/1000,amp=envelope[Math.min(envelope.length-1,Math.max(0,Math.floor(t*20)))]??.38;const cue=orbitCue(t),show=cue.lift,spread=.82+.18*smooth((t-4.12)/.55);const span=Math.min(vw*.37,vh*.43),height=Math.min(vh*.20,vw*.29);const centerY=vh*.19;
+ const render=(now:number)=>{if(disposed)return;const t=(now-origin)/1000,amp=envelope[Math.min(envelope.length-1,Math.max(0,Math.floor((t+PRELUDE_SECONDS)*20)))]??.38;const cue=orbitCue(t),show=cue.lift,spread=.82+.18*smooth((t-4.12)/.55);const span=Math.min(vw*.37,vh*.43),height=Math.min(vh*.20,vw*.29);const centerY=vh*.19;
  key.intensity=3.4+amp*2.2;fill.position.x=Math.sin(t*1.8)*4;fill.intensity=28+amp*28;rim.intensity=40+amp*25;
  for(let i=0;i<5;i++){const a=cue.angle+i*TAU/5,o=objects[i];o.visible=show>.012;o.position.set(Math.cos(a)*span*spread,centerY+Math.sin(a)*height*spread,Math.sin(a)*.8);o.rotation.set(.10*Math.sin(a*1.3), .19*Math.cos(a),-.09*Math.sin(a));const size=Math.min(vw,vh)*.205*show;o.scale.setScalar(Math.max(.001,size));for(let j=0;j<25;j++){const b=a-j*.025,k=(i*25+j)*3;trailPositions[k]=Math.cos(b)*span*spread;trailPositions[k+1]=centerY+Math.sin(b)*height*spread;trailPositions[k+2]=Math.sin(b)*.8-.20;}}
  trail.visible=show>.02;trailMat.opacity=show*(.40+amp*.42);trailGeo.attributes.position.needsUpdate=true;

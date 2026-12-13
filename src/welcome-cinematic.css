@@ -8,14 +8,14 @@
 .cinema-stage .welcome-logo-shine{background:linear-gradient(110deg,transparent 32%,#fff9da00 40%,#fff7d975 50%,transparent 66%);transform:none;background-size:250% 100%;background-position:130% 0;animation:none}
 .cinema-stage .welcome-medallion,.cinema-stage .welcome-tagline{animation:none}
 .cinema-stage .welcome-button-glint{animation-delay:.8s}
-.cinema-playing .welcome-frame{animation:cinema-ui-reveal .65s 9.25s both}
-.cinema-playing .welcome-kicker{animation:cinema-header-reveal .55s 9.32s both}
-.cinema-playing .welcome-medallion{animation:cinema-medal-reveal .65s 8.97s cubic-bezier(.15,.8,.2,1.15) both}
-.cinema-playing .welcome-ribbon{animation:cinema-ui-reveal .6s 9.08s both}
-.cinema-playing .welcome-tagline{animation:cinema-ui-reveal .55s 9.42s both}
-.cinema-playing .welcome-action{animation:cinema-action-reveal .65s 9.48s both;pointer-events:none}
-.cinema-playing .welcome-logo{animation:cinema-panel-land .65s 8.75s cubic-bezier(.17,.8,.22,1) both}
-.cinema-playing .welcome-logo-shine{animation:cinema-logo-glint .72s 9.05s ease-out both}
+.cinema-playing .welcome-frame{animation:cinema-ui-reveal .65s 12.25s both}
+.cinema-playing .welcome-kicker{animation:cinema-header-reveal .55s 12.32s both}
+.cinema-playing .welcome-medallion{animation:cinema-medal-reveal .65s 11.97s cubic-bezier(.15,.8,.2,1.15) both}
+.cinema-playing .welcome-ribbon{animation:cinema-ui-reveal .6s 12.08s both}
+.cinema-playing .welcome-tagline{animation:cinema-ui-reveal .55s 12.42s both}
+.cinema-playing .welcome-action{animation:cinema-action-reveal .65s 12.48s both;pointer-events:none}
+.cinema-playing .welcome-logo{animation:cinema-panel-land .65s 11.75s cubic-bezier(.17,.8,.22,1) both}
+.cinema-playing .welcome-logo-shine{animation:cinema-logo-glint .72s 12.05s ease-out both}
 .cinema-animation{position:absolute;inset:0;pointer-events:none;z-index:4;overflow:hidden}
 .cinema-actor{position:absolute;left:var(--impact-x);top:var(--impact-y);width:clamp(110px,min(50vw,45dvh),315px);aspect-ratio:184/249;transform-origin:50% 50%;animation:cinema-actor-path 7.67s linear both;isolation:isolate}
 .cinema-actor-body,.cinema-actor-body>.jb-character{width:100%;height:100%;display:block}
@@ -112,7 +112,7 @@
 .cinema-stage .welcome-logo h1>span{margin:0}
 .cinema-stage .welcome-host{text-align:center;margin:0}
 .cinema-stage .welcome-logo-shine{z-index:0}
-.cinema-playing .welcome-logo h1{animation:cinema-title-final .2s 8.85s both}
+.cinema-playing .welcome-logo h1{animation:cinema-title-final .2s 11.85s both}
 .cinema-flying-title{position:absolute;left:var(--title-x);top:var(--title-y);width:var(--title-w);height:var(--title-h);display:flex;flex-direction:column;justify-content:center;align-items:center;font-size:var(--title-font,52px);font-weight:1000;line-height:1.04;letter-spacing:-.065em;white-space:nowrap;text-align:center;color:#ffe0a0;text-shadow:0 1px 0 #ebc47b,0 2px 0 #c39651,0 3px 0 #ba8547,0 4px 0 #a97540,0 5px 0 #83522e,0 6px 0 #69412b,0 9px 16px #091f1c;transform-origin:center;animation:cinema-title-travel 1.26s 7.64s both;z-index:6}
 .cinema-flying-title>span{color:#fff0cc}
 @media(orientation:landscape){.cinema-flying-title{flex-direction:row;gap:.16em}.cinema-stage .welcome-logo h1>span{margin-left:.16em}}
@@ -209,3 +209,20 @@
 
 /* Show open palms only while the host conducts the orbit. */
 .jb-hand-conductor{display:none}.cinema-actor .jb-character[data-conducting="true"] .jb-hand-relaxed{display:none}.cinema-actor .jb-character[data-conducting="true"] .jb-hand-conductor{display:inline}
+
+/* Three-second orchestral lead-in: no title, host or game props prematurely revealed. */
+.cinema-prelude-scene{position:absolute;inset:0;z-index:8;overflow:hidden;pointer-events:none;background:#041018;isolation:isolate;animation:prelude-open 3s linear both}
+.prelude-atmosphere{position:absolute;inset:-15%;background:radial-gradient(ellipse at 50% 65%,#c99b5870 0%,#496e6540 27%,#112b3855 48%,#050d18 76%);animation:prelude-atmosphere 3s ease-out both}
+.prelude-beam{position:absolute;top:-10%;height:98%;width:60%;transform-origin:50% 0;clip-path:polygon(48% 0,52% 0,100% 100%,0 100%);background:linear-gradient(180deg,#fff0c7bb 0,#f4ce8460 22%,#f5ca831c 73%,transparent);mix-blend-mode:screen;filter:blur(3px)}
+.prelude-left{left:-4%;animation:prelude-left-sweep 3s cubic-bezier(.24,.1,.42,1) both}
+.prelude-right{right:-4%;animation:prelude-right-sweep 3s cubic-bezier(.24,.1,.42,1) both}
+.prelude-horizon{position:absolute;left:6%;right:6%;top:72%;height:21%;border-radius:50%;background:radial-gradient(ellipse,#ffe4a35c 0,#ca965335 24%,transparent 70%);animation:prelude-floor 3s ease-out both;transform:perspective(300px) rotateX(55deg)}
+.prelude-flares{position:absolute;inset:0;background:radial-gradient(ellipse at 50% 36%,#fff5d045 0,transparent 30%),linear-gradient(90deg,transparent 8%,#e6bd6218 31%,#fff1b830 49%,#e6bd6218 68%,transparent 92%);mix-blend-mode:screen;animation:prelude-flare 3s ease-in-out both}
+.prelude-vignette{position:absolute;inset:0;background:radial-gradient(ellipse at 50% 45%,transparent 38%,#020810a8 100%);pointer-events:none}
+@keyframes prelude-open{0%{opacity:1}85%{opacity:1}100%{opacity:0}}
+@keyframes prelude-atmosphere{0%{opacity:.08;transform:scale(.91)}55%{opacity:.5}100%{opacity:1;transform:scale(1.08)}}
+@keyframes prelude-left-sweep{0%{opacity:0;transform:rotate(-35deg)}25%{opacity:.3}100%{opacity:.88;transform:rotate(-22deg)}}
+@keyframes prelude-right-sweep{0%{opacity:0;transform:rotate(35deg)}32%{opacity:.3}100%{opacity:.88;transform:rotate(22deg)}}
+@keyframes prelude-floor{0%{opacity:0}100%{opacity:1}}
+@keyframes prelude-flare{0%{opacity:0}70%{opacity:.28}100%{opacity:.7}}
+@media(prefers-reduced-motion:reduce){.cinema-prelude-scene{display:none!important}}

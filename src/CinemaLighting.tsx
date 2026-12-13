@@ -1,6 +1,6 @@
 import {useEffect,useRef} from 'react';
 import type {RefObject} from 'react';
-import {orbitCue,openingClock} from './IntroChoreography';
+import {orbitCue,openingClock,PRELUDE_SECONDS} from './IntroChoreography';
 const clamp=(n:number)=>Math.max(0,Math.min(1,n));
 const smooth=(n:number)=>{const x=clamp(n);return x*x*(3-2*x);};
 const rand=(n:number)=>{const x=Math.sin(n*127.1+311.7)*43758.5453;return x-Math.floor(x);};
@@ -18,7 +18,7 @@ export function CinemaLighting({stage}:{stage:RefObject<HTMLElement|null>}){
  const draw=(now:number)=>{
   const actual=(now-origin)/1000;if(actual>10.4)return;const sec=actual<4.25?actual:actual<6.25?4.25:actual-2;ctx.setTransform(dpr,0,0,dpr,0,0);ctx.clearRect(0,0,w,h);front.setTransform(dpr,0,0,dpr,0,0);front.clearRect(0,0,w,h);
   const u=Math.min(w,h),cx=w/2,cy=h*.43;
-  const amplitude=audioEnergy[Math.min(audioEnergy.length-1,Math.max(0,Math.floor(actual*20)))]??.4;const pulse=1+.38*amplitude;
+  const amplitude=audioEnergy[Math.min(audioEnergy.length-1,Math.max(0,Math.floor((actual+PRELUDE_SECONDS)*20)))]??.4;const pulse=1+.38*amplitude;
   const cs=getComputedStyle(el),ix=parseFloat(cs.getPropertyValue('--impact-x'))||cx,iy=parseFloat(cs.getPropertyValue('--impact-y'))||cy;
   const arrival=smooth(sec/.45),host=arrival*(1-smooth((sec-4.7)/.9)),flight=smooth((sec-4.4)/.65)*(1-smooth((sec-5.65)/.6)),impact=Math.max(0,sec-5.56),energy=sec<5.56?0:Math.exp(-impact*3.25)*smooth(impact/.09);
   ctx.globalCompositeOperation='screen';
