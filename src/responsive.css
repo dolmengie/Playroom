@@ -95,3 +95,31 @@
 @media(max-height:610px) and (orientation:portrait){.app.brain-app .brain-home .home-brand .home-promise,.app.brain-app .brain-home .home-brand .eyebrow{display:none}.app.brain-app .brain-home .home-brand .hero-season{display:none}.app.brain-app .brain-home .home-footnote{display:none}}
 
 .app.brain-app .sound-toggle{display:inline-flex;align-items:center;justify-content:center;gap:3px;flex:none}.app.brain-app .game-heading-right>.sound-toggle{padding:4px;min-width:28px;color:#b9c8ea}.show-audio-backdrop{position:fixed;inset:0;z-index:12000;background:#060b18bb;display:grid;place-items:center;padding:12px}.show-audio-panel{width:min(94vw,420px);max-height:90dvh;overflow:auto;box-sizing:border-box;background:#182238;color:#eef2ff;border:1px solid #63739b;border-radius:17px;padding:18px;display:grid;gap:14px}.show-audio-panel h2{font-size:18px;margin:0}.show-audio-head{display:flex;align-items:center;justify-content:space-between;gap:8px}.show-audio-panel label{display:flex;align-items:center;gap:8px;flex-wrap:wrap;font-size:14px}.show-audio-panel input[type=range]{width:100%}.show-audio-panel p{font-size:12px;color:#bac5dc;margin:0;line-height:1.5}.show-audio-panel a{color:#a4dffc;font-size:12px}.app.brain-app .brain-home .admin-toolbar{flex-wrap:wrap}.app.brain-app .host-team-status-item{color:#27364c}.app.brain-app .host-team-status-item b{color:#27364c}.app.brain-app .host-team-status-item small{color:#55647b}
+
+/* Question-first visual hierarchy and explicit foreground colors on light answer surfaces. */
+.app.brain-app .gs-stage.gs-full{grid-template-columns:minmax(0,1fr);width:100%;padding:clamp(13px,2dvh,22px) clamp(4px,1vmin,10px) 5px;flex:0 1 auto}
+.app.brain-app .gs-art{width:100%;box-sizing:border-box;color:#1c2c46;min-height:0;padding:clamp(5px,1vmin,12px);background:#fffffff0}
+.app.brain-app .gs-host-options{width:100%;gap:5px;margin:3px 0}
+.app.brain-app .gs-host-options span{display:flex;align-items:center;gap:6px;color:#24344e!important;background:#f5f7fc!important;border:1px solid #c5d0e3;min-height:30px;padding:4px 8px;font-size:clamp(12px,2.6vmin,19px);line-height:1.2}
+.app.brain-app .gs-host-options strong{color:#24344e!important;font-weight:750;overflow-wrap:anywhere}
+.app.brain-app .gs-host-options b{color:#5847a5!important;flex:none}
+.app.brain-app .gs-player-options .number-pad-key span{color:inherit!important;font-size:clamp(12px,3vmin,22px)}
+.app.brain-app .gs-player-options .number-pad-key{color:#29354c;background:#f7f9fe;border:1px solid #d1dbee}.app.brain-app .gs-player-options .number-pad-key.selected{color:#fff;background:#6359d7}
+.app.brain-app .gs-comparison-grid{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:3px}
+.app.brain-app .gs-tile{color:#263650;font-size:clamp(15px,4vmin,38px);max-width:75px}
+.app.brain-app .gs-comparison-grid .gs-tile{font-size:clamp(13px,3.3vmin,32px);width:100%;max-height:clamp(25px,6dvh,62px);aspect-ratio:1;justify-self:center}
+.app.brain-app .gs-wrap{display:grid;grid-template-columns:repeat(6,minmax(0,1fr));gap:4px}
+.app.brain-app .gs-wrap .gs-tile{width:100%;max-height:clamp(24px,8dvh,72px);justify-self:center}
+.app.brain-app .gs-balloon-row.gs-wrap .gs-balloon{width:100%;max-width:none}
+.app.brain-app .gs-balloon-row.gs-wrap svg{max-height:clamp(30px,9dvh,95px)}
+.app.brain-app .gs-wide-svg{height:clamp(105px,29dvh,310px);max-width:100%}
+.app.brain-app .gs-clock{height:clamp(100px,27dvh,275px)}
+.app.brain-app .gs-target svg{height:clamp(100px,25dvh,260px)}
+.app.brain-app .gs-detective{width:100%;display:grid;gap:5px}
+.gs-evidence{display:flex;justify-content:center;flex-wrap:wrap;gap:5px}.gs-evidence b{background:#e6edf8;border-radius:6px;padding:4px 7px;font-size:clamp(11px,2.4vmin,17px);color:#2a3956}
+.gs-suspects{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:4px}.gs-suspects>div{display:grid;justify-items:center;gap:2px;background:#eff3fa;border-radius:8px;min-width:0;padding:3px;color:#253650}.gs-suspects svg{height:clamp(40px,11dvh,115px);width:100%}.gs-suspects b,.gs-suspects small{font-size:clamp(9px,2vmin,14px);text-align:center;overflow-wrap:anywhere}
+.gs-audio-refs{display:flex;justify-content:center;flex-wrap:wrap;gap:5px}.gs-audio-refs span{padding:5px 7px;background:#e4eaf5;color:#344362;border-radius:6px;font-weight:700}.gs-audio-refs .active{background:#6556d5;color:white}
+.gs-puzzle>div svg{width:100%;height:auto;aspect-ratio:4/1}.app.brain-app .gs-puzzle>div{aspect-ratio:auto;min-height:45px;padding:3px}
+.app.brain-app .gs-memory{color:#273750}
+.app.brain-app .host-game-layout .brain-main{flex:1 1 0}
+@media(max-height:500px){.app.brain-app .gs-wide-svg,.app.brain-app .gs-clock,.app.brain-app .gs-target svg{height:clamp(65px,19dvh,110px)}.app.brain-app .gs-host-options span{min-height:23px;font-size:clamp(10px,2.6vmin,14px);padding:2px 5px}.app.brain-app .gs-comparison-grid{grid-template-columns:repeat(6,minmax(0,1fr))}.app.brain-app .gs-wrap{grid-template-columns:repeat(12,minmax(0,1fr))}.gs-suspects svg{height:clamp(30px,9dvh,60px)}}

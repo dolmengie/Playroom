@@ -1,8 +1,29 @@
 import assert from 'node:assert/strict';
 import {readFileSync} from 'node:fs';
 import {stripTypeScriptTypes} from 'node:module';
-const load=async(path,replacements={})=>{let source=readFileSync(path,'utf8');let code=stripTypeScriptTypes(source);for(const [key,url] of Object.entries(replacements))code=code.replaceAll("'"+key+"'",JSON.stringify(url)).replaceAll('"'+key+'"',JSON.stringify(url));return 'data:text/javascript;base64,'+Buffer.from(code).toString('base64');};
-const designURL=await load('src/roundDesign.ts');const {getDesignedRound,DESIGNED_IDS}=await import(designURL);const {getChallenge}=await import(await load('src/gameEngine.ts',{'./roundDesign':designURL}));const {BRAIN_GAMES}=await import(await load('src/brainGames.ts'));
-assert.equal(BRAIN_GAMES.length,20);assert.equal(DESIGNED_IDS.length,19);
-let count=0;for(const {id} of BRAIN_GAMES)for(let r=0;r<3;r++){const c=getChallenge(id,r);assert.equal(c.options.length,4,id);assert.equal(new Set(c.options).size,4,id);assert.ok(Number.isInteger(c.answer)&&c.answer>=0&&c.answer<4,id);assert.ok(c.seconds>0&&c.prompt&&c.instruction,id);if(id==='rice-thief'){const a=[0,1,2,3];for(const [x,y] of c.swaps){assert.ok(x!==y&&x>=0&&x<4&&y>=0&&y<4);[a[x],a[y]]=[a[y],a[x]];}assert.equal(c.answer,a.indexOf(c.startSlot));}else{const d=getDesignedRound(id,r);assert.ok(d,id);assert.equal(c.answer,d.answer);const n=parseInt(c.options[c.answer],10);if(id==='count-fish')assert.equal(n,r===0?d.tokens.length:d.tokens.filter(x=>x===(r===1?'blue':'puffer')).length);if(id==='watermelon-seeds')assert.equal(n,d.numbers[0]);if(id==='target')assert.equal(n,d.numbers.reduce((a,b)=>a+b,0));if(id==='fart-count')assert.equal(n,d.audio.length);if(id==='balloon-pop')assert.equal(n,d.tokens.findIndex(x=>x!=='circle')+1);if(id==='number-combo')assert.equal(c.options[c.answer],d.tokens.join(''));if(id==='xylophone')assert.equal(c.options[c.answer],d.tokens.join('-'));if(id==='picture-puzzle')assert.equal(c.options[c.answer],d.other.join('-'));if(id==='sprint')assert.equal(n,r===1?d.numbers.reduce((a,b)=>a+b,0):d.numbers[2]-d.numbers[1]);}count++;}
-const motions=JSON.parse(readFileSync('public/characters/jongbeom/motions.json','utf8'));assert.equal(Object.keys(motions).length,60);console.log('Verified '+count+' rounds, 20 games, 60 motion definitions.');
+const load=async(path,replacements={})=>{let code=stripTypeScriptTypes(readFileSync(path,'utf8'));for(const [k,v] of Object.entries(replacements))code=code.replaceAll("'"+k+"'",JSON.stringify(v)).replaceAll('"'+k+'"',JSON.stringify(v));return 'data:text/javascript;base64,'+Buffer.from(code).toString('base64');};
+const designURL=await load('src/roundDesign.ts');const {getDesignedRound,DESIGNED_IDS,MOTION_NAMES}=await import(designURL);const {getChallenge}=await import(await load('src/gameEngine.ts',{'./roundDesign':designURL}));const {BRAIN_GAMES}=await import(await load('src/brainGames.ts'));const {melonSeeds,targetPoints,scoreAt}=await import(await load('src/sceneGeometry.ts'));
+assert.equal(BRAIN_GAMES.length,20);assert.equal(DESIGNED_IDS.length,19);let count=0;
+for(const {id} of BRAIN_GAMES)for(let r=0;r<3;r++){const c=getChallenge(id,r);assert.equal(c.options.length,4,id);assert.equal(new Set(c.options).size,4,id);assert.ok(Number.isInteger(c.answer)&&c.answer>=0&&c.answer<4,id);assert.ok(c.seconds>0&&c.prompt&&c.instruction,id);let expected;
+ if(id==='rice-thief'){const a=[0,1,2,3];for(const [x,y] of c.swaps){assert.ok(x!==y&&x>=0&&x<4&&y>=0&&y<4);[a[x],a[y]]=[a[y],a[x]];}expected=(a.indexOf(c.startSlot)+1)+'번 종범이';}
+ else{const d=getDesignedRound(id,r);switch(id){
+ case 'spot-difference':expected=d.tokens.filter((x,i)=>x!==d.other[i]).length+'개';break;
+ case 'missing-card':expected=d.tokens[d.marks[0]];break;
+ case 'night-visitor':case 'who-is-it':{const matches=d.tokens.map((v,i)=>({row:v.split('|'),i})).filter(v=>d.marks.every(k=>v.row[k]===d.other[k]));assert.equal(matches.length,1,id);expected=d.labels[matches[0].i];break;}
+ case 'balloon-pop':expected=d.tokens.filter(x=>x===(r===1?'heart':'star')).length+'개';break;
+ case 'count-fish':expected=d.tokens.filter(x=>r===0||x===(r===1?'blue':'puffer')).length+'마리';assert.ok((d.tokens.length-1)*.83+4.2<d.seconds,id);break;
+ case 'ringtone':case 'xylophone':{const matches=d.references.map((v,i)=>({v,i})).filter(x=>JSON.stringify(x.v)===JSON.stringify(d.audio));assert.equal(matches.length,1,id);expected=(matches[0].i+1)+'번';assert.ok(d.references.concat([d.audio]).reduce((a,v)=>a+v.length*(id==='ringtone'?.34:.45)+.9,0)<d.seconds,id);break;}
+ case 'number-combo':expected=d.tokens.join('');assert.ok(d.tokens.length*1.5<=d.seconds);break;
+ case 'clock':expected=d.numbers[0]+'시 '+d.numbers[1]+'분';break;
+ case 'watermelon-seeds':{const seeds=melonSeeds(...d.numbers);assert.equal(seeds.length,d.numbers[0]+d.numbers[1]);assert.ok(seeds.every(s=>((s.x-200)/150)**2+((s.y-25)/133)**2<1));expected=seeds.filter(s=>s.black).length+'개';break;}
+ case 'target':expected=targetPoints(d.numbers).reduce((a,p)=>a+scoreAt(p.x,p.y),0)+'점';break;
+ case 'fart-count':expected=d.audio.filter(Boolean).length+'번';assert.ok(d.audio.length*.58<d.seconds);break;
+ case 'can-can':case 'dance-dance':expected=d.motions.map(m=>MOTION_NAMES[m]).join('-');break;
+ case 'sprint':expected=(100-d.numbers[d.marks[0]])+'m';break;
+ case 'stepping-stones':expected=d.numbers.map(n=>String(n+1)).join('-');assert.ok(d.numbers.every(n=>n>=0&&n<d.marks[0]));break;
+ case 'shapes':expected=d.other[(d.tokens.length-1)%d.other.length];break;
+ case 'picture-puzzle':expected=[0,1,2,3].map(x=>String(d.numbers.indexOf(x)+1)).join('-');break;
+ default:throw Error('No independent solver for '+id);
+ }assert.equal(d.solution,expected,id+' solution');}
+ assert.equal(c.options[c.answer],expected,id+' round '+r);count++;}
+console.log('Independently solved '+count+' rounds across all 20 games.');

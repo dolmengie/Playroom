@@ -9,7 +9,7 @@ export const EFFECTS=['','anger','confetti','dust','firework','glow','heart','im
 type Pose={x:number;y:number;r:number;head:number;lean:number;sx:number;sy:number;shoulderL:number;shoulderR:number;elbowL:number;elbowR:number;hipL:number;hipR:number;kneeL:number;kneeR:number};
 // Two-bone leg IK: solve the knee and hip from the ankle target, then compensate ankle rotation.
 export function legIK(dx:number,dy:number,bend:number){const upper=20,lower=17;const distance=Math.max(4,Math.min(upper+lower-.05,Math.hypot(dx,dy)));const knee=bend*Math.acos(Math.max(-1,Math.min(1,(distance*distance-upper*upper-lower*lower)/(2*upper*lower))));const hip=Math.atan2(-dx,dy)-Math.atan2(lower*Math.sin(knee),upper+lower*Math.cos(knee));return [hip*180/Math.PI,knee*180/Math.PI] as const;}
-const rest:Pose={x:0,y:0,r:0,head:0,lean:0,sx:1,sy:1,shoulderL:8,shoulderR:-8,elbowL:-4,elbowR:4,hipL:3,hipR:-3,kneeL:-3,kneeR:3};
+const rest:Pose={x:0,y:0,r:0,head:0,lean:0,sx:1,sy:1,shoulderL:21,shoulderR:-21,elbowL:-3,elbowR:3,hipL:3,hipR:-3,kneeL:-3,kneeR:3};
 const clamp=(x:number)=>Math.max(0,Math.min(1,x));
 const ease=(x:number)=>{const t=clamp(x);return t*t*(3-2*t)};
 type Frame=[number,Partial<Pose>];
@@ -94,7 +94,7 @@ export function Character({face='neutral',costume='basic',motion='idle',prop='',
  let ankleL=0,ankleR=0;const phase=t*2*Math.PI;
  if(gait){const stride=motion==='run'?17:motion==='sneak'?7:12;const stridePhase=(t%1+1)%1;const step=(offset:number)=>{const z=(stridePhase+offset)%1;return z<.57?{x:stride*(1-2*z/.57),lift:0}:{x:stride*(-1+2*(z-.57)/.43),lift:Math.sin(Math.PI*(z-.57)/.43)*(motion==='run'?13:8)};};const l=step(0),r=step(.5);p.x=2.5*Math.sin(phase);const maxY=(dx:number)=>Math.sqrt(Math.max(1,36.7*36.7-dx*dx));p.y=Math.max(2+2*Math.cos(phase*2),36-l.lift-maxY(l.x-p.x),36-r.lift-maxY(r.x-p.x));p.lean=(motion==='run'?11:4)+3*Math.sin(phase);p.head=-p.lean*.55+2*Math.sin(phase-.5);p.shoulderL=23*Math.sin(phase+.65);p.shoulderR=-23*Math.sin(phase+.65);p.elbowL=25+12*Math.sin(phase+.9);p.elbowR=-25+12*Math.sin(phase+.9);const a=legIK(l.x-p.x,36-p.y-l.lift,1),b=legIK(r.x-p.x,36-p.y-r.lift,-1);p.hipL=a[0];p.kneeL=a[1];p.hipR=b[0];p.kneeR=b[1];ankleL=-a[0]-a[1];ankleR=-b[0]-b[1];}
  else if(['idle','breathe','blink'].includes(motion)){// Resting stance: stable feet and nearly straight knees, with breathing confined to the chest/head.
- p.x=0;p.y=0;p.r=0;p.lean=0;p.sx=1;p.sy=1;p.head=.65*Math.sin(phase);p.shoulderL=8+1.2*Math.sin(phase);p.shoulderR=-8-1.2*Math.sin(phase);p.elbowL=-4;p.elbowR=4;p.hipL=3;p.hipR=-3;p.kneeL=-3;p.kneeR=3;ankleL=0;ankleR=0;
+ p.x=0;p.y=0;p.r=0;p.lean=0;p.sx=1;p.sy=1;p.head=.65*Math.sin(phase);p.shoulderL=21+1.2*Math.sin(phase);p.shoulderR=-21-1.2*Math.sin(phase);p.elbowL=-3;p.elbowR=3;p.hipL=3;p.hipR=-3;p.kneeL=-3;p.kneeR=3;ankleL=0;ankleR=0;
  }else if(grounded){p.x+=1.4*Math.sin(phase);const maxDy=Math.sqrt(Math.max(1,36.7*36.7-(p.x/p.sx)**2));p.y=Math.max(p.y+2,21-p.sy*(maxDy-16));const dy=(204-p.y-183)/p.sy+183-167;const a=legIK(-p.x/p.sx,dy,1),b=legIK(-p.x/p.sx,dy,-1);p.hipL=a[0];p.kneeL=a[1];p.hipR=b[0];p.kneeR=b[1];ankleL=-a[0]-a[1];ankleR=-b[0]-b[1];}
  // Continuous sleeve/trouser paths share their shoulder and hip anchors with the torso.
  const follow=Math.sin(phase-.65);

@@ -1,83 +1,59 @@
 import type {BrainGameId} from './brainGames';
-export type RoundDesign={prompt:string;visual:string;options:string[];answer:number;instruction:string;seconds:number;tokens?:string[];other?:string[];numbers?:number[];motions?:string[];audio?:number[];marks?:number[]};
-const make=(prompt:string,options:string[],answer:number,seconds:number,instruction:string,data:Partial<RoundDesign>={}):RoundDesign=>({prompt,options,answer,seconds,instruction,visual:data.tokens?.join(' ')||'',...data});
-const C:Record<Exclude<BrainGameId,'rice-thief'>,RoundDesign[]>={
- 'spot-difference':[
- make('오른쪽에서 새로 등장한 그림은?',['해','달','고양이','나무'],1,15,'두 그림을 비교하세요.',{tokens:['🌳','🏠','☀️','🐈'],other:['🌳','🏠','🌙','🐈']}),
- make('두 번째 그림에서 사라진 동물은?',['강아지','고양이','토끼','곰'],2,14,'동물의 변화를 찾으세요.',{tokens:['🐶','🐱','🐰','🐻'],other:['🐶','🐱','🐸','🐻']}),
- make('두 번째 그림에서 사라진 과일은?',['사과','바나나','포도','딸기'],2,13,'달라진 한 칸을 찾아보세요.',{tokens:['🍎','🍌','🍇','🍓'],other:['🍎','🍌','','🍓']})],
- 'missing-card':[
- make('사라진 카드는?',['A 카드','2 카드','3 카드','4 카드'],2,12,'처음 카드를 기억하세요.',{tokens:['A','2','3','4','5'],marks:[2]}),
- make('사라진 과일 카드는?',['사과','배','오렌지','수박'],2,12,'처음 과일을 기억하세요.',{tokens:['🍎','🍐','🍊','🍋','🍉'],marks:[2]}),
- make('사라진 동물 카드는?',['호랑이','사자','개구리','원숭이'],2,11,'처음 동물을 기억하세요.',{tokens:['🐯','🦁','🐸','🐵','🐼'],marks:[2]})],
- 'night-visitor':[
- make('당근과 긴 귀 모양의 흔적을 남긴 손님은?',['토끼','곰','고양이','여우'],0,14,'밤에 남은 단서를 조합하세요.',{tokens:['🥕','🐾','긴 귀']}),
- make('깃털과 작은 날개 흔적을 남긴 손님은?',['새','강아지','개구리','거북이'],0,13,'창가의 단서를 확인하세요.',{tokens:['🪶','날개','창문']}),
- make('바나나 껍질과 긴 꼬리 흔적의 주인은?',['원숭이','토끼','고양이','펭귄'],0,12,'마지막 흔적을 확인하세요.',{tokens:['🍌','👣','긴 꼬리']})],
- 'balloon-pop':[
- make('별 모양 풍선은 몇 번인가요?',['1번','2번','3번','4번'],2,9,'신호가 켜지면 목표를 확인하세요.',{tokens:['circle','circle','star','circle']}),
- make('하트 풍선은 몇 번인가요?',['1번','2번','3번','4번'],1,8,'신호가 켜지면 목표를 확인하세요.',{tokens:['circle','heart','circle','circle']}),
- make('왕관 풍선은 몇 번인가요?',['1번','2번','3번','4번'],3,7,'신호가 켜지면 목표를 확인하세요.',{tokens:['circle','circle','circle','crown']})],
- 'count-fish':[
- make('지나간 물고기는 모두 몇 마리?',['3마리','4마리','5마리','6마리'],2,15,'물고기가 지나가는 동안 세어보세요.',{tokens:['gold','blue','puffer','gold','blue']}),
- make('파란 물고기는 몇 마리?',['2마리','3마리','4마리','5마리'],1,14,'파란 물고기만 세세요.',{tokens:['blue','gold','blue','puffer','blue','gold']}),
- make('복어는 몇 마리인가요?',['1마리','2마리','3마리','4마리'],2,13,'복어만 기억하세요.',{tokens:['puffer','gold','puffer','blue','puffer','gold']})],
- 'ringtone':[
- make('이 벨소리의 주인은?',['전화벨','학교 종','초인종','알람'],0,12,'소리만 듣고 구별하세요.',{audio:[880,660,880,660,880,660]}),
- make('이 벨소리의 주인은?',['전화벨','학교 종','초인종','알람'],3,12,'반복되는 리듬을 들어보세요.',{audio:[1046,1046,1046,1046,1046,1046]}),
- make('이 벨소리의 주인은?',['전화벨','초인종','알람','학교 종'],1,12,'두 음의 특징을 기억하세요.',{audio:[784,523,0,784,523]})],
- 'number-combo':[
- make('공개된 숫자의 순서는?',['417','471','147','714'],0,11,'한 자리씩 나타나는 숫자를 기억하세요.',{tokens:['4','1','7']}),
- make('숫자 암호는?',['2853','2583','8235','3528'],0,12,'숫자 순서를 기억하세요.',{tokens:['2','8','5','3']}),
- make('마지막 숫자 조합은?',['9361','9631','1396','6193'],0,11,'한 자리씩 집중하세요.',{tokens:['9','3','6','1']})],
- 'clock':[
- make('시계가 가리키는 시간은?',['3시','6시','9시','12시'],0,12,'긴 바늘과 짧은 바늘을 구별하세요.',{numbers:[3,0]}),
- make('시계가 가리키는 시간은?',['5시','6시','7시','8시'],2,12,'시침과 분침을 확인하세요.',{numbers:[7,0]}),
- make('몇 시 몇 분인가요?',['2시','2시 30분','3시 30분','6시 10분'],1,12,'시침 위치도 확인하세요.',{numbers:[2,30]})],
- 'watermelon-seeds':[
- make('검은 수박씨는 몇 개?',['4개','5개','6개','7개'],2,12,'검은 씨만 세세요.',{numbers:[6,2]}),
- make('검은 수박씨는 몇 개?',['6개','7개','8개','9개'],2,12,'흰 씨는 제외하세요.',{numbers:[8,3]}),
- make('검은 수박씨는 몇 개?',['8개','9개','10개','11개'],2,11,'마지막까지 정확히 세세요.',{numbers:[10,4]})],
- 'target':[
- make('화살이 맞은 점수는?',['10점','30점','60점','100점'],3,11,'과녁의 점수와 맞힌 위치를 보세요.',{numbers:[100]}),
- make('화살이 맞은 점수는?',['10점','30점','60점','100점'],1,11,'화살 위치를 확인하세요.',{numbers:[30]}),
- make('세 발의 점수 합계는?',['90점','100점','110점','120점'],1,14,'세 화살의 점수를 더하세요.',{numbers:[10,30,60]})],
- 'xylophone':[
- make('들려준 음의 순서는?',['도-미-솔','도-솔-미','미-도-솔','솔-미-도'],0,12,'실로폰 소리를 기억하세요.',{audio:[262,330,392],tokens:['도','미','솔']}),
- make('다음 음의 순서는?',['레-파-라-도','레-라-파-도','파-레-도-라','도-라-파-레'],0,12,'음을 순서대로 기억하세요.',{audio:[294,349,440,262],tokens:['레','파','라','도']}),
- make('마지막 연주 순서는?',['미-도-솔-레','미-솔-도-레','레-솔-도-미','도-미-레-솔'],0,12,'마지막까지 집중하세요.',{audio:[330,262,392,294],tokens:['미','도','솔','레']})],
- 'fart-count':[
- make('방귀 소리는 몇 번 났나요?',['1번','2번','3번','4번'],2,12,'소리 횟수만 기억하세요.',{audio:[75,64,82]}),
- make('이번에는 몇 번인가요?',['3번','4번','5번','6번'],2,12,'소리 횟수를 기억하세요.',{audio:[80,68,90,72,60]}),
- make('마지막 방귀 횟수는?',['1번','2번','3번','4번'],1,10,'정확히 세세요.',{audio:[70,80]})],
- 'can-can':[
- make('세 캐릭터의 동작 순서는?',['손들기-발차기-회전','발차기-회전-손들기','회전-손들기-발차기','손들기-회전-발차기'],0,15,'왼쪽부터 등장하는 동작을 기억하세요.',{motions:['lift','kick','spin']}),
- make('세 캐릭터의 동작 순서는?',['회전-손들기-발차기','손들기-발차기-회전','발차기-회전-손들기','회전-발차기-손들기'],0,14,'세 동작을 기억하세요.',{motions:['spin','lift','kick']}),
- make('가장 마지막 동작은?',['손들기','발차기','회전','점프'],2,12,'마지막 동작을 기억하세요.',{motions:['kick','lift','spin']})],
- 'sprint':[
- make('100m 결승선까지 남은 거리는?',['25m','50m','75m','100m'],2,12,'종범이의 도착 위치를 읽으세요.',{numbers:[0,25,100]}),
- make('세 선수가 달린 거리를 합하면?',['40m','50m','60m','80m'],2,12,'세 선수의 기록을 합산하세요.',{numbers:[20,20,20]}),
- make('결승선까지 남은 거리는?',['10m','15m','20m','25m'],2,11,'종범이의 마지막 위치를 읽으세요.',{numbers:[70,80,100]})],
- 'stepping-stones':[
- make('안전한 발판 순서는?',['왼쪽-오른쪽-왼쪽','오른쪽-왼쪽-오른쪽','왼쪽-왼쪽-오른쪽','오른쪽-오른쪽-왼쪽'],0,13,'빛나는 돌의 순서를 기억하세요.',{numbers:[0,1,0],marks:[2]}),
- make('안전한 발판 순서는?',['좌-중-우','우-중-좌','좌-좌-우','중-중-중'],0,13,'빛나는 돌을 따라가세요.',{numbers:[0,1,2],marks:[3]}),
- make('마지막에 빛난 발판은?',['1번','2번','3번','4번'],1,11,'마지막 발판을 기억하세요.',{numbers:[0,3,1],marks:[4]})],
- 'dance-dance':[
- make('댄스 동작의 순서는?',['회전-손들기-발차기','춤-손들기-발차기-회전','손들기-춤-회전-발차기','발차기-춤-손들기-회전'],1,15,'종범이의 동작을 순서대로 기억하세요.',{motions:['disco','lift','kick','spin']}),
- make('이번 동작의 순서는?',['발차기-회전-손들기','회전-손들기-발차기','손들기-발차기-회전','발차기-손들기-회전'],0,13,'동작을 기억하세요.',{motions:['kick','spin','lift']}),
- make('가장 마지막 동작은?',['손들기','춤','발차기','회전'],3,14,'마지막 동작에 집중하세요.',{motions:['lift','disco','kick','spin']})],
- 'shapes':[
- make('다음에 올 도형은?',['🔺','🔵','🟩','⭐'],1,12,'반복되는 규칙을 찾으세요.',{tokens:['🔺','🔵','🔺','🔵','🔺','?']}),
- make('다음에 올 도형의 크기는?',['가장 작다','두 번째와 같다','가장 크다','세 번째와 같다'],2,12,'크기가 변하는 규칙을 보세요.',{tokens:['square','square','square','?'],numbers:[20,34,48]}),
- make('다음에 올 색은?',['🔴','🟡','🔵','🟢'],0,11,'색깔 패턴을 확인하세요.',{tokens:['🔴','🟡','🟡','🔴','🟡','🟡','?']})],
- 'picture-puzzle':[
- make('그림을 위에서 아래로 배열하려면?',['하늘-나무-땅','땅-하늘-나무','나무-땅-하늘','하늘-땅-나무'],0,14,'섞인 그림 조각을 원래대로 맞추세요.',{tokens:['땅','하늘','나무'],other:['하늘','나무','땅']}),
- make('동물 그림을 위에서 아래로 배열하려면?',['귀-얼굴-몸통','몸통-귀-얼굴','얼굴-몸통-귀','귀-몸통-얼굴'],0,14,'동물 그림을 완성하세요.',{tokens:['몸통','귀','얼굴'],other:['귀','얼굴','몸통']}),
- make('풍경을 위에서 아래로 배열하려면?',['산-집-길','길-산-집','집-길-산','산-길-집'],0,13,'풍경 조각의 위치를 생각하세요.',{tokens:['길','산','집'],other:['산','집','길']})],
- 'who-is-it':[
- make('귀가 길고 당근을 좋아하는 동물은?',['토끼','곰','고양이','개구리'],0,12,'정체를 맞히세요.',{tokens:['🥕','긴 귀','깡충깡충']}),
- make('목이 길고 높은 나뭇잎을 먹는 동물은?',['코끼리','기린','사자','원숭이'],1,12,'특징을 조합하세요.',{tokens:['🌿','긴 목','얼룩']}),
- make('밤에 활동하며 부엉부엉 우는 동물은?',['부엉이','닭','펭귄','오리'],0,11,'마지막 정체를 맞히세요.',{tokens:['🌙','큰 눈','부엉부엉']})]
+export type SceneData={tokens?:string[];other?:string[];numbers?:number[];motions?:string[];audio?:number[];marks?:number[];references?:number[][];clues?:string[];labels?:string[]};
+export type RoundDesign=SceneData&{prompt:string;visual:string;options:string[];answer:number;instruction:string;seconds:number;solution:string};
+const make=(r:number,prompt:string,instruction:string,seconds:number,solution:string,distractors:string[],data:SceneData={}):RoundDesign=>{
+ const options=[...new Set([solution,...distractors])];if(options.length!==4)throw Error('Invalid choices: '+prompt);
+ const at=(r*3+prompt.length)%4;options.splice(0,1);options.splice(at,0,solution);
+ return {...data,prompt,instruction,seconds,solution,options,answer:at,visual:''};
 };
-export const DESIGNED_IDS=Object.keys(C);
-export function getDesignedRound(id:string,round:number):RoundDesign|undefined{const list=C[id as keyof typeof C];return list?.[Math.max(0,Math.min(list.length-1,round))];}
+const count=(r:number,p:string,i:string,t:number,n:number,unit:string,data:SceneData)=>make(r,p,i,t,n+unit,[n-1,n+1,n+2].map(x=>x+unit),data);
+const seq=(r:number,p:string,i:string,t:number,a:string[],data:SceneData,sep='-')=>{
+ const variants:string[][]=[];for(let k=0;k<a.length-1;k++){const b=[...a];[b[k],b[k+1]]=[b[k+1],b[k]];if(b.join(sep)!==a.join(sep)&&!variants.some(v=>v.join(sep)===b.join(sep)))variants.push(b);}
+ for(let k=1;k<a.length;k++){const b=[...a.slice(k),...a.slice(0,k)];if(b.join(sep)!==a.join(sep)&&!variants.some(v=>v.join(sep)===b.join(sep)))variants.push(b);}
+ return make(r,p,i,t,a.join(sep),variants.slice(0,3).map(v=>v.join(sep)),data);
+};
+export const MOTION_NAMES:Record<string,string>={lift:'만세',kick:'발차기',spin:'회전',jump:'점프',wave:'손흔들기',bow:'인사',disco:'춤'};
+const cards=['A','2','3','4','5','6','7','8','9','10','J','Q','K'];
+const icons=['🍎','🍐','🍋','🍇','🍒','🍓','🍉','🍊','🥝','🍍','🥭','🍑'];
+const pattern=(r:number,kind:string):RoundDesign=>{
+ const patterns=kind==='ringtone'?[
+ [[784,523,784,523],[523,659,784,659],[880,880,0,440],[659,0,659,880]],
+ [[660,440,660,880,0],[660,440,880,660,0],[660,660,440,880,0],[880,440,660,660,0]],
+ [[523,659,523,0,784,659],[523,659,784,0,523,659],[523,784,523,0,659,659],[659,523,523,0,784,659]]
+ ]:[
+ [[262,330,392],[262,392,330],[330,262,392],[392,330,262]],
+ [[294,349,440,262],[294,440,349,262],[349,294,262,440],[262,349,440,294]],
+ [[330,262,392,294,440],[330,392,262,294,440],[330,262,294,392,440],[440,262,392,294,330]]
+ ];const refs=patterns[r],answer=[2,0,3][r];const labels=['1번','2번','3번','4번'];return make(r,kind==='ringtone'?'문제 벨소리와 같은 번호는?':'문제 실로폰 연주와 같은 번호는?','1~4번 비교 음원을 듣고 마지막 문제 음원과 같은 것을 선택하세요.',28+2*r,labels[answer],labels.filter((_,i)=>i!==answer),{references:refs,audio:refs[answer]});};
+function logic(r:number,night:boolean):RoundDesign{
+ const names=night?['A 손님','B 손님','C 손님','D 손님']:['A 캐릭터','B 캐릭터','C 캐릭터','D 캐릭터'];
+ const rows=[['빨강','별','우산'],['파랑','달','우산'],['빨강','달','가방'],['파랑','별','가방']];
+ const target=[2,1,3][r],columns=r===0?[0,1]:r===1?[1,2]:[0,2];
+ const clues=columns.map(k=>['모자 색','배지','소품'][k]+': '+rows[target][k]);
+ return make(r,night?'밤에 다녀간 손님은?':'단서와 일치하는 캐릭터는?','네 후보의 모자·배지·소품을 비교하세요.',[14,13,11][r],names[target],names.filter((_,i)=>i!==target),{tokens:rows.map(x=>x.join('|')),labels:names,clues,marks:columns,other:rows[target]});
+}
+function build(id:Exclude<BrainGameId,'rice-thief'>,r:number):RoundDesign{
+ switch(id){
+ case 'spot-difference':{const a=icons.slice(0,[6,9,12][r]),b=[...a];for(const k of [[1,4],[0,3,7],[1,4,8,10]][r])b[k]=['🍌','🥥','🍈','🍅'][k%4];return count(r,'두 그림에서 달라진 칸은 몇 개?','같은 위치끼리 비교하세요.',[13,13,12][r],a.filter((v,i)=>v!==b[i]).length,'개',{tokens:a,other:b});}
+ case 'missing-card':{const a=cards.slice(r,[6,10,13][r]),k=[3,5,7][r],solution=a[k];return make(r,'사라진 카드는 무엇인가요?','처음 카드 배열을 기억하세요. 잠시 후 한 장이 가려집니다.',[13,13,12][r],solution,a.filter(x=>x!==solution).slice(Math.max(0,k-2),Math.max(0,k-2)+3),{tokens:a,marks:[k]});}
+ case 'night-visitor':return logic(r,true);
+ case 'who-is-it':return logic(2-r,false);
+ case 'balloon-pop':{const a=['circle','star','heart','crown','star','circle','heart','crown','circle','star','heart','star'].slice(0,[6,9,12][r]);const type=['star','heart','star'][r];return count(r,['별','하트','별'][r]+' 표시 풍선은 몇 개였나요?','잠깐 나타나는 풍선의 모양을 기억하세요.',[10,10,9][r],a.filter(x=>x===type).length,'개',{tokens:a});}
+ case 'count-fish':{const a=['gold','blue','puffer','blue','gold','blue','puffer','gold','blue','puffer','blue','gold','puffer','blue','gold','puffer','blue','blue'].slice(0,[9,13,18][r]);const target=['all','blue','puffer'][r];return count(r,['지나간 물고기는 모두 몇 마리?','파란 물고기는 몇 마리?','복어는 몇 마리?'][r],'움직이는 물고기를 세세요. 마지막까지 관찰하세요.',[14,17,21][r],a.filter(x=>target==='all'||x===target).length,'마리',{tokens:a});}
+ case 'ringtone':return pattern(r,id);
+ case 'xylophone':return pattern(r,id);
+ case 'number-combo':{const a=['41782','285391','9361728'][r].split('');return seq(r,'나타난 숫자의 순서는?','숫자가 한 자리씩 공개됩니다. 순서를 기억하세요.',[10,11,12][r],a,{tokens:a},'');}
+ case 'clock':{const h=[3,8,11][r],m=[25,47,55][r],format=(hour:number,min:number)=>hour+'시 '+min+'분';return make(r,'시계가 가리키는 시간은?','짧은 바늘은 시, 긴 바늘은 분입니다.',[12,12,11][r],format(h,m),[format(h===12?1:h+1,m),format(h,(m+5)%60),format(h,(m+55)%60)],{numbers:[h,m]});}
+ case 'watermelon-seeds':{const b=[9,13,17][r],w=[4,5,6][r];return count(r,'검은 수박씨는 몇 개?','흰 씨는 제외하세요. 검은 씨만 세세요.',[12,12,11][r],b,'개',{numbers:[b,w]});}
+ case 'target':{const hits=[[10,30,60],[30,60,100,10],[100,30,60,30,10]][r],total=hits.reduce((a,b)=>a+b,0);return make(r,'화살 점수의 합계는?','범례를 참고해 모든 화살의 점수를 더하세요.',[12,12,13][r],total+'점',[total-20,total+10,total+30].map(x=>x+'점'),{numbers:hits});}
+ case 'fart-count':{const a=[[75,0,64,82,0,73],[80,68,0,90,72,60,0,75],[70,80,0,68,0,77,80,65,0,84,75]][r];return count(r,'방귀 소리가 몇 번 났나요?','무음 구간을 제외하고 들린 횟수만 세세요.',[12,13,14][r],a.filter(Boolean).length,'번',{audio:a});}
+ case 'can-can':{const a=[['lift','kick','spin'],['wave','jump','bow'],['spin','kick','wave']][r];return seq(r,'왼쪽부터 세 캐릭터가 한 동작은?','왼쪽, 가운데, 오른쪽 캐릭터가 차례로 동작합니다.',[13,12,11][r],a.map(x=>MOTION_NAMES[x]),{motions:a});}
+ case 'sprint':{const a=[[32,46,57],[47,63,78],[58,74,89]][r],target=[0,1,2][r];return count(r,(target+1)+'번 선수의 결승선까지 남은 거리는?','100m 트랙에서 선수별 마지막 기록을 확인하세요.',[13,12,11][r],100-a[target],'m',{numbers:a,marks:[target]});}
+ case 'stepping-stones':{const a=[[0,2,1,0],[2,0,1,2,1],[1,3,0,2,3,1]][r],cols=[3,3,4][r];return seq(r,'빛난 발판의 번호 순서는?','한 줄씩 빛나는 돌의 번호를 위에서 아래로 기억하세요.',[12,13,14][r],a.map(x=>String(x+1)),{numbers:a,marks:[cols]});}
+ case 'dance-dance':{const a=[['disco','lift','kick','spin'],['wave','kick','spin','bow','jump'],['lift','spin','wave','kick','bow','disco']][r];return seq(r,'종범이의 춤 동작 순서는?','차례로 펼쳐지는 동작을 기억하세요.',[16,19,22][r],a.map(x=>MOTION_NAMES[x]),{motions:a});}
+ case 'shapes':{const cycle=[['🔺','🔵','🟩'],['🔴','🔵','🔵','🟡'],['🔺','⭐','🔵','⭐','🟩']][r];const length=cycle.length*2+1,a=Array.from({length},(_,i)=>cycle[i%cycle.length]),solution=cycle[length%cycle.length];return make(r,'물음표에 들어갈 도형은?','반복되는 순서에 집중하세요.',[12,12,11][r],solution,['🔺','🔵','🟩','⭐','🔴','🟡'].filter(x=>x!==solution).slice(0,3),{tokens:[...a,'?'],other:cycle});}
+ case 'picture-puzzle':{const a=[[2,0,3,1],[1,3,0,2],[3,1,2,0]][r];const correct=[0,1,2,3].map(x=>String(a.indexOf(x)+1));return seq(r,'원본 그림이 되도록 조각을 배열하면?','위에서 아래로 이어지는 그림 조각 번호를 찾으세요.',[14,13,12][r],correct,{numbers:a,marks:[r]});}
+ }
+}
+export const DESIGNED_IDS=['spot-difference','missing-card','night-visitor','balloon-pop','count-fish','ringtone','number-combo','clock','watermelon-seeds','target','xylophone','fart-count','can-can','sprint','stepping-stones','dance-dance','shapes','picture-puzzle','who-is-it'] as const;
+export function getDesignedRound(id:string,round:number):RoundDesign|undefined{return DESIGNED_IDS.includes(id as typeof DESIGNED_IDS[number])?build(id as Exclude<BrainGameId,'rice-thief'>,Math.max(0,Math.min(2,round))):undefined;}

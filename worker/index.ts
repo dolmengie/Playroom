@@ -168,7 +168,7 @@ export class RoomDurableObject {
   private challenge(room:RoomState){
     if(!room.gameId)return null;
     const c=getChallenge(room.gameId,room.roundIndex);
-    const d=getDesignedRound(room.gameId,room.roundIndex);const reveal=['REVEALED','TEAM_REVEAL','TEAM_CONFIRMED'].includes(room.gamePhase);const memory=['missing-card','number-combo','count-fish','can-can','dance-dance','stepping-stones','ringtone','xylophone','fart-count','balloon-pop'].includes(room.gameId);const show=room.gamePhase==='MEMORIZE'||reveal||(!memory&&room.gamePhase==='ANSWERING');const scene=d&&show?{tokens:d.tokens,other:d.other,numbers:d.numbers,motions:d.motions,audio:d.audio,marks:d.marks}:undefined;
+    const d=getDesignedRound(room.gameId,room.roundIndex);const reveal=['REVEALED','TEAM_REVEAL','TEAM_CONFIRMED'].includes(room.gamePhase);const memory=['missing-card','number-combo','count-fish','can-can','dance-dance','stepping-stones','ringtone','xylophone','fart-count','balloon-pop'].includes(room.gameId);const show=room.gamePhase==='MEMORIZE'||reveal||(!memory&&room.gamePhase==='ANSWERING');const scene=d&&show?{tokens:d.tokens,other:d.other,numbers:d.numbers,motions:d.motions,audio:d.audio,marks:d.marks,references:d.references,clues:d.clues,labels:d.labels}:undefined;
     return {title:room.gameId==='rice-thief'?'떡 먹은 종범이':undefined,prompt:c.prompt,visual:show?c.visual:'',options:c.options,instruction:c.instruction,seconds:c.seconds,startSlot:room.gamePhase==='MEMORIZE'||reveal?(c.startSlot??0):0,swaps:c.swaps??[],scene,correctAnswer:reveal?c.answer:undefined};
   }
   private publicState(room:RoomState){
@@ -253,7 +253,7 @@ export class RoomDurableObject {
   async alarm(){
     const room=await this.getState();if(!room||!room.endsAt||Date.now()<room.endsAt)return;
     if(room.gamePhase==='MEMORIZE'){
-      room.gamePhase='ANSWERING';room.endsAt=Date.now()+10000;await this.state.storage.setAlarm(room.endsAt);
+      room.gamePhase='ANSWERING';room.endsAt=Date.now()+15000;await this.state.storage.setAlarm(room.endsAt);
       await this.save(room);this.broadcast(room);return;
     }
     if(room.gamePhase==='ANSWERING'){this.reveal(room);await this.save(room);this.broadcast(room);}
