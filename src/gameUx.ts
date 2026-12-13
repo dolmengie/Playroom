@@ -102,4 +102,4 @@ export const GAME_UX:Record<string,readonly [string,string,string]>={
   ]
 };
 export function gameUx(id:string){return GAME_UX[id]||['문제를 확인하세요.','답변을 선택하고 제출하세요.','정답 선택'] as const;}
-export function inputGuide(id:string,spec?:{length:number;numeric?:boolean;unique?:boolean}){const g=gameUx(id);return spec?.numeric?g[2]+' · 숫자만 입력':spec?g[2]+' · '+spec.length+'자리'+(spec.unique?' · 중복 없이':''):g[2];}
+export function inputGuide(id:string,spec?:{length:number;numeric?:boolean;unique?:boolean}){const g=gameUx(id);return spec?.numeric?g[2]+' · 단위 없이 숫자 입력':spec?g[2]+' · '+spec.length+'자리'+(spec.unique?' · 중복 없이':''):g[2]+' · 하나만 선택';}

@@ -1,4 +1,4 @@
-import {mkdir,writeFile,readFile,stat} from 'node:fs/promises';
+import {mkdir,writeFile,stat} from 'node:fs/promises';
 import {execFileSync} from 'node:child_process';
 import assert from 'node:assert/strict';
 const commit='133b03ff6356b0e9992b114286f264d9b9307ee4';
@@ -23,3 +23,5 @@ for(const [i,name] of names.entries()){
  await writeFile(path,pcm);console.log('Real Android ringtone:',i+1,name);
 }
 await writeFile(dir+'/NOTICE.txt','Android Open Source Project ringtone excerpts, from platform/frameworks/base at '+commit+'. Original files: '+names.map(n=>n+'.ogg').join(', ')+'. Trimmed to 2 seconds, mono, level normalized. Source: https://android.googlesource.com/platform/frameworks/base/+/'+commit+'/data/sounds/ringtones/ogg/\n');
+
+const license=await fetch('https://www.apache.org/licenses/LICENSE-2.0.txt',{signal:AbortSignal.timeout(15000)});if(!license.ok)throw Error('Ringtone license unavailable');await writeFile(dir+'/LICENSE.txt',await license.text());

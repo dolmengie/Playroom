@@ -4,7 +4,7 @@
   "version": "0.1.0",
   "type": "module",
   "scripts": {
-    "dev": "vite",
+    "dev": "npm run prepare:ringtones && vite",
     "build": "node scripts/verify-hero-blocking.mjs && node scripts/verify-announcer-mix.mjs && npm run test:game && npm run test:end && node scripts/prepare-ringtones.mjs && node scripts/verify-game-ux.mjs && npm run test:audio && npm run prepare:audio && tsc -b && vite build && npm run test:layout",
     "deploy": "npm run build && wrangler deploy",
     "cf-typegen": "wrangler types",
@@ -12,7 +12,8 @@
     "test:layout": "node scripts/verify-layout.mjs",
     "prepare:audio": "node scripts/prepare-audio.mjs",
     "test:audio": "node scripts/verify-audio.mjs",
-    "test:end": "node scripts/verify-game-end.mjs"
+    "test:end": "node scripts/verify-game-end.mjs",
+    "prepare:ringtones": "node scripts/prepare-ringtones.mjs"
   },
   "dependencies": {
     "@vitejs/plugin-react": "latest",

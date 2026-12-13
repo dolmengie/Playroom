@@ -23,7 +23,7 @@ export function riceFrame(count:number,swaps:[number,number][],windows:[number,n
 }
 export const REVEAL_SLATE=1.2,REVEAL_PROOF=2;
 export function revealPlayback(seconds:number,audio:boolean,elapsed:number){
- const speed=audio?1.5:2,playLength=Math.max(1,seconds)/speed;
+ const speed=audio?1:2,playLength=Math.max(1,seconds)/speed;
  const stage=elapsed<REVEAL_SLATE?'slate':elapsed<REVEAL_SLATE+playLength?'replay':elapsed<REVEAL_SLATE+playLength+REVEAL_PROOF?'proof':'ready';
  return {stage,speed,position:Math.min(seconds,Math.max(0,(elapsed-REVEAL_SLATE)*speed)),total:REVEAL_SLATE+playLength+REVEAL_PROOF};
 }

@@ -4,7 +4,7 @@ import { BalloonArena } from './RoundExperience';
 import {Character,GameMascot} from './Character';
 import {melonSeeds,targetPoints} from './sceneGeometry';
 import {renderRound,AUDIO_RATE} from './quizAudio';
-import {PhoneIncoming,Music2,AudioLines} from 'lucide-react';
+import {PhoneIncoming,AudioLines} from 'lucide-react';
 import type {SceneData} from './roundDesign';
 export type {SceneData} from './roundDesign';
 import {GameBackdrop} from './GamePresentation';
@@ -18,7 +18,7 @@ export function playRoundAudio(ctx:AudioContext,id:string,notes:number[],volume=
  let rendered:ReturnType<typeof renderRound>;try{rendered=renderRound(id,notes,references);}catch{onLabel?.('음원 준비 실패 · 다시 듣기를 눌러주세요');return ()=>{};}const {pcm,plan}=rendered;const buffer=ctx.createBuffer(1,pcm.length,AUDIO_RATE);buffer.copyToChannel(pcm,0);
  const source=ctx.createBufferSource(),gain=ctx.createGain();source.buffer=buffer;source.playbackRate.value=rate;gain.gain.value=Math.max(0,Math.min(1,volume));source.connect(gain);gain.connect(ctx.destination);
  const from=Math.max(0,Math.min(offset,plan.duration));if(from>=plan.duration){source.disconnect();gain.disconnect();onLabel?.('재생 완료');return ()=>{};}const start=ctx.currentTime+.10;let previous='',stopped=false;onLabel?.('잠시 후 소리가 나옵니다');
- const sync=()=>{if(stopped||ctx.state!=='running')return;const elapsed=from+(ctx.currentTime-start)*rate;const label=elapsed>=plan.duration?'재생 완료':([...plan.steps].reverse().find(s=>elapsed>=s.start)?.label||'잠시 후 소리가 나옵니다');if(label!==previous){previous=label;onLabel?.(label);}};
+ const sync=()=>{if(stopped||ctx.state!=='running')return;const elapsed=from+(ctx.currentTime-start)*rate;const step=[...plan.steps].reverse().find(s=>elapsed>=s.start);const label=elapsed>=plan.duration?'재생 완료':step?(elapsed>=step.start+step.tones.length*step.interval?'다음 소리 준비':step.label):'잠시 후 소리가 나옵니다';if(label!==previous){previous=label;onLabel?.(label);}};
  const timer=setInterval(sync,50);source.onended=()=>{clearInterval(timer);if(!stopped)onLabel?.('재생 완료');source.disconnect();gain.disconnect();};source.start(start,from);
  return ()=>{stopped=true;clearInterval(timer);try{source.stop();}catch{}source.disconnect();gain.disconnect();};
 }
