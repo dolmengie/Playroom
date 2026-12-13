@@ -1,0 +1,2 @@
+# Banner-first entry
+Initial welcome is a static banner with enabled entry CTA and preloaded silent soundtrack. Trusted click starts original festival score from zero; actual playing event triggers cinematic; if media fails, 1.8s fallback still permits entry. Mute/reduced-motion settings respected. The original 10.2s visual and 10.8s music finish automatically into home. Skip stops music and goes directly home. No autoplay prompts or mid-track seeking. Tests check quiet banner, real playback after click, automatic home after full animation, and existing responsive layouts.

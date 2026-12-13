@@ -16,28 +16,27 @@ export function LobbyLights(){return <StageLights compact/>;}
 // One finite cinematic. All times are in milliseconds from the same start.
 export const WELCOME_DURATION=10200;
 type IntroPhase='waiting'|'arrive'|'greet'|'bow'|'present'|'orbit'|'run'|'jump'|'impact'|'title'|'settle'|'reveal'|'ready';
-const timeline:readonly [number,IntroPhase][]=[[1100,'greet'],[2250,'bow'],[3750,'present'],[4250,'orbit'],[6500,'run'],[7150,'jump'],[7600,'impact'],[7800,'title'],[8850,'settle'],[9250,'reveal'],[WELCOME_DURATION,'ready']];
+const timeline:readonly [number,IntroPhase][]=[[1100,'greet'],[2250,'bow'],[3750,'present'],[4250,'orbit'],[6500,'run'],[7150,'jump'],[7600,'impact'],[7800,'title'],[8850,'settle'],[9250,'reveal']];
 const reduced=()=>typeof window!=='undefined'&&window.matchMedia('(prefers-reduced-motion: reduce)').matches;
 function CinematicActor({phase}:{phase:IntroPhase}){
  const motion=phase==='arrive'?'walk':phase==='run'?'run':phase==='jump'?'jump':phase==='bow'?'formal-bow':(phase==='present'||phase==='orbit')?'present':phase==='greet'?'greet':'idle';
  return <div className="cinema-actor" data-motion={motion} aria-hidden="true"><div className="cinema-actor-shadow"/><div className="cinema-actor-body"><Character face="neutral" costume="tuxedo" motion="cinematic-host" once direction={1}/></div><div className="cinema-speed-lines"><i/><i/><i/></div></div>;
 }
-export function WelcomeStage({enter,audioBlocked,audioReady,restartSound,beginSoundClock,stopSound}:{enter:()=>void;audioBlocked:boolean;audioReady:boolean;restartSound:()=>void;beginSoundClock:()=>void;stopSound:()=>void}){
- const [phase,setPhase]=useState<IntroPhase>(()=>reduced()?'ready':'waiting');
+export function WelcomeStage({enter,audioReady,audioEnabled,restartSound,stopSound}:{enter:()=>void;audioReady:boolean;audioEnabled:boolean;restartSound:()=>void;stopSound:()=>void}){
+ const [phase,setPhase]=useState<IntroPhase>('ready');
  const [playId,setPlayId]=useState(0);
  const stage=useRef<HTMLElement>(null),anchor=useRef<HTMLDivElement>(null),heading=useRef<HTMLHeadingElement>(null),entry=useRef<HTMLButtonElement>(null);
  const ready=phase==='ready',waiting=phase==='waiting',playing=!ready&&!waiting;
- useEffect(()=>{if(!waiting)return;if(audioReady){setPhase('arrive');return;}const timer=window.setTimeout(()=>setPhase('arrive'),250);return()=>window.clearTimeout(timer);},[waiting,audioReady]);
- const soundClock=useRef(beginSoundClock);soundClock.current=beginSoundClock;
- useEffect(()=>{if(playing)soundClock.current();},[playing,playId]);
+ useEffect(()=>{if(!waiting)return;if(audioReady||!audioEnabled){setPhase('arrive');return;}const timer=window.setTimeout(()=>setPhase('arrive'),1800);return()=>window.clearTimeout(timer);},[waiting,audioReady,audioEnabled]);
+ const finishRef=useRef(enter);finishRef.current=enter;const stopRef=useRef(stopSound);stopRef.current=stopSound;
  useLayoutEffect(()=>{const el=stage.current,target=anchor.current,title=heading.current;if(!el||!target||!title)return;
  const measure=()=>{const a=el.getBoundingClientRect(),b=target.getBoundingClientRect();const x=b.left+b.width/2-a.left,y=b.top+b.height/2-a.top;const tx=b.left-a.left+target.clientLeft+title.offsetLeft+title.offsetWidth/2,ty=b.top-a.top+target.clientTop+title.offsetTop+title.offsetHeight/2;el.style.setProperty('--impact-x',x+'px');el.style.setProperty('--impact-y',y+'px');el.style.setProperty('--greet-x',(a.width*.5-x)+'px');el.style.setProperty('--greet-y',(a.height*.43-y)+'px');el.style.setProperty('--title-x',tx+'px');el.style.setProperty('--title-y',ty+'px');el.style.setProperty('--title-dx',(a.width/2-tx)+'px');el.style.setProperty('--title-dy',(a.height/2-ty)+'px');el.style.setProperty('--title-w',title.offsetWidth+'px');el.style.setProperty('--title-h',title.offsetHeight+'px');el.style.setProperty('--title-font',getComputedStyle(title).fontSize);el.style.setProperty('--title-cover',String(Math.max(1.05,Math.min(a.width*.95/Math.max(1,title.offsetWidth),a.height*.88/Math.max(1,title.offsetHeight)))));};
  measure();const ro=new ResizeObserver(measure);ro.observe(el);ro.observe(target);ro.observe(title);return()=>ro.disconnect();},[playId]);
- useEffect(()=>{if(ready)return;const media=window.matchMedia('(prefers-reduced-motion: reduce)');const stop=()=>{if(media.matches)setPhase('ready');};media.addEventListener('change',stop);return()=>media.removeEventListener('change',stop);},[ready]);
- useEffect(()=>{if(reduced()){setPhase('ready');return;}if(!playing)return;const timers=timeline.map(([ms,next])=>window.setTimeout(()=>setPhase(prev=>prev==='ready'?'ready':next),ms));return()=>timers.forEach(window.clearTimeout);},[playId,playing]);
- const skip=()=>{stopSound();setPhase('ready');window.requestAnimationFrame(()=>entry.current?.focus({preventScroll:true}));};
- const replay=()=>{if(reduced())return;restartSound();setPhase('waiting');setPlayId(n=>n+1);};
- return <section ref={stage} className={'welcome-stage cinema-stage'+(ready?' cinema-ready':waiting?' cinema-waiting':' cinema-playing')} data-intro-phase={phase} aria-label="브레인 서바이버 시작 화면">
+ useEffect(()=>{if(ready)return;const media=window.matchMedia('(prefers-reduced-motion: reduce)');const stop=()=>{if(media.matches){stopRef.current();finishRef.current();}};media.addEventListener('change',stop);return()=>media.removeEventListener('change',stop);},[ready]);
+ useEffect(()=>{if(!playing)return;const timers=timeline.map(([ms,next])=>window.setTimeout(()=>setPhase(next),ms));timers.push(window.setTimeout(()=>{stopRef.current();finishRef.current();},10800));return()=>timers.forEach(window.clearTimeout);},[playId,playing]);
+ const skip=()=>{stopSound();enter();};
+ const startOpening=()=>{if(!ready)return;if(reduced()){enter();return;}restartSound();setPhase('waiting');setPlayId(n=>n+1);};
+ return <section ref={stage} className={'welcome-stage cinema-stage'+(playing?' cinema-playing':' cinema-ready')} data-intro-phase={phase} aria-label="브레인 서바이버 시작 화면">
   <StageLights/>
   {playing&&<CinemaLighting key={playId} stage={stage}/>}
   <div className="welcome-frame" aria-hidden="true"><i/><i/><i/><i/></div>
@@ -47,9 +46,8 @@ export function WelcomeStage({enter,audioBlocked,audioReady,restartSound,beginSo
    <div className="welcome-logo-wrap"><div className="welcome-logo-slot" ref={anchor}><div className="welcome-logo" role="group" aria-label="박종범의 브레인 서바이버"><span className="welcome-host">박종범의</span><h1 ref={heading}>브레인<span>서바이버</span></h1><div className="welcome-logo-shine" aria-hidden="true"/></div></div>
    <div className="welcome-ribbon"><span/> BRAIN SURVIVOR <span/></div><p className="welcome-tagline">오늘의 주인공은 우리 가족!</p></div>
   </div>
-  <div className="welcome-action"><button ref={entry} type="button" className="welcome-enter" disabled={!ready} onClick={enter}><span className="welcome-button-glint" aria-hidden="true"/><span>입장하기</span><ArrowRight size={22}/></button><div className="welcome-caption"><Trophy size={14}/> 함께 웃고, 함께 도전하는 시간</div></div>
+  <div className="welcome-action"><button ref={entry} type="button" className="welcome-enter" disabled={!ready} onClick={startOpening}><span className="welcome-button-glint" aria-hidden="true"/><span>{waiting?'오프닝 준비 중':'입장하기'}</span><ArrowRight size={22}/></button><div className="welcome-caption"><Trophy size={14}/> 함께 웃고, 함께 도전하는 시간</div></div>
   {playing&&<div className="cinema-animation" key={playId} aria-hidden="true"><div className="cinema-proscenium"/><div className="cinema-stage-podium"/><CinematicActor phase={phase}/><div className="cinema-title-trim"/><div className="cinema-impact-flash"/><div className="cinema-flying-title">브레인<span>서바이버</span></div></div>}
-  {playing&&audioBlocked&&<span className="cinema-audio-hint" role="status">화면을 터치하면 소리가 나옵니다</span>}
-  {!ready?<button type="button" className="cinema-skip" onClick={skip}>건너뛰기 <span aria-hidden="true">»</span></button>:<button type="button" className="cinema-skip cinema-replay" onClick={replay} disabled={reduced()}>오프닝 다시 보기</button>}
+  {!ready&&<button type="button" className="cinema-skip" onClick={skip}>건너뛰기 <span aria-hidden="true">»</span></button>}
  </section>;
 }
