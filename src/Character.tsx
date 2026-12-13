@@ -63,6 +63,7 @@ export function poseAt(motion:string,p:number):Pose{
  default:v.y=-1.6*h;v.sy=1+.015*h;v.head=1.8*w;v.shoulderL=12+2*w;v.shoulderR=-12-2*w;
  }return v;
 }
+const SHOULDER={left:65,right:95,y:135,upper:19,lower:17,width:13};
 const durations:Record<string,number>={idle:2700,breathe:3200,blink:2100,walk:1050,run:650,jump:1350,roll:1600,crawl:1800,chew:780,wave:1900,greet:1900,cheer:1600,cancan:1350,disco:1800,throw:1450,catch:1200};
 const palette:Record<string,[string,string]>={basic:['#536483','#17243d'],suit:['#526075','#202939'],sport:['#40a5d7','#20547d'],detective:['#ad8d64','#66523d'],diver:['#439aa7','#254c63'],pajamas:['#a48eca','#5b5186'],chef:['#f5f2ed','#b3bac7'],magician:['#8b62a9','#3c2a66'],dance:['#d06b9b','#653970'],hero:['#e4686a','#9e304c']};
 const validFace=(f:string)=>FACES.includes(f as typeof FACES[number])?f:'neutral';
@@ -85,10 +86,11 @@ export function Character({face='neutral',costume='basic',motion='idle',prop='',
  transform('torso','rotate('+p.lean+' 80 164)');transform('head','rotate('+p.head+' 80 122)');
  const advance=(x:number,y:number,len:number,deg:number)=>{const a=deg*Math.PI/180;return [x-len*Math.sin(a),y+len*Math.cos(a)] as const;};
  const line=(key:string,d:string)=>{limbs.current[key]?.setAttribute('d',d);limbs.current[key+'-shade']?.setAttribute('d',d);};
- for(const [side,x,a,b] of [['l',59,p.shoulderL,p.elbowL],['r',101,p.shoulderR,p.elbowR]] as const){
-  const y=132,e=advance(x,y,19,a),w=advance(e[0],e[1],17,a+b);
-  const attachX=side==='l'?64:96;
-  line('arm'+side,'M'+attachX+' 130 Q'+x+' '+y+' '+(x+(e[0]-x)*.28)+' '+(y+(e[1]-y)*.28)+' L'+(e[0]+(x-e[0])*.24)+' '+(e[1]+(y-e[1])*.24)+' Q'+e[0]+' '+e[1]+' '+(e[0]+(w[0]-e[0])*.24)+' '+(e[1]+(w[1]-e[1])*.24)+' L'+w[0]+' '+w[1]);
+ for(const [side,x,a,b] of [['l',SHOULDER.left,p.shoulderL,p.elbowL],['r',SHOULDER.right,p.shoulderR,p.elbowR]] as const){
+  const y=SHOULDER.y,e=advance(x,y,SHOULDER.upper,a),w=advance(e[0],e[1],SHOULDER.lower,a+b);
+  const attachX=side==='l'?69:91;
+  // Keep the sleeve root inside the chest; the rounded stroke continues smoothly through the elbow.
+  line('arm'+side,'M'+attachX+' 133 Q'+x+' '+y+' '+(x+(e[0]-x)*.4)+' '+(y+(e[1]-y)*.4)+' L'+(e[0]+(x-e[0])*.3)+' '+(e[1]+(y-e[1])*.3)+' Q'+e[0]+' '+e[1]+' '+(e[0]+(w[0]-e[0])*.3)+' '+(e[1]+(w[1]-e[1])*.3)+' L'+w[0]+' '+w[1]);
   transform('hand'+side,'translate('+w[0]+' '+w[1]+') rotate('+(a+b+(side==='l'?1:-1)*follow*4)+')');
  }
  for(const [side,x,a,b,ankle] of [['l',68,p.hipL,p.kneeL,ankleL],['r',92,p.hipR,p.kneeR,ankleR]] as const){
@@ -103,15 +105,15 @@ export function Character({face='neutral',costume='basic',motion='idle',prop='',
  const fill=(n:string)=>'url(#'+uid+n+')';
  const asset=(folder:string,name:string,x:number,y:number,w:number,h:number)=><image href={ROOT+folder+'/'+name} x={x} y={y} width={w} height={h}/>;
  const skin=fill('skin'),cloth=fill('cloth'),pants=fill('pants'),shoe=fill('shoe');
- const segment=(key:string,d:string,color:string,width:number,shade:string)=><><path ref={node=>{limbs.current[key+'-shade']=node;}} d={d} fill="none" stroke={shade} strokeWidth={width+1.4} strokeLinecap="round" strokeLinejoin="round"/><path ref={node=>{limbs.current[key]=node;}} d={d} fill="none" stroke={color} strokeWidth={width} strokeLinecap="round" strokeLinejoin="round"/></>;
+ const segment=(key:string,d:string,color:string,width:number,shade:string)=><><path ref={node=>{limbs.current[key+'-shade']=node;}} d={d} fill="none" stroke={shade} strokeWidth={width+(key.startsWith('arm')?.65:1.4)} strokeLinecap="round" strokeLinejoin="round"/><path ref={node=>{limbs.current[key]=node;}} d={d} fill="none" stroke={color} strokeWidth={width} strokeLinecap="round" strokeLinejoin="round"/></>;
  const leg=(left:boolean)=>{const x=left?68:92,k=left?'l':'r';return <g>{segment('leg'+k,'M'+x+' 160V204',pants,17,'#26354a')}<g ref={attach('foot'+k)} transform={'translate('+x+' 204)'}><path d="M-9 -4Q0 -8 8 -3L12 3Q13 9 7 10H-10Q-14 7-9 -4Z" fill={shoe} stroke="#172234" strokeWidth="1.2"/><path d="M-10 7H9" stroke="#bdc5d4" strokeWidth="2" strokeLinecap="round"/></g></g>};
- const arm=(left:boolean)=>{const x=left?59:101,k=left?'l':'r';return <g>{segment('arm'+k,'M'+x+' 130V168',cloth,17,dark)}<g ref={attach('hand'+k)} transform={'translate('+x+' 168)'}><path d="M-6 -2Q-9 5-5 10Q0 14 5 10Q9 5 5 -2Z" fill={skin} stroke="#ba8065" strokeWidth=".8"/>{hand!=='relaxed'&&asset('hands',hand+'.svg',-10,-4,20,20)}{left&&prop&&asset('props',prop+'.svg',-16,-15,33,33)}</g></g>};
+ const arm=(left:boolean)=>{const x=left?SHOULDER.left:SHOULDER.right,k=left?'l':'r',end=SHOULDER.y+SHOULDER.upper+SHOULDER.lower;return <g>{segment('arm'+k,'M'+(left?69:91)+' 133 Q'+x+' '+SHOULDER.y+' '+x+' '+(SHOULDER.y+7)+' V'+end,cloth,SHOULDER.width,dark)}<g ref={attach('hand'+k)} transform={'translate('+x+' '+end+')'}><path d="M-6 -2Q-9 5-5 10Q0 14 5 10Q9 5 5 -2Z" fill={skin} stroke="#ba8065" strokeWidth=".8"/>{hand!=='relaxed'&&asset('hands',hand+'.svg',-10,-4,20,20)}{left&&prop&&asset('props',prop+'.svg',-16,-15,33,33)}</g></g>};
  return <svg className={'jb-character'+(small?' jb-small':'')} viewBox="-12 -24 184 249" aria-hidden="true" focusable="false">
  <defs><linearGradient id={uid+'cloth'} gradientUnits="userSpaceOnUse" x1="48" y1="114" x2="113" y2="177"><stop stopColor={light}/><stop offset=".5" stopColor={dark}/><stop offset="1" stopColor={dark}/></linearGradient><linearGradient id={uid+'pants'} gradientUnits="userSpaceOnUse" x1="56" y1="159" x2="105" y2="208"><stop stopColor="#53617a"/><stop offset="1" stopColor="#202a3c"/></linearGradient><linearGradient id={uid+'shoe'} x2="0" y2="1"><stop stopColor="#506078"/><stop offset="1" stopColor="#182231"/></linearGradient><linearGradient id={uid+'skin'} x2=".8" y2="1"><stop stopColor="#ffe1b5"/><stop offset="1" stopColor="#dc9d78"/></linearGradient><clipPath id={uid+'headclip'}><path d="M7 92V32Q17 9 43 4.5H117Q145 9 153 32V92Q145 110 118 119Q80 132 42 119Q15 110 7 92Z"/></clipPath></defs>
  <ellipse ref={shadow} cx="80" cy="215" rx="30" ry="5" fill="#152034" opacity=".19"/>
  <g ref={attach('root')}>{leg(true)}{leg(false)}<g ref={attach('torso')}>
  {arm(true)}{arm(false)}
- <path d="M63 116Q80 110 97 116Q111 121 109 141L106 164Q80 174 54 164L51 141Q49 123 63 116Z" fill={cloth}/><path d="M54 149L56 166Q80 172 104 166L106 149" fill="none" stroke={dark} strokeWidth=".9"/>
+ <path d="M63 118Q80 111 97 118C105 120 109 126 109 135Q109 148 106 164Q80 174 54 164Q51 148 51 135C51 126 55 120 63 118Z" fill={cloth}/><path d="M54 150Q55 159 56 165Q80 172 104 165Q105 159 106 150" fill="none" stroke={dark} strokeWidth=".9"/>
  <path d="M63 119 Q80 137 97 119 Q95 135 80 140 Q65 135 63 119Z" fill={dark} opacity=".9"/>
  <path d="M69 124 Q80 132 91 124" fill="none" stroke={light} strokeWidth="2.4" strokeLinecap="round"/>
  <path d="M68 145 Q80 152 92 145 L90 156 Q80 161 70 156Z" fill={light} opacity=".16"/>
