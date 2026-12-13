@@ -7,7 +7,7 @@ import {createRequire} from 'node:module';
 const require=createRequire(import.meta.url);
 let ffmpeg='ffmpeg';try{execFileSync(ffmpeg,['-version'],{stdio:'ignore'});}catch{ffmpeg=require('@ffmpeg-installer/ffmpeg').path;}
 // Existing licensed recordings only: trim, normalize, pan and mix; no MIDI or oscillators.
-const prelude=3,rate=32000,seconds=10.8+prelude,n=Math.round(rate*seconds),bus=new Float32Array(n*2);
+const prelude=3,accent=20.2,rate=32000,seconds=24,n=Math.round(rate*seconds),bus=new Float32Array(n*2);
 const dir=await mkdtemp(join(tmpdir(),'playroom-orchestra-'));
 const mirror='https://raw.githubusercontent.com/Mcamento8/open-game-sfx-index/34bbe8b525b5ceff3804915ea745532af11f6055/audio/';
 const oga='https://opengameart.org/sites/default/files/';
@@ -30,30 +30,31 @@ try{
   for(let i=0;i+block<=mono.length;i+=block){let q=0;for(let j=0;j<block;j++)q+=mono[i+j]*mono[i+j];rms.push(Math.sqrt(q/block));}
   const max=Math.max(...rms);let last=rms.length-1;while(last>0&&rms[last]<max*.045)last--;let best=last,weight=-Infinity;
   for(let i=Math.max(5,last-105);i<last;i++){const prior=(rms[i-1]+rms[i-2]+rms[i-3]+rms[i-4])/4;const onset=Math.max(0,rms[i]-prior),recency=(i-(last-105))/105;const score=onset/max*.65+rms[i]/max*.20+recency*.15;if(score>weight&&rms[i]>max*.18){weight=score;best=i;}}
-  const hit=best*.05;offset=Math.max(0,hit-8.85-prelude);assert.ok(offset>90,'Unexpected Pathfinder source length');console.log('Selected Pathfinder finale offset:',offset.toFixed(2),'s; estimated final accent:',(hit-offset).toFixed(2),'s');
+  const hit=best*.05;offset=Math.max(0,hit-accent);assert.ok(offset>90,'Unexpected Pathfinder source length');console.log('Selected Pathfinder finale offset:',offset.toFixed(2),'s; estimated final accent:',(hit-offset).toFixed(2),'s');
  }
  // One continuous original recording, including its preceding phrase. Fade the lead-in only; retain the original finale dynamics.
- const score=decode(music,seconds,offset);place(score,0,.19,0,2.65,.32);
+ const score=decode(music,seconds,offset);place(score,0,.19,0,2.4,.65);
 
- const energy=[];for(let k=0;k<Math.ceil(seconds*20);k++){let q=0,j=0;for(let i=k*rate*.1;i<Math.min(score.length,(k+1)*rate*.1);i++){q+=score[i]*score[i];j++;}energy.push(j?Math.sqrt(q/j):0);}const mx=Math.max(.001,...energy);await mkdir('public/audio/bgm',{recursive:true});await writeFile('public/audio/bgm/intro-cues.json',JSON.stringify({track:'Pathfinder',selected,offset,prelude,accent:8.85+prelude,energy:energy.map(x=>Math.min(1,x/mx))}));
+ const energy=[];for(let k=0;k<Math.ceil(seconds*20);k++){let q=0,j=0;for(let i=Math.floor(k*rate*.1);i<Math.min(score.length,Math.floor((k+1)*rate*.1));i++){q+=score[i]*score[i];j++;}energy.push(j?Math.sqrt(q/j):0);}const mx=Math.max(.001,...energy);await mkdir('public/audio/bgm',{recursive:true});await writeFile('public/audio/bgm/intro-cues.json',JSON.stringify({track:'Pathfinder',selected,offset,prelude,accent,energy:energy.map(x=>Math.min(1,x/mx))}));
 
+ // Absolute picture times minus the three-second lead-in, using the existing licensed clips.
  const clips=[
- [0.22,'impact-sounds/footstep_wood_000.ogg',.20,.035,-.25],[.47,'impact-sounds/footstep_wood_001.ogg',.20,.035,.22],[.75,'impact-sounds/footstep_wood_002.ogg',.22,.035,-.22],
- [1.12,'impact-sounds/impactBell_heavy_001.ogg',.65,.055,.28],[2.22,'rpg-audio/cloth1.ogg',.48,.045,-.16],
- [3.75,'interface-sounds/glass_003.ogg',.45,.062,.26],[4.25,'interface-sounds/open_002.ogg',.55,.063,-.45],
- [4.7,'interface-sounds/drop_002.ogg',.32,.05,.46],[5.16,'impact-sounds/impactGlass_light_002.ogg',.55,.05,-.38],
- [5.62,'rpg-audio/cloth4.ogg',.45,.045,.4],[6.48,'impact-sounds/footstep_wood_003.ogg',.18,.045,-.23],[6.76,'impact-sounds/footstep_wood_004.ogg',.20,.045,.24],
- [7.15,'interface-sounds/open_004.ogg',.46,.075,.3],[7.60,'sci-fi-sounds/explosionCrunch_002.ogg',.65,.095,0],
- [8.85,'impact-sounds/impactMetal_heavy_002.ogg',.70,.085,0],[8.86,'sci-fi-sounds/explosionCrunch_003.ogg',.65,.075,0]];
+ [-1.8,'impact-sounds/footstep_wood_000.ogg',.20,.035,-.25],[-.8,'impact-sounds/footstep_wood_001.ogg',.20,.035,.22],[.35,'impact-sounds/footstep_wood_002.ogg',.22,.035,-.22],
+ [1.05,'impact-sounds/impactBell_heavy_001.ogg',.65,.045,.28],[3.2,'rpg-audio/cloth1.ogg',.48,.045,-.16],
+ [4.6,'interface-sounds/glass_003.ogg',.45,.062,.26],[5.15,'interface-sounds/open_002.ogg',.55,.063,-.45],
+ [5.95,'interface-sounds/drop_002.ogg',.32,.05,.46],[6.75,'impact-sounds/impactGlass_light_002.ogg',.55,.05,-.38],
+ [7.5,'rpg-audio/cloth4.ogg',.45,.045,.4],[10.15,'interface-sounds/open_004.ogg',.46,.065,.3],
+ [13.2,'sci-fi-sounds/explosionCrunch_002.ogg',.65,.07,0],
+ [17.2,'impact-sounds/impactMetal_heavy_002.ogg',.70,.085,0],[17.21,'sci-fi-sounds/explosionCrunch_003.ogg',.65,.075,0]];
  const files=await Promise.all(clips.map(async (c,i)=>({c,path:await fetchFile(mirror+c[1],'effect-'+i+'.ogg')})));
  for(const {c,path} of files){const [at,name,dur,gain,pan]=c;place(decode(path,dur),at+prelude,gain,pan);console.log('SFX',at+prelude,name);}
  // Additional published wind and real crowd/firework audio. If an optional provider is down,
  // use distinct existing CC0 library clips instead; never synthesize replacement sounds.
  const extras=[
- {url:oga+'wind%20woosh%20loop.ogg',fallback:mirror+'sci-fi-sounds/engineCircular_002.ogg',name:'wind.ogg',at:4.16,duration:2.15,gain:.045,pan:-.12},
- {url:oga+'health_restore.wav',fallback:mirror+'impact-sounds/impactBell_heavy_003.ogg',name:'harp.wav',at:3.76,duration:.65,gain:.05,pan:.2},
- {url:oga+'applause_fireworks.mp3',fallback:mirror+'sci-fi-sounds/explosionCrunch_004.ogg',name:'firework.mp3',at:8.86,duration:1.8,gain:.07,pan:.15},
- {url:mirror+'sci-fi-sounds/spaceEngineSmall_001.ogg',fallback:mirror+'sci-fi-sounds/spaceEngineSmall_002.ogg',name:'flight.ogg',at:6.52,duration:1.1,gain:.075,pan:.3}];
+ {url:oga+'wind%20woosh%20loop.ogg',fallback:mirror+'sci-fi-sounds/engineCircular_002.ogg',name:'wind.ogg',at:9.6,duration:2.15,gain:.045,pan:-.12},
+ {url:oga+'health_restore.wav',fallback:mirror+'impact-sounds/impactBell_heavy_003.ogg',name:'harp.wav',at:4.6,duration:.65,gain:.05,pan:.2},
+ {url:oga+'applause_fireworks.mp3',fallback:mirror+'sci-fi-sounds/explosionCrunch_004.ogg',name:'firework.mp3',at:17.21,duration:1.8,gain:.07,pan:.15},
+ {url:mirror+'sci-fi-sounds/spaceEngineSmall_001.ogg',fallback:mirror+'sci-fi-sounds/spaceEngineSmall_002.ogg',name:'flight.ogg',at:15.8,duration:1.1,gain:.075,pan:.3}];
  await Promise.all(extras.map(async e=>{let path;try{path=await fetchFile(e.url,e.name);place(decode(path,e.duration),e.at+prelude,e.gain,e.pan,.10,.15);console.log('Published SFX',e.name);}catch(err){path=await fetchFile(e.fallback,e.name+'-fallback.ogg');place(decode(path,e.duration),e.at+prelude,e.gain,e.pan,.04,.08);console.warn('Source fallback',e.name,String(err));}}));
  const {peak,rms}=stats(bus);assert.ok(rms>.035&&peak>.10,'soundtrack inaudible');const norm=Math.min(1,.94/peak);
  const out=Buffer.alloc(44+n*4);out.write('RIFF',0);out.writeUInt32LE(out.length-8,4);out.write('WAVEfmt ',8);out.writeUInt32LE(16,16);out.writeUInt16LE(1,20);out.writeUInt16LE(2,22);out.writeUInt32LE(rate,24);out.writeUInt32LE(rate*4,28);out.writeUInt16LE(4,32);out.writeUInt16LE(16,34);out.write('data',36);out.writeUInt32LE(n*4,40);

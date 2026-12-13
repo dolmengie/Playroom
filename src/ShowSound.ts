@@ -41,5 +41,6 @@ export function useShowSound(track:Track|null,level:number,enabled:boolean){
  const cue=(name:Cue)=>{if(!allowed.current||!unlocked.current||document.hidden||volume.current<=0)return;const c=ctx.current;if(!c||c.state!=='running')return;for(const [hz,offset,dur] of cueNotes[name]){const o=c.createOscillator(),g=c.createGain(),t=c.currentTime+offset+.005;o.type=name==='eat'?'triangle':name==='swap'?'sine':'sine';o.frequency.value=hz;if(name==='toss')o.frequency.exponentialRampToValueAtTime(hz*1.55,t+dur);if(name==='eat'||name==='pop')o.frequency.exponentialRampToValueAtTime(hz*.65,t+dur);g.gain.setValueAtTime(.0001,t);g.gain.exponentialRampToValueAtTime(Math.max(.0002,volume.current*.115),t+.012);g.gain.exponentialRampToValueAtTime(.0001,t+dur);o.connect(g);g.connect(c.destination);o.start(t);o.stop(t+dur+.015);o.onended=()=>{o.disconnect();g.disconnect();};}};
  const restartIntro=()=>{introStopped.current=false;const a=audio.current;if(a&&desired.current==='intro'){if(a.currentTime>.05){try{a.currentTime=0;}catch{}}start();}};
  const stopIntro=()=>{introStopped.current=true;if(desired.current==='intro')audio.current?.pause();};
- return {unlock:start,cue,blocked,playing,restartIntro,stopIntro};
+ const getIntroTime=()=>{const a=audio.current;return a&&desired.current==='intro'&&!introStopped.current&&!a.ended&&(!a.paused||a.currentTime>0)?a.currentTime:null;};
+ return {unlock:start,cue,blocked,playing,restartIntro,stopIntro,getIntroTime};
 }
