@@ -1,6 +1,9 @@
 import {mkdir,writeFile,stat,readFile} from 'node:fs/promises';
 import {execFileSync} from 'node:child_process';
 import assert from 'node:assert/strict';
+import {createRequire} from 'node:module';
+const require=createRequire(import.meta.url);
+let ffmpeg='ffmpeg';try{execFileSync(ffmpeg,['-version'],{stdio:'ignore'});}catch{ffmpeg=require('@ffmpeg-installer/ffmpeg').path;}
 const commit='133b03ff6356b0e9992b114286f264d9b9307ee4';
 const names=['Andromeda','Carina','Hydra','Orion','Aquila','Bootes','Lyra','Pegasus'];
 const dir='public/audio/ringtones';await mkdir(dir,{recursive:true});
@@ -16,7 +19,7 @@ for(const [i,name] of names.entries()){
   }catch(e){raw=undefined;console.warn(name,String(e));}
  }
  assert.ok(raw,'Original ringtone unavailable: '+name);
- const pcm=execFileSync('ffmpeg',['-v','error','-i','pipe:0','-af','silenceremove=start_periods=1:start_duration=0.02:start_threshold=-45dB,apad','-t','2','-ac','1','-ar','24000','-f','f32le','pipe:1'],{input:raw,maxBuffer:1024*1024});
+ const pcm=execFileSync(ffmpeg,['-v','error','-i','pipe:0','-af','silenceremove=start_periods=1:start_duration=0.02:start_threshold=-45dB,apad','-t','2','-ac','1','-ar','24000','-f','f32le','pipe:1'],{input:raw,maxBuffer:1024*1024});
  assert.equal(pcm.length,192000);let peak=0,sum=0;for(let j=0;j<pcm.length;j+=4){const x=pcm.readFloatLE(j);peak=Math.max(peak,Math.abs(x));sum+=x*x;}
  assert.ok(peak>.01,'Silent ringtone '+name);const gain=Math.min(.27/Math.max(Math.sqrt(sum/48000),.001),.93/peak);
  for(let n=0;n<48000;n++){const fade=Math.min(1,n/240,(48000-n)/480);pcm.writeFloatLE(pcm.readFloatLE(n*4)*gain*fade,n*4);}

@@ -103,3 +103,9 @@ export const GAME_UX:Record<string,readonly [string,string,string]>={
 };
 export function gameUx(id:string){return GAME_UX[id]||['문제를 확인하세요.','답변을 선택하고 제출하세요.','정답 선택'] as const;}
 export function inputGuide(id:string,spec?:{length:number;numeric?:boolean;unique?:boolean}){const g=gameUx(id);return spec?.numeric?g[2]+' · 단위 없이 숫자 입력':spec?g[2]+' · '+spec.length+'자리'+(spec.unique?' · 중복 없이':''):g[2]+' · 하나만 선택';}
+
+export type InputSpec={length:number;min:number;max:number;unique?:boolean;numeric?:boolean};
+export function validAnswerInput(value:string,spec:InputSpec){if(!value||value.length>spec.length||(!spec.numeric&&value.length!==spec.length)||!/^\d+$/.test(value))return false;if([...value].some(v=>Number(v)<spec.min||Number(v)>spec.max))return false;return !spec.unique||new Set(value).size===value.length;}
+export function inputProgress(value:string,spec:InputSpec){return spec.numeric?(value?value+' 입력됨':'숫자를 입력하세요'):value.length+' / '+spec.length+'자리';}
+export function optionText(id:string,value:string){return ['can-can','dance-dance'].includes(id)?value.replaceAll('-',' → '):value;}
+export function displaySolution(id:string,value:string){return ['balloon-pop','number-combo'].includes(id)?value.split('').join(' · '):optionText(id,['stepping-stones','picture-puzzle'].includes(id)?value.replaceAll('-',' → '):value);}
