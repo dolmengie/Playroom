@@ -206,3 +206,6 @@
 .cinema-orbit-3d{position:absolute;inset:0;width:100%;height:100%;z-index:6;pointer-events:none;mix-blend-mode:normal}.cinema-stage[data-orbit-renderer="webgl"] .cinema-orbit-foreground{visibility:hidden}.cinema-stage[data-orbit-renderer="canvas"] .cinema-orbit-3d{visibility:hidden}
 .cinema-stage .cinema-actor-body{filter:drop-shadow(2px 4px 3px #01070caa) drop-shadow(-2px -2px 3px #ffe6adc0) drop-shadow(4px 0px 7px #91d9ff65)}
 @media(prefers-reduced-motion:reduce){.cinema-orbit-3d{display:none!important}}
+
+/* Show open palms only while the host conducts the orbit. */
+.jb-hand-conductor{display:none}.cinema-actor .jb-character[data-conducting="true"] .jb-hand-relaxed{display:none}.cinema-actor .jb-character[data-conducting="true"] .jb-hand-conductor{display:inline}

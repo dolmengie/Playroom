@@ -1,5 +1,6 @@
 import {useEffect,useId,useRef,useState} from 'react';
 import './character.css';
+import {orbitCue} from './IntroChoreography';
 const ROOT='/characters/jongbeom/';
 export const FACES=['neutral','smile','laugh','wink','surprise','shock','thinking','shy','angry','sulky','sad','cry','eating','amazed','cheer','sleep'] as const;
 export const COSTUMES=['basic','suit','tuxedo','sport','detective','diver','pajamas','chef','magician','dance','hero'];
@@ -108,16 +109,17 @@ const JAWS:Record<string,string>={
  cry:'M0 10H328V220H274Q260 236 254 239Q246 255 225 267Q201 276 174 274Q145 275 121 265Q98 254 86 240Q70 236 56 220H0Z',
  amazed:'M0 5H308V217H267Q255 229 244 232Q233 246 219 255Q198 265 174 264Q147 265 124 254Q104 244 91 231Q72 230 61 217H0Z'
 };
-export function Character({face='neutral',costume='basic',motion='idle',prop='',effect='',hand='relaxed',speed=1,direction=1,progress,small=false,hatColor,badge,jerseyColor,smoothTransitions=false,once=false,cleanFace=false}:{face?:string;costume?:string;motion?:string;prop?:string;effect?:string;hand?:string;speed?:number;direction?:number;progress?:number;small?:boolean;hatColor?:string;badge?:'star'|'moon';jerseyColor?:string;smoothTransitions?:boolean;once?:boolean;cleanFace?:boolean}){
- const uid=useId().replace(/:/g,'_');const refs=useRef<Record<string,SVGGElement|null>>({});const shadow=useRef<SVGEllipseElement>(null);const limbs=useRef<Record<string,SVGPathElement|null>>({});
+export function Character({face='neutral',costume='basic',motion='idle',prop='',effect='',hand='relaxed',speed=1,direction=1,progress,small=false,hatColor,badge,jerseyColor,smoothTransitions=false,once=false,cleanFace=false,cinematicStart}:{face?:string;costume?:string;motion?:string;prop?:string;effect?:string;hand?:string;speed?:number;direction?:number;progress?:number;small?:boolean;hatColor?:string;badge?:'star'|'moon';jerseyColor?:string;smoothTransitions?:boolean;once?:boolean;cleanFace?:boolean;cinematicStart?:number}){
+ const uid=useId().replace(/:/g,'_');const refs=useRef<Record<string,SVGGElement|null>>({});const shadow=useRef<SVGEllipseElement>(null);const characterSvg=useRef<SVGSVGElement>(null);const limbs=useRef<Record<string,SVGPathElement|null>>({});
  const lastPose=useRef<{pose:Pose;ankleL:number;ankleR:number;formal:number;follow:number}|null>(null);
  const attach=(key:string)=>(node:SVGGElement|null)=>{refs.current[key]=node};
  const transform=(key:string,value:string)=>refs.current[key]?.setAttribute('transform',value);
- useEffect(()=>{let id=0;const start=performance.now(),reduced=window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+ useEffect(()=>{let id=0;const start=motion==='cinematic-host'&&cinematicStart!==undefined?cinematicStart:performance.now(),reduced=window.matchMedia('(prefers-reduced-motion: reduce)').matches;
  const previous=smoothTransitions?lastPose.current:null;
- const render=(now:number)=>{const elapsed=(now-start)*speed/(durations[motion]||1700);const hostTime=elapsed*7600;const cinematicTime=hostTime<4250?hostTime:hostTime<6250?4250:hostTime-2000;const t=reduced?0:progress??(motion==='cinematic-host'?clamp(cinematicTime/5600):once?Math.min(1,elapsed):elapsed%1);const p=poseAt(motion,t);
+ const render=(now:number)=>{const elapsed=Math.max(0,now-start)*speed/(durations[motion]||1700);const hostTime=elapsed*7600;const cinematicTime=hostTime<4250?hostTime:hostTime<6250?4250:hostTime-2000;const t=reduced?0:progress??(motion==='cinematic-host'?clamp(cinematicTime/5600):once?Math.min(1,elapsed):elapsed%1);const p=poseAt(motion,t);
  // The host summons and conducts the game world, with both open hands above shoulder level.
- if(motion==='cinematic-host'){const lift=ease((hostTime-3650)/570)*ease((6500-hostTime)/370);const wave=Math.sin((hostTime-4200)*.003);p.shoulderL+=(137+7*wave-p.shoulderL)*lift;p.shoulderR+=(-137+7*wave-p.shoulderR)*lift;p.elbowL+=(-12+5*wave-p.elbowL)*lift;p.elbowR+=(12+5*wave-p.elbowR)*lift;p.head+=(-3+3*wave-p.head)*lift;}
+ const conduct=motion==='cinematic-host'&&!reduced?orbitCue(hostTime/1000):{lift:0,angle:0,sweep:0};
+ if(motion==='cinematic-host'){const {lift,sweep}=conduct;p.shoulderL+=(119+8*sweep-p.shoulderL)*lift;p.shoulderR+=(-119+8*sweep-p.shoulderR)*lift;p.elbowL+=(13+5*sweep-p.elbowL)*lift;p.elbowR+=(-13+5*sweep-p.elbowR)*lift;p.head+=(-2+2*sweep-p.head)*lift;characterSvg.current?.setAttribute('data-conducting',lift>.35?'true':'false');}
  const gait=['walk','run','moonwalk','sneak','step','shuffle'].includes(motion);const grounded=['idle','breathe','blink','wave','greet','hold','point','play','tap','eat','chew','laugh','cry','clap','angry','shy','sad','nod','shake','salute','bow','formal-bow','present','balance','disco','twist','swing','land','squat','sit'].includes(motion);
  let ankleL=0,ankleR=0;const phase=t*2*Math.PI;
  if(gait){const stride=motion==='run'?17:motion==='sneak'?7:12;const stridePhase=(t%1+1)%1;const step=(offset:number)=>{const z=(stridePhase+offset)%1;return z<.57?{x:stride*(1-2*z/.57),lift:0}:{x:stride*(-1+2*(z-.57)/.43),lift:Math.sin(Math.PI*(z-.57)/.43)*(motion==='run'?13:8)};};const l=step(0),r=step(.5);p.x=2.5*Math.sin(phase);const maxY=(dx:number)=>Math.sqrt(Math.max(1,36.7*36.7-dx*dx));p.y=Math.max(2+2*Math.cos(phase*2),36-l.lift-maxY(l.x-p.x),36-r.lift-maxY(r.x-p.x));p.lean=(motion==='run'?11:4)+3*Math.sin(phase);p.head=-p.lean*.55+2*Math.sin(phase-.5);p.shoulderL=23*Math.sin(phase+.65);p.shoulderR=-23*Math.sin(phase+.65);p.elbowL=25+12*Math.sin(phase+.9);p.elbowR=-25+12*Math.sin(phase+.9);const a=legIK(l.x-p.x,36-p.y-l.lift,1),b=legIK(r.x-p.x,36-p.y-r.lift,-1);p.hipL=a[0];p.kneeL=a[1];p.hipR=b[0];p.kneeR=b[1];ankleL=-a[0]-a[1];ankleR=-b[0]-b[1];}
@@ -134,7 +136,7 @@ export function Character({face='neutral',costume='basic',motion='idle',prop='',
  const advance=(x:number,y:number,len:number,deg:number)=>{const a=deg*Math.PI/180;return [x-len*Math.sin(a),y+len*Math.cos(a)] as const;};
  const line=(key:string,d:string)=>{limbs.current[key]?.setAttribute('d',d);limbs.current[key+'-shade']?.setAttribute('d',d);};
  for(const [side,x,a,b] of [['l',SHOULDER.left,p.shoulderL,p.elbowL],['r',SHOULDER.right,p.shoulderR,p.elbowR]] as const){
-  const y=SHOULDER.y,e=advance(x,y,SHOULDER.upper,a),w=advance(e[0],e[1],SHOULDER.lower,a+b);
+  const y=SHOULDER.y,reach=1+.40*conduct.lift,e=advance(x,y,SHOULDER.upper*reach,a),w=advance(e[0],e[1],SHOULDER.lower*reach,a+b);
   const attachX=side==='l'?69:91;
   // Keep the sleeve root inside the chest; the rounded stroke continues smoothly through the elbow.
   line('arm'+side,'M'+attachX+' 133 Q'+x+' '+y+' '+(x+(e[0]-x)*.4)+' '+(y+(e[1]-y)*.4)+' L'+(e[0]+(x-e[0])*.3)+' '+(e[1]+(y-e[1])*.3)+' Q'+e[0]+' '+e[1]+' '+(e[0]+(w[0]-e[0])*.3)+' '+(e[1]+(w[1]-e[1])*.3)+' L'+w[0]+' '+w[1]);
@@ -153,7 +155,7 @@ export function Character({face='neutral',costume='basic',motion='idle',prop='',
  }
  shadow.current?.setAttribute('rx',String(30-Math.min(12,Math.max(0,-p.y)*.3)));shadow.current?.setAttribute('opacity',String(.19-Math.min(.1,Math.max(0,-p.y)*.003)));
  if(progress===undefined&&!reduced)id=requestAnimationFrame(render);
- };render(start);return()=>cancelAnimationFrame(id);},[motion,speed,direction,progress,smoothTransitions,once]);
+ };render(start);return()=>cancelAnimationFrame(id);},[motion,speed,direction,progress,smoothTransitions,once,cinematicStart]);
  const headFace=validFace(rigFaces[face]||face);const faceCenters:Record<string,number>={neutral:175,smile:175,laugh:179,surprise:176,shy:174,angry:183,sulky:179,sad:169,cry:173,amazed:173};const headX=80-(faceCenters[headFace]||175)*.44;const chinOffset=headFace==='amazed'?4:headFace==='shy'||headFace==='surprise'?-2:0;
  const [light,dark]=jerseyColor?[jerseyColor,jerseyColor]:(palette[costume]||palette.basic);
  const fill=(n:string)=>'url(#'+uid+n+')';
@@ -161,10 +163,10 @@ export function Character({face='neutral',costume='basic',motion='idle',prop='',
  const skin=fill('skin'),cloth=fill('cloth'),pants=fill('pants'),shoe=fill('shoe');
  const segment=(key:string,d:string,color:string,width:number,shade:string)=><><path ref={node=>{limbs.current[key+'-shade']=node;}} d={d} fill="none" stroke={shade} strokeWidth={width+(key.includes('arm')?.65:1.4)} strokeLinecap="round" strokeLinejoin="round"/><path ref={node=>{limbs.current[key]=node;}} d={d} fill="none" stroke={color} strokeWidth={width} strokeLinecap="round" strokeLinejoin="round"/></>;
  const leg=(left:boolean)=>{const x=left?68:92,k=left?'l':'r';return <g>{segment('leg'+k,'M'+x+' 160V204',pants,17,'#26354a')}<g ref={attach('foot'+k)} transform={'translate('+x+' 204)'}><path d="M-8 -4Q0 -7 7 -3L10 3Q11 9 6 10H-8Q-11 7-8 -4Z" fill={shoe} stroke="#172234" strokeWidth="1.2"/><path d="M-8 7H8" stroke={costume==='tuxedo'?'#6e7880':'#bdc5d4'} strokeWidth={costume==='tuxedo'?1:2} strokeLinecap="round"/></g></g>};
- const handArt=(left:boolean)=><><path d="M-6 -2Q-9 5-5 10Q0 14 5 10Q9 5 5 -2Z" fill={skin} stroke="#ba8065" strokeWidth=".8"/>{hand!=='relaxed'&&asset('hands',hand+'.svg',-10,-4,20,20)}{left&&prop&&(prop==='bag'?<g><path d="M-7 -10V-15Q0 -21 7 -15V-10" fill="none" stroke="#604735" strokeWidth="3"/><rect x="-13" y="-11" width="26" height="29" rx="7" fill="#ba8154" stroke="#604735" strokeWidth="1.5"/><rect x="-9" y="4" width="18" height="10" rx="3" fill="#e1ae7d" stroke="#604735"/></g>:asset('props',prop+'.svg',-16,-15,33,33))}</>;
+ const handArt=(left:boolean)=><><path className="jb-hand-relaxed" d="M-6 -2Q-9 5-5 10Q0 14 5 10Q9 5 5 -2Z" fill={skin} stroke="#ba8065" strokeWidth=".8"/>{motion==='cinematic-host'&&<path className="jb-hand-conductor" d="M-5 -2 L-7 3 Q-12 5 -10 8 Q-8 9 -5 6 L-5 16 Q-4 19 -2 16 L-1 9 L0 19 Q2 22 3 18 L3 9 L5 17 Q7 19 8 15 L7 7 Q11 12 12 9 L8 2 Q6 -2 3 -3Z" fill={skin} stroke="#ba8065" strokeWidth=".8"/>}{hand!=='relaxed'&&asset('hands',hand+'.svg',-10,-4,20,20)}{left&&prop&&(prop==='bag'?<g><path d="M-7 -10V-15Q0 -21 7 -15V-10" fill="none" stroke="#604735" strokeWidth="3"/><rect x="-13" y="-11" width="26" height="29" rx="7" fill="#ba8154" stroke="#604735" strokeWidth="1.5"/><rect x="-9" y="4" width="18" height="10" rx="3" fill="#e1ae7d" stroke="#604735"/></g>:asset('props',prop+'.svg',-16,-15,33,33))}</>;
  const frontArm=(left:boolean)=>{const k=left?'l':'r';return <g ref={attach('front-'+k)} className="jb-raised-arm" visibility="hidden">{segment('front-arm'+k,'M0 0',cloth,SHOULDER.width,dark)}<g ref={attach('front-hand'+k)} className="jb-raised-hand">{handArt(left)}</g></g>;};
  const arm=(left:boolean)=>{const x=left?SHOULDER.left:SHOULDER.right,k=left?'l':'r',end=SHOULDER.y+SHOULDER.upper+SHOULDER.lower;return <g>{segment('arm'+k,'M'+(left?69:91)+' 133 Q'+x+' '+SHOULDER.y+' '+x+' '+(SHOULDER.y+7)+' V'+end,cloth,SHOULDER.width,dark)}<g ref={attach('hand'+k)} transform={'translate('+x+' '+end+')'}>{handArt(left)}</g></g>};
- return <svg className={'jb-character'+(small?' jb-small':'')} viewBox="-12 -24 184 249" aria-hidden="true" focusable="false">
+ return <svg ref={characterSvg} className={'jb-character'+(small?' jb-small':'')} viewBox="-12 -24 184 249" aria-hidden="true" focusable="false">
  <defs><linearGradient id={uid+'cloth'} gradientUnits="userSpaceOnUse" x1="48" y1="114" x2="113" y2="177"><stop stopColor={light}/><stop offset=".55" stopColor={light}/><stop offset="1" stopColor={dark}/></linearGradient><linearGradient id={uid+'pants'} gradientUnits="userSpaceOnUse" x1="56" y1="159" x2="105" y2="208"><stop stopColor={costume==='tuxedo'?'#39434e':'#53617a'}/><stop offset="1" stopColor={costume==='tuxedo'?'#111b25':'#202a3c'}/></linearGradient><linearGradient id={uid+'shoe'} x2="0" y2="1"><stop stopColor="#506078"/><stop offset="1" stopColor="#182231"/></linearGradient><linearGradient id={uid+'skin'} x2=".8" y2="1"><stop stopColor="#ffe1b5"/><stop offset="1" stopColor="#dc9d78"/></linearGradient><clipPath id={uid+'headclip'}><path d={cleanFace&&headFace==='smile'?CLEAN_SMILE_HEAD:JAWS[headFace]||JAWS.neutral}/></clipPath></defs>
  <ellipse ref={shadow} cx="80" cy="215" rx="34" ry="6" fill="#263b38" opacity=".24"/>
  <g ref={attach('root')}>{leg(true)}{leg(false)}<g ref={attach('torso')}>

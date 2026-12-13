@@ -1,0 +1,2 @@
+# Shared choreography clock
+Orbit begins at 4.15 s; arms and props rise together until 4.48 s; both hold and conduct until 6.15 s; both lower/fade together by 6.50 s. Character, Canvas, WebGL use the same timestamp from the stage, preventing renderer setup drift. Open palms and a wider V silhouette emphasize control; existing greeting and run retained. Prior CI #151 verified Pathfinder 191.30s offset and 8.85s estimated accent.

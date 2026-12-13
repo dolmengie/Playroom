@@ -1,5 +1,6 @@
 import {useEffect,useRef} from 'react';
 import type {RefObject} from 'react';
+import {orbitCue,openingClock} from './IntroChoreography';
 const clamp=(n:number)=>Math.max(0,Math.min(1,n));
 const smooth=(n:number)=>{const x=clamp(n);return x*x*(3-2*x);};
 const rand=(n:number)=>{const x=Math.sin(n*127.1+311.7)*43758.5453;return x-Math.floor(x);};
@@ -7,7 +8,7 @@ export function CinemaLighting({stage}:{stage:RefObject<HTMLElement|null>}){
  const ref=useRef<HTMLCanvasElement>(null),orbitRef=useRef<HTMLCanvasElement>(null);
  useEffect(()=>{
  const canvas=ref.current,orbit=orbitRef.current,el=stage.current;if(!canvas||!orbit||!el)return;const ctx=canvas.getContext('2d',{alpha:true}),front=orbit.getContext('2d',{alpha:true});if(!ctx||!front)return;
- let w=1,h=1,dpr=1,frame=0,origin=performance.now(),disposed=false,audioEnergy:number[]=[];
+ let w=1,h=1,dpr=1,frame=0,origin=openingClock(el),disposed=false,audioEnergy:number[]=[];
  void fetch('/audio/bgm/intro-cues.json').then(r=>r.ok?r.json():null).then(v=>{if(!disposed&&Array.isArray(v?.energy))audioEnergy=v.energy;}).catch(()=>{});
  const resize=()=>{const r=el.getBoundingClientRect();w=Math.max(1,r.width);h=Math.max(1,r.height);dpr=Math.min(1.6,devicePixelRatio||1,Math.sqrt(1250000/(w*h)));canvas.width=Math.round(w*dpr);canvas.height=Math.round(h*dpr);orbit.width=canvas.width;orbit.height=canvas.height;};
  resize();const ro=new ResizeObserver(resize);ro.observe(el);
@@ -45,11 +46,11 @@ export function CinemaLighting({stage}:{stage:RefObject<HTMLElement|null>}){
 
   // Retain the earlier opening; insert only the recognizable brain-game orbit.
   // Distinct silhouettes rather than identical medallions, with a stable, legible front view.
-  const game=smooth((actual-4.15)/.30)*(1-smooth((actual-6.12)/.38));
+  const cue=orbitCue(actual),game=cue.lift;
   if(game>.005&&el.dataset.orbitRenderer!=='webgl'){
    const ctx=front,spread=.82+.18*smooth((actual-4.15)/.55),rx=Math.min(w*.37,u*.48)*spread,ry=Math.min(h*.20,u*.29)*spread,oy=cy-u*.12;
    const colors=['#fff2dc','#69c9ff','#ffe09a','#ff586d','#e6faff'];
-   const pieces=Array.from({length:5},(_,i)=>{const a=(actual-4.15)*1.75+i*Math.PI*2/5,z=Math.sin(a);return {i,z,x:cx+Math.cos(a)*rx,y:oy+Math.sin(a)*ry,r:Math.min(u*.111,w*.11)*(1+.09*z),a};}).sort((a,b)=>a.z-b.z);
+   const pieces=Array.from({length:5},(_,i)=>{const a=cue.angle+i*Math.PI*2/5,z=Math.sin(a);return {i,z,x:cx+Math.cos(a)*rx,y:oy+Math.sin(a)*ry,r:Math.min(u*.111,w*.11)*(1+.09*z),a};}).sort((a,b)=>a.z-b.z);
    for(const q of pieces){const {i,r}=q;ctx.save();ctx.translate(q.x,q.y);ctx.rotate(Math.cos(q.a)*.09);ctx.globalAlpha=game;ctx.shadowBlur=u*.012;ctx.shadowColor=colors[i]+'b0';ctx.strokeStyle='#fff3dd';ctx.lineWidth=Math.max(1,r*.045);
     if(i===0){ // Two unmistakable playing cards with red ace and heart.
      ctx.save();ctx.rotate(-.20);ctx.fillStyle='#bf3c43';ctx.beginPath();ctx.roundRect(-r*.68,-r*.94,r*1.23,r*1.74,r*.12);ctx.fill();ctx.stroke();ctx.restore();ctx.fillStyle='#fff9e9';ctx.beginPath();ctx.roundRect(-r*.48,-r*.87,r*1.20,r*1.74,r*.12);ctx.fill();ctx.stroke();ctx.shadowBlur=0;ctx.fillStyle='#b91839';ctx.textAlign='center';ctx.textBaseline='middle';ctx.font='900 '+r*.43+'px serif';ctx.fillText('A',-r*.22,-r*.59);ctx.font='900 '+r*.98+'px sans-serif';ctx.fillText('♥',r*.12,r*.06);
