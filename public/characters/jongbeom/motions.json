@@ -1,0 +1,1802 @@
+{
+  "idle": {
+    "durationMs": 900,
+    "frames": [
+      {
+        "t": 0,
+        "x": 0,
+        "y": 0,
+        "rotation": 0,
+        "arm": 0,
+        "leg": 0
+      },
+      {
+        "t": 0.5,
+        "x": 0,
+        "y": 0,
+        "rotation": 0,
+        "arm": 20,
+        "leg": 35
+      },
+      {
+        "t": 1,
+        "x": 0,
+        "y": 0,
+        "rotation": 0,
+        "arm": 0,
+        "leg": 0
+      }
+    ],
+    "group": "basic"
+  },
+  "breathe": {
+    "durationMs": 900,
+    "frames": [
+      {
+        "t": 0,
+        "x": 0,
+        "y": 0,
+        "rotation": 0,
+        "arm": 0,
+        "leg": 0
+      },
+      {
+        "t": 0.5,
+        "x": 0,
+        "y": 0,
+        "rotation": 0,
+        "arm": 20,
+        "leg": 35
+      },
+      {
+        "t": 1,
+        "x": 0,
+        "y": 0,
+        "rotation": 0,
+        "arm": 0,
+        "leg": 0
+      }
+    ],
+    "group": "basic"
+  },
+  "blink": {
+    "durationMs": 900,
+    "frames": [
+      {
+        "t": 0,
+        "x": 0,
+        "y": 0,
+        "rotation": 0,
+        "arm": 0,
+        "leg": 0
+      },
+      {
+        "t": 0.5,
+        "x": 0,
+        "y": 0,
+        "rotation": 0,
+        "arm": 20,
+        "leg": 35
+      },
+      {
+        "t": 1,
+        "x": 0,
+        "y": 0,
+        "rotation": 0,
+        "arm": 0,
+        "leg": 0
+      }
+    ],
+    "group": "basic"
+  },
+  "walk": {
+    "durationMs": 900,
+    "frames": [
+      {
+        "t": 0,
+        "x": 0,
+        "y": 0,
+        "rotation": 0,
+        "arm": 0,
+        "leg": 0
+      },
+      {
+        "t": 0.5,
+        "x": 0,
+        "y": 0,
+        "rotation": 0,
+        "arm": 20,
+        "leg": 35
+      },
+      {
+        "t": 1,
+        "x": 0,
+        "y": 0,
+        "rotation": 0,
+        "arm": 0,
+        "leg": 0
+      }
+    ],
+    "group": "basic"
+  },
+  "run": {
+    "durationMs": 900,
+    "frames": [
+      {
+        "t": 0,
+        "x": 0,
+        "y": 0,
+        "rotation": 0,
+        "arm": 0,
+        "leg": 0
+      },
+      {
+        "t": 0.5,
+        "x": 0,
+        "y": 0,
+        "rotation": 0,
+        "arm": 20,
+        "leg": 35
+      },
+      {
+        "t": 1,
+        "x": 0,
+        "y": 0,
+        "rotation": 0,
+        "arm": 0,
+        "leg": 0
+      }
+    ],
+    "group": "basic"
+  },
+  "jump": {
+    "durationMs": 900,
+    "frames": [
+      {
+        "t": 0,
+        "x": 0,
+        "y": 0,
+        "rotation": 0,
+        "arm": 0,
+        "leg": 0
+      },
+      {
+        "t": 0.5,
+        "x": 0,
+        "y": -0.12,
+        "rotation": 0,
+        "arm": 20,
+        "leg": 35
+      },
+      {
+        "t": 1,
+        "x": 0,
+        "y": 0,
+        "rotation": 0,
+        "arm": 0,
+        "leg": 0
+      }
+    ],
+    "group": "basic"
+  },
+  "land": {
+    "durationMs": 900,
+    "frames": [
+      {
+        "t": 0,
+        "x": 0,
+        "y": 0,
+        "rotation": 0,
+        "arm": 0,
+        "leg": 0
+      },
+      {
+        "t": 0.5,
+        "x": 0,
+        "y": 0,
+        "rotation": 0,
+        "arm": 20,
+        "leg": 35
+      },
+      {
+        "t": 1,
+        "x": 0,
+        "y": 0,
+        "rotation": 0,
+        "arm": 0,
+        "leg": 0
+      }
+    ],
+    "group": "basic"
+  },
+  "sit": {
+    "durationMs": 900,
+    "frames": [
+      {
+        "t": 0,
+        "x": 0,
+        "y": 0,
+        "rotation": 0,
+        "arm": 0,
+        "leg": 0
+      },
+      {
+        "t": 0.5,
+        "x": 0,
+        "y": 0,
+        "rotation": 0,
+        "arm": 20,
+        "leg": 35
+      },
+      {
+        "t": 1,
+        "x": 0,
+        "y": 0,
+        "rotation": 0,
+        "arm": 0,
+        "leg": 0
+      }
+    ],
+    "group": "basic"
+  },
+  "stand": {
+    "durationMs": 900,
+    "frames": [
+      {
+        "t": 0,
+        "x": 0,
+        "y": 0,
+        "rotation": 0,
+        "arm": 0,
+        "leg": 0
+      },
+      {
+        "t": 0.5,
+        "x": 0,
+        "y": 0,
+        "rotation": 0,
+        "arm": 20,
+        "leg": 35
+      },
+      {
+        "t": 1,
+        "x": 0,
+        "y": 0,
+        "rotation": 0,
+        "arm": 0,
+        "leg": 0
+      }
+    ],
+    "group": "basic"
+  },
+  "turn": {
+    "durationMs": 900,
+    "frames": [
+      {
+        "t": 0,
+        "x": 0,
+        "y": 0,
+        "rotation": 0,
+        "arm": 0,
+        "leg": 0
+      },
+      {
+        "t": 0.5,
+        "x": 0,
+        "y": 0,
+        "rotation": 0,
+        "arm": 20,
+        "leg": 35
+      },
+      {
+        "t": 1,
+        "x": 0,
+        "y": 0,
+        "rotation": 0,
+        "arm": 0,
+        "leg": 0
+      }
+    ],
+    "group": "basic"
+  },
+  "crawl": {
+    "durationMs": 900,
+    "frames": [
+      {
+        "t": 0,
+        "x": 0,
+        "y": 0,
+        "rotation": 0,
+        "arm": 0,
+        "leg": 0
+      },
+      {
+        "t": 0.5,
+        "x": 0,
+        "y": 0,
+        "rotation": 0,
+        "arm": 20,
+        "leg": 35
+      },
+      {
+        "t": 1,
+        "x": 0,
+        "y": 0,
+        "rotation": 0,
+        "arm": 0,
+        "leg": 0
+      }
+    ],
+    "group": "physical"
+  },
+  "roll": {
+    "durationMs": 900,
+    "frames": [
+      {
+        "t": 0,
+        "x": 0,
+        "y": 0,
+        "rotation": 0,
+        "arm": 0,
+        "leg": 0
+      },
+      {
+        "t": 0.5,
+        "x": 0,
+        "y": 0,
+        "rotation": 180,
+        "arm": 20,
+        "leg": 35
+      },
+      {
+        "t": 1,
+        "x": 0,
+        "y": 0,
+        "rotation": 360,
+        "arm": 0,
+        "leg": 0
+      }
+    ],
+    "group": "physical"
+  },
+  "kick": {
+    "durationMs": 900,
+    "frames": [
+      {
+        "t": 0,
+        "x": 0,
+        "y": 0,
+        "rotation": 0,
+        "arm": 0,
+        "leg": 0
+      },
+      {
+        "t": 0.5,
+        "x": 0,
+        "y": 0,
+        "rotation": 0,
+        "arm": 20,
+        "leg": 35
+      },
+      {
+        "t": 1,
+        "x": 0,
+        "y": 0,
+        "rotation": 0,
+        "arm": 0,
+        "leg": 0
+      }
+    ],
+    "group": "physical"
+  },
+  "spin": {
+    "durationMs": 900,
+    "frames": [
+      {
+        "t": 0,
+        "x": 0,
+        "y": 0,
+        "rotation": 0,
+        "arm": 0,
+        "leg": 0
+      },
+      {
+        "t": 0.5,
+        "x": 0,
+        "y": 0,
+        "rotation": 180,
+        "arm": 20,
+        "leg": 35
+      },
+      {
+        "t": 1,
+        "x": 0,
+        "y": 0,
+        "rotation": 360,
+        "arm": 0,
+        "leg": 0
+      }
+    ],
+    "group": "physical"
+  },
+  "fall": {
+    "durationMs": 900,
+    "frames": [
+      {
+        "t": 0,
+        "x": 0,
+        "y": 0,
+        "rotation": 0,
+        "arm": 0,
+        "leg": 0
+      },
+      {
+        "t": 0.5,
+        "x": 0,
+        "y": 0,
+        "rotation": 12,
+        "arm": 20,
+        "leg": 35
+      },
+      {
+        "t": 1,
+        "x": 0,
+        "y": 0,
+        "rotation": 0,
+        "arm": 0,
+        "leg": 0
+      }
+    ],
+    "group": "physical"
+  },
+  "slide": {
+    "durationMs": 900,
+    "frames": [
+      {
+        "t": 0,
+        "x": 0,
+        "y": 0,
+        "rotation": 0,
+        "arm": 0,
+        "leg": 0
+      },
+      {
+        "t": 0.5,
+        "x": 0,
+        "y": 0,
+        "rotation": 0,
+        "arm": 20,
+        "leg": 35
+      },
+      {
+        "t": 1,
+        "x": 0,
+        "y": 0,
+        "rotation": 0,
+        "arm": 0,
+        "leg": 0
+      }
+    ],
+    "group": "physical"
+  },
+  "balance": {
+    "durationMs": 900,
+    "frames": [
+      {
+        "t": 0,
+        "x": 0,
+        "y": 0,
+        "rotation": 0,
+        "arm": 0,
+        "leg": 0
+      },
+      {
+        "t": 0.5,
+        "x": 0,
+        "y": 0,
+        "rotation": 0,
+        "arm": 20,
+        "leg": 35
+      },
+      {
+        "t": 1,
+        "x": 0,
+        "y": 0,
+        "rotation": 0,
+        "arm": 0,
+        "leg": 0
+      }
+    ],
+    "group": "physical"
+  },
+  "squat": {
+    "durationMs": 900,
+    "frames": [
+      {
+        "t": 0,
+        "x": 0,
+        "y": 0,
+        "rotation": 0,
+        "arm": 0,
+        "leg": 0
+      },
+      {
+        "t": 0.5,
+        "x": 0,
+        "y": 0,
+        "rotation": 0,
+        "arm": 20,
+        "leg": 35
+      },
+      {
+        "t": 1,
+        "x": 0,
+        "y": 0,
+        "rotation": 0,
+        "arm": 0,
+        "leg": 0
+      }
+    ],
+    "group": "physical"
+  },
+  "stretch": {
+    "durationMs": 900,
+    "frames": [
+      {
+        "t": 0,
+        "x": 0,
+        "y": 0,
+        "rotation": 0,
+        "arm": 0,
+        "leg": 0
+      },
+      {
+        "t": 0.5,
+        "x": 0,
+        "y": 0,
+        "rotation": 0,
+        "arm": 20,
+        "leg": 35
+      },
+      {
+        "t": 1,
+        "x": 0,
+        "y": 0,
+        "rotation": 0,
+        "arm": 0,
+        "leg": 0
+      }
+    ],
+    "group": "physical"
+  },
+  "hop": {
+    "durationMs": 900,
+    "frames": [
+      {
+        "t": 0,
+        "x": 0,
+        "y": 0,
+        "rotation": 0,
+        "arm": 0,
+        "leg": 0
+      },
+      {
+        "t": 0.5,
+        "x": 0,
+        "y": -0.12,
+        "rotation": 0,
+        "arm": 20,
+        "leg": 35
+      },
+      {
+        "t": 1,
+        "x": 0,
+        "y": 0,
+        "rotation": 0,
+        "arm": 0,
+        "leg": 0
+      }
+    ],
+    "group": "physical"
+  },
+  "sneak": {
+    "durationMs": 900,
+    "frames": [
+      {
+        "t": 0,
+        "x": 0,
+        "y": 0,
+        "rotation": 0,
+        "arm": 0,
+        "leg": 0
+      },
+      {
+        "t": 0.5,
+        "x": 0,
+        "y": 0,
+        "rotation": 0,
+        "arm": 20,
+        "leg": 35
+      },
+      {
+        "t": 1,
+        "x": 0,
+        "y": 0,
+        "rotation": 0,
+        "arm": 0,
+        "leg": 0
+      }
+    ],
+    "group": "physical"
+  },
+  "dodge": {
+    "durationMs": 900,
+    "frames": [
+      {
+        "t": 0,
+        "x": 0,
+        "y": 0,
+        "rotation": 0,
+        "arm": 0,
+        "leg": 0
+      },
+      {
+        "t": 0.5,
+        "x": 0,
+        "y": 0,
+        "rotation": 0,
+        "arm": 20,
+        "leg": 35
+      },
+      {
+        "t": 1,
+        "x": 0,
+        "y": 0,
+        "rotation": 0,
+        "arm": 0,
+        "leg": 0
+      }
+    ],
+    "group": "physical"
+  },
+  "throw": {
+    "durationMs": 900,
+    "frames": [
+      {
+        "t": 0,
+        "x": 0,
+        "y": 0,
+        "rotation": 0,
+        "arm": 0,
+        "leg": 0
+      },
+      {
+        "t": 0.5,
+        "x": 0,
+        "y": 0,
+        "rotation": 0,
+        "arm": 45,
+        "leg": 0
+      },
+      {
+        "t": 1,
+        "x": 0,
+        "y": 0,
+        "rotation": 0,
+        "arm": 0,
+        "leg": 0
+      }
+    ],
+    "group": "prop"
+  },
+  "catch": {
+    "durationMs": 900,
+    "frames": [
+      {
+        "t": 0,
+        "x": 0,
+        "y": 0,
+        "rotation": 0,
+        "arm": 0,
+        "leg": 0
+      },
+      {
+        "t": 0.5,
+        "x": 0,
+        "y": 0,
+        "rotation": 0,
+        "arm": 45,
+        "leg": 0
+      },
+      {
+        "t": 1,
+        "x": 0,
+        "y": 0,
+        "rotation": 0,
+        "arm": 0,
+        "leg": 0
+      }
+    ],
+    "group": "prop"
+  },
+  "eat": {
+    "durationMs": 900,
+    "frames": [
+      {
+        "t": 0,
+        "x": 0,
+        "y": 0,
+        "rotation": 0,
+        "arm": 0,
+        "leg": 0
+      },
+      {
+        "t": 0.5,
+        "x": 0,
+        "y": 0,
+        "rotation": 0,
+        "arm": 45,
+        "leg": 0
+      },
+      {
+        "t": 1,
+        "x": 0,
+        "y": 0,
+        "rotation": 0,
+        "arm": 0,
+        "leg": 0
+      }
+    ],
+    "group": "prop"
+  },
+  "chew": {
+    "durationMs": 900,
+    "frames": [
+      {
+        "t": 0,
+        "x": 0,
+        "y": 0,
+        "rotation": 0,
+        "arm": 0,
+        "leg": 0
+      },
+      {
+        "t": 0.5,
+        "x": 0,
+        "y": 0,
+        "rotation": 0,
+        "arm": 45,
+        "leg": 0
+      },
+      {
+        "t": 1,
+        "x": 0,
+        "y": 0,
+        "rotation": 0,
+        "arm": 0,
+        "leg": 0
+      }
+    ],
+    "group": "prop"
+  },
+  "play": {
+    "durationMs": 900,
+    "frames": [
+      {
+        "t": 0,
+        "x": 0,
+        "y": 0,
+        "rotation": 0,
+        "arm": 0,
+        "leg": 0
+      },
+      {
+        "t": 0.5,
+        "x": 0,
+        "y": 0,
+        "rotation": 0,
+        "arm": 45,
+        "leg": 0
+      },
+      {
+        "t": 1,
+        "x": 0,
+        "y": 0,
+        "rotation": 0,
+        "arm": 0,
+        "leg": 0
+      }
+    ],
+    "group": "prop"
+  },
+  "hold": {
+    "durationMs": 900,
+    "frames": [
+      {
+        "t": 0,
+        "x": 0,
+        "y": 0,
+        "rotation": 0,
+        "arm": 0,
+        "leg": 0
+      },
+      {
+        "t": 0.5,
+        "x": 0,
+        "y": 0,
+        "rotation": 0,
+        "arm": 45,
+        "leg": 0
+      },
+      {
+        "t": 1,
+        "x": 0,
+        "y": 0,
+        "rotation": 0,
+        "arm": 0,
+        "leg": 0
+      }
+    ],
+    "group": "prop"
+  },
+  "point": {
+    "durationMs": 900,
+    "frames": [
+      {
+        "t": 0,
+        "x": 0,
+        "y": 0,
+        "rotation": 0,
+        "arm": 0,
+        "leg": 0
+      },
+      {
+        "t": 0.5,
+        "x": 0,
+        "y": 0,
+        "rotation": 0,
+        "arm": 45,
+        "leg": 0
+      },
+      {
+        "t": 1,
+        "x": 0,
+        "y": 0,
+        "rotation": 0,
+        "arm": 0,
+        "leg": 0
+      }
+    ],
+    "group": "prop"
+  },
+  "lift": {
+    "durationMs": 900,
+    "frames": [
+      {
+        "t": 0,
+        "x": 0,
+        "y": 0,
+        "rotation": 0,
+        "arm": 0,
+        "leg": 0
+      },
+      {
+        "t": 0.5,
+        "x": 0,
+        "y": 0,
+        "rotation": 0,
+        "arm": 45,
+        "leg": 0
+      },
+      {
+        "t": 1,
+        "x": 0,
+        "y": 0,
+        "rotation": 0,
+        "arm": 0,
+        "leg": 0
+      }
+    ],
+    "group": "prop"
+  },
+  "hide": {
+    "durationMs": 900,
+    "frames": [
+      {
+        "t": 0,
+        "x": 0,
+        "y": 0,
+        "rotation": 0,
+        "arm": 0,
+        "leg": 0
+      },
+      {
+        "t": 0.5,
+        "x": 0,
+        "y": 0,
+        "rotation": 0,
+        "arm": 45,
+        "leg": 0
+      },
+      {
+        "t": 1,
+        "x": 0,
+        "y": 0,
+        "rotation": 0,
+        "arm": 0,
+        "leg": 0
+      }
+    ],
+    "group": "prop"
+  },
+  "tap": {
+    "durationMs": 900,
+    "frames": [
+      {
+        "t": 0,
+        "x": 0,
+        "y": 0,
+        "rotation": 0,
+        "arm": 0,
+        "leg": 0
+      },
+      {
+        "t": 0.5,
+        "x": 0,
+        "y": 0,
+        "rotation": 0,
+        "arm": 45,
+        "leg": 0
+      },
+      {
+        "t": 1,
+        "x": 0,
+        "y": 0,
+        "rotation": 0,
+        "arm": 0,
+        "leg": 0
+      }
+    ],
+    "group": "prop"
+  },
+  "laugh": {
+    "durationMs": 900,
+    "frames": [
+      {
+        "t": 0,
+        "x": 0,
+        "y": 0,
+        "rotation": 0,
+        "arm": 0,
+        "leg": 0
+      },
+      {
+        "t": 0.5,
+        "x": 0,
+        "y": 0,
+        "rotation": 0,
+        "arm": 45,
+        "leg": 0
+      },
+      {
+        "t": 1,
+        "x": 0,
+        "y": 0,
+        "rotation": 0,
+        "arm": 0,
+        "leg": 0
+      }
+    ],
+    "group": "emotion"
+  },
+  "cry": {
+    "durationMs": 900,
+    "frames": [
+      {
+        "t": 0,
+        "x": 0,
+        "y": 0,
+        "rotation": 0,
+        "arm": 0,
+        "leg": 0
+      },
+      {
+        "t": 0.5,
+        "x": 0,
+        "y": 0,
+        "rotation": 0,
+        "arm": 45,
+        "leg": 0
+      },
+      {
+        "t": 1,
+        "x": 0,
+        "y": 0,
+        "rotation": 0,
+        "arm": 0,
+        "leg": 0
+      }
+    ],
+    "group": "emotion"
+  },
+  "clap": {
+    "durationMs": 900,
+    "frames": [
+      {
+        "t": 0,
+        "x": 0,
+        "y": 0,
+        "rotation": 0,
+        "arm": 0,
+        "leg": 0
+      },
+      {
+        "t": 0.5,
+        "x": 0,
+        "y": 0,
+        "rotation": 0,
+        "arm": 45,
+        "leg": 0
+      },
+      {
+        "t": 1,
+        "x": 0,
+        "y": 0,
+        "rotation": 0,
+        "arm": 0,
+        "leg": 0
+      }
+    ],
+    "group": "emotion"
+  },
+  "shock": {
+    "durationMs": 900,
+    "frames": [
+      {
+        "t": 0,
+        "x": 0,
+        "y": 0,
+        "rotation": 0,
+        "arm": 0,
+        "leg": 0
+      },
+      {
+        "t": 0.5,
+        "x": 0,
+        "y": 0,
+        "rotation": 0,
+        "arm": 45,
+        "leg": 0
+      },
+      {
+        "t": 1,
+        "x": 0,
+        "y": 0,
+        "rotation": 0,
+        "arm": 0,
+        "leg": 0
+      }
+    ],
+    "group": "emotion"
+  },
+  "cheer": {
+    "durationMs": 900,
+    "frames": [
+      {
+        "t": 0,
+        "x": 0,
+        "y": 0,
+        "rotation": 0,
+        "arm": 0,
+        "leg": 0
+      },
+      {
+        "t": 0.5,
+        "x": 0,
+        "y": -0.12,
+        "rotation": 0,
+        "arm": 45,
+        "leg": 0
+      },
+      {
+        "t": 1,
+        "x": 0,
+        "y": 0,
+        "rotation": 0,
+        "arm": 0,
+        "leg": 0
+      }
+    ],
+    "group": "emotion"
+  },
+  "angry": {
+    "durationMs": 900,
+    "frames": [
+      {
+        "t": 0,
+        "x": 0,
+        "y": 0,
+        "rotation": 0,
+        "arm": 0,
+        "leg": 0
+      },
+      {
+        "t": 0.5,
+        "x": 0,
+        "y": 0,
+        "rotation": 0,
+        "arm": 45,
+        "leg": 0
+      },
+      {
+        "t": 1,
+        "x": 0,
+        "y": 0,
+        "rotation": 0,
+        "arm": 0,
+        "leg": 0
+      }
+    ],
+    "group": "emotion"
+  },
+  "shy": {
+    "durationMs": 900,
+    "frames": [
+      {
+        "t": 0,
+        "x": 0,
+        "y": 0,
+        "rotation": 0,
+        "arm": 0,
+        "leg": 0
+      },
+      {
+        "t": 0.5,
+        "x": 0,
+        "y": 0,
+        "rotation": 0,
+        "arm": 45,
+        "leg": 0
+      },
+      {
+        "t": 1,
+        "x": 0,
+        "y": 0,
+        "rotation": 0,
+        "arm": 0,
+        "leg": 0
+      }
+    ],
+    "group": "emotion"
+  },
+  "sad": {
+    "durationMs": 900,
+    "frames": [
+      {
+        "t": 0,
+        "x": 0,
+        "y": 0,
+        "rotation": 0,
+        "arm": 0,
+        "leg": 0
+      },
+      {
+        "t": 0.5,
+        "x": 0,
+        "y": 0,
+        "rotation": 0,
+        "arm": 45,
+        "leg": 0
+      },
+      {
+        "t": 1,
+        "x": 0,
+        "y": 0,
+        "rotation": 0,
+        "arm": 0,
+        "leg": 0
+      }
+    ],
+    "group": "emotion"
+  },
+  "nod": {
+    "durationMs": 900,
+    "frames": [
+      {
+        "t": 0,
+        "x": 0,
+        "y": 0,
+        "rotation": 0,
+        "arm": 0,
+        "leg": 0
+      },
+      {
+        "t": 0.5,
+        "x": 0,
+        "y": 0,
+        "rotation": 0,
+        "arm": 45,
+        "leg": 0
+      },
+      {
+        "t": 1,
+        "x": 0,
+        "y": 0,
+        "rotation": 0,
+        "arm": 0,
+        "leg": 0
+      }
+    ],
+    "group": "emotion"
+  },
+  "shake": {
+    "durationMs": 900,
+    "frames": [
+      {
+        "t": 0,
+        "x": 0,
+        "y": 0,
+        "rotation": 0,
+        "arm": 0,
+        "leg": 0
+      },
+      {
+        "t": 0.5,
+        "x": 0,
+        "y": 0,
+        "rotation": 0,
+        "arm": 45,
+        "leg": 0
+      },
+      {
+        "t": 1,
+        "x": 0,
+        "y": 0,
+        "rotation": 0,
+        "arm": 0,
+        "leg": 0
+      }
+    ],
+    "group": "emotion"
+  },
+  "cancan": {
+    "durationMs": 900,
+    "frames": [
+      {
+        "t": 0,
+        "x": 0,
+        "y": 0,
+        "rotation": 0,
+        "arm": 0,
+        "leg": 0
+      },
+      {
+        "t": 0.5,
+        "x": 0,
+        "y": 0,
+        "rotation": 0,
+        "arm": 45,
+        "leg": 35
+      },
+      {
+        "t": 1,
+        "x": 0,
+        "y": 0,
+        "rotation": 0,
+        "arm": 0,
+        "leg": 0
+      }
+    ],
+    "group": "dance"
+  },
+  "wave": {
+    "durationMs": 900,
+    "frames": [
+      {
+        "t": 0,
+        "x": 0,
+        "y": 0,
+        "rotation": 0,
+        "arm": 0,
+        "leg": 0
+      },
+      {
+        "t": 0.5,
+        "x": 0,
+        "y": 0,
+        "rotation": 0,
+        "arm": 45,
+        "leg": 35
+      },
+      {
+        "t": 1,
+        "x": 0,
+        "y": 0,
+        "rotation": 0,
+        "arm": 0,
+        "leg": 0
+      }
+    ],
+    "group": "dance"
+  },
+  "step": {
+    "durationMs": 900,
+    "frames": [
+      {
+        "t": 0,
+        "x": 0,
+        "y": 0,
+        "rotation": 0,
+        "arm": 0,
+        "leg": 0
+      },
+      {
+        "t": 0.5,
+        "x": 0,
+        "y": 0,
+        "rotation": 0,
+        "arm": 45,
+        "leg": 35
+      },
+      {
+        "t": 1,
+        "x": 0,
+        "y": 0,
+        "rotation": 0,
+        "arm": 0,
+        "leg": 0
+      }
+    ],
+    "group": "dance"
+  },
+  "twist": {
+    "durationMs": 900,
+    "frames": [
+      {
+        "t": 0,
+        "x": 0,
+        "y": 0,
+        "rotation": 0,
+        "arm": 0,
+        "leg": 0
+      },
+      {
+        "t": 0.5,
+        "x": 0,
+        "y": 0,
+        "rotation": 0,
+        "arm": 45,
+        "leg": 35
+      },
+      {
+        "t": 1,
+        "x": 0,
+        "y": 0,
+        "rotation": 0,
+        "arm": 0,
+        "leg": 0
+      }
+    ],
+    "group": "dance"
+  },
+  "shuffle": {
+    "durationMs": 900,
+    "frames": [
+      {
+        "t": 0,
+        "x": 0,
+        "y": 0,
+        "rotation": 0,
+        "arm": 0,
+        "leg": 0
+      },
+      {
+        "t": 0.5,
+        "x": 0,
+        "y": 0,
+        "rotation": 0,
+        "arm": 45,
+        "leg": 35
+      },
+      {
+        "t": 1,
+        "x": 0,
+        "y": 0,
+        "rotation": 0,
+        "arm": 0,
+        "leg": 0
+      }
+    ],
+    "group": "dance"
+  },
+  "bounce": {
+    "durationMs": 900,
+    "frames": [
+      {
+        "t": 0,
+        "x": 0,
+        "y": 0,
+        "rotation": 0,
+        "arm": 0,
+        "leg": 0
+      },
+      {
+        "t": 0.5,
+        "x": 0,
+        "y": -0.12,
+        "rotation": 0,
+        "arm": 45,
+        "leg": 35
+      },
+      {
+        "t": 1,
+        "x": 0,
+        "y": 0,
+        "rotation": 0,
+        "arm": 0,
+        "leg": 0
+      }
+    ],
+    "group": "dance"
+  },
+  "moonwalk": {
+    "durationMs": 900,
+    "frames": [
+      {
+        "t": 0,
+        "x": 0,
+        "y": 0,
+        "rotation": 0,
+        "arm": 0,
+        "leg": 0
+      },
+      {
+        "t": 0.5,
+        "x": 0,
+        "y": 0,
+        "rotation": 0,
+        "arm": 45,
+        "leg": 35
+      },
+      {
+        "t": 1,
+        "x": 0,
+        "y": 0,
+        "rotation": 0,
+        "arm": 0,
+        "leg": 0
+      }
+    ],
+    "group": "dance"
+  },
+  "disco": {
+    "durationMs": 900,
+    "frames": [
+      {
+        "t": 0,
+        "x": 0,
+        "y": 0,
+        "rotation": 0,
+        "arm": 0,
+        "leg": 0
+      },
+      {
+        "t": 0.5,
+        "x": 0,
+        "y": 0,
+        "rotation": 0,
+        "arm": 45,
+        "leg": 35
+      },
+      {
+        "t": 1,
+        "x": 0,
+        "y": 0,
+        "rotation": 0,
+        "arm": 0,
+        "leg": 0
+      }
+    ],
+    "group": "dance"
+  },
+  "swing": {
+    "durationMs": 900,
+    "frames": [
+      {
+        "t": 0,
+        "x": 0,
+        "y": 0,
+        "rotation": 0,
+        "arm": 0,
+        "leg": 0
+      },
+      {
+        "t": 0.5,
+        "x": 0,
+        "y": 0,
+        "rotation": 0,
+        "arm": 45,
+        "leg": 35
+      },
+      {
+        "t": 1,
+        "x": 0,
+        "y": 0,
+        "rotation": 0,
+        "arm": 0,
+        "leg": 0
+      }
+    ],
+    "group": "dance"
+  },
+  "bow": {
+    "durationMs": 900,
+    "frames": [
+      {
+        "t": 0,
+        "x": 0,
+        "y": 0,
+        "rotation": 0,
+        "arm": 0,
+        "leg": 0
+      },
+      {
+        "t": 0.5,
+        "x": 0,
+        "y": 0,
+        "rotation": 12,
+        "arm": 45,
+        "leg": 35
+      },
+      {
+        "t": 1,
+        "x": 0,
+        "y": 0,
+        "rotation": 0,
+        "arm": 0,
+        "leg": 0
+      }
+    ],
+    "group": "dance"
+  },
+  "enter": {
+    "durationMs": 900,
+    "frames": [
+      {
+        "t": 0,
+        "x": 0,
+        "y": 0,
+        "rotation": 0,
+        "arm": 0,
+        "leg": 0
+      },
+      {
+        "t": 0.5,
+        "x": 0,
+        "y": 0,
+        "rotation": 0,
+        "arm": 20,
+        "leg": 0
+      },
+      {
+        "t": 1,
+        "x": 0,
+        "y": 0,
+        "rotation": 0,
+        "arm": 0,
+        "leg": 0
+      }
+    ],
+    "group": "show"
+  },
+  "exit": {
+    "durationMs": 900,
+    "frames": [
+      {
+        "t": 0,
+        "x": 0,
+        "y": 0,
+        "rotation": 0,
+        "arm": 0,
+        "leg": 0
+      },
+      {
+        "t": 0.5,
+        "x": 0,
+        "y": 0,
+        "rotation": 0,
+        "arm": 20,
+        "leg": 0
+      },
+      {
+        "t": 1,
+        "x": 0,
+        "y": 0,
+        "rotation": 0,
+        "arm": 0,
+        "leg": 0
+      }
+    ],
+    "group": "show"
+  },
+  "teleport": {
+    "durationMs": 900,
+    "frames": [
+      {
+        "t": 0,
+        "x": 0,
+        "y": 0,
+        "rotation": 0,
+        "arm": 0,
+        "leg": 0
+      },
+      {
+        "t": 0.5,
+        "x": 0,
+        "y": 0,
+        "rotation": 0,
+        "arm": 20,
+        "leg": 0
+      },
+      {
+        "t": 1,
+        "x": 0,
+        "y": 0,
+        "rotation": 0,
+        "arm": 0,
+        "leg": 0
+      }
+    ],
+    "group": "show"
+  },
+  "zoom": {
+    "durationMs": 900,
+    "frames": [
+      {
+        "t": 0,
+        "x": 0,
+        "y": 0,
+        "rotation": 0,
+        "arm": 0,
+        "leg": 0
+      },
+      {
+        "t": 0.5,
+        "x": 0,
+        "y": 0,
+        "rotation": 0,
+        "arm": 20,
+        "leg": 0
+      },
+      {
+        "t": 1,
+        "x": 0,
+        "y": 0,
+        "rotation": 0,
+        "arm": 0,
+        "leg": 0
+      }
+    ],
+    "group": "show"
+  },
+  "salute": {
+    "durationMs": 900,
+    "frames": [
+      {
+        "t": 0,
+        "x": 0,
+        "y": 0,
+        "rotation": 0,
+        "arm": 0,
+        "leg": 0
+      },
+      {
+        "t": 0.5,
+        "x": 0,
+        "y": 0,
+        "rotation": 0,
+        "arm": 20,
+        "leg": 0
+      },
+      {
+        "t": 1,
+        "x": 0,
+        "y": 0,
+        "rotation": 0,
+        "arm": 0,
+        "leg": 0
+      }
+    ],
+    "group": "show"
+  },
+  "greet": {
+    "durationMs": 900,
+    "frames": [
+      {
+        "t": 0,
+        "x": 0,
+        "y": 0,
+        "rotation": 0,
+        "arm": 0,
+        "leg": 0
+      },
+      {
+        "t": 0.5,
+        "x": 0,
+        "y": 0,
+        "rotation": 0,
+        "arm": 20,
+        "leg": 0
+      },
+      {
+        "t": 1,
+        "x": 0,
+        "y": 0,
+        "rotation": 0,
+        "arm": 0,
+        "leg": 0
+      }
+    ],
+    "group": "show"
+  },
+  "reveal": {
+    "durationMs": 900,
+    "frames": [
+      {
+        "t": 0,
+        "x": 0,
+        "y": 0,
+        "rotation": 0,
+        "arm": 0,
+        "leg": 0
+      },
+      {
+        "t": 0.5,
+        "x": 0,
+        "y": 0,
+        "rotation": 0,
+        "arm": 20,
+        "leg": 0
+      },
+      {
+        "t": 1,
+        "x": 0,
+        "y": 0,
+        "rotation": 0,
+        "arm": 0,
+        "leg": 0
+      }
+    ],
+    "group": "show"
+  },
+  "celebrate": {
+    "durationMs": 900,
+    "frames": [
+      {
+        "t": 0,
+        "x": 0,
+        "y": 0,
+        "rotation": 0,
+        "arm": 0,
+        "leg": 0
+      },
+      {
+        "t": 0.5,
+        "x": 0,
+        "y": 0,
+        "rotation": 0,
+        "arm": 20,
+        "leg": 0
+      },
+      {
+        "t": 1,
+        "x": 0,
+        "y": 0,
+        "rotation": 0,
+        "arm": 0,
+        "leg": 0
+      }
+    ],
+    "group": "show"
+  }
+}
