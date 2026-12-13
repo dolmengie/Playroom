@@ -102,3 +102,5 @@ body:has(.family-festival){background:#fff7ec;color:#302e32}
 @media(orientation:portrait) and (max-width:650px){
  .app.brain-app.family-festival .jb-team-camera-grid[data-team-count="2"]{grid-template-columns:minmax(0,1fr)!important;grid-template-rows:repeat(2,minmax(0,1fr))!important}
 }
+
+.app.brain-app.family-festival .jb-team-camera-tile .host-camera-mark{top:6px;left:6px;bottom:auto;box-shadow:0 2px 6px #0003;border:2px solid #fff}.app.brain-app.family-festival .host-camera-mark.is-correct{background:#21744e;color:#fff}.app.brain-app.family-festival .host-camera-mark.is-incorrect{background:#b54838;color:#fff}
