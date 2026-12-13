@@ -2,6 +2,7 @@
 export const TRACKS={
  "holidayLobby": {
   "title": "We Wish you a Merry Christmas",
+  "file": "We Wish You",
   "isrc": "USUAN1100369"
  },
  "holidayShow": {
@@ -34,6 +35,7 @@ export const TRACKS={
  }
 } as const;
 export type HolidayTrack=keyof typeof TRACKS;
+export function holidayFile(key:HolidayTrack){const t=TRACKS[key];return 'file' in t?t.file:t.title;}
 export const HOLIDAY_PROFILES={
  "rice-thief": {
   "track": "holidayComic",
@@ -163,9 +165,9 @@ export function motionEvent(id:string,t:number,duration:number,count:number):{ke
  if(t<0||t>=duration||duration<=0)return null;const span=duration/Math.max(1,count);
  switch(id){
  case 'count-fish':{const gap=Math.min(.76,(duration-4.3)/Math.max(1,count-1));return {key:Math.min(count-1,Math.floor(t/Math.max(.08,gap))),cue:'splash'};}
- case 'number-combo':return {key:Math.floor(t/Math.min(1.5,(duration-.4)/Math.max(1,count))),cue:'digit'};
+ case 'number-combo':{const k=Math.floor(t/Math.min(1.5,(duration-.4)/Math.max(1,count)));return k<count?{key:k,cue:'digit'}:null;}
  case 'missing-card':return t>=duration*.48?{key:1,cue:'cardFlip'}:null;
- case 'target':return {key:Math.min(count-1,Math.floor(t/Math.max(.1,span))),cue:'hit'};
+ case 'target':{const k=Math.floor((t-.63)/.35);return k>=0&&k<count?{key:k,cue:'hit'}:null;}
  case 'can-can':case 'dance-dance':return {key:Math.min(count-1,Math.floor(t/Math.max(.1,span))),cue:'danceBeat'};
  case 'sprint':return t<duration*.73?{key:Math.floor(t/.35),cue:'step'}:{key:10000,cue:'land'};
  case 'stepping-stones':return {key:Math.min(count-1,Math.floor(t/Math.max(.1,span))),cue:'chime'};

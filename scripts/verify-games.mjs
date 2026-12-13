@@ -77,7 +77,7 @@ for(let seed=0;seed<100;seed++)for(let r=0;r<3;r++){const c=getChallenge('rice-t
 for(const speed of [false,true])for(const {id} of BRAIN_GAMES){const c=getChallenge(id,2,42),first=revealPlayback(c.seconds,speed,0);assert.equal(first.stage,'slate');assert.equal(revealPlayback(c.seconds,speed,1.2).stage,'replay');assert.equal(revealPlayback(c.seconds,speed,first.total-.01).stage,'proof');assert.equal(revealPlayback(c.seconds,speed,first.total+.01).stage,'ready');assert.equal(revealPlayback(c.seconds,speed,first.total).position,c.seconds);}
 console.log('Parallel staggered rice movement: '+parallelChecks+' frames, final identities and automatic reveal boundaries verified.');
 
-const {TRACKS,HOLIDAY_PROFILES,holidayProfile,motionEvent}=await import(await load('src/holidayDesign.ts'));
+const {TRACKS,HOLIDAY_PROFILES,holidayProfile,motionEvent,holidayFile}=await import(await load('src/holidayDesign.ts'));
 let holidayChecks=0;
 for(let pass=0;pass<10;pass++){
  for(const {id} of BRAIN_GAMES){
@@ -93,3 +93,5 @@ for(let pass=0;pass<10;pass++){
  console.log('Holiday audit pass '+(pass+1)+'/10: all 20 game profiles, motion cues, result persistence, answer completion');
 }
 console.log('Holiday scenarios checked: '+holidayChecks);
+
+assert.equal(holidayFile('holidayLobby'),'We Wish You');assert.equal(holidayFile('holidayRush'),'Jingle Bells');for(let n=1;n<=7;n++){for(let k=0;k<n;k++)assert.equal(motionEvent('target',.631+k*.35,9,n)?.key,k);assert.equal(motionEvent('target',.64+n*.35,9,n),null);}assert.equal(motionEvent('number-combo',9.99,10,14),null);console.log('Holiday file alias and exact target/digit cue boundaries verified.');

@@ -1,14 +1,14 @@
 import {useEffect,useRef,useState} from 'react';
-import {TRACKS,holidayProfile,type MotionCue} from './holidayDesign';
+import {TRACKS,holidayProfile,holidayFile,type MotionCue} from './holidayDesign';
 export {TRACKS} from './holidayDesign';
 type Track=keyof typeof TRACKS|'intro';
 type Cue=MotionCue|'resultDrum'|'resultImpact'|'resultWrong'|'resultWin'|'countdown'|'countdownLast'|'click'|'start'|'answer'|'tick'|'reveal'|'correct'|'finish'|'toss'|'eat'|'swap'|'submit'|'pop';
 const ROOT='https://incompetech.com/music/royalty-free/mp3-royaltyfree/';
-export const remoteTrack=(k:keyof typeof TRACKS)=>ROOT+encodeURIComponent(TRACKS[k].title)+'.mp3';
+export const remoteTrack=(k:keyof typeof TRACKS)=>ROOT+encodeURIComponent(holidayFile(k))+'.mp3';
 export function musicFor(screen:string,host:boolean,id:string|null|undefined,phase:string|undefined,status:string|undefined):Track|null{
  if(screen==='welcome')return 'intro';
  if(screen==='home'||screen==='join')return 'holidayLobby';
- if(!host||status==='PAUSED')return null;
+ if(status==='PAUSED'||!host)return null;
  if(status==='ENDED')return 'holidayLobby';
  if(!id||phase==='WAITING')return 'holidayLobby';
  if(['ringtone','xylophone','fart-count'].includes(id)&&['INTRO','MEMORIZE','ANSWERING','REVEALED'].includes(phase||''))return null;
@@ -31,7 +31,7 @@ export function useShowSound(track:Track|null,level:number,enabled:boolean,resul
  document.addEventListener('pointerdown',unlock);document.addEventListener('touchend',unlock);document.addEventListener('click',unlock);document.addEventListener('keydown',unlock);document.addEventListener('visibilitychange',visibility);const hide=()=>{a.pause();stopNotes();};window.addEventListener('pagehide',hide);
  return()=>{document.removeEventListener('pointerdown',unlock);document.removeEventListener('touchend',unlock);document.removeEventListener('click',unlock);document.removeEventListener('keydown',unlock);document.removeEventListener('visibilitychange',visibility);window.removeEventListener('pagehide',hide);a.removeEventListener('playing',onPlaying);a.removeEventListener('pause',onPause);a.removeEventListener('ended',onPause);a.pause();a.onerror=null;a.removeAttribute('src');a.load();audio.current=null;active.current=null;stopNotes();const old=ctx.current;ctx.current=null;void old?.close().catch(()=>{});};},[]);
  useEffect(()=>{const a=audio.current;if(!a)return;if(!enabled||!track||level<=0){a.pause();active.current=null;setPlaying(false);setBlocked(false);return;}
- a.volume=bgmVolume(level,track);if(active.current!==track){a.pause();setPlaying(false);active.current=track;a.loop=track!=='intro';let fallback=false,remote=false;const key=track;a.onerror=()=>{if(active.current!==key)return;if(key!=='intro'&&!fallback){fallback=true;a.src='/audio/bgm/lobby-fallback.wav';if(unlocked.current)start();else if(!document.hidden)play(a);}else if(key!=='intro'&&!remote){remote=true;a.src=remoteTrack(key);if(unlocked.current)start();else if(!document.hidden)play(a);}else{setPlaying(false);setBlocked(true);}};a.src='/audio/bgm/'+track+(track==='intro'?'.wav':'.mp3');}
+ a.volume=bgmVolume(level,track);if(active.current!==track){a.pause();setPlaying(false);active.current=track;a.loop=track!=='intro';let fallback=false,remote=false,holidayFallback=false;const key=track;a.onerror=()=>{if(active.current!==key)return;if(key!=='intro'&&!remote){remote=true;a.src=remoteTrack(key);if(unlocked.current)start();else if(!document.hidden)play(a);}else if(key!=='intro'&&!holidayFallback&&key!=='holidayShow'){holidayFallback=true;a.src='/audio/bgm/holidayShow.mp3';if(unlocked.current)start();else if(!document.hidden)play(a);}else if(key!=='intro'&&!fallback){fallback=true;a.src='/audio/bgm/lobby-fallback.wav';if(unlocked.current)start();else if(!document.hidden)play(a);}else{setPlaying(false);setBlocked(true);}};a.src='/audio/bgm/'+track+(track==='intro'?'.wav':'.mp3');}
  if(track==='intro'&&introStopped.current){setBlocked(false);return;}if(unlocked.current)start();else if(!document.hidden)play(a);else setBlocked(true);
  },[track,enabled,level,resultDucking]);
  useEffect(()=>{stopNotes();},[resultDucking,enabled,level<=0]);

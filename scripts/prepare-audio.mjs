@@ -1,7 +1,7 @@
 import {mkdir,writeFile,stat} from 'node:fs/promises';
 import './generate-intro-audio.mjs';
 import './generate-lobby-fallback.mjs';
-const tracks={"holidayLobby":"We Wish you a Merry Christmas","holidayShow":"Deck the Halls B","holidayComic":"Up on a Housetop","holidaySneak":"Dance of the Sugar Plum Fairy","holidayRush":"Jingle Bells","holidayCalm":"Deck the Halls A","holidayDance":"Dance of the Tuba Plum Fairy","holidayDrama":"Sugar Plum Breakdown"};
+const tracks={"holidayLobby":"We Wish You","holidayShow":"Deck the Halls B","holidayComic":"Up on a Housetop","holidaySneak":"Dance of the Sugar Plum Fairy","holidayRush":"Jingle Bells","holidayCalm":"Deck the Halls A","holidayDance":"Dance of the Tuba Plum Fairy","holidayDrama":"Sugar Plum Breakdown"};
 await mkdir('public/audio/bgm',{recursive:true});
 await Promise.all(Object.entries(tracks).map(async([key,title])=>{
  const path='public/audio/bgm/'+key+'.mp3';if((await stat(path).catch(()=>null))?.size>10000)return;

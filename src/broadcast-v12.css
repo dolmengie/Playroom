@@ -294,3 +294,5 @@
 .app.brain-app.family-festival .room-manager-list .room-close{flex:none;white-space:nowrap;color:#a13436}
 .app.brain-app.family-festival .game-confirm-backdrop{z-index:90}
 @media(prefers-reduced-motion:reduce){.app.brain-app.family-festival .result-fx *,.app.brain-app.family-festival .result-fx{animation:none!important}}
+
+.app.brain-app.family-festival .room-manager-list .room-close:focus-visible,.app.brain-app.family-festival .room-manager header button:focus-visible{outline:3px solid #2477ba;outline-offset:2px}
