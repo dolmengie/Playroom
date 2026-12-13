@@ -75,7 +75,7 @@ const [publicRooms,setPublicRooms]=useState<PublicRoom[]>([]);const [roomsLoadin
    ws.onerror=()=>{if(!disposed&&socketRef.current===ws)setConnected(false);ws.close();};
    ws.onmessage=async e=>{try{const m=JSON.parse(e.data);
     if(disposed||socketRef.current!==ws)return;
-    if(m.type==='STATE'){const incoming:PublicRoom=m.room;const scope=[incoming.code,incoming.roundToken,incoming.gameId,incoming.roundIndex,incoming.gamePhase].join(':');const clock=localDeadline(scope,incoming.endsAt,incoming.serverNow,Date.now(),deadlineRef.current);deadlineRef.current=clock;setRoom({...incoming,endsAt:clock?.local??null});if(incoming.gamePhase!=='ANSWERING'||incoming.answeredTeamIds?.includes(session.teamId))setAnswerPending(false);}
+    if(m.type==='STATE'){const incoming:PublicRoom=m.room;const scope=[incoming.code,incoming.roundToken,incoming.gameId,incoming.roundIndex,incoming.gamePhase].join(':');const clock=localDeadline(scope,incoming.endsAt,incoming.serverNow,Date.now(),deadlineRef.current);deadlineRef.current=clock;setRoom({...incoming,endsAt:clock?.local??null});if(incoming.gamePhase!=='ANSWERING'||(session.teamId!==undefined&&incoming.answeredTeamIds?.includes(session.teamId)))setAnswerPending(false);}
     else if(m.type==='ERROR'){if(m.command==='GAME_ANSWER')setAnswerPending(false);setError(m.message||'게임 명령을 처리하지 못했습니다.');}
     else if(m.type==='SIGNAL')cameraRef.current.onSignal(m.signal,m.fromId);
     else if(m.type==='CAMERA_FRAME'&&m.fromId)cameraRef.current.onFrame(m.fromId,m.frame);
