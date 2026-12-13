@@ -3,6 +3,7 @@ import type {CSSProperties} from 'react';
 import {ArrowRight, Sparkles, Trophy} from 'lucide-react';
 import {Character,Portrait} from './Character';
 import {CinemaLighting} from './CinemaLighting';
+import {OrbitShow3D} from './OrbitShow3D';
 const sparks=Array.from({length:26},(_,i)=>({x:(i*37+11)%98,y:(i*53+9)%92,size:2+(i%4)*1.5,delay:-(i%7)*.54,duration:3.8+(i%5)*.64}));
 function StageLights({compact=false}:{compact?:boolean}){
  return <div className={'luminous-atmosphere'+(compact?' compact':'')} aria-hidden="true">
@@ -38,7 +39,7 @@ export function WelcomeStage({enter,audioReady,audioEnabled,restartSound,stopSou
  const startOpening=()=>{if(!ready)return;if(reduced()){enter();return;}restartSound();setPhase('waiting');setPlayId(n=>n+1);};
  return <section ref={stage} className={'welcome-stage cinema-stage'+(playing?' cinema-playing':' cinema-ready')} data-intro-phase={phase} aria-label="브레인 서바이버 시작 화면">
   <StageLights/>
-  {playing&&<CinemaLighting key={playId} stage={stage}/>}
+  {playing&&<><CinemaLighting key={'lights'+playId} stage={stage}/><OrbitShow3D key={'orbit'+playId} stage={stage}/></>}
   <div className="welcome-frame" aria-hidden="true"><i/><i/><i/><i/></div>
   <header className="welcome-kicker"><span/><Sparkles size={15}/> 2026 FAMILY GAME SHOW <span/></header>
   <div className="welcome-composition">

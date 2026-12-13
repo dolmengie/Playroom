@@ -1,4 +1,4 @@
-import {mkdir,writeFile,mkdtemp,rm,readFile} from 'node:fs/promises';
+import {mkdir,writeFile,mkdtemp,rm,readFile,stat} from 'node:fs/promises';
 import {tmpdir} from 'node:os';
 import {join} from 'node:path';
 import {execFileSync} from 'node:child_process';
@@ -18,7 +18,23 @@ function stats(a){let peak=0,sum=0;for(const v of a){assert.ok(Number.isFinite(v
 function place(a,start,target,pan=0,fadeIn=.006,fadeOut=.06){const z=stats(a);assert.ok(z.peak>.001,'silent source');const gain=Math.min(target/Math.max(z.rms,.0001),.72/z.peak),frames=Math.floor(a.length/2),offset=Math.round(start*rate);for(let i=0;i<frames&&offset+i<n;i++){const t=i/rate,tail=(frames-i)/rate,env=Math.min(1,t/fadeIn,tail/fadeOut);bus[(offset+i)*2]+=a[i*2]*gain*env*Math.sqrt(1-pan);bus[(offset+i)*2+1]+=a[i*2+1]*gain*env*Math.sqrt(1+pan);}return z;}
 try{
  // This is Kevin MacLeod's released orchestra track, not a generated imitation.
- const music=await fetchFile(track,'orchestra.mp3');const score=decode(music,seconds);place(score,0,.14,0,.018,.5);
+ const supplied='assets/audio/coaster-theme-park-music-5.mp3';
+ const selected=(await stat(supplied).catch(()=>null))?.isFile()===true;
+ const music=selected?supplied:await fetchFile(track,'orchestra.mp3');
+ let offset=0;
+ if(selected){
+  // Analyze the ending of the actual file, not an assumed BPM. Preserve its final strong accent.
+  const whole=execFileSync(ffmpeg,['-v','error','-nostdin','-i',music,'-ac','1','-ar','8000','-f','f32le','pipe:1'],{maxBuffer:16*1024*1024});
+  const mono=new Float32Array(whole.buffer,whole.byteOffset,Math.floor(whole.length/4)),block=400;const rms=[];
+  for(let i=0;i+block<=mono.length;i+=block){let q=0;for(let j=0;j<block;j++)q+=mono[i+j]*mono[i+j];rms.push(Math.sqrt(q/block));}
+  const max=Math.max(...rms);let last=rms.length-1;while(last>0&&rms[last]<max*.045)last--;let best=last,weight=-Infinity;
+  for(let i=Math.max(5,last-105);i<last;i++){const prior=(rms[i-1]+rms[i-2]+rms[i-3]+rms[i-4])/4;const onset=Math.max(0,rms[i]-prior),recency=(i-(last-105))/105;const score=onset/max*.65+rms[i]/max*.20+recency*.15;if(score>weight&&rms[i]>max*.18){weight=score;best=i;}}
+  const hit=best*.05;offset=Math.max(0,Math.min(hit-8.85,last*.05-9.75));console.log('Selected Coaster finale offset:',offset.toFixed(2),'s; estimated final accent:',(hit-offset).toFixed(2),'s');
+ }
+ const score=decode(music,seconds,offset);place(score,0,.15,0,.025,.45);
+ if(!selected)console.warn('Requested Coaster file not supplied; retaining existing licensed Call to Adventure.');
+ const energy=[];for(let k=0;k<Math.ceil(seconds*20);k++){let q=0,j=0;for(let i=k*rate*.1;i<Math.min(score.length,(k+1)*rate*.1);i++){q+=score[i]*score[i];j++;}energy.push(j?Math.sqrt(q/j):0);}const mx=Math.max(.001,...energy);await mkdir('public/audio/bgm',{recursive:true});await writeFile('public/audio/bgm/intro-cues.json',JSON.stringify({track:selected?'Coaster Theme Park Music 5':'Call to Adventure',selected,offset,energy:energy.map(x=>Math.min(1,x/mx))}));
+
  const clips=[
  [0.22,'impact-sounds/footstep_wood_000.ogg',.20,.035,-.25],[.47,'impact-sounds/footstep_wood_001.ogg',.20,.035,.22],[.75,'impact-sounds/footstep_wood_002.ogg',.22,.035,-.22],
  [1.12,'impact-sounds/impactBell_heavy_001.ogg',.65,.055,.28],[2.22,'rpg-audio/cloth1.ogg',.48,.045,-.16],

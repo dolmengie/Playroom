@@ -19,7 +19,8 @@
     "vite": "latest",
     "react": "latest",
     "react-dom": "latest",
-    "lucide-react": "^0.468.0"
+    "lucide-react": "^0.468.0",
+    "three": "0.180.0"
   },
   "devDependencies": {
     "@cloudflare/workers-types": "latest",
@@ -27,6 +28,7 @@
     "@types/react-dom": "latest",
     "typescript": "latest",
     "wrangler": "latest",
-    "@ffmpeg-installer/ffmpeg": "1.1.0"
+    "@ffmpeg-installer/ffmpeg": "1.1.0",
+    "@types/three": "0.180.0"
   }
 }
