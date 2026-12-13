@@ -70,6 +70,20 @@ const validFace=(f:string)=>FACES.includes(f as typeof FACES[number])?f:'neutral
 // Some original stickers include a hand, a fork or symbols. UI uses them unaltered; full-body animation crops the shoulder strip and uses the existing clean expressions where necessary.
 const rigFaces:Record<string,string>={cheer:'laugh',eating:'sulky',thinking:'neutral',wink:'smile',shock:'surprise',sleep:'smile'};
 export function Portrait({face='smile',className=''}:{face?:string;className?:string}){const uid=useId().replace(/:/g,'_');const f=validFace(face);const top=['neutral','smile','laugh'].includes(f)?2:10;return <svg className={'jb-portrait '+className} viewBox="0 0 328 300" aria-hidden="true" focusable="false"><defs><clipPath id={uid+'portrait'}><path d={'M0 '+top+' H328 V190 H'+(f==='amazed'?308:328)+' V300 H0Z'}/></clipPath></defs><image href={ROOT+'faces/'+f+'.webp'} width="328" height="300" clipPath={'url(#'+uid+'portrait)'}/></svg>;}
+// Pixel-coordinate jaw contours traced from each original 328px sticker.
+// Only the head is retained; the source hoodie and neck are never composited into the rig.
+const JAWS:Record<string,string>={
+ neutral:'M0 5H328V218H277Q268 233 255 236Q249 251 226 263Q202 276 177 274Q149 275 123 264Q102 253 94 238Q77 236 63 218H0Z',
+ smile:'M0 5H328V218H278Q269 233 257 236Q250 253 226 265Q201 277 177 275Q148 276 123 265Q103 253 96 238Q80 236 63 218H0Z',
+ laugh:'M0 5H328V222H277Q264 238 254 240Q246 256 226 266Q202 277 184 277Q155 278 126 266Q106 256 96 241Q78 236 61 222H0Z',
+ surprise:'M0 10H328V219H278Q265 236 257 239Q249 257 229 270Q203 283 179 282Q151 282 125 270Q104 258 96 238Q79 235 63 219H0Z',
+ shy:'M0 10H328V233H273Q264 247 252 249Q243 264 224 274Q197 285 176 282Q151 283 125 273Q103 262 95 248Q76 244 59 233H0Z',
+ angry:'M0 10H328V219H279Q269 233 265 236Q256 253 238 266Q211 276 185 274Q157 276 132 266Q111 255 101 238Q82 235 68 219H0Z',
+ sulky:'M0 10H328V222H278Q265 237 258 241Q250 255 231 263Q205 273 180 272Q150 274 125 263Q105 254 97 241Q79 237 64 222H0Z',
+ sad:'M0 10H328V217H274Q260 234 248 237Q239 253 216 265Q190 273 169 272Q140 273 116 262Q97 252 87 236Q70 232 58 217H0Z',
+ cry:'M0 10H328V220H274Q260 236 254 239Q246 255 225 267Q201 276 174 274Q145 275 121 265Q98 254 86 240Q70 236 56 220H0Z',
+ amazed:'M0 5H308V217H267Q255 229 244 232Q233 246 219 255Q198 265 174 264Q147 265 124 254Q104 244 91 231Q72 230 61 217H0Z'
+};
 export function Character({face='neutral',costume='basic',motion='idle',prop='',effect='',hand='relaxed',speed=1,direction=1,progress,small=false}:{face?:string;costume?:string;motion?:string;prop?:string;effect?:string;hand?:string;speed?:number;direction?:number;progress?:number;small?:boolean}){
  const uid=useId().replace(/:/g,'_');const refs=useRef<Record<string,SVGGElement|null>>({});const shadow=useRef<SVGEllipseElement>(null);const limbs=useRef<Record<string,SVGPathElement|null>>({});
  const attach=(key:string)=>(node:SVGGElement|null)=>{refs.current[key]=node};
@@ -101,6 +115,7 @@ export function Character({face='neutral',costume='basic',motion='idle',prop='',
  shadow.current?.setAttribute('rx',String(30-Math.min(12,Math.max(0,-p.y)*.3)));shadow.current?.setAttribute('opacity',String(.19-Math.min(.1,Math.max(0,-p.y)*.003)));
  if(progress===undefined&&!reduced)id=requestAnimationFrame(render);
  };render(start);return()=>cancelAnimationFrame(id);},[motion,speed,direction,progress]);
+ const headFace=validFace(rigFaces[face]||face);const chinOffset=headFace==='amazed'?4:headFace==='shy'||headFace==='surprise'?-2:0;
  const [light,dark]=palette[costume]||palette.basic;
  const fill=(n:string)=>'url(#'+uid+n+')';
  const asset=(folder:string,name:string,x:number,y:number,w:number,h:number)=><image href={ROOT+folder+'/'+name} x={x} y={y} width={w} height={h}/>;
@@ -109,17 +124,17 @@ export function Character({face='neutral',costume='basic',motion='idle',prop='',
  const leg=(left:boolean)=>{const x=left?68:92,k=left?'l':'r';return <g>{segment('leg'+k,'M'+x+' 160V204',pants,17,'#26354a')}<g ref={attach('foot'+k)} transform={'translate('+x+' 204)'}><path d="M-9 -4Q0 -8 8 -3L12 3Q13 9 7 10H-10Q-14 7-9 -4Z" fill={shoe} stroke="#172234" strokeWidth="1.2"/><path d="M-10 7H9" stroke="#bdc5d4" strokeWidth="2" strokeLinecap="round"/></g></g>};
  const arm=(left:boolean)=>{const x=left?SHOULDER.left:SHOULDER.right,k=left?'l':'r',end=SHOULDER.y+SHOULDER.upper+SHOULDER.lower;return <g>{segment('arm'+k,'M'+(left?69:91)+' 133 Q'+x+' '+SHOULDER.y+' '+x+' '+(SHOULDER.y+7)+' V'+end,cloth,SHOULDER.width,dark)}<g ref={attach('hand'+k)} transform={'translate('+x+' '+end+')'}><path d="M-6 -2Q-9 5-5 10Q0 14 5 10Q9 5 5 -2Z" fill={skin} stroke="#ba8065" strokeWidth=".8"/>{hand!=='relaxed'&&asset('hands',hand+'.svg',-10,-4,20,20)}{left&&prop&&asset('props',prop+'.svg',-16,-15,33,33)}</g></g>};
  return <svg className={'jb-character'+(small?' jb-small':'')} viewBox="-12 -24 184 249" aria-hidden="true" focusable="false">
- <defs><linearGradient id={uid+'cloth'} gradientUnits="userSpaceOnUse" x1="48" y1="114" x2="113" y2="177"><stop stopColor={light}/><stop offset=".5" stopColor={dark}/><stop offset="1" stopColor={dark}/></linearGradient><linearGradient id={uid+'pants'} gradientUnits="userSpaceOnUse" x1="56" y1="159" x2="105" y2="208"><stop stopColor="#53617a"/><stop offset="1" stopColor="#202a3c"/></linearGradient><linearGradient id={uid+'shoe'} x2="0" y2="1"><stop stopColor="#506078"/><stop offset="1" stopColor="#182231"/></linearGradient><linearGradient id={uid+'skin'} x2=".8" y2="1"><stop stopColor="#ffe1b5"/><stop offset="1" stopColor="#dc9d78"/></linearGradient><clipPath id={uid+'headclip'}><path d="M7 92V32Q17 9 43 4.5H117Q145 9 153 32V92Q145 110 118 119Q80 132 42 119Q15 110 7 92Z"/></clipPath></defs>
+ <defs><linearGradient id={uid+'cloth'} gradientUnits="userSpaceOnUse" x1="48" y1="114" x2="113" y2="177"><stop stopColor={light}/><stop offset=".5" stopColor={dark}/><stop offset="1" stopColor={dark}/></linearGradient><linearGradient id={uid+'pants'} gradientUnits="userSpaceOnUse" x1="56" y1="159" x2="105" y2="208"><stop stopColor="#53617a"/><stop offset="1" stopColor="#202a3c"/></linearGradient><linearGradient id={uid+'shoe'} x2="0" y2="1"><stop stopColor="#506078"/><stop offset="1" stopColor="#182231"/></linearGradient><linearGradient id={uid+'skin'} x2=".8" y2="1"><stop stopColor="#ffe1b5"/><stop offset="1" stopColor="#dc9d78"/></linearGradient><clipPath id={uid+'headclip'}><path d={JAWS[headFace]||JAWS.neutral}/></clipPath></defs>
  <ellipse ref={shadow} cx="80" cy="215" rx="30" ry="5" fill="#152034" opacity=".19"/>
  <g ref={attach('root')}>{leg(true)}{leg(false)}<g ref={attach('torso')}>
  {arm(true)}{arm(false)}
  <path d="M63 118Q80 111 97 118C105 120 109 126 109 135Q109 148 106 164Q80 174 54 164Q51 148 51 135C51 126 55 120 63 118Z" fill={cloth}/><path d="M54 150Q55 159 56 165Q80 172 104 165Q105 159 106 150" fill="none" stroke={dark} strokeWidth=".9"/>
- <path d="M63 119 Q80 137 97 119 Q95 135 80 140 Q65 135 63 119Z" fill={dark} opacity=".9"/>
+ <path d="M66 119Q80 128 94 119Q93 131 80 134Q67 131 66 119Z" fill={dark} opacity=".85"/>
  <path d="M69 124 Q80 132 91 124" fill="none" stroke={light} strokeWidth="2.4" strokeLinecap="round"/>
  <path d="M68 145 Q80 152 92 145 L90 156 Q80 161 70 156Z" fill={light} opacity=".16"/>
  <path d="M78 135 V148 M82 135 V148" stroke={light} strokeWidth="1.5" strokeLinecap="round"/>
- <path d="M70 111 Q80 115 90 111 L90 126 Q80 133 70 126Z" fill={skin} stroke="#ba8065" strokeWidth="1"/>
- <g ref={attach('head')} clipPath={'url(#'+uid+'headclip)'}>{asset('faces',validFace(rigFaces[face]||face)+'.webp',0,-2,160,132)}</g>
+ <path d="M68 111Q80 115 92 111L91 124Q80 130 69 124Z" fill={skin}/>
+ <g ref={attach('head')}><svg x="7.84" y={-2+chinOffset} width="144.32" height="132" viewBox="0 0 328 300" overflow="visible"><image href={ROOT+'faces/'+headFace+'.webp'} width="328" height="300" clipPath={'url(#'+uid+'headclip)'}/></svg></g>
  {effect&&asset('effects',effect+'.svg',119,10,40,40)}
  </g></g></svg>;
 }

@@ -1,0 +1,95 @@
+/* Final viewport contract. Loaded after legacy styles, for all pages. */
+.app.brain-app{--fit-gap:clamp(5px,1.2dvh,12px);--fit-pad:clamp(6px,1.6vmin,16px);box-sizing:border-box;width:100%;max-width:none;height:100dvh;min-height:0;max-height:100dvh;padding:var(--fit-pad);display:flex;flex-direction:column;overflow:hidden}
+.app.brain-app>.error{position:fixed;inset:12px auto auto 50%;transform:translateX(-50%);max-width:90vw;z-index:11000;pointer-events:none}
+.app.brain-app .brain-home{width:min(100%,1050px);height:100%;max-height:100%;min-height:0;max-width:1050px;flex:1 1 0;margin:0 auto;padding:0;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:var(--fit-gap);overflow:hidden}
+.app.brain-app .brain-home .admin-toolbar{position:relative;inset:auto;align-self:flex-end;margin:0;min-height:0;flex:0 0 auto;max-width:100%;gap:5px}
+.app.brain-app .brain-home .admin-toolbar button{min-height:32px;height:clamp(32px,5dvh,40px);padding:0 clamp(6px,1.7vw,14px);font-size:clamp(10px,2.7vmin,13px)}
+.home-brand{min-width:0;width:100%;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:clamp(3px,.8dvh,8px);flex:0 0 auto}
+.app.brain-app .brain-home .home-brand .eyebrow{font-size:clamp(7px,1.7vmin,11px);margin:0;letter-spacing:.13em;line-height:1.25}
+.app.brain-app .brain-home .home-brand .hero-season{margin:0;padding:3px 9px;font-size:clamp(8px,1.7vmin,10px);line-height:1.2}
+.app.brain-app .brain-home .jb-hero-title{width:100%;max-width:100%;gap:clamp(6px,2vw,18px)}
+.app.brain-app .brain-home .jb-hero-title h1{font-size:clamp(24px,min(6vw,5.4dvh),52px);line-height:1.08;margin:0;white-space:normal}
+.app.brain-app .brain-home .jb-hero-art{width:clamp(62px,18vmin,142px);height:clamp(56px,16vmin,126px)}
+.app.brain-app .brain-home .sub{font-size:clamp(10px,2.5vmin,15px);margin:0;line-height:1.3}
+.app.brain-app .brain-home .home-promise{margin:0;gap:clamp(5px,1.8vw,14px);font-size:clamp(8px,2.1vmin,11px);line-height:1.2}
+.app.brain-app .brain-home .home-grid{display:flex;flex-direction:column;align-items:stretch;justify-content:flex-start;width:min(100%,700px);max-width:700px;height:auto;max-height:none;min-height:0;flex:0 1 auto;gap:var(--fit-gap);overflow-y:auto;overflow-x:hidden;overscroll-behavior:contain;scrollbar-width:thin}
+.app.brain-app .brain-home .home-grid .panel{width:100%;min-width:0;min-height:0;max-height:none;height:auto;flex:0 0 auto;margin:0;padding:clamp(8px,1.7vmin,16px);border-radius:clamp(10px,2vmin,18px);overflow:visible}
+.app.brain-app .brain-home .host-resume{display:flex;align-items:center;justify-content:space-between;gap:7px}
+.host-resume-copy,.home-create-heading{display:flex;align-items:center;gap:8px;min-width:0}
+.host-resume-copy>div:last-child,.home-create-heading>div:nth-child(2){min-width:0;flex:1}
+.home-create-heading .role-tag{margin-left:auto;flex:none}
+.app.brain-app .brain-home .host-resume h2,.app.brain-app .brain-home .home-create-heading h2{font-size:clamp(14px,3.8vmin,20px);margin:0;line-height:1.2}
+.app.brain-app .brain-home .host-resume p,.app.brain-app .brain-home .home-create-heading p{margin:2px 0 0;line-height:1.2;font-size:clamp(10px,2.3vmin,13px)}
+.app.brain-app .brain-home .host-resume .primary{flex:none;min-width:0;width:auto;padding:0 12px;white-space:nowrap;height:clamp(34px,5dvh,42px);min-height:34px;margin:0}
+.app.brain-app .brain-home .home-create{display:grid;grid-template-columns:minmax(0,1fr);gap:clamp(6px,1.2dvh,12px)}
+.home-create-fields{display:grid;grid-template-columns:minmax(0,1fr);gap:clamp(5px,.9dvh,10px)}
+.app.brain-app .brain-home .home-create-fields label{display:grid;gap:3px;margin:0;min-width:0;font-size:clamp(10px,2.5vmin,13px);line-height:1.2}
+.app.brain-app .brain-home .home-create-fields input{display:block;min-width:0;width:100%;margin:0;height:clamp(32px,5dvh,44px);font-size:clamp(12px,3vmin,15px);padding:0 9px}
+.app.brain-app .brain-home .home-create>.full{margin:0;min-height:36px;height:clamp(36px,5.5dvh,46px);font-size:clamp(12px,3vmin,15px)}
+.app.brain-app .brain-home .home-footnote{margin:0;flex:0 0 auto;font-size:clamp(8px,1.8vmin,11px)}
+.app.brain-app .brain-home .public-room-list{max-height:clamp(65px,24dvh,240px);min-height:0}
+.app.brain-app .join-flow{flex:1 1 0;height:100%;max-height:100%;min-height:0;max-width:780px;margin:0 auto;padding:0;gap:var(--fit-gap);overflow:hidden;justify-content:flex-start}
+.app.brain-app .join-full-panel{flex:1 1 0;min-height:0;max-height:none;overflow:auto;display:flex;flex-direction:column;gap:clamp(4px,.7dvh,9px);padding:var(--fit-pad)}
+.app.brain-app .join-full-panel .join-room-kicker,.app.brain-app .join-full-panel h1,.app.brain-app .join-full-panel .join-room-description,.app.brain-app .join-full-panel .join-room-summary,.app.brain-app .join-full-panel .step-caption{margin:0}
+.app.brain-app .join-full-panel .join-form-section{min-width:0;margin:0}
+.app.brain-app .join-full-panel .join-member-picker{max-height:28dvh;overflow:auto;grid-template-columns:repeat(2,minmax(0,1fr))}
+.app.brain-app .join-full-panel .join-actions{position:sticky;bottom:0;z-index:2;background:inherit;margin-top:auto;flex:0 0 auto;padding:5px 0 0}
+.app.brain-app .game-layout{flex:1 1 0;min-height:0;height:100%;max-height:100%;margin:0;overflow:hidden}
+.app.brain-app .host-game-layout .brain-host-layout{grid-template-columns:minmax(0,1fr);grid-template-rows:minmax(0,1fr);width:100%;height:100%;min-height:0;flex:1 1 0;overflow:hidden}
+.app.brain-app .host-game-layout .brain-main{width:100%;min-width:0;min-height:0;max-height:100%;display:flex;flex-direction:column;padding:var(--fit-pad);gap:clamp(3px,.65dvh,8px);overflow:auto}
+.app.brain-app .host-game-layout .brain-game-head,.app.brain-app .host-game-layout .brain-section-title{flex:0 0 auto;margin:0}
+.app.brain-app .host-game-layout .brain-stage{flex:1 1 auto;min-height:0;max-height:none;display:flex;flex-direction:column;justify-content:center;gap:clamp(3px,.6dvh,7px);margin:0;padding:clamp(4px,.8vmin,10px);overflow:auto}
+.app.brain-app .host-game-layout .brain-stage-label,.app.brain-app .host-game-layout .challenge-prompt,.app.brain-app .host-game-layout .brain-answer-count{margin:0;flex:0 0 auto}
+.app.brain-app .host-game-layout .host-actions,.app.brain-app .host-game-layout .host-reveal-fixed{flex:0 0 auto;margin:0;padding:4px 0 0;position:sticky;bottom:0;z-index:2;background:inherit}
+.app.brain-app .host-game-layout .host-actions button{min-height:32px;white-space:nowrap}
+.app.brain-app .brain-category-grid,.app.brain-app .brain-game-grid{min-width:0;min-height:0;align-content:start;grid-auto-rows:auto;overflow:visible}
+.app.brain-app .brain-game-card,.app.brain-app .brain-category-card{height:auto;min-height:clamp(58px,11dvh,104px)}
+.app.brain-app .host-game-layout .camera-reveal-layout .brain-main{overflow:hidden}
+.app.brain-app .host-game-layout .camera-reveal-layout .host-camera-showcase{flex:1 1 0;height:0;min-height:0}
+.app.brain-app .player-game-layout .player-card{flex:1 1 0;min-height:0;max-height:100%;display:flex;flex-direction:column;align-items:stretch;justify-content:safe center;overflow:auto;padding:var(--fit-pad);gap:clamp(3px,.7dvh,8px)}
+.app.brain-app .player-game-layout.phase-answering .player-card{justify-content:flex-start}
+.app.brain-app .player-game-layout .number-pad{width:100%;max-width:620px;flex:1 1 0;min-height:86px;margin:0 auto}
+.app.brain-app .player-game-layout .number-pad-key{height:100%;min-height:0}
+.app.brain-app .player-game-layout .number-pad-title,.app.brain-app .player-game-layout .player-qtop,.app.brain-app .player-game-layout .submit{flex:0 0 auto;margin:0}
+.app.brain-app .player-game-layout .player-progress-state{min-height:0;max-height:100%;overflow:auto;justify-content:safe center}
+.app.brain-app .rice-thief-game{min-width:0;min-height:0}
+.app.brain-app .rice-thief-arena{width:100%;max-width:1100px;height:clamp(105px,30dvh,315px);min-height:0}
+.app.brain-app .player-game-layout.phase-answering .rice-thief-arena{height:clamp(80px,20dvh,180px)}
+.app.brain-app .gs-stage{min-height:0;flex:0 1 auto}
+.app.brain-app .gs-art{max-width:100%;overflow:hidden}
+.app.brain-app .jb-lab{box-sizing:border-box;max-height:96dvh;overflow:auto}
+@media(min-width:720px) and (orientation:landscape){
+ .app.brain-app .brain-home{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);grid-template-rows:auto minmax(0,1fr) auto;align-items:center;column-gap:clamp(14px,4vw,60px)}
+ .app.brain-app .brain-home .admin-toolbar{grid-column:1/-1;justify-self:end}
+ .app.brain-app .home-brand{grid-column:1;grid-row:2}
+ .app.brain-app .brain-home .home-grid{grid-column:2;grid-row:2;align-self:center;max-height:100%;width:100%}
+ .app.brain-app .brain-home .home-footnote{grid-column:1/-1;grid-row:3}
+ .app.brain-app .brain-home .jb-hero-title h1{font-size:clamp(24px,min(3.8vw,7dvh),52px)}
+}
+@media(max-height:500px) and (orientation:landscape){
+ .app.brain-app .brain-home{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1.25fr);grid-template-rows:auto minmax(0,1fr) auto;gap:5px}
+ .app.brain-app .brain-home .admin-toolbar{grid-column:1/-1;justify-self:end}
+ .app.brain-app .home-brand{grid-column:1;grid-row:2;gap:4px}
+ .app.brain-app .brain-home .home-grid{grid-column:2;grid-row:2;max-height:100%;align-self:center}
+ .app.brain-app .brain-home .home-footnote{grid-column:1/-1;grid-row:3}
+ .app.brain-app .brain-home .jb-hero-title h1{font-size:clamp(19px,4.4vw,34px)}
+ .app.brain-app .brain-home .home-brand .home-promise{display:none}
+ .app.brain-app .brain-home .home-create{gap:5px}
+ .home-create-fields{grid-template-columns:repeat(2,minmax(0,1fr));gap:4px 6px}
+ .home-create-fields label:last-child{grid-column:1/-1}
+ .app.brain-app .brain-home .home-create-fields input{height:29px}
+ .app.brain-app .join-full-panel .join-room-kicker{display:none}
+ .app.brain-app .join-full-panel .join-member-picker{max-height:24dvh;grid-template-columns:repeat(4,minmax(0,1fr))}
+ .app.brain-app .host-game-layout .brain-game-head p{font-size:10px}
+ .app.brain-app .host-game-layout .brain-game-head h2{font-size:clamp(14px,4.3dvh,20px);margin:0}
+ .app.brain-app .host-game-layout .brain-stage{justify-content:safe center}
+ .app.brain-app .rice-thief-arena{height:clamp(85px,35dvh,160px)}
+ .app.brain-app .player-game-layout.is-rice.phase-answering .player-card{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);grid-template-rows:auto minmax(0,1fr) auto;gap:4px}
+ .app.brain-app .player-game-layout.is-rice.phase-answering .player-qtop{grid-column:1/-1}
+ .app.brain-app .player-game-layout.is-rice.phase-answering .rice-thief-game{grid-column:1;grid-row:2;justify-content:center}
+ .app.brain-app .player-game-layout.is-rice.phase-answering .number-pad-title{grid-column:1;grid-row:3;text-align:center;align-self:center}
+ .app.brain-app .player-game-layout.is-rice.phase-answering .number-pad{grid-column:2;grid-row:2;min-height:0}
+ .app.brain-app .player-game-layout.is-rice.phase-answering .submit,.app.brain-app .player-game-layout.is-rice.phase-answering .submitted{grid-column:2;grid-row:3}
+ .app.brain-app .player-game-layout.is-rice.phase-answering .rice-thief-arena{height:clamp(70px,29dvh,130px)}
+}
+@media(max-height:610px) and (orientation:portrait){.app.brain-app .brain-home .home-brand .home-promise,.app.brain-app .brain-home .home-brand .eyebrow{display:none}.app.brain-app .brain-home .home-brand .hero-season{display:none}.app.brain-app .brain-home .home-footnote{display:none}}
