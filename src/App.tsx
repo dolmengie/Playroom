@@ -45,7 +45,7 @@ function RiceThiefStage({game,phase,endsAt,pausedRemaining,onCue,elapsedOverride
  const next=active.length>0,step=active[0]?.index??game.swaps.length;
  const tossing=phase==='MEMORIZE'&&elapsed>=(demo?.5:1.15)&&elapsed<(demo?1.5:2.15);
  const eating=phase==='MEMORIZE'&&elapsed>=(demo?1.5:2.15)&&elapsed<(demo?2.8:4.85);
- const numbersVisible=phase!=='MEMORIZE'||review;
+ const numbersVisible=phase!=='MEMORIZE';
  const callout=phase==='REVEALED'?'정답 공개':phase==='ANSWERING'?'떡 먹은 종범이는 몇 번?':elapsed<(demo?.5:1.15)?'떡을 먹는 사람을 찾으세요':tossing?'떡이 날아간다!':eating?'떡을 먹은 사람을 기억!':'자리가 바뀌어도 끝까지 따라가세요';
  const cueRef=useRef(onCue);cueRef.current=onCue;const previousBeat=useRef('');const beat=tossing?'toss':eating?'eat':next?'swap:'+step:'';
  useEffect(()=>{if(!endsAt||phase!=='MEMORIZE'){previousBeat.current='';return;}if(beat&&previousBeat.current!==beat){previousBeat.current=beat;cueRef.current?.(beat.startsWith('swap:')?'swap':beat as 'toss'|'eat');}},[beat,endsAt,phase]);

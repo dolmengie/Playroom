@@ -271,3 +271,8 @@
 .app.brain-app.family-festival .audio-proof-notes span[data-silent=true]{color:#8b949d}.app.brain-app.family-festival .audio-proof-notes span[data-silent=true] i{background:#a4acb3}
 .app.brain-app.family-festival .gs-fish-proof{display:grid;grid-template-columns:repeat(6,minmax(0,1fr));grid-auto-rows:minmax(0,1fr);height:100%;width:100%;min-height:0;gap:2px;align-items:center}.app.brain-app.family-festival .gs-fish-proof .gs-fish-icon{width:100%;height:100%;min-height:0;max-height:100%;object-fit:contain}
 @media(orientation:portrait){.app.brain-app.family-festival .rice-thief-arena[data-actor-count] .rice-actor.jb-rice-actor{bottom:calc(18% - var(--rice-lane,0%))!important}.app.brain-app.family-festival .gs-fish-proof{grid-template-columns:repeat(5,minmax(0,1fr))}}
+
+/* Fixed labels are below feet, independent of actor width/height; reserve the space explicitly. */
+.app.brain-app.family-festival .rice-thief-arena[data-actor-count] .rice-number{top:100%;bottom:auto;line-height:1.05;font-size:clamp(9px,2.4vmin,20px);padding:1px 2px}
+.app.brain-app.family-festival .rice-thief-game:is([data-rice-phase=ANSWERING],[data-rice-phase=REVEALED]) .rice-thief-arena[data-actor-count] .rice-actor.jb-rice-actor{bottom:max(24px,12%)!important}
+@media(orientation:portrait){.app.brain-app.family-festival .rice-thief-game:is([data-rice-phase=ANSWERING],[data-rice-phase=REVEALED]) .rice-thief-arena[data-actor-count] .rice-actor.jb-rice-actor{bottom:max(24px,18%)!important}}
