@@ -107,3 +107,16 @@
 .app.brain-app.family-festival .rice-thief-instruction{font-size:clamp(12px,2.8vmin,24px);padding:3px;line-height:1.15}
 .app.brain-app.family-festival .tutorial-visual .rice-thief-instruction{display:none}
 @media(orientation:portrait){.app.brain-app.family-festival .round-intro.tutorial-intro{grid-template-columns:minmax(0,1fr);grid-template-rows:auto minmax(0,1fr) auto}.app.brain-app.family-festival .gs-art>.picture-comparison{grid-template-columns:minmax(0,1fr);grid-template-rows:repeat(2,minmax(0,1fr))}.app.brain-app.family-festival .rice-actor.jb-rice-actor{height:min(83cqh,43cqw);bottom:20%!important}.app.brain-app.family-festival .rice-stage-floor{height:50%}}
+
+/* V13 review follow-up: actual SVG shoe baseline is y≈214 in a 249-unit viewBox. */
+.app.brain-app.family-festival .rice-actor.jb-rice-actor{height:min(87cqh,33.83cqw)}
+.app.brain-app.family-festival .rice-contact-shadow{bottom:3.5%;height:5.5%;left:20%;right:20%}
+.app.brain-app.family-festival .rice-number{bottom:-7%;padding:2px 7px}
+.app.brain-app.family-festival .rice-thief-game[data-rice-phase="REVEALED"] .rice-correct-label{bottom:10%}
+.app.brain-app.family-festival .tutorial-visual .gs-art[data-visual]{min-height:0}
+.app.brain-app.family-festival .tutorial-visual .gs-stage.gs-full{height:100%;min-height:0;max-height:none}
+.app.brain-app.family-festival .tutorial-visual .gs-art>.gs-wide-svg{min-height:0;height:100%;max-height:100%}
+.app.brain-app.family-festival .tutorial-visual .gs-art .gs-comparison{min-height:0}
+.app.brain-app.family-festival .tutorial-visual .rice-thief-arena{width:100%;max-width:none}
+.app.brain-app.family-festival .player-card .number-pad-title{color:#183950;font-size:clamp(15px,4.1vmin,31px);font-weight:900;line-height:1.18}
+@media(orientation:portrait){.app.brain-app.family-festival .rice-actor.jb-rice-actor{height:min(82cqh,33.83cqw);bottom:18%!important}}
