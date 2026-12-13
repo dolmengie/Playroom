@@ -43,6 +43,15 @@ export function cameraAt(t:number,W:number,H:number){
  const height=get(2)*U,x=get(1)*W,headY=get(3)*H,centerY=headY+.15*height;
  return {x,headY,centerY,height,bg:get(4),pan:get(5)*U,roll:get(6),footY:headY+.55*height};
 }
+// Acting follows narrative intent rather than holding a permanent grin.
+export function hostFaceAt(t:number){
+ return t<2.65?'neutral':t<4?'smile':t<18.85?'neutral':'smile';
+}
+// Short, non-periodic gesture accents. There is no continuous light while hands are raised.
+export function palmFlashAt(t:number,i:number){
+ const cues=[{at:6.95+i*.10,width:.48,amp:.65},{at:12.22+i*.08,width:.42,amp:.46},{at:17.35+i*.06,width:.50,amp:.75}];
+ return Math.max(...cues.map(({at,width,amp})=>{const age=t-at;return age<0||age>=width?0:amp*ease(age/.09)*(1-ease((age-.09)/(width-.09)));}));
+}
 export function conductorAt(t:number){
  const lift=ease((t-6.05)/1.1)*(1-ease((t-19.15)/.85));
  const walk=0; // planted shoes throughout the entrance

@@ -3,7 +3,7 @@ import {Character,Portrait} from './Character';
 import {OPENING_MS} from './IntroChoreography';
 import {HeroObjectCinema} from './HeroObjectCinema';
 import {HeroAtmosphere} from './HeroAtmosphere';
-import {cameraAt,propAt,conductorAt,crownAt,shotAt,beatAt,ease,mix,EDIT_RATE,GAME_ART,titleAt,gameCueAt} from './HeroBlocking';
+import {cameraAt,propAt,conductorAt,crownAt,shotAt,beatAt,ease,mix,EDIT_RATE,GAME_ART,titleAt,gameCueAt,hostFaceAt,palmFlashAt} from './HeroBlocking';
 import type {Shot} from './HeroBlocking';
 import './hero-opening.css';
 
@@ -39,13 +39,13 @@ export function HeroOpening({getAudioTime,finish}:{getAudioTime:()=>number|null;
  const root=useRef<HTMLDivElement>(null),actor=useRef<HTMLDivElement>(null),world=useRef<HTMLDivElement>(null),props=useRef<(HTMLDivElement|null)[]>([]),fx=useRef<HTMLDivElement>(null),shadow=useRef<HTMLDivElement>(null),trails=useRef<SVGSVGElement>(null);
  const filmTime=useRef(0);const getFilmTime=useRef(()=>filmTime.current).current;
  const callbacks=useRef({getAudioTime,finish});callbacks.current={getAudioTime,finish};
- const [shot,setShot]=useState<Shot>('arrival');
+ const [shot,setShot]=useState<Shot>('arrival');const [face,setFace]=useState(hostFaceAt(0));
  useEffect(()=>{const el=root.current,a=actor.current,w=world.current,e=fx.current;if(!el||!a||!w||!e)return;
- let raf=0,ended=false,prev:Shot='arrival',last=0;const start=performance.now(),duration=OPENING_MS/1000;
+ let raf=0,ended=false,prev:Shot='arrival',prevFace=hostFaceAt(0),last=0;const start=performance.now(),duration=OPENING_MS/1000;
  let envelope:number[]=[];let disposed=false;void fetch('/audio/bgm/intro-cues.json').then(r=>r.ok?r.json():null).then(v=>{if(!disposed&&Array.isArray(v?.energy))envelope=v.energy;}).catch(()=>{});
  const render=(now:number)=>{if(ended)return;const wall=(now-start)/1000,media=callbacks.current.getAudioTime();const actual=Math.max(last,Math.min(duration,media===null?wall:media));last=actual;const t=actual*EDIT_RATE;filmTime.current=t;
  if(actual>=duration-.035||wall>30){ended=true;callbacks.current.finish();return;}
- const s=shotAt(t);if(s!==prev){prev=s;setShot(s);}
+ const s=shotAt(t);if(s!==prev){prev=s;setShot(s);}const nextFace=hostFaceAt(t);if(nextFace!==prevFace){prevFace=nextFace;setFace(nextFace);}
  const W=el.clientWidth,H=el.clientHeight,U=Math.min(W,H);if(W<2||H<2){raf=requestAnimationFrame(render);return;}
  const amp=envelope[Math.floor(actual*20)]??.45,c=cameraAt(t,W,H),crown=crownAt(t,W,H),pose=conductorAt(t),title=titleAt(t),out=title.lead,charge=ease((t-17.1)/1.9),hit=title.hit;
  const actorH=c.height;el.dataset.beat=beatAt(t);el.style.setProperty('--door',String(ease((t-.2)/1.4)));el.style.setProperty('--surge',String(ease((t-14.2)/.45)*(1-ease((t-15.75)/.65))));el.style.setProperty('--finale',String(ease((t-21.65)/.5)*(1-ease((t-23.7)/.3))));const dt=t-20.2;el.style.setProperty('--logo-scale',String(title.scale));el.style.setProperty('--host-title',String(title.lead));el.style.setProperty('--main-title',String(title.main));el.style.setProperty('--logo-sweep',String(ease((dt-.32)/1.15)));
@@ -55,7 +55,7 @@ export function HeroOpening({getAudioTime,finish}:{getAudioTime:()=>number|null;
  w.style.transform='translate3d('+c.pan+'px,'+((c.bg-1)*H*.09)+'px,0) scale('+c.bg+') rotate('+(-c.roll)+'deg)';
  el.style.setProperty('--power',String(pose.lift*(.50+amp*.50)*(1-out)));el.style.setProperty('--charge',String(charge*(1-out)));el.style.setProperty('--hit',String(hit));el.style.setProperty('--reveal',String(out));el.style.setProperty('--light',String(.25+amp*.35));el.style.setProperty('--ring-turn',(t*24)+'deg');
  el.style.setProperty('--ring-x',crown.x+'px');el.style.setProperty('--ring-y',crown.y+'px');el.style.setProperty('--ring-width',(crown.radius*2)+'px');el.style.setProperty('--ring-height',(crown.ry*2)+'px');el.style.setProperty('--core-y',crown.coreY+'px');el.style.setProperty('--orbit-on',String(ease((t-10.7)/1.8)*(1-ease((t-17.5)/2.5))));el.dataset.filmTime=t.toFixed(2);
- const paths=trails.current?.querySelectorAll<SVGPathElement>('.hero-object-trail');if(trails.current){trails.current.setAttribute('viewBox','0 0 '+W+' '+H);const lights=trails.current.querySelectorAll<SVGGElement>('.hero-palm-burst');crown.palms.forEach((p,i)=>{const pulse=1+.18*Math.sin(t*7+i),strength=pose.lift*(1-out)*(.65+amp*.35);const g=lights[i];g?.setAttribute('transform','translate('+p.x+' '+p.y+') scale('+U*.0018*pulse+')');g?.setAttribute('opacity',String(strength));});}
+ const paths=trails.current?.querySelectorAll<SVGPathElement>('.hero-object-trail');if(trails.current){trails.current.setAttribute('viewBox','0 0 '+W+' '+H);const lights=trails.current.querySelectorAll<SVGGElement>('.hero-palm-burst');crown.palms.forEach((p,i)=>{const flash=palmFlashAt(t,i),pulse=.65+flash*.5,strength=flash*(1-out)*(.75+amp*.25);const g=lights[i];g?.setAttribute('transform','translate('+p.x+' '+p.y+') scale('+U*.0018*pulse+')');g?.setAttribute('opacity',String(strength));});}
  props.current.forEach((p,i)=>{if(!p)return;const q=propAt(t,i,W,H),old=propAt(Math.max(0,t-.22),i,W,H),cue=gameCueAt(t,i);
  p.style.width=q.size+'px';p.style.height=q.size+'px';p.style.transform='translate3d('+q.x+'px,'+q.y+'px,0) translate(-50%,-50%) rotate('+q.roll+'deg)';p.style.opacity=String(q.opacity);p.style.zIndex=q.z>0&&t>11.5?'8':'3';p.dataset.propCenterY=q.y.toFixed(2);p.dataset.propRadius=(q.size/2).toFixed(2);p.dataset.propOpacity=q.opacity.toFixed(3);p.dataset.propCenterX=q.x.toFixed(2);p.style.setProperty('--intro-label',String((1-ease((t-12)/.6))*q.born));p.style.setProperty('--plate',String((1-ease((t-12)/1.4))*q.born));p.style.setProperty('--game-motion',String(1-ease((t-12)/1.4)));p.style.setProperty('--game-impact',String(cue.hit));p.style.setProperty('--game-focus',String(cue.focus));p.style.setProperty('--game-reveal',String(cue.reveal));p.dataset.gamePhase=cue.phase;
  // Trails are drawn from the actual object positions, not decorative unrelated circles.
@@ -67,7 +67,7 @@ export function HeroOpening({getAudioTime,finish}:{getAudioTime:()=>number|null;
  <div ref={world} className="hero-world"><Arena/><div className="hero-gate-light"/><div className="hero-ground-light"/><div className="hero-floor-activation"/></div>
  <div className="hero-doorway"><div className="hero-door left"><i/><b/></div><div className="hero-door right"><i/><b/></div><div className="hero-door-flare"/></div>
  <div className="hero-back-glow"/><div className="hero-rings"><i/><i/><i/></div>
- <HeroAtmosphere getTime={getFilmTime}/><div ref={shadow} className="hero-contact-shadow"/><div ref={actor} className="hero-actor"><Character face="smile" costume="tuxedo" motion="film-host" filmClock={getFilmTime} cleanFace direction={1}/></div>
+ <HeroAtmosphere getTime={getFilmTime}/><div ref={shadow} className="hero-contact-shadow"/><div ref={actor} className="hero-actor"><Character face={face} costume="tuxedo" motion="film-host" filmClock={getFilmTime} cleanFace direction={1}/></div>
  <svg ref={trails} className="hero-trails" aria-hidden="true"><defs><radialGradient id="hero-palm-core"><stop stopColor="#ffffff"/><stop offset=".25" stopColor="#fff5cd"/><stop offset=".55" stopColor="#82d9ff" stopOpacity=".75"/><stop offset="1" stopColor="#6eaaff" stopOpacity="0"/></radialGradient></defs>{names.map((n,i)=><path className="hero-object-trail" key={n} fill="none" stroke={gameColors[i]} strokeWidth="3" strokeLinecap="round" opacity="0"/>)}{[0,1].map(i=><g key={i} className="hero-palm-burst" opacity="0"><circle r="35" fill="url(#hero-palm-core)"/><circle r="16" fill="none" stroke="#ffe9b9" strokeWidth="1.8"/>{Array.from({length:8},(_,j)=><path key={j} d="M0 -22 L0 -39" transform={'rotate('+j*45+')'} stroke={j%2?'#ffe0a2':'#a0e6ff'} strokeWidth="1.8" strokeLinecap="round"/>)}</g>)}</svg>
  <HeroObjectCinema getTime={getFilmTime}/>{names.map((n,i)=><div className="hero-prop" data-game-index={i} key={n} style={{'--game-color':gameColors[i]} as React.CSSProperties} ref={node=>{props.current[i]=node;}}><div className="hero-game-halo"/><div className="hero-game-impact"/><GameArt index={GAME_ART[i]}/><span className="hero-game-caption" title={n}><em>{gameTags[i]}</em><b>{shortNames[i]}</b><small>{challenges[i]}</small></span></div>)}
 

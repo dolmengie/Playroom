@@ -113,6 +113,7 @@ const JAWS:Record<string,string>={
 };
 export function Character({face='neutral',costume='basic',motion='idle',prop='',effect='',hand='relaxed',speed=1,direction=1,progress,small=false,hatColor,badge,jerseyColor,smoothTransitions=false,once=false,cleanFace=false,cinematicStart,filmClock}:{face?:string;costume?:string;motion?:string;prop?:string;effect?:string;hand?:string;speed?:number;direction?:number;progress?:number;small?:boolean;hatColor?:string;badge?:'star'|'moon';jerseyColor?:string;smoothTransitions?:boolean;once?:boolean;cleanFace?:boolean;cinematicStart?:number;filmClock?:()=>number}){
  const uid=useId().replace(/:/g,'_');const refs=useRef<Record<string,SVGGElement|null>>({});const shadow=useRef<SVGEllipseElement>(null);const characterSvg=useRef<SVGSVGElement>(null);const limbs=useRef<Record<string,SVGPathElement|null>>({});
+ const filmFace=useRef(face);filmFace.current=face;
  const lastPose=useRef<{pose:Pose;ankleL:number;ankleR:number;formal:number;follow:number}|null>(null);
  const attach=(key:string)=>(node:SVGGElement|null)=>{refs.current[key]=node};
  const transform=(key:string,value:string)=>refs.current[key]?.setAttribute('transform',value);
@@ -120,7 +121,7 @@ export function Character({face='neutral',costume='basic',motion='idle',prop='',
  const previous=smoothTransitions?lastPose.current:null;
  const render=(now:number)=>{const elapsed=Math.max(0,now-start)*speed/(durations[motion]||1700);const hostTime=elapsed*7600;const cinematicTime=hostTime<4250?hostTime:hostTime<6250?4250:hostTime-2000;const t=reduced?0:progress??(motion==='cinematic-host'?clamp(cinematicTime/5600):once?Math.min(1,elapsed):elapsed%1);const p=poseAt(motion,t);
  const film=motion==='film-host'?filmPoseAt(filmClock?.()??0):null;
- if(film){const w=film.w,lift=film.lift;p.x=0;p.y=film.y;p.r=0;p.lean=film.lean;p.head=film.head;p.sx=p.sy=1;p.shoulderL=film.shoulderL;p.shoulderR=film.shoulderR;p.elbowL=film.elbowL;p.elbowR=film.elbowR;p.hipL=3+24*w;p.hipR=-3-24*w;p.kneeL=22*Math.max(0,-w);p.kneeR=-22*Math.max(0,w);characterSvg.current?.setAttribute('data-conducting',lift>.35?'true':'false');characterSvg.current?.setAttribute('data-film-face',face);}
+ if(film){const w=film.w,lift=film.lift;p.x=0;p.y=film.y;p.r=0;p.lean=film.lean;p.head=film.head;p.sx=p.sy=1;p.shoulderL=film.shoulderL;p.shoulderR=film.shoulderR;p.elbowL=film.elbowL;p.elbowR=film.elbowR;p.hipL=3+24*w;p.hipR=-3-24*w;p.kneeL=22*Math.max(0,-w);p.kneeR=-22*Math.max(0,w);characterSvg.current?.setAttribute('data-conducting',lift>.35?'true':'false');characterSvg.current?.setAttribute('data-film-face',filmFace.current);}
  // The host summons and conducts the game world, with both open hands above shoulder level.
  const conduct=motion==='cinematic-host'&&!reduced?orbitCue(hostTime/1000):{lift:0,angle:0,sweep:0};
  if(motion==='film-conduct')characterSvg.current?.setAttribute('data-conducting',t>.055&&t<.97?'true':'false');
