@@ -63,7 +63,7 @@ for(let pass=0;pass<10;pass++)for(let teams=1;teams<=12;teams++)for(let mask=0;m
  assert.equal(plan.at(-1).end,total);assert.ok(plan.every((s,i)=>!i||s.start===plan[i-1].end));
  assert.equal(plan.filter(s=>s.stage==='wrong').length,+wrong);assert.equal(plan.filter(s=>s.stage==='win').length,+correct);
  assert.ok(resultAt(999,wrong,correct).marks===false&&resultAt(1000,wrong,correct).marks===true);
- for(const s of plan){assert.equal(resultAt(s.start,wrong,correct).stage,s.stage);assert.equal(resultAt(s.end-1,wrong,correct).stage,s.stage);for(const k of kinds){assert.equal(resultEffect(k,s.stage),k==='correct'&&s.stage==='win'?'win':k==='wrong'&&s.stage==='wrong'?'wrong':'none');}assert.equal(resultEffect('absent',s.stage),'none');}
+ for(const s of plan){assert.equal(resultAt(s.start,wrong,correct).stage,s.stage);assert.equal(resultAt(s.end-1,wrong,correct).stage,s.stage);for(const k of kinds){assert.equal(resultEffect(k,s.stage),k==='correct'&&s.stage==='win'?'win':k==='wrong'&&['wrong','win'].includes(s.stage)?'wrong':'none');}assert.equal(resultEffect('absent',s.stage),'none');}
  assert.equal(resultAt(total,wrong,correct).stage,'done');assert.equal(resultAt(total,wrong,correct).active,false);
  const local=resultLocalStart(1000,1100,8000,'scope'+pass,null);assert.equal(local.local,7900);assert.strictEqual(resultLocalStart(1000,1200,8100,'scope'+pass,local),local);
  assert.equal(resultLocalStart(1000,10000,19000,'new',local).local,10000);
@@ -76,3 +76,20 @@ const {riceFrame,revealPlayback}=await import(await load('src/gameMotion.ts'));l
 for(let seed=0;seed<100;seed++)for(let r=0;r<3;r++){const c=getChallenge('rice-thief',r,seed),windows=c.swapWindows;assert.equal(windows.length,c.swaps.length);const final=riceFrame(c.actorCount,c.swaps,windows,c.seconds);assert.equal(final.slots.indexOf(c.startSlot),c.answer);assert.equal(final.active.length,0);let max=0;for(let t=0;t<c.seconds;t+=.05){const frame=riceFrame(c.actorCount,c.swaps,windows,t),busy=frame.active.flatMap(x=>x.pair);assert.equal(new Set(busy).size,busy.length);assert.equal(new Set(frame.slots).size,c.actorCount);assert.ok(frame.active.every(x=>x.progress>=0&&x.progress<=1));max=Math.max(max,frame.active.length);parallelChecks++;}assert.equal(max,[2,3,4][r]);}
 for(const speed of [false,true])for(const {id} of BRAIN_GAMES){const c=getChallenge(id,2,42),first=revealPlayback(c.seconds,speed,0);assert.equal(first.stage,'slate');assert.equal(revealPlayback(c.seconds,speed,1.2).stage,'replay');assert.equal(revealPlayback(c.seconds,speed,first.total-.01).stage,'proof');assert.equal(revealPlayback(c.seconds,speed,first.total+.01).stage,'ready');assert.equal(revealPlayback(c.seconds,speed,first.total).position,c.seconds);}
 console.log('Parallel staggered rice movement: '+parallelChecks+' frames, final identities and automatic reveal boundaries verified.');
+
+const {TRACKS,HOLIDAY_PROFILES,holidayProfile,motionEvent}=await import(await load('src/holidayDesign.ts'));
+let holidayChecks=0;
+for(let pass=0;pass<10;pass++){
+ for(const {id} of BRAIN_GAMES){
+  const c=getChallenge(id,pass%3,pass*1777+77),p=holidayProfile(id);
+  assert.ok(HOLIDAY_PROFILES[id]);assert.ok(TRACKS[p.track]);assert.ok(/^#[0-9a-f]{6}$/i.test(p.color)&&/^#[0-9a-f]{6}$/i.test(p.trim));assert.ok(p.style.length>2);
+  const d=getDesignedRound(id,pass%3,pass*1777+77),count=Math.max(d?.tokens?.length||0,d?.numbers?.length||0,d?.motions?.length||0,1);
+  let last=-1;for(let t=0;t<c.seconds;t+=.17){const event=motionEvent(id,t,c.seconds,count);if(event){assert.ok(Number.isInteger(event.key)&&event.key>=last);last=event.key;assert.ok(event.cue.length>0);}}
+  assert.equal(motionEvent(id,c.seconds,c.seconds,count),null);
+  assert.equal(resultEffect('correct','done'),'win');assert.equal(resultEffect('wrong','done'),'wrong');assert.equal(resultEffect('absent','done'),'none');
+  assert.equal(revealPlayback(c.seconds,['ringtone','xylophone','fart-count'].includes(id),1000).stage,'ready');
+  holidayChecks++;
+ }
+ console.log('Holiday audit pass '+(pass+1)+'/10: all 20 game profiles, motion cues, result persistence, answer completion');
+}
+console.log('Holiday scenarios checked: '+holidayChecks);

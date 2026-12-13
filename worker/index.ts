@@ -147,6 +147,16 @@ export default {
       const target=new URL('https://room.internal/ws'); target.search=url.search;
       return env.ROOMS.get(env.ROOMS.idFromName(roomMatch[1])).fetch(new Request(target,request));
     }
+    const adminEndMatch=url.pathname.match(/^\/api\/admin\/rooms\/(\d{6})\/end$/);
+    if(adminEndMatch&&request.method==='POST'){
+      if(!await validAdminSession(request,env))return json({error:'관리자 로그인 후 게임방을 종료해주세요.'},401);
+      const code=adminEndMatch[1],row=await env.DB.prepare('SELECT code FROM rooms WHERE code=?').bind(code).first();
+      if(!row)return json({error:'게임방이 없습니다.'},404);
+      const result=await env.ROOMS.get(env.ROOMS.idFromName(code)).fetch('https://room.internal/admin-end',{method:'POST'});
+      if(!result.ok)return json({error:'게임방 종료에 실패했습니다.'},502);
+      await env.DB.prepare('UPDATE rooms SET status=? WHERE code=?').bind('ended',code).run();
+      return json({ok:true,code});
+    }
     const endMatch=url.pathname.match(/^\/api\/rooms\/(\d{6})\/end$/);
     if(endMatch && request.method==='POST'){
       const result=await env.ROOMS.get(env.ROOMS.idFromName(endMatch[1])).fetch('https://room.internal/end',{method:'POST',headers:{authorization:request.headers.get('authorization')||''}});

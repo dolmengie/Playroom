@@ -276,3 +276,21 @@
 .app.brain-app.family-festival .rice-thief-arena[data-actor-count] .rice-number{top:100%;bottom:auto;line-height:1.05;font-size:clamp(9px,2.4vmin,20px);padding:1px 2px}
 .app.brain-app.family-festival .rice-thief-game:is([data-rice-phase=ANSWERING],[data-rice-phase=REVEALED]) .rice-thief-arena[data-actor-count] .rice-actor.jb-rice-actor{bottom:max(24px,12%)!important}
 @media(orientation:portrait){.app.brain-app.family-festival .rice-thief-game:is([data-rice-phase=ANSWERING],[data-rice-phase=REVEALED]) .rice-thief-arena[data-actor-count] .rice-actor.jb-rice-actor{bottom:max(24px,18%)!important}}
+
+/* V31 persistent result visuals: only the initial score rise and jolt are one-shot. */
+.app.brain-app.family-festival .result-confetti{animation:result-fall 3.8s var(--delay) linear infinite}
+.app.brain-app.family-festival .result-spark-burst{animation:result-spark 3.2s ease-in-out infinite}
+.app.brain-app.family-festival .result-golden-ring{animation:result-ring 1s ease-out both}
+.app.brain-app.family-festival .result-rain{animation:result-rainfall 1.05s var(--delay) linear infinite}
+.app.brain-app.family-festival .result-score-rise{animation:result-score 2.5s ease-out both}
+.app.brain-app.family-festival .room-manager-backdrop{position:fixed;inset:0;z-index:75;display:grid;place-items:center;background:#0d2038bb;padding:12px}
+.app.brain-app.family-festival .room-manager{width:min(96vw,560px);max-height:90dvh;min-height:0;display:flex;flex-direction:column;background:#fffdf7;color:#183950;padding:clamp(10px,3vmin,24px);border-radius:16px;gap:10px;box-shadow:0 12px 45px #0006}
+.app.brain-app.family-festival .room-manager header{display:flex;align-items:center;justify-content:space-between;gap:10px}
+.app.brain-app.family-festival .room-manager h2{margin:0;font-size:clamp(16px,4.5vmin,26px)}
+.app.brain-app.family-festival .room-manager-list{display:flex;flex-direction:column;gap:6px;overflow:auto;min-height:0}
+.app.brain-app.family-festival .room-manager-list article{display:flex;align-items:center;justify-content:space-between;gap:8px;border:1px solid #ddd1bd;border-radius:10px;padding:8px}
+.app.brain-app.family-festival .room-manager-list article>div{min-width:0;display:flex;flex-direction:column;overflow-wrap:anywhere}
+.app.brain-app.family-festival .room-manager-list small{color:#52677b;font-size:12px}
+.app.brain-app.family-festival .room-manager-list .room-close{flex:none;white-space:nowrap;color:#a13436}
+.app.brain-app.family-festival .game-confirm-backdrop{z-index:90}
+@media(prefers-reduced-motion:reduce){.app.brain-app.family-festival .result-fx *,.app.brain-app.family-festival .result-fx{animation:none!important}}

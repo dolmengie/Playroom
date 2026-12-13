@@ -18,4 +18,4 @@ export function resultLocalStart(serverStart:number|undefined,serverNow:number|u
  const elapsed=typeof serverStart==='number'&&Number.isFinite(serverStart)&&typeof serverNow==='number'&&Number.isFinite(serverNow)?Math.max(0,serverNow-serverStart):0;
  return {scope,local:received-elapsed};
 }
-export function resultEffect(kind:ResultKind,stage:ResultStage){return kind==='correct'&&stage==='win'?'win':kind==='wrong'&&stage==='wrong'?'wrong':'none';}
+export function resultEffect(kind:ResultKind,stage:ResultStage){return kind==='correct'&&['win','done'].includes(stage)?'win':kind==='wrong'&&['wrong','win','done'].includes(stage)?'wrong':'none';}
