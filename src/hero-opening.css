@@ -208,3 +208,9 @@
 .hero-opening .hero-game-impact{opacity:calc(var(--game-impact,0)*.52);}
 .hero-opening .hero-actor .jb-character[data-film-arms="rest"] .jb-hand-conductor{display:none;}
 .hero-opening .hero-actor .jb-character[data-film-arms="rest"] .jb-hand-relaxed{display:inline;}
+
+/* V10: per-hand shapes and distinct shoulder/upper-arm/forearm rig. */
+.hero-actor .jb-film-arm .jb-hand-conductor{display:none!important;}
+.hero-actor .jb-film-arm .jb-hand-relaxed{display:inline!important;}
+.hero-actor .jb-film-arm [data-hand-open="true"] .jb-hand-conductor{display:inline!important;}
+.hero-actor .jb-film-arm [data-hand-open="true"] .jb-hand-relaxed{display:none!important;}

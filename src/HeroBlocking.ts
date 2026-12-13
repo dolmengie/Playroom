@@ -63,22 +63,32 @@ export function conductorAt(t:number){
  return {lift:g.lift,walk:0,sweep:0};
 }
 export function filmPoseAt(t:number){
- const g=gestureAt(t),cue=conductorAt(t);
- // Upper arm slightly away from the body; forearm vertical at rest.
- // Arm length is constant, including in the overhead gesture.
- return {...cue,w:0,y:0,lean:0,head:2*g.greet-2*g.lift+2*g.finish,
- shoulderL:9+40*g.greet+47*g.presentL+136*g.lift+36*g.finish,
- shoulderR:-9-47*g.presentR-136*g.lift-36*g.finish,
- elbowL:-9+48*g.greet+30*g.presentL+22*g.lift+44*g.finish,
- elbowR:9-30*g.presentR-22*g.lift-44*g.finish,reach:1};
+ const g=gestureAt(t),cue=conductorAt(t),follow=gestureAt(t-.12);
+ // Lead with the shoulder and chest; elbow follows 90ms later in real time.
+ const left=Math.max(g.greet,g.presentL,g.lift,g.finish),right=Math.max(g.presentR,g.lift,g.finish);
+ const lean=4.5*(g.presentR-g.presentL)-3*g.greet;
+ return {...cue,w:0,y:0,lean,head:-lean*.65+2*g.greet-2*g.lift+2*g.finish,
+ shoulderL:9+55*g.greet+77*g.presentL+119*g.lift+56*g.finish,
+ shoulderR:-9-77*g.presentR-119*g.lift-56*g.finish,
+ elbowL:-9+29*follow.greet+14*follow.presentL+35*follow.lift+26*follow.finish,
+ elbowR:9-14*follow.presentR-35*follow.lift-26*follow.finish,reach:1,
+ shoulderXL:54-2.5*left,shoulderXR:106+2.5*right,shoulderYL:132-4*left,shoulderYR:132-4*right,upper:22,lower:19};
+}
+// The exact same joint chain drives the renderer and the screen-space test.
+export function armJointsAt(t:number,side:number){
+ const p=filmPoseAt(t),a=(side===-1?p.shoulderL:p.shoulderR)*Math.PI/180,b=(side===-1?p.elbowL:p.elbowR)*Math.PI/180;
+ const sx=side===-1?p.shoulderXL:p.shoulderXR,sy=side===-1?p.shoulderYL:p.shoulderYR;
+ const ex=sx-p.upper*Math.sin(a),ey=sy+p.upper*Math.cos(a);
+ const wx=ex-p.lower*Math.sin(a+b),wy=ey+p.lower*Math.cos(a+b);
+ return {sx,sy,ex,ey,wx,wy,a:a*180/Math.PI,b:b*180/Math.PI};
 }
 export function palmsAt(t:number,W:number,H:number){
- const c=cameraAt(t,W,H),p=filmPoseAt(t),k=c.height/249,rot=c.roll*.35*Math.PI/180;
+ const c=cameraAt(t,W,H),p=filmPoseAt(t),k=c.height/249,rot=c.roll*.35*Math.PI/180,tilt=p.lean*Math.PI/180;
  const arm=(side:number)=>{
-  const a=(side===-1?p.shoulderL:p.shoulderR)*Math.PI/180,b=(side===-1?p.elbowL:p.elbowR)*Math.PI/180;
-  const x=(side===-1?65:95)-19*p.reach*Math.sin(a)-(17*p.reach+9)*Math.sin(a+b);
-  const y=135+19*p.reach*Math.cos(a)+(17*p.reach+9)*Math.cos(a+b)+p.y;
-  const dx=(x-80)*k,dy=(y-100.5)*k;
+  const j=armJointsAt(t,side),angle=(j.a+j.b)*Math.PI/180;
+  const x=j.wx-9*Math.sin(angle),y=j.wy+9*Math.cos(angle);
+  const tx=80+(x-80)*Math.cos(tilt)-(y-164)*Math.sin(tilt),ty=164+(x-80)*Math.sin(tilt)+(y-164)*Math.cos(tilt);
+  const dx=(tx-80)*k,dy=(ty-100.5)*k;
   return {x:c.x+dx*Math.cos(rot)-dy*Math.sin(rot),y:c.centerY+dx*Math.sin(rot)+dy*Math.cos(rot)};
  };return [arm(-1),arm(1)] as const;
 }

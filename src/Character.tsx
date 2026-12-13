@@ -1,7 +1,7 @@
 import {useEffect,useId,useRef,useState} from 'react';
 import './character.css';
 import {orbitCue} from './IntroChoreography';
-import {filmPoseAt} from './HeroBlocking';
+import {filmPoseAt,armJointsAt} from './HeroBlocking';
 const ROOT='/characters/jongbeom/';
 export const FACES=['neutral','smile','laugh','wink','surprise','shock','thinking','shy','angry','sulky','sad','cry','eating','amazed','cheer','sleep'] as const;
 export const COSTUMES=['basic','suit','tuxedo','sport','detective','diver','pajamas','chef','magician','dance','hero'];
@@ -120,7 +120,7 @@ export function Character({face='neutral',costume='basic',motion='idle',prop='',
  useEffect(()=>{let id=0;const start=motion==='cinematic-host'&&cinematicStart!==undefined?cinematicStart:performance.now(),reduced=window.matchMedia('(prefers-reduced-motion: reduce)').matches;
  const previous=smoothTransitions?lastPose.current:null;
  const render=(now:number)=>{const elapsed=Math.max(0,now-start)*speed/(durations[motion]||1700);const hostTime=elapsed*7600;const cinematicTime=hostTime<4250?hostTime:hostTime<6250?4250:hostTime-2000;const t=reduced?0:progress??(motion==='cinematic-host'?clamp(cinematicTime/5600):once?Math.min(1,elapsed):elapsed%1);const p=poseAt(motion,t);
- const film=motion==='film-host'?filmPoseAt(filmClock?.()??0):null;
+ const filmT=filmClock?.()??0,film=motion==='film-host'?filmPoseAt(filmT):null;
  if(film){const w=film.w,lift=film.lift;p.x=0;p.y=film.y;p.r=0;p.lean=film.lean;p.head=film.head;p.sx=p.sy=1;p.shoulderL=film.shoulderL;p.shoulderR=film.shoulderR;p.elbowL=film.elbowL;p.elbowR=film.elbowR;p.hipL=3+24*w;p.hipR=-3-24*w;p.kneeL=22*Math.max(0,-w);p.kneeR=-22*Math.max(0,w);characterSvg.current?.setAttribute('data-conducting',lift>.35?'true':'false');characterSvg.current?.setAttribute('data-film-face',filmFace.current);characterSvg.current?.setAttribute('data-film-arms',Math.abs(p.shoulderL-9)<.1&&Math.abs(p.shoulderR+9)<.1?'rest':lift>.8?'assemble':'present');}
  // The host summons and conducts the game world, with both open hands above shoulder level.
  const conduct=motion==='cinematic-host'&&!reduced?orbitCue(hostTime/1000):{lift:0,angle:0,sweep:0};
@@ -143,7 +143,18 @@ export function Character({face='neutral',costume='basic',motion='idle',prop='',
  const advance=(x:number,y:number,len:number,deg:number)=>{const a=deg*Math.PI/180;return [x-len*Math.sin(a),y+len*Math.cos(a)] as const;};
  const line=(key:string,d:string)=>{limbs.current[key]?.setAttribute('d',d);limbs.current[key+'-shade']?.setAttribute('d',d);};
  for(const [side,x,a,b] of [['l',SHOULDER.left,p.shoulderL,p.elbowL],['r',SHOULDER.right,p.shoulderR,p.elbowR]] as const){
-  const y=SHOULDER.y,reach=film?.reach??(1+.33*conduct.lift),e=advance(x,y,SHOULDER.upper*reach,a),w=advance(e[0],e[1],SHOULDER.lower*reach,a+b);
+  if(film){
+   const j=armJointsAt(filmT,side==='l'?-1:1);
+   // Full visible shoulder-to-wrist chain. Separate sleeve geometry makes shoulder rotation readable.
+   transform('film-upper-'+side,'translate('+j.sx+' '+j.sy+') rotate('+j.a+')');
+   transform('film-lower-'+side,'translate('+j.ex+' '+j.ey+') rotate('+(j.a+j.b)+')');
+   transform('front-hand'+side,'translate('+j.wx+' '+j.wy+') rotate('+(j.a+j.b)+')');
+   refs.current['front-'+side]?.setAttribute('visibility','visible');
+   refs.current['front-hand'+side]?.setAttribute('data-film-palm',side);
+   refs.current['front-hand'+side]?.setAttribute('data-hand-open',Math.abs(j.a)>35?'true':'false');
+   continue;
+  }
+  const y=SHOULDER.y,reach=1+.33*conduct.lift,e=advance(x,y,SHOULDER.upper*reach,a),w=advance(e[0],e[1],SHOULDER.lower*reach,a+b);
   const attachX=side==='l'?69:91;
   // Keep the sleeve root inside the chest; the rounded stroke continues smoothly through the elbow.
   line('arm'+side,'M'+attachX+' 133 Q'+x+' '+y+' '+(x+(e[0]-x)*.4)+' '+(y+(e[1]-y)*.4)+' L'+(e[0]+(x-e[0])*.3)+' '+(e[1]+(y-e[1])*.3)+' Q'+e[0]+' '+e[1]+' '+(e[0]+(w[0]-e[0])*.3)+' '+(e[1]+(w[1]-e[1])*.3)+' L'+w[0]+' '+w[1]);
@@ -171,13 +182,19 @@ export function Character({face='neutral',costume='basic',motion='idle',prop='',
  const segment=(key:string,d:string,color:string,width:number,shade:string)=><><path ref={node=>{limbs.current[key+'-shade']=node;}} d={d} fill="none" stroke={shade} strokeWidth={width+(key.includes('arm')?.65:1.4)} strokeLinecap="round" strokeLinejoin="round"/><path ref={node=>{limbs.current[key]=node;}} d={d} fill="none" stroke={color} strokeWidth={width} strokeLinecap="round" strokeLinejoin="round"/></>;
  const leg=(left:boolean)=>{const x=left?68:92,k=left?'l':'r';return <g>{segment('leg'+k,'M'+x+' 160V204',pants,17,'#26354a')}<g ref={attach('foot'+k)} transform={'translate('+x+' 204)'}><path d="M-8 -4Q0 -7 7 -3L10 3Q11 9 6 10H-8Q-11 7-8 -4Z" fill={shoe} stroke="#172234" strokeWidth="1.2"/><path d="M-8 7H8" stroke={costume==='tuxedo'?'#6e7880':'#bdc5d4'} strokeWidth={costume==='tuxedo'?1:2} strokeLinecap="round"/></g></g>};
  const handArt=(left:boolean)=><><path className="jb-hand-relaxed" d="M-6 -2Q-9 5-5 10Q0 14 5 10Q9 5 5 -2Z" fill={skin} stroke="#ba8065" strokeWidth=".8"/>{(motion==='cinematic-host'||motion==='film-conduct'||motion==='film-host')&&<path className="jb-hand-conductor" d="M-5 -2 L-7 3 Q-12 5 -10 8 Q-8 9 -5 6 L-5 16 Q-4 19 -2 16 L-1 9 L0 19 Q2 22 3 18 L3 9 L5 17 Q7 19 8 15 L7 7 Q11 12 12 9 L8 2 Q6 -2 3 -3Z" fill={skin} stroke="#ba8065" strokeWidth=".8"/>}{hand!=='relaxed'&&asset('hands',hand+'.svg',-10,-4,20,20)}{left&&prop&&(prop==='bag'?<g><path d="M-7 -10V-15Q0 -21 7 -15V-10" fill="none" stroke="#604735" strokeWidth="3"/><rect x="-13" y="-11" width="26" height="29" rx="7" fill="#ba8154" stroke="#604735" strokeWidth="1.5"/><rect x="-9" y="4" width="18" height="10" rx="3" fill="#e1ae7d" stroke="#604735"/></g>:asset('props',prop+'.svg',-16,-15,33,33))}</>;
- const frontArm=(left:boolean)=>{const k=left?'l':'r';return <g ref={attach('front-'+k)} className="jb-raised-arm" visibility="hidden">{segment('front-arm'+k,'M0 0',cloth,SHOULDER.width,dark)}<g ref={attach('front-hand'+k)} className="jb-raised-hand">{handArt(left)}</g></g>;};
+ const frontArm=(left:boolean)=>{const k=left?'l':'r';
+ if(motion==='film-host')return <g ref={attach('front-'+k)} className="jb-film-arm" visibility="hidden">
+  <g ref={attach('film-upper-'+k)} data-film-upper={k}><path d="M-7 -3 Q-6 -8 0 -8 Q6 -8 7 -3 L6 21 Q0 25 -6 21 Z" fill={cloth} stroke={dark} strokeWidth="1.1"/><path d="M-5 -2 Q0 -5 5 -2 M-4 4 L-4 17" fill="none" stroke={light} strokeWidth="1.1" strokeLinecap="round" opacity=".72"/></g>
+  <g ref={attach('film-lower-'+k)} data-film-lower={k}><path d="M-6 -3 Q0 -5 6 -3 L5 17 Q0 21 -5 17 Z" fill={cloth} stroke={dark} strokeWidth="1.05"/><path d="M-4 1L-3 14" stroke={light} strokeWidth=".9" opacity=".7"/><path d="M-5 16L5 16L5 19L-5 19Z" fill="#fff4e2" stroke="#b4b5b7" strokeWidth=".55"/></g>
+  <g ref={attach('front-hand'+k)} className="jb-raised-hand">{handArt(left)}</g>
+ </g>;
+ return <g ref={attach('front-'+k)} className="jb-raised-arm" visibility="hidden">{segment('front-arm'+k,'M0 0',cloth,SHOULDER.width,dark)}<g ref={attach('front-hand'+k)} className="jb-raised-hand">{handArt(left)}</g></g>;};
  const arm=(left:boolean)=>{const x=left?SHOULDER.left:SHOULDER.right,k=left?'l':'r',end=SHOULDER.y+SHOULDER.upper+SHOULDER.lower;return <g>{segment('arm'+k,'M'+(left?69:91)+' 133 Q'+x+' '+SHOULDER.y+' '+x+' '+(SHOULDER.y+7)+' V'+end,cloth,SHOULDER.width,dark)}<g ref={attach('hand'+k)} transform={'translate('+x+' '+end+')'}>{handArt(left)}</g></g>};
  return <svg ref={characterSvg} className={'jb-character'+(small?' jb-small':'')} viewBox="-12 -24 184 249" aria-hidden="true" focusable="false">
  <defs><linearGradient id={uid+'cloth'} gradientUnits="userSpaceOnUse" x1="48" y1="114" x2="113" y2="177"><stop stopColor={light}/><stop offset=".55" stopColor={light}/><stop offset="1" stopColor={dark}/></linearGradient><linearGradient id={uid+'pants'} gradientUnits="userSpaceOnUse" x1="56" y1="159" x2="105" y2="208"><stop stopColor={costume==='tuxedo'?'#39434e':'#53617a'}/><stop offset="1" stopColor={costume==='tuxedo'?'#111b25':'#202a3c'}/></linearGradient><linearGradient id={uid+'shoe'} x2="0" y2="1"><stop stopColor="#506078"/><stop offset="1" stopColor="#182231"/></linearGradient><linearGradient id={uid+'skin'} x2=".8" y2="1"><stop stopColor="#ffe1b5"/><stop offset="1" stopColor="#dc9d78"/></linearGradient><clipPath id={uid+'headclip'}><path d={cleanFace&&headFace==='smile'?CLEAN_SMILE_HEAD:JAWS[headFace]||JAWS.neutral}/></clipPath></defs>
  <ellipse ref={shadow} cx="80" cy="215" rx="34" ry="6" fill="#263b38" opacity=".24"/>
  <g ref={attach('root')}>{leg(true)}{leg(false)}<g ref={attach('torso')}>
- {arm(true)}{arm(false)}
+ {motion!=='film-host'&&<>{arm(true)}{arm(false)}</>}
  <path d="M63 118Q80 111 97 118C105 120 109 126 109 135Q109 148 106 164Q80 174 54 164Q51 148 51 135C51 126 55 120 63 118Z" fill={cloth}/><path d="M54 150Q55 159 56 165Q80 172 104 165Q105 159 106 150" fill="none" stroke={dark} strokeWidth=".9"/>
  <path d="M66 119Q80 128 94 119Q93 131 80 134Q67 131 66 119Z" fill={dark} opacity=".85"/>
  <path d="M69 124 Q80 132 91 124" fill="none" stroke={light} strokeWidth="2.4" strokeLinecap="round"/>

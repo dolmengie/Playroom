@@ -1,7 +1,7 @@
 import assert from 'node:assert/strict';
 import {readFileSync} from 'node:fs';
 import {stripTypeScriptTypes} from 'node:module';
-const {cameraAt,propAt,conductorAt,crownAt,palmsAt,shotAt,beatAt,filmPoseAt,STORY_BEATS,EDIT_RATE,GAME_COUNT,GAME_STARTS,titleAt,gameCueAt,hostFaceAt,gestureAt}=await import('data:text/javascript;base64,'+Buffer.from(stripTypeScriptTypes(readFileSync('src/HeroBlocking.ts','utf8'))).toString('base64'));
+const {cameraAt,propAt,conductorAt,crownAt,palmsAt,shotAt,beatAt,filmPoseAt,STORY_BEATS,EDIT_RATE,GAME_COUNT,GAME_STARTS,titleAt,gameCueAt,hostFaceAt,gestureAt,armJointsAt}=await import('data:text/javascript;base64,'+Buffer.from(stripTypeScriptTypes(readFileSync('src/HeroBlocking.ts','utf8'))).toString('base64'));
 for(const [w,h] of [[320,570],[390,740],[914,411],[1440,900]]){
  let prev=null;
  for(let n=0;n<=2400;n++){
@@ -21,3 +21,7 @@ assert.equal(hostFaceAt(0),'neutral');assert.equal(hostFaceAt(3),'smile');assert
 for(let n=0;n<=2400;n++){const t=n/100,p=filmPoseAt(t);assert.equal(p.reach,1,'arm length remains anatomical');if([0,1,2,4,5,11,15,16,19,20,23].some(v=>Math.abs(t-v)<.005)){assert.equal(p.shoulderL,9);assert.equal(p.shoulderR,-9);assert.equal(p.shoulderL+p.elbowL,0);assert.equal(p.shoulderR+p.elbowR,0);}}
 assert.ok(gestureAt(12.5).lift>.99);assert.equal(gestureAt(15).lift,0);
 console.log('Natural arm rest, short presentation and assembly gestures passed.');
+
+for(let n=0;n<=2400;n++){const t=n/100;for(const side of [-1,1]){const j=armJointsAt(t,side);assert.ok(Math.abs(Math.hypot(j.ex-j.sx,j.ey-j.sy)-22)<1e-8);assert.ok(Math.abs(Math.hypot(j.wx-j.ex,j.wy-j.ey)-19)<1e-8);}}
+const rest=armJointsAt(0,-1),present=armJointsAt(6.9,-1);assert.ok(Math.abs(present.a-rest.a)>60);assert.ok(present.sy<rest.sy-3);assert.ok(Math.abs(present.ex-rest.ex)>10);assert.ok(Math.abs(filmPoseAt(6.9).lean)>3);assert.equal(filmPoseAt(15).lean,0);
+console.log('Shoulder translation, upper-arm rotation, elbow chain and chest participation passed.');
