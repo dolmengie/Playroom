@@ -1,4 +1,4 @@
-import { useId } from 'react';
+import { useId, useEffect, useRef } from 'react';
 import { GameMascot } from './Character';
 import { GameBackdrop } from './GamePresentation';
 
@@ -9,9 +9,10 @@ export function BalloonAnswerPad({value,onChange,length,max,disabled}:{value:str
  return <div className="balloon-answer-pad"><div className="balloon-answer-slots" aria-label="입력한 풍선 순서">{Array.from({length},(_,i)=><span key={i} data-filled={!!value[i]}>{value[i]||'·'}</span>)}</div><div className="balloon-answer-keys">{Array.from({length:max},(_,i)=>String(i+1)).map(n=><button type="button" key={n} className="balloon-answer-key" disabled={disabled||value.includes(n)||value.length>=length} onClick={()=>onChange(value+n)}>{n}</button>)}<button type="button" className="balloon-answer-key erase" disabled={disabled||!value} onClick={()=>onChange(value.slice(0,-1))} aria-label="마지막 번호 지우기">⌫</button></div></div>;
 }
 const hues=['#e85969','#347fbe','#e3a33b','#398b65','#845ab4','#de7350','#338eaa','#b65f91','#7a913d'];
-export function BalloonArena({count,order,elapsed,duration,reveal}:{count:number;order:number[];elapsed:number;duration:number;reveal:boolean}){
+export function BalloonArena({count,order,elapsed,duration,reveal,onPop}:{count:number;order:number[];elapsed:number;duration:number;reveal:boolean;onPop?:()=>void}){
  const uid=useId().replace(/:/g,'_');
  const step=(duration-3)/Math.max(1,order.length),start=2;
+ const poppedCount=order.filter((_,i)=>elapsed>=start+i*step).length;const previous=useRef(poppedCount);const callback=useRef(onPop);callback.current=onPop;useEffect(()=>{if(!reveal&&poppedCount>previous.current)callback.current?.();previous.current=poppedCount;},[poppedCount,reveal]);
  const cols=count===6?3:count===8?4:3,rows=Math.ceil(count/cols),width=cols*140,height=rows*132;
  return <svg className="gs-wide-svg balloon-arena" viewBox={`0 0 ${width} ${height}`} role="img" aria-label={reveal?'풍선 터진 순서 공개':'번호 풍선 상영'}>
  <defs>{hues.map((color,i)=><radialGradient key={i} id={uid+i} cx="33%" cy="23%" r="82%"><stop stopColor="#fff" stopOpacity=".82"/><stop offset=".30" stopColor={color}/><stop offset="1" stopColor={color} stopOpacity=".72"/></radialGradient>)}</defs>

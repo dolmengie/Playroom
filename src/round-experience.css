@@ -34,3 +34,8 @@
 .app.brain-app.family-festival .balloon-answer-key.erase{background:#e9e1d8}
 @media(orientation:portrait){.app.brain-app.family-festival .round-intro{grid-template-columns:minmax(0,1fr);grid-template-rows:minmax(0,1fr) auto}.app.brain-app.family-festival .round-intro-visual{max-height:100%}}
 @media(orientation:landscape) and (max-height:520px){.app.brain-app.family-festival .balloon-answer-keys{grid-template-columns:repeat(5,minmax(0,1fr))}.app.brain-app.family-festival .round-intro{padding:6px;gap:6px}.app.brain-app.family-festival .round-intro-copy{padding:8px}}
+
+/* Player device is an answer controller, not a duplicate of the broadcast. */
+.app.brain-app.family-festival .player-game-layout.is-rice.phase-answering .player-card{display:flex;flex-direction:column;justify-content:space-between}
+.app.brain-app.family-festival .player-game-layout.is-rice.phase-answering .number-pad{flex:1 1 0;min-height:0}
+.app.brain-app.family-festival .player-game-layout.is-rice.phase-answering .submit{flex:0 0 auto}

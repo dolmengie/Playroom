@@ -27,6 +27,6 @@ Source audit of all 20 game definitions, scenes, host and participant flow, room
 
 ## Shared UX and commercial gates
 - Five-second synchronized explanation before each timed question; compact round/difficulty title, one rule, countdown. Server controls phase transitions and pause/reconnect.
-- Preserve host-only screening and 10-second answer deadline; no camera required. Separate scene background and remove location labels, lighten opaque panels, simplify memory placeholder.
+- Preserve host-only screening and 10-second answer deadline; no camera required. Participant sees progress and answer controls only, not duplicate scene; server strips scene/swap data from participant state and game details from public room lists. Separate scene background and remove location labels, lighten opaque panels, simplify memory placeholder.
 - New independent server tests for balloon validation and intro transition; browser coverage for intro and keypad at five viewport sizes.
 - Remaining gates: real multi-device run, visual art direction and asset production, randomized questions and score/session security, accessibility (especially sound/visual alternatives), network/load tests, browser-specific fullscreen and permission behavior, privacy/security review before public release. Not a certification of production readiness.

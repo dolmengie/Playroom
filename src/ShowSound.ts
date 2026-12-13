@@ -7,7 +7,7 @@ export const TRACKS={
  playful:{title:'Fluffing a Duck',isrc:'USUAN1100768'}
 } as const;
 type Track=keyof typeof TRACKS;
-type Cue='click'|'start'|'answer'|'tick'|'reveal'|'correct'|'finish'|'toss'|'eat'|'swap'|'submit';
+type Cue='click'|'start'|'answer'|'tick'|'reveal'|'correct'|'finish'|'toss'|'eat'|'swap'|'submit'|'pop';
 const ROOT='https://incompetech.com/music/royalty-free/mp3-royaltyfree/';
 export const remoteTrack=(k:Track)=>ROOT+encodeURIComponent(TRACKS[k].title)+'.mp3';
 export function musicFor(screen:string,host:boolean,id:string|null|undefined,phase:string|undefined,status:string|undefined):Track|null{
@@ -22,7 +22,7 @@ export function musicFor(screen:string,host:boolean,id:string|null|undefined,pha
  if(['sprint','dance-dance','can-can','balloon-pop','target'].includes(id))return 'show';
  return 'playful';
 }
-const cueNotes:Record<Cue,[number,number,number][]>={click:[[660,0,.065]],start:[[392,0,.12],[523,.12,.12],[659,.24,.12],[784,.36,.26]],answer:[[523,0,.13],[784,.15,.25]],tick:[[880,0,.075]],reveal:[[330,0,.10],[494,.11,.10],[659,.22,.12],[880,.35,.35]],correct:[[523,0,.12],[659,.13,.12],[784,.26,.14],[1047,.41,.35]],finish:[[392,0,.16],[523,.17,.16],[659,.34,.16],[784,.51,.42]],toss:[[330,0,.15],[660,.08,.17]],eat:[[170,0,.07],[130,.12,.065]],swap:[[245,0,.10],[330,.07,.12]],submit:[[660,0,.08],[880,.09,.16]]};
+const cueNotes:Record<Cue,[number,number,number][]>={click:[[660,0,.065]],start:[[392,0,.12],[523,.12,.12],[659,.24,.12],[784,.36,.26]],answer:[[523,0,.13],[784,.15,.25]],tick:[[880,0,.075]],reveal:[[330,0,.10],[494,.11,.10],[659,.22,.12],[880,.35,.35]],correct:[[523,0,.12],[659,.13,.12],[784,.26,.14],[1047,.41,.35]],finish:[[392,0,.16],[523,.17,.16],[659,.34,.16],[784,.51,.42]],toss:[[330,0,.15],[660,.08,.17]],eat:[[170,0,.07],[130,.12,.065]],swap:[[245,0,.10],[330,.07,.12]],submit:[[660,0,.08],[880,.09,.16]],pop:[[220,0,.07],[480,0,.045]]};
 export function useShowSound(track:Track|null,level:number,enabled:boolean){
  const audio=useRef<HTMLAudioElement|null>(null),ctx=useRef<AudioContext|null>(null),active=useRef<Track|null>(null),desired=useRef<Track|null>(track),volume=useRef(level),allowed=useRef(enabled),unlocked=useRef(false),[blocked,setBlocked]=useState(false);
  desired.current=track;volume.current=level;allowed.current=enabled;
@@ -36,6 +36,6 @@ export function useShowSound(track:Track|null,level:number,enabled:boolean){
  a.volume=Math.min(1,level*.32);if(active.current!==track){a.pause();active.current=track;let remote=false;const key=track;a.onerror=()=>{if(active.current!==key)return;if(!remote){remote=true;a.src=remoteTrack(key);if(unlocked.current)start();}else setBlocked(true);};a.src='/audio/bgm/'+track+'.mp3';}
  if(unlocked.current)start();else setBlocked(true);
  },[track,enabled,level]);
- const cue=(name:Cue)=>{if(!allowed.current||!unlocked.current||document.hidden||volume.current<=0)return;const c=ctx.current;if(!c||c.state!=='running')return;for(const [hz,offset,dur] of cueNotes[name]){const o=c.createOscillator(),g=c.createGain(),t=c.currentTime+offset+.005;o.type=name==='eat'?'triangle':name==='swap'?'sine':'sine';o.frequency.value=hz;if(name==='toss')o.frequency.exponentialRampToValueAtTime(hz*1.55,t+dur);if(name==='eat')o.frequency.exponentialRampToValueAtTime(hz*.65,t+dur);g.gain.setValueAtTime(.0001,t);g.gain.exponentialRampToValueAtTime(Math.max(.0002,volume.current*.115),t+.012);g.gain.exponentialRampToValueAtTime(.0001,t+dur);o.connect(g);g.connect(c.destination);o.start(t);o.stop(t+dur+.015);o.onended=()=>{o.disconnect();g.disconnect();};}};
+ const cue=(name:Cue)=>{if(!allowed.current||!unlocked.current||document.hidden||volume.current<=0)return;const c=ctx.current;if(!c||c.state!=='running')return;for(const [hz,offset,dur] of cueNotes[name]){const o=c.createOscillator(),g=c.createGain(),t=c.currentTime+offset+.005;o.type=name==='eat'?'triangle':name==='swap'?'sine':'sine';o.frequency.value=hz;if(name==='toss')o.frequency.exponentialRampToValueAtTime(hz*1.55,t+dur);if(name==='eat'||name==='pop')o.frequency.exponentialRampToValueAtTime(hz*.65,t+dur);g.gain.setValueAtTime(.0001,t);g.gain.exponentialRampToValueAtTime(Math.max(.0002,volume.current*.115),t+.012);g.gain.exponentialRampToValueAtTime(.0001,t+dur);o.connect(g);g.connect(c.destination);o.start(t);o.stop(t+dur+.015);o.onended=()=>{o.disconnect();g.disconnect();};}};
  return {unlock:start,cue,blocked};
 }

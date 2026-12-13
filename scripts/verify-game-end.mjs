@@ -43,7 +43,7 @@ console.log('Mini-game end, preserved room and next-game start verified in '+cou
 {
  const player={id:'p',teamId:'a',teamName:'A팀',members:[],token:'p',joinedAt:0,connected:true,score:0};let state={code:'123456',title:'test',hostToken:'host',status:'PLAYING',hostConnected:true,startedAt:0,endsAt:Date.now()+10000,participants:[player],teamNames:['A팀','B팀'],memberRoster:[],gameId:'balloon-pop',gamePhase:'ANSWERING',roundIndex:1,gameAnswers:{},scoredRounds:[]};
  const messages=[],host={readyState:1,send:m=>messages.push(JSON.parse(m))},participant={...host,deserializeAttachment:()=>({participantId:'p'})};const room=new RoomDurableObject({storage:{get:async()=>structuredClone(state),put:async(k,v)=>{state=structuredClone(v)},deleteAlarm:async()=>{},setAlarm:async()=>{}}});room.sockets.add(host);
- assert.deepEqual(room.publicState(state).game.options,[]);assert.equal(room.publicState(state).game.scene,undefined);
+ assert.deepEqual(room.publicState(state).game.options,[]);assert.equal(room.publicState({...state,gamePhase:'MEMORIZE'},false).game.scene,undefined);assert.equal(room.publicState(state).game.scene,undefined);
  await room.handleMessage(participant,'player',{type:'GAME_ANSWER',choice:0,sequence:'77777',gameId:'balloon-pop',roundIndex:1});assert.deepEqual(state.gameAnswers,{});
  await room.handleMessage(participant,'player',{type:'GAME_ANSWER',sequence:'72581',gameId:'balloon-pop',roundIndex:1});assert.equal(room.publicState(state).gameAnswersCount,1);
  state.endsAt=Date.now()-1;await room.alarm();assert.equal(state.participants[0].score,100);assert.equal(room.publicState(state).gameResults[0].correct,true);
