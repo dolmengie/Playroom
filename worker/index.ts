@@ -287,7 +287,7 @@ export class RoomDurableObject {
       room.scoredRounds=[...(room.scoredRounds??[]),key];
     }
   }
-  private async endRoom(){const room=await this.getState();if(!room||room.status==='ENDED')return;room.status='ENDED';room.endsAt=null;room.pausedRemaining=null;room.hostDisconnectedPause=false;this.cameraFrames.clear();await this.state.storage.deleteAlarm();await this.save(room);this.broadcast(room);}
+  private async endRoom(){const room=await this.getState();if(!room||room.status==='ENDED')return;room.status='ENDED';room.endsAt=null;room.pausedRemaining=null;room.hostDisconnectedPause=false;this.cameraFrameAt=new WeakMap<WebSocket,number>();await this.state.storage.deleteAlarm();await this.save(room);this.broadcast(room);}
   private async setHostConnected(connected:boolean){
     const room=await this.getState();if(!room||room.status==='ENDED')return;
     if(!connected&&[...this.sockets].some(s=>{try{return s.readyState===WebSocket.OPEN&&(s.deserializeAttachment() as any)?.role==='host';}catch{return false;}}))return;
