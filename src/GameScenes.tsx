@@ -1,3 +1,4 @@
+import { QuizObject } from './QuizObject';
 import { BalloonArena } from './RoundExperience';
 import {Character,GameMascot} from './Character';
 import {melonSeeds,targetPoints} from './sceneGeometry';
@@ -6,7 +7,7 @@ import type {SceneData} from './roundDesign';
 export type {SceneData} from './roundDesign';
 import {GameBackdrop} from './GamePresentation';
 import {useEffect,useState} from 'react';
-const memory=new Set(['missing-card','number-combo','count-fish','can-can','dance-dance','stepping-stones','ringtone','xylophone','fart-count','balloon-pop']);
+const memory=new Set(['missing-card','number-combo','count-fish','can-can','dance-dance','stepping-stones','ringtone','xylophone','fart-count','balloon-pop','spot-difference','watermelon-seeds','target','sprint','picture-puzzle']);
 const audioIds=new Set(['ringtone','xylophone','fart-count']);
 export const isAudioGame=(id:string|null|undefined)=>!!id&&audioIds.has(id);
 export function playRoundAudio(ctx:AudioContext,id:string,notes:number[],volume=1,references:number[][]=[],onLabel?:(label:string)=>void){
@@ -17,7 +18,7 @@ export function playRoundAudio(ctx:AudioContext,id:string,notes:number[],volume=
  const timer=setInterval(sync,50);source.onended=()=>{clearInterval(timer);if(!stopped)onLabel?.('재생 완료');source.disconnect();gain.disconnect();};source.start(start);
  return ()=>{stopped=true;clearInterval(timer);try{source.stop();}catch{}source.disconnect();gain.disconnect();};
 }
-const tile=(value:string,index:number,cls='')=><div key={index} className={'gs-tile '+cls}>{value||'?'}</div>;
+const tile=(value:string,index:number,cls='')=><div key={index} className={'gs-tile '+cls}>{/[🍎🍐🍋🍇🍒🍓🍉🍊🥝🍍🥭🍑🍌🥥🍈🍅🔺🔵🟩⭐🔴🟡]/u.test(value)?<QuizObject value={value}/>:value||'?'}</div>;
 const clockPoint=(angle:number,r:number)=>[100+Math.sin(angle*Math.PI/180)*r,100-Math.cos(angle*Math.PI/180)*r];
 function Clock({hour,minute}:{hour:number;minute:number}){const h=clockPoint(hour*30+minute*.5,44),m=clockPoint(minute*6,65);return <svg className="gs-clock" viewBox="0 0 200 200" role="img" aria-label="시계 그림"><circle cx="100" cy="100" r="92" fill="#fffaf0" stroke="#465675" strokeWidth="6"/>{Array.from({length:60},(_,i)=>{const a=clockPoint(i*6,i%5===0?76:83),b=clockPoint(i*6,88);return <line key={i} x1={a[0]} y1={a[1]} x2={b[0]} y2={b[1]} stroke="#71819b" strokeWidth={i%5===0?2.5:1}/>})}{Array.from({length:12},(_,i)=>{const a=clockPoint((i+1)*30,66);return <text key={i} x={a[0]} y={a[1]+5} textAnchor="middle" fontSize="15" fontWeight="700" fill="#25344d">{i+1}</text>})}<line x1="100" y1="100" x2={h[0]} y2={h[1]} stroke="#293b5d" strokeWidth="8" strokeLinecap="round"/><line x1="100" y1="100" x2={m[0]} y2={m[1]} stroke="#e16663" strokeWidth="5" strokeLinecap="round"/><circle cx="100" cy="100" r="6" fill="#293b5d"/></svg>}
 function Fish({kind,x,y,direction=1,wiggle=0}:{kind:string;x:number;y:number;direction?:number;wiggle?:number}){const c=kind==='blue'?'#479ccd':kind==='gold'?'#eeaa4f':'#cda47a';return <g transform={'translate('+x+' '+y+') scale('+direction+' 1)'}>{kind==='puffer'?<><circle r="19" fill={c} stroke="#785f53" strokeWidth="2"/>{Array.from({length:8},(_,i)=><path key={i} transform={'rotate('+(i*45)+')'} d="M-3 -16 0 -24 3 -16" fill={c} stroke="#785f53"/>)}</>:<><path transform={'rotate('+wiggle+' -15 0)'} d="M-15 0-36-15-36 15Z" fill={c} stroke="#527d99" strokeWidth="1.6"/><ellipse rx="23" ry="14" fill={c} stroke="#527d99" strokeWidth="1.6"/><path d="M-6-10 2-19 10-8" fill={c}/><path d="M-3 0Q-14 8-3 11" fill="#fff" opacity=".35"/></>}<circle cx="10" cy="-3" r="3" fill="#fff"/><circle cx="11" cy="-3" r="1.7" fill="#25384d"/></g>}

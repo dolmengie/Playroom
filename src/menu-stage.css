@@ -32,3 +32,5 @@
 .app.brain-app.family-festival .gs-game-stepping-stones .gs-stone-grid{background:linear-gradient(150deg,#a9d9dbe8,#5194a8e8);border:1px solid #478a9b}
 .app.brain-app.family-festival .balloon-answer-slots span{width:min(9%,50px)}
 @media(orientation:landscape) and (max-height:520px){.app.brain-app.family-festival .balloon-answer-keys{grid-template-columns:repeat(6,minmax(0,1fr))}}
+
+.app.brain-app.family-festival .gs-tile>svg{width:86%;height:86%;max-height:100%;display:block}
