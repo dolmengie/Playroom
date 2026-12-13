@@ -68,9 +68,9 @@ const palette:Record<string,[string,string]>={basic:['#536483','#17243d'],suit:[
 const validFace=(f:string)=>FACES.includes(f as typeof FACES[number])?f:'neutral';
 // Some original stickers include a hand, a fork or symbols. UI uses them unaltered; full-body animation crops the shoulder strip and uses the existing clean expressions where necessary.
 const rigFaces:Record<string,string>={cheer:'laugh',eating:'sulky',thinking:'neutral',wink:'smile',shock:'surprise',sleep:'smile'};
-export function Portrait({face='smile',className=''}:{face?:string;className?:string}){return <img className={'jb-portrait '+className} src={ROOT+'faces/'+validFace(face)+'.webp'} alt="" draggable={false}/>;}
+export function Portrait({face='smile',className=''}:{face?:string;className?:string}){return <img className={'jb-portrait jb-face-'+validFace(face)+' '+className} src={ROOT+'faces/'+validFace(face)+'.webp'} alt="" draggable={false}/>;}
 export function Character({face='neutral',costume='basic',motion='idle',prop='',effect='',hand='relaxed',speed=1,direction=1,progress,small=false}:{face?:string;costume?:string;motion?:string;prop?:string;effect?:string;hand?:string;speed?:number;direction?:number;progress?:number;small?:boolean}){
- const uid=useId().replace(/:/g,'_');const refs=useRef<Record<string,SVGGElement|null>>({});const shadow=useRef<SVGEllipseElement>(null);
+ const uid=useId().replace(/:/g,'_');const refs=useRef<Record<string,SVGGElement|null>>({});const shadow=useRef<SVGEllipseElement>(null);const limbs=useRef<Record<string,SVGPathElement|null>>({});
  const attach=(key:string)=>(node:SVGGElement|null)=>{refs.current[key]=node};
  const transform=(key:string,value:string)=>refs.current[key]?.setAttribute('transform',value);
  useEffect(()=>{let id=0;const start=performance.now(),reduced=window.matchMedia('(prefers-reduced-motion: reduce)').matches;
@@ -79,11 +79,23 @@ export function Character({face='neutral',costume='basic',motion='idle',prop='',
  let ankleL=0,ankleR=0;const phase=t*2*Math.PI;
  if(gait){const stride=motion==='run'?17:motion==='sneak'?7:12;const stridePhase=(t%1+1)%1;const step=(offset:number)=>{const z=(stridePhase+offset)%1;return z<.57?{x:stride*(1-2*z/.57),lift:0}:{x:stride*(-1+2*(z-.57)/.43),lift:Math.sin(Math.PI*(z-.57)/.43)*(motion==='run'?13:8)};};const l=step(0),r=step(.5);p.x=2.5*Math.sin(phase);const maxY=(dx:number)=>Math.sqrt(Math.max(1,36.7*36.7-dx*dx));p.y=Math.max(2+2*Math.cos(phase*2),36-l.lift-maxY(l.x-p.x),36-r.lift-maxY(r.x-p.x));p.lean=(motion==='run'?11:4)+3*Math.sin(phase);p.head=-p.lean*.55+2*Math.sin(phase-.5);p.shoulderL=23*Math.sin(phase+.65);p.shoulderR=-23*Math.sin(phase+.65);p.elbowL=25+12*Math.sin(phase+.9);p.elbowR=-25+12*Math.sin(phase+.9);const a=legIK(l.x-p.x,36-p.y-l.lift,1),b=legIK(r.x-p.x,36-p.y-r.lift,-1);p.hipL=a[0];p.kneeL=a[1];p.hipR=b[0];p.kneeR=b[1];ankleL=-a[0]-a[1];ankleR=-b[0]-b[1];}
  else if(grounded){p.x+=1.4*Math.sin(phase);const maxDy=Math.sqrt(Math.max(1,36.7*36.7-(p.x/p.sx)**2));p.y=Math.max(p.y+2,21-p.sy*(maxDy-16));const dy=(204-p.y-183)/p.sy+183-167;const a=legIK(-p.x/p.sx,dy,1),b=legIK(-p.x/p.sx,dy,-1);p.hipL=a[0];p.kneeL=a[1];p.hipR=b[0];p.kneeR=b[1];ankleL=-a[0]-a[1];ankleR=-b[0]-b[1];}
- // Small delayed joint rotations give the wrists and head follow-through without detaching the body.
- const follow=Math.sin(phase-.65);transform('wl','rotate('+(grounded||gait?follow*5:0)+' 55 167)');transform('wr','rotate('+(-follow*5)+' 105 167)');transform('fl','rotate('+ankleL+' 68 204)');transform('fr','rotate('+ankleR+' 92 204)');
+ // Continuous sleeve/trouser paths share their shoulder and hip anchors with the torso.
+ const follow=Math.sin(phase-.65);
  const pivot=motion==='roll'?112:motion==='crawl'?124:183;transform('root','translate('+p.x+' '+p.y+') translate(80 '+pivot+') rotate('+p.r+') scale('+direction*p.sx+' '+p.sy+') translate(-80 -'+pivot+')');
  transform('torso','rotate('+p.lean+' 80 164)');transform('head','rotate('+p.head+' 80 122)');
- for(const [k,v,x,y] of [['al',p.shoulderL,55,132],['ar',p.shoulderR,105,132],['el',p.elbowL,55,151],['er',p.elbowR,105,151],['ll',p.hipL,68,167],['lr',p.hipR,92,167],['kl',p.kneeL,68,187],['kr',p.kneeR,92,187]] as [string,number,number,number][])transform(k,'rotate('+v+' '+x+' '+y+')');
+ const advance=(x:number,y:number,len:number,deg:number)=>{const a=deg*Math.PI/180;return [x-len*Math.sin(a),y+len*Math.cos(a)] as const;};
+ const line=(key:string,d:string)=>{limbs.current[key]?.setAttribute('d',d);limbs.current[key+'-shade']?.setAttribute('d',d);};
+ for(const [side,x,a,b] of [['l',59,p.shoulderL,p.elbowL],['r',101,p.shoulderR,p.elbowR]] as const){
+  const y=132,e=advance(x,y,19,a),w=advance(e[0],e[1],17,a+b);
+  const attachX=side==='l'?64:96;
+  line('arm'+side,'M'+attachX+' 130 Q'+x+' '+y+' '+(x+(e[0]-x)*.28)+' '+(y+(e[1]-y)*.28)+' L'+(e[0]+(x-e[0])*.24)+' '+(e[1]+(y-e[1])*.24)+' Q'+e[0]+' '+e[1]+' '+(e[0]+(w[0]-e[0])*.24)+' '+(e[1]+(w[1]-e[1])*.24)+' L'+w[0]+' '+w[1]);
+  transform('hand'+side,'translate('+w[0]+' '+w[1]+') rotate('+(a+b+(side==='l'?1:-1)*follow*4)+')');
+ }
+ for(const [side,x,a,b,ankle] of [['l',68,p.hipL,p.kneeL,ankleL],['r',92,p.hipR,p.kneeR,ankleR]] as const){
+  const y=167,e=advance(x,y,20,a),w=advance(e[0],e[1],17,a+b);
+  line('leg'+side,'M'+x+' 160 L'+x+' '+y+' L'+(e[0]+(x-e[0])*.22)+' '+(e[1]+(y-e[1])*.22)+' Q'+e[0]+' '+e[1]+' '+(e[0]+(w[0]-e[0])*.22)+' '+(e[1]+(w[1]-e[1])*.22)+' L'+w[0]+' '+w[1]);
+  transform('foot'+side,'translate('+w[0]+' '+w[1]+') rotate('+(a+b+ankle)+')');
+ }
  shadow.current?.setAttribute('rx',String(30-Math.min(12,Math.max(0,-p.y)*.3)));shadow.current?.setAttribute('opacity',String(.19-Math.min(.1,Math.max(0,-p.y)*.003)));
  if(progress===undefined&&!reduced)id=requestAnimationFrame(render);
  };render(start);return()=>cancelAnimationFrame(id);},[motion,speed,direction,progress]);
@@ -91,14 +103,15 @@ export function Character({face='neutral',costume='basic',motion='idle',prop='',
  const fill=(n:string)=>'url(#'+uid+n+')';
  const asset=(folder:string,name:string,x:number,y:number,w:number,h:number)=><image href={ROOT+folder+'/'+name} x={x} y={y} width={w} height={h}/>;
  const skin=fill('skin'),cloth=fill('cloth'),pants=fill('pants'),shoe=fill('shoe');
- const leg=(left:boolean)=>{const x=left?68:92;return <g ref={attach(left?'ll':'lr')}><path d={'M'+(x-9)+' 162 Q'+x+' 159 '+(x+9)+' 164 L'+(x+8)+' 190 Q'+x+' 195 '+(x-8)+' 190Z'} fill={pants} stroke="#253246" strokeWidth="1.3"/><g ref={attach(left?'kl':'kr')}><path d={'M'+(x-8)+' 184 Q'+x+' 181 '+(x+8)+' 185 L'+(x+7)+' 204 Q'+x+' 208 '+(x-7)+' 204Z'} fill={pants} stroke="#253246" strokeWidth="1.1"/><g ref={attach(left?'fl':'fr')}><path d={'M'+(x-9)+' 200 Q'+x+' 196 '+(x+8)+' 201 L'+(x+12)+' 207 Q'+(x+13)+' 213 '+(x+7)+' 214 H'+(x-10)+' Q'+(x-14)+' 211 '+(x-9)+' 200Z'} fill={shoe} stroke="#172234" strokeWidth="1.3"/><path d={'M'+(x-10)+' 211 H'+(x+9)} stroke="#bdc5d4" strokeWidth="2" strokeLinecap="round"/></g></g></g>};
- const arm=(left:boolean)=>{const x=left?55:105;return <g ref={attach(left?'al':'ar')}><path d={'M'+(x-8)+' 129 Q'+x+' 123 '+(x+8)+' 130 L'+(x+8)+' 152 Q'+x+' 158 '+(x-8)+' 152Z'} fill={cloth} stroke={dark} strokeWidth="1.3"/><g ref={attach(left?'el':'er')}><path d={'M'+(x-7)+' 149 Q'+x+' 146 '+(x+7)+' 150 L'+(x+6)+' 167 Q'+x+' 172 '+(x-6)+' 167Z'} fill={cloth} stroke={dark} strokeWidth="1.1"/><g ref={attach(left?'wl':'wr')}><path d={'M'+(x-6)+' 166 Q'+(x-10)+' 172 '+(x-6)+' 178 Q'+x+' 182 '+(x+6)+' 177 Q'+(x+9)+' 171 '+(x+5)+' 167Z'} fill={skin} stroke="#ba8065" strokeWidth="1"/>{hand!=='relaxed'&&asset('hands',hand+'.svg',x-10,163,20,20)}{left&&prop&&asset('props',prop+'.svg',x-16,151,33,33)}</g></g></g>};
+ const segment=(key:string,d:string,color:string,width:number,shade:string)=><><path ref={node=>{limbs.current[key+'-shade']=node;}} d={d} fill="none" stroke={shade} strokeWidth={width+1.4} strokeLinecap="round" strokeLinejoin="round"/><path ref={node=>{limbs.current[key]=node;}} d={d} fill="none" stroke={color} strokeWidth={width} strokeLinecap="round" strokeLinejoin="round"/></>;
+ const leg=(left:boolean)=>{const x=left?68:92,k=left?'l':'r';return <g>{segment('leg'+k,'M'+x+' 160V204',pants,17,'#26354a')}<g ref={attach('foot'+k)} transform={'translate('+x+' 204)'}><path d="M-9 -4Q0 -8 8 -3L12 3Q13 9 7 10H-10Q-14 7-9 -4Z" fill={shoe} stroke="#172234" strokeWidth="1.2"/><path d="M-10 7H9" stroke="#bdc5d4" strokeWidth="2" strokeLinecap="round"/></g></g>};
+ const arm=(left:boolean)=>{const x=left?59:101,k=left?'l':'r';return <g>{segment('arm'+k,'M'+x+' 130V168',cloth,17,dark)}<g ref={attach('hand'+k)} transform={'translate('+x+' 168)'}><path d="M-6 -2Q-9 5-5 10Q0 14 5 10Q9 5 5 -2Z" fill={skin} stroke="#ba8065" strokeWidth=".8"/>{hand!=='relaxed'&&asset('hands',hand+'.svg',-10,-4,20,20)}{left&&prop&&asset('props',prop+'.svg',-16,-15,33,33)}</g></g>};
  return <svg className={'jb-character'+(small?' jb-small':'')} viewBox="-12 -24 184 249" aria-hidden="true" focusable="false">
- <defs><linearGradient id={uid+'cloth'} x1="0" y1="0" x2="1" y2="1"><stop stopColor={light}/><stop offset=".5" stopColor={dark}/><stop offset="1" stopColor={dark}/></linearGradient><linearGradient id={uid+'pants'} x2="1" y2=".8"><stop stopColor="#53617a"/><stop offset="1" stopColor="#202a3c"/></linearGradient><linearGradient id={uid+'shoe'} x2="0" y2="1"><stop stopColor="#506078"/><stop offset="1" stopColor="#182231"/></linearGradient><linearGradient id={uid+'skin'} x2=".8" y2="1"><stop stopColor="#ffe1b5"/><stop offset="1" stopColor="#dc9d78"/></linearGradient><clipPath id={uid+'headclip'}><path d="M7 -3 H153 V92 Q145 110 118 119 Q80 135 42 119 Q15 110 7 92Z"/></clipPath></defs>
+ <defs><linearGradient id={uid+'cloth'} gradientUnits="userSpaceOnUse" x1="48" y1="114" x2="113" y2="177"><stop stopColor={light}/><stop offset=".5" stopColor={dark}/><stop offset="1" stopColor={dark}/></linearGradient><linearGradient id={uid+'pants'} gradientUnits="userSpaceOnUse" x1="56" y1="159" x2="105" y2="208"><stop stopColor="#53617a"/><stop offset="1" stopColor="#202a3c"/></linearGradient><linearGradient id={uid+'shoe'} x2="0" y2="1"><stop stopColor="#506078"/><stop offset="1" stopColor="#182231"/></linearGradient><linearGradient id={uid+'skin'} x2=".8" y2="1"><stop stopColor="#ffe1b5"/><stop offset="1" stopColor="#dc9d78"/></linearGradient><clipPath id={uid+'headclip'}><path d="M7 92V32Q17 9 43 4.5H117Q145 9 153 32V92Q145 110 118 119Q80 132 42 119Q15 110 7 92Z"/></clipPath></defs>
  <ellipse ref={shadow} cx="80" cy="215" rx="30" ry="5" fill="#152034" opacity=".19"/>
  <g ref={attach('root')}>{leg(true)}{leg(false)}<g ref={attach('torso')}>
  {arm(true)}{arm(false)}
- <path d="M63 116 Q80 110 97 116 Q110 122 107 144 L104 166 Q80 174 56 166 L53 144 Q50 124 63 116Z" fill={cloth} stroke={dark} strokeWidth="1.5"/>
+ <path d="M63 116Q80 110 97 116Q111 121 109 141L106 164Q80 174 54 164L51 141Q49 123 63 116Z" fill={cloth}/><path d="M54 149L56 166Q80 172 104 166L106 149" fill="none" stroke={dark} strokeWidth=".9"/>
  <path d="M63 119 Q80 137 97 119 Q95 135 80 140 Q65 135 63 119Z" fill={dark} opacity=".9"/>
  <path d="M69 124 Q80 132 91 124" fill="none" stroke={light} strokeWidth="2.4" strokeLinecap="round"/>
  <path d="M68 145 Q80 152 92 145 L90 156 Q80 161 70 156Z" fill={light} opacity=".16"/>
