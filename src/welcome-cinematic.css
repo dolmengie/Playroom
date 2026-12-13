@@ -44,14 +44,14 @@
 .cinema-ready .welcome-logo-shine{background-position:-70% 0}
 .cinema-playing .welcome-logo-wrap{z-index:3}
 @keyframes cinema-actor-path{
- 0%{opacity:0;transform:translate(-36.962%,-36.962%) translate(calc(var(--greet-x) - 49vw),var(--greet-y)) scale(.82);animation-timing-function:cubic-bezier(.22,.65,.24,1)}
+ 0%{opacity:0;transform:translate(-50%,-50%) translate(calc(var(--greet-x) - 49vw),var(--greet-y)) scale(.82);animation-timing-function:cubic-bezier(.22,.65,.24,1)}
  2.957%{opacity:1}
- 14.341%{opacity:1;transform:translate(-36.962%,-36.962%) translate(var(--greet-x),var(--greet-y)) scale(1)}
- 55.443%,81.519%{opacity:1;transform:translate(-36.962%,-36.962%) translate(var(--greet-x),var(--greet-y)) scale(1)}
- 84.772%{opacity:1;transform:translate(-36.962%,-36.962%) translate(calc(var(--greet-x) - 4vw),calc(var(--greet-y) + 1dvh)) rotate(-3deg) scale(.99);animation-timing-function:cubic-bezier(.35,.04,.75,.25)}
- 92.534%{opacity:1;transform:translate(-36.962%,-36.962%) translate(calc(var(--greet-x)*.25),calc(var(--greet-y)*.25 - 10dvh)) rotate(6deg) scale(.85);animation-timing-function:cubic-bezier(.3,.2,.4,1)}
- 97.043%{opacity:1;transform:translate(-36.962%,-36.962%) translate(0,-3dvh) rotate(4deg) scale(.54)}
- 100%{opacity:0;transform:translate(-36.962%,-36.962%) translate(0,0) scale(.06)}
+ 14.341%{opacity:1;transform:translate(-50%,-50%) translate(var(--greet-x),var(--greet-y)) scale(1)}
+ 55.443%,81.519%{opacity:1;transform:translate(-50%,-50%) translate(var(--greet-x),var(--greet-y)) scale(1)}
+ 84.772%{opacity:1;transform:translate(-50%,-50%) translate(calc(var(--greet-x) - 4vw),calc(var(--greet-y) + 1dvh)) rotate(-3deg) scale(.99);animation-timing-function:cubic-bezier(.35,.04,.75,.25)}
+ 92.534%{opacity:1;transform:translate(-50%,-50%) translate(calc(var(--greet-x)*.25),calc(var(--greet-y)*.25 - 10dvh)) rotate(6deg) scale(.85);animation-timing-function:cubic-bezier(.3,.2,.4,1)}
+ 97.043%{opacity:1;transform:translate(-50%,-50%) translate(0,-3dvh) rotate(4deg) scale(.54)}
+ 100%{opacity:0;transform:translate(-50%,-50%) translate(0,0) scale(.06)}
 }
 @keyframes cinema-streak{from{transform:translateX(14%);opacity:.1}50%{opacity:.8}to{transform:translateX(-32%);opacity:0}}
 @keyframes cinema-greeting{0%{opacity:0;transform:translate(-50%,-35%)}20%,75%{opacity:1;transform:translate(-50%,-50%)}100%{opacity:0;transform:translate(-50%,-65%)}}
