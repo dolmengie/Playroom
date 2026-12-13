@@ -1,0 +1,5 @@
+# Luminous welcome and lobby
+- Initial welcome is a dedicated screen, with immediate usable entry button, CSS 3D title entrance, layered gold medallion, moving spotlights, perspective floor and particle motion. Entry reveals the existing lobby with a short opacity transition; room selection and joining preserve existing behavior. Return from room goes to lobby, not the intro.
+- All motion is CSS, no new runtime or network asset. Reduced-motion preference removes animation. Existing user-gesture fullscreen and audio policy remains. Active problem scenes retain readable backgrounds; decorative movement is restricted to the welcome and lobby.
+- Warm emerald, gold and coral tokens on controls, menus and round intros; card height limits and admin modal color preserved.
+- Added browser geometry checks on six viewport sizes; actual device visual/performance check remains required.

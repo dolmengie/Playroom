@@ -8,4 +8,5 @@ import './fullscreen.css';
 import './show-polish.css';
 import './round-experience.css';
 import './menu-stage.css';
+import './luminous-theme.css';
 createRoot(document.getElementById('root')!).render(<React.StrictMode><App /></React.StrictMode>);
