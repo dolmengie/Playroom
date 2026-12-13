@@ -1,0 +1,50 @@
+import {useEffect,useRef,useState} from 'react';
+import type {CSSProperties} from 'react';
+const places:Record<string,[string,string,string,string]> = {
+'rice-thief':['park','야외 게임 마당','#d9ecf5','#94be86'],
+'spot-difference':['gallery','그림 전시실','#e9edf8','#c8b7ab'],
+'missing-card':['table','카드 게임 테이블','#e4eee1','#b1c9ae'],
+'night-visitor':['night','달빛 마당','#303b63','#53677b'],
+'balloon-pop':['festival','축제 광장','#f8e2ee','#dfc6dc'],
+'count-fish':['aquarium','수족관','#c4e8ed','#82b7c7'],
+'ringtone':['living','거실','#f3e7d7','#c8b2a0'],
+'number-combo':['control','암호 연구실','#d8e6f6','#b0bbd2'],
+'clock':['classroom','교실','#f0eddf','#c0cbb2'],
+'watermelon-seeds':['picnic','잔디 피크닉','#d9efdf','#a5c28b'],
+'target':['range','과녁 연습장','#e6e9ef','#aeb8c9'],
+'xylophone':['music','음악실','#f2e5fa','#c7b5d6'],
+'fart-count':['comedy','코미디 극장','#f5e5d7','#d7b6a4'],
+'can-can':['theater','공연 무대','#e9dff0','#b5a5d3'],
+'sprint':['track','육상 경기장','#d8eaf6','#d1a6a0'],
+'stepping-stones':['river','강가','#d1ebed','#99c4a6'],
+'dance-dance':['dance','댄스 스튜디오','#ddd9f5','#b1afdb'],
+'shapes':['classroom','도형 교실','#e4edf4','#b5c7d0'],
+'picture-puzzle':['table','퍼즐 작업실','#f5ead8','#c5b99c'],
+'who-is-it':['quiz','퀴즈 쇼 스튜디오','#dce5f6','#a3b0d2']};
+export function GameBackdrop({id}:{id:string}){
+ const [type,label,sky,floor]=places[id]||places['rice-thief'];
+ const outdoor=['park','picnic','track','river','festival','night'].includes(type);
+ return <div className={'jb-backdrop jb-bg-'+type} aria-hidden="true" style={{'--jb-sky':sky,'--jb-floor':floor} as CSSProperties}>
+ <svg viewBox="0 0 960 300" preserveAspectRatio="xMidYMid slice" focusable="false">
+ <rect width="960" height="300" fill={sky}/><rect y="211" width="960" height="89" fill={floor}/>
+ {outdoor?<g opacity=".55">{type==='night'?<><circle cx="810" cy="45" r="26" fill="#fff2bd"/><circle cx="821" cy="38" r="25" fill={sky}/><path d="M0 180 100 99 160 155 220 111 325 211H0Z" fill="#25354d"/><path d="M740 211V135L835 68 930 135V211" fill="#65708c"/><rect x="807" y="132" width="47" height="49" rx="4" fill="#ffe0a0"/></>:<><path d="M0 171Q103 65 250 172T530 163T960 154V214H0Z" fill="#b1d1bc"/><path d="M0 197Q137 130 308 194T642 185T960 178V215H0Z" fill="#8fb9a5"/><g fill="#fff" opacity=".75"><ellipse cx="135" cy="43" rx="66" ry="16"/><ellipse cx="104" cy="32" rx="31" ry="18"/><ellipse cx="775" cy="53" rx="73" ry="15"/></g></>}{type==='park'||type==='picnic'?<g><path d="M64 200V114M896 200V121" stroke="#927c61" strokeWidth="12"/><g fill="#6caa7e"><circle cx="63" cy="97" r="45"/><circle cx="896" cy="101" r="44"/></g></g>:null}{type==='festival'?<g stroke="#ad789d" strokeWidth="3"><path d="M0 25Q480 130 960 25" fill="none"/>{Array.from({length:12},(_,i)=><path key={i} d={'M'+(25+i*79)+' '+(30+Math.sin(i/11*Math.PI)*51)+'l24 39 23 -36Z'} fill={i%2?'#e3a36e':'#aa8ed3'}/>)}</g>:null}{type==='track'?<g fill="none" stroke="#fff" strokeWidth="3"><path d="M0 232H960M0 260H960M0 288H960"/><path d="M770 211 805 300M780 211 815 300" strokeDasharray="9 7"/></g>:null}{type==='river'?<path d="M0 242Q200 190 430 244T960 235V300H0Z" fill="#74b8cc"/>:null}{type==='picnic'?<path d="M600 232 805 232 855 280 550 280Z" fill="#f3c3ba"/>:null}</g>:<g opacity=".45">
+ <path d="M0 211H960" stroke="#fff" strokeWidth="4"/>
+ {['gallery','classroom','control','range','quiz'].includes(type)&&<><rect x="42" y="38" width="220" height="121" rx="9" fill="#f8fbff" stroke="#899db7" strokeWidth="5"/><rect x="698" y="38" width="220" height="121" rx="9" fill="#f8fbff" stroke="#899db7" strokeWidth="5"/><path d="M50 145H254M706 145H910" stroke="#bbc9d7" strokeWidth="6"/></>}
+ {type==='table'&&<><path d="M55 195H905L950 285H10Z" fill="#fcf4dd" stroke="#b4a88d" strokeWidth="5"/><path d="M70 215H890" stroke="#c9c0ad" strokeWidth="4"/></>}
+ {type==='living'&&<><rect x="55" y="40" width="190" height="123" rx="8" fill="#c1dce8" stroke="#fff" strokeWidth="8"/><path d="M150 40V163M55 101H245" stroke="#fff" strokeWidth="5"/><rect x="710" y="127" width="200" height="78" rx="22" fill="#b49a90"/></>}
+ {type==='aquarium'&&<><path d="M0 38Q120 55 240 38T480 38T720 38T960 38" stroke="#fff" strokeWidth="7" fill="none"/><g fill="#70ad9f"><path d="M44 228Q18 168 50 105Q76 166 44 228M96 228Q105 168 132 135Q142 194 96 228M880 230Q842 157 874 112Q911 166 880 230"/></g><path d="M0 250Q150 232 300 250T600 250T960 250" stroke="#e2dfb4" strokeWidth="15" fill="none"/></>}
+ {['music','comedy','theater','dance'].includes(type)&&<><path d="M0 0H155Q100 125 25 206H0ZM960 0H805Q860 125 935 206H960Z" fill={type==='dance'?'#897ec5':'#b378a5'}/><path d="M180 0 340 211H80ZM780 0 880 211H620Z" fill="#fff" opacity=".45"/><path d="M0 250H960M0 280H960" stroke="#fff" strokeWidth="3"/></>}
+ {type==='dance'&&<g stroke="#fff" strokeWidth="2"><path d="M360 211 240 300M480 211V300M600 211 720 300"/></g>}
+ </g>}
+ </svg><span className="jb-place-label">{label}</span></div>;
+}
+export function CameraFeed({stream,connected,emptyLabel='참석자 없음',id}:{stream?:MediaStream|null;connected:boolean;emptyLabel?:string;id?:string}){
+ const video=useRef<HTMLVideoElement>(null);const [playing,setPlaying]=useState(false);
+ useEffect(()=>{const el=video.current;setPlaying(false);if(!connected||!stream||!el)return;
+ const tracks=stream.getVideoTracks();const unavailable=()=>setPlaying(false);const refresh=()=>{if(tracks.some(t=>t.readyState==='live'&&!t.muted)){void el.play().catch(()=>{});}else unavailable();};
+ el.srcObject=stream;for(const t of tracks){t.addEventListener('ended',unavailable);t.addEventListener('mute',unavailable);t.addEventListener('unmute',refresh);}refresh();
+ return()=>{for(const t of tracks){t.removeEventListener('ended',unavailable);t.removeEventListener('mute',unavailable);t.removeEventListener('unmute',refresh);}el.srcObject=null;};
+ },[stream,connected]);
+ const visible=connected&&!!stream&&playing;
+ return <><video id={id} ref={video} autoPlay playsInline muted onPlaying={()=>setPlaying(true)} onPause={()=>setPlaying(false)} onWaiting={()=>setPlaying(false)} className={visible?'jb-camera-live':'jb-camera-hidden'}/>{!visible&&<div className="jb-camera-placeholder" aria-label={connected?'카메라 영상 없음':emptyLabel}><svg viewBox="0 0 100 100" aria-hidden="true"><circle cx="50" cy="31" r="20" fill="currentColor"/><path d="M12 92V83C12 64 29 53 50 53S88 64 88 83V92Z" fill="currentColor"/></svg><span>{connected?'카메라 연결 대기':emptyLabel}</span></div>}</>;
+}
