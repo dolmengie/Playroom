@@ -1,0 +1,10 @@
+import {useId} from 'react';
+import {QuizObject} from './QuizObject';
+// A single continuous scene per picture. Corresponding objects retain identical
+// positions and sizes in both pictures; no tile/card borders or misleading clues.
+export function PictureComparison({left,right,reveal=false}:{left:string[];right:string[];reveal?:boolean}){
+ const uid=useId().replace(/:/g,'_');
+ const cols=left.length<=6?3:4,rows=Math.ceil(left.length/cols),w=400,h=285,dx=330/cols,dy=190/rows;
+ const picture=(items:string[],index:number)=><figure className="comparison-picture" data-picture={index+1} key={index}><figcaption>그림 {index+1}</figcaption><svg viewBox="0 0 400 285" role="img" aria-label={'과일 가게 그림 '+(index+1)}><defs><linearGradient id={uid+'wall'+index} x2="0" y2="1"><stop stopColor="#fff5d8"/><stop offset="1" stopColor="#d7c1a4"/></linearGradient><linearGradient id={uid+'wood'+index} x2="0" y2="1"><stop stopColor="#b98049"/><stop offset="1" stopColor="#78472d"/></linearGradient></defs><rect width={w} height={h} fill={'url(#'+uid+'wall'+index+')'}/><path d="M0 0H400V34H0Z" fill="#315c53"/><path d="M0 34H400" stroke="#f0ca8b" strokeWidth="4"/><rect x="20" y="45" width="360" height="225" rx="6" fill="#f6e8c6" stroke="#9e754b" strokeWidth="4"/><rect x="27" y="51" width="346" height="212" rx="3" fill="#d9be90"/>{Array.from({length:rows},(_,r)=><g key={r}><rect x="28" y={58+(r+1)*dy-3} width="344" height="8" rx="2" fill={'url(#'+uid+'wood'+index+')'}/><path d={'M30 '+(58+(r+1)*dy-3)+'H370'} stroke="#f5d1a0" strokeWidth="1.5"/></g>)}{items.map((value,i)=>{const cx=35+dx*(i%cols+.5),cy=57+dy*(Math.floor(i/cols)+.5),size=Math.min(dx*.91,dy*.93);return <g key={i} data-picture-object={i}><svg x={cx-size/2} y={cy-size/2} width={size} height={size} viewBox="0 0 100 100"><QuizObject value={value}/></svg>{reveal&&left[i]!==right[i]&&<ellipse cx={cx} cy={cy} rx={size*.49} ry={size*.46} stroke="#d13436" strokeWidth="3" fill="none"/>}</g>;})}<path d="M0 275H400" stroke="#79512d" strokeWidth="6"/></svg></figure>;
+ return <div className="gs-comparison picture-comparison">{picture(left,0)}{picture(right,1)}</div>;
+}

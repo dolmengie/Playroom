@@ -15,7 +15,7 @@ export type BrainGameDefinition = {
 
 export const BRAIN_GAMES: BrainGameDefinition[] = [
   { id: 'rice-thief', title: '떡 먹은 종범이', category: '관찰력', description: '떡을 먹은 캐릭터를 자리 바꾸기 끝까지 추적하세요.', available: true },
-  { id: 'spot-difference', title: '다른 그림 찾기', category: '관찰력', description: '두 장면을 비교해 달라진 부분을 찾아내세요.', available: true },
+  { id: 'spot-difference', title: '다른 그림 찾기', category: '관찰력', description: '두 과일 가게 그림을 비교해 달라진 물건의 개수를 맞히세요.', available: true },
   { id: 'missing-card', title: '없는 카드 찾기', category: '기억력', description: '공개된 카드 중 사라진 카드를 맞히세요.', available: true },
   { id: 'night-visitor', title: '밤손님 종범이', category: '추리력', description: '단서를 보고 밤에 다녀간 손님을 추리하세요.', available: true },
   { id: 'balloon-pop', title: '풍선 터트리기', category: '순발력', description: '풍선이 터지는 번호 순서를 기억하고 직접 입력하세요.', available: true },

@@ -1,4 +1,5 @@
 import { QuizObject } from './QuizObject';
+import {PictureComparison} from './PictureComparison';
 import { BalloonArena } from './RoundExperience';
 import {Character,GameMascot} from './Character';
 import {melonSeeds,targetPoints} from './sceneGeometry';
@@ -35,7 +36,7 @@ export function GameScene({id,round,phase,seconds,duration,scene,answer,audioLab
  const tokens=d.tokens||[],nums=d.numbers||[],motions=d.motions||[];const hidden=phase==='PAUSED'||(!running&&!reveal&&memory.has(id));
  let art:React.ReactNode;
  if(hidden){art=<div className="gs-memory show-memory"><span aria-hidden="true">{phase==='PAUSED'?'Ⅱ':'?'}</span><strong>{phase==='PAUSED'?'일시 정지':id==='balloon-pop'?'터진 번호를 순서대로 입력하세요':'기억한 내용을 떠올려 보세요'}</strong></div>;}
- else if(id==='spot-difference'){art=<div className="gs-comparison">{[tokens,d.other||[]].map((row,i)=><section key={i}><small>{i===0?'첫 번째 그림':'두 번째 그림'}</small><div className="gs-comparison-grid">{row.map((v,k)=><div key={k} className={'gs-compare-cell '+(reveal&&tokens[k]!==d.other?.[k]?'is-different':'')}>{tile(v,k)}</div>)}</div></section>)}</div>;}
+ else if(id==='spot-difference'){art=<PictureComparison left={tokens} right={d.other||[]} reveal={reveal}/>;}
  else if(id==='missing-card'){art=<div className="gs-card-row gs-wrap">{tokens.map((v,k)=>{const missing=!!d.marks?.includes(k),hidden=missing&&!reveal&&elapsed>=d.seconds*.48;return <div key={k} className={'gs-tile gs-playing-card gs-card-designed '+(hidden?'is-card-back':'')+(reveal&&missing?' is-card-answer':'')}><span className="gs-card-corner">{hidden?'?':v}</span><b>{hidden?'?':v}</b><span className="gs-card-suit" aria-hidden="true">{hidden?'◇':'♠'}</span></div>;})}</div>;}
  else if(id==='balloon-pop'){art=<BalloonArena count={d.marks?.[0]||6} order={nums} elapsed={smooth} duration={duration} reveal={reveal} onPop={onPop}/>;}
  else if(id==='count-fish'){art=reveal?<div className="gs-tile-row">{tokens.map((v,i)=><svg key={i} viewBox="-40 -27 75 54" className="gs-fish-icon"><Fish kind={v} x={0} y={0}/></svg>)}</div>:<FishScene tokens={tokens} elapsed={smooth}/>;}

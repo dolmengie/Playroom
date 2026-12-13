@@ -1,5 +1,6 @@
 import {mkdir,writeFile,stat} from 'node:fs/promises';
 import './generate-intro-audio.mjs';
+import './generate-lobby-fallback.mjs';
 const tracks={welcome:'Carefree',show:'Happy Happy Game Show',comic:'Monkeys Spinning Monkeys',sneak:'Sneaky Snitch',playful:'Fluffing a Duck'};
 await mkdir('public/audio/bgm',{recursive:true});
 await Promise.all(Object.entries(tracks).map(async([key,title])=>{

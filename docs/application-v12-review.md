@@ -28,3 +28,6 @@ Clock metallic rim, fish depth shading, watermelon lighting, target arrow flight
 
 ### Build follow-up
 Passes 3–6 CI completed successfully: 480 independent game cases, 9,797 motion samples, 14 room end scenarios, 9 audio rounds, 671 browser viewport checks, zero layout findings (run 49111932552). Passes 7–10 CI initially failed at TypeScript compilation because host session teamId is optional; explicit guard added. Also added one retry for BGM download timeouts. New build pending; no claim of full completion until verified.
+
+## V13 user-visible UX correction
+Two complete fruit-shop images replace grids of cards; prompt moved before game art across all 20 games. All 20 receive separate sample data and real scene preview; 10-second intro, example answer then real task. Rice stage uses floor, foot shadow and nearby numbers. Local original BGM fallback generated on build when original recording unavailable; licensed recording still preferred. Welcome title measurement corrected using actual bounding rect and font readiness. Latest prior build failed cinematic alignment; source changes and added checks require CI. No claim of ten full independent visual review cycles.
