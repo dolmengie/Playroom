@@ -5,7 +5,7 @@ import type {CSSProperties} from 'react';
 const categories=['관찰력','기억력','순발력','추리력','청각','신체'] as const;
 const categoryIcons=[Eye,Brain,Zap,Search,Headphones,Activity];
 const gameIcons:Record<BrainGameId,typeof Eye>={'rice-thief':CakeSlice,'spot-difference':Image,'missing-card':Layers,'night-visitor':Moon,'balloon-pop':PartyPopper,'count-fish':Fish,'ringtone':Phone,'number-combo':Binary,'clock':Clock,'watermelon-seeds':CircleDot,'target':Target,'xylophone':Music,'fart-count':Wind,'can-can':Music,'sprint':Footprints,'stepping-stones':Footprints,'dance-dance':Activity,'shapes':Shapes,'picture-puzzle':Puzzle,'who-is-it':Search};
-const tones=['#a83845','#366a56','#a56725','#28756e','#805276','#4e653b'];
+const tones=['#ac4b54','#547d60','#ad8038','#518679','#a36e82','#7c8851'];
 const categoryHints=['숨은 단서를 찾아라','기억의 한계를 넘어라','누구보다 빠르게','정답의 실마리를 풀어라','소리에 집중하라','신나게 몸을 움직여라'];
 export function GameMenu({category,selectCategory,selectGame,connected}:{category:string|null;selectCategory:(s:string|null)=>void;selectGame:(id:BrainGameId)=>void;connected:boolean}){
 const chosen=categories.findIndex(c=>c===category);

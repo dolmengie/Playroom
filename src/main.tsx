@@ -12,4 +12,5 @@ import './luminous-theme.css';
 import './welcome-cinematic.css';
 import './broadcast-v12.css';
 import './year-end-show.css';
+import './champagne-holiday.css';
 createRoot(document.getElementById('root')!).render(<React.StrictMode><App /></React.StrictMode>);

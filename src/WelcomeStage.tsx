@@ -34,7 +34,7 @@ export function WelcomeStage({enter,audioReady,audioEnabled,restartSound,stopSou
  return <section ref={stage} className={'welcome-stage cinema-stage'+(playing?' cinema-playing':' cinema-ready')} data-intro-phase={phase} aria-label="브레인 서바이버 시작 화면">
   <StageLights/>
   <div className="welcome-frame" aria-hidden="true"><i/><i/><i/><i/></div>
-  <header className="welcome-kicker"><span/><Sparkles size={15}/> 2026 FAMILY GAME SHOW <span/></header>
+  <header className="welcome-kicker"><span/><Sparkles size={15}/> 2026 FAMILY YEAR-END SPECIAL <span/></header>
   <div className="welcome-composition">
    <div className="welcome-medallion" aria-hidden="true"><div className="medallion-back"/><div className="medallion-rim"/><div className="welcome-portrait"><Portrait face="neutral"/></div><span className="welcome-medal-star">✦</span></div>
    <div className="welcome-logo-wrap"><div className="welcome-logo-slot" ref={anchor}><div className="welcome-logo" role="group" aria-label="박종범의 브레인 서바이버"><span className="welcome-host">박종범의</span><h1 ref={heading}>브레인<span>서바이버</span></h1><div className="welcome-logo-shine" aria-hidden="true"/></div></div>
