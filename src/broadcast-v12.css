@@ -261,3 +261,13 @@
 .app.brain-app.family-festival .answer-team-reveal{min-height:0;padding:7px 12px;white-space:nowrap;font-size:clamp(12px,3vmin,22px)}
 @media(orientation:portrait){.app.brain-app.family-festival .rice-thief-arena[data-actor-count] .rice-actor.jb-rice-actor{height:min(67cqh,calc(var(--actor-width)*1.65));bottom:18%!important}}
 @media(prefers-reduced-motion:reduce){.app.brain-app.family-festival .answer-reveal-slate strong{animation:none}}
+
+.app.brain-app.family-festival .audio-proof{display:flex;flex-direction:column;justify-content:center;gap:clamp(4px,1.6vmin,14px);width:100%;height:100%;min-height:0;padding:clamp(5px,2vmin,18px);color:#193853}
+.app.brain-app.family-festival .audio-proof-track{display:flex;flex-direction:column;min-height:0;flex:1 1 0;gap:3px;align-items:stretch;text-align:center}
+.app.brain-app.family-festival .audio-proof-track b,.app.brain-app.family-festival .audio-proof strong{font-size:clamp(12px,3vmin,23px)}
+.app.brain-app.family-festival .audio-proof-notes{flex:1;min-height:0;display:flex;align-items:end;gap:3px;justify-content:center}
+.app.brain-app.family-festival .audio-proof-notes span{height:100%;min-width:0;flex:1;display:flex;align-items:center;justify-content:end;flex-direction:column;gap:2px;font-size:clamp(8px,2vmin,15px);font-weight:900;color:#277d67}
+.app.brain-app.family-festival .audio-proof-notes span i{width:75%;height:var(--tone-height);min-height:2px;max-height:80%;background:linear-gradient(#8bd9be,#21684f);border-radius:3px}
+.app.brain-app.family-festival .audio-proof-notes span[data-silent=true]{color:#8b949d}.app.brain-app.family-festival .audio-proof-notes span[data-silent=true] i{background:#a4acb3}
+.app.brain-app.family-festival .gs-fish-proof{display:grid;grid-template-columns:repeat(6,minmax(0,1fr));grid-auto-rows:minmax(0,1fr);height:100%;width:100%;min-height:0;gap:2px;align-items:center}.app.brain-app.family-festival .gs-fish-proof .gs-fish-icon{width:100%;height:100%;min-height:0;max-height:100%;object-fit:contain}
+@media(orientation:portrait){.app.brain-app.family-festival .rice-thief-arena[data-actor-count] .rice-actor.jb-rice-actor{bottom:calc(18% - var(--rice-lane,0%))!important}.app.brain-app.family-festival .gs-fish-proof{grid-template-columns:repeat(5,minmax(0,1fr))}}
