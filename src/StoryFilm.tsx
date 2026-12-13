@@ -24,7 +24,7 @@ export function StoryFilm({stage,heading,finish}:{stage:RefObject<HTMLElement|nu
  if(k===2){const g=c.createRadialGradient(-s*.1,-s*.22,0,0,-s*.09,s*.35);g.addColorStop(0,'#fff4c7');g.addColorStop(.23,'#ee9773');g.addColorStop(1,'#a53642');c.fillStyle=g;c.beginPath();c.ellipse(0,-s*.12,s*.23,s*.32,0,0,Math.PI*2);c.fill();path(c,[{x:0,y:s*.2},{x:-s*.04,y:s*.31},{x:s*.04,y:s*.44}],'#f5d69d',1.5);}
  if(k===3){for(let i=0;i<3;i++){c.fillStyle=['#e4c582','#973f3d','#f6dfb0'][i];c.beginPath();c.arc(0,0,s*(.35-i*.105),0,Math.PI*2);c.fill();}path(c,[{x:s*.39,y:-s*.38},{x:0,y:0}],'#f9f0d5',s*.035);}
  if(k===4){c.fillStyle='#f6d69e';c.font='900 '+s*.67+'px sans-serif';c.textAlign='center';c.textBaseline='middle';c.fillText('7',0,0);}c.restore();};
- function render(now:number){
+ const render=(now:number)=>{
  if(!origin)origin=now;const ms=Math.min(FILM_DURATION,now-origin),t=ms/1000;clock.current=ms;const phase=storyPhase(t);if(phase!==lastPhase){lastPhase=phase;el.dataset.introPhase=phase;body.dataset.motion=phase==='bow'?'formal-bow':phase==='conjure'?'conjure':phase;}
  const u=Math.min(w,h),cx=w/2,cy=h*.44,rise=ease((t-1.55)/1.25),release=ease((t-7.55)/1.1),dive=ease((t-8.8)/1.2),land=ease((t-11.65)/1.1),reveal=ease((t-12.6)/.65);
  const hostOpacity=rise*(1-ease((t-9.65)/.35)),aw=Math.min(w*.58,h*.40,310),scale=1+.26*gate(t,2.1,3.9,.6)-.14*gate(t,5.9,8.2,.65),actorX=mix(cx,target.x,dive),actorY=mix(cy,target.y,dive);
@@ -44,7 +44,7 @@ export function StoryFilm({stage,heading,finish}:{stage:RefObject<HTMLElement|nu
  style.setProperty('--story-title-opacity',String(titleA));style.setProperty('--story-title-transform','translate('+dx+'px,'+dy+'px) scale('+ts+')');style.setProperty('--story-panel-opacity',String(reveal));style.setProperty('--story-medal-opacity',String(ease((t-13)/.65)));style.setProperty('--story-copy-opacity',String(ease((t-13.5)/.55)));style.setProperty('--story-action-opacity',String(ease((t-14)/.65)));style.setProperty('--story-background-opacity',String(1-ease((t-13.1)/1.2)));
  const hit=t-12.7;if(hit>=0&&hit<.9){f.globalCompositeOperation='screen';glow(f,target.x,target.y,u*.38,Math.sin(Math.PI*clamp(hit/.9))*.5);}
  if(ms>=FILM_DURATION){done.current();return;}raf=requestAnimationFrame(render);
- }raf=requestAnimationFrame(render);return()=>{cancelAnimationFrame(raf);ro.disconnect();for(const k of ['title-opacity','title-transform','panel-opacity','medal-opacity','copy-opacity','action-opacity','background-opacity'])style.removeProperty('--story-'+k);};
+ };raf=requestAnimationFrame(render);return()=>{cancelAnimationFrame(raf);ro.disconnect();for(const k of ['title-opacity','title-transform','panel-opacity','medal-opacity','copy-opacity','action-opacity','background-opacity'])style.removeProperty('--story-'+k);};
  },[stage,heading]);
  return <div className="story-film" aria-hidden="true"><canvas ref={back} className="story-back"/><div ref={actor} className="story-actor cinema-actor" data-motion="idle"><div className="cinema-actor-body"><Character face="neutral" costume="tuxedo" motion="story-host" clock={clock} once/></div></div><canvas ref={front} className="story-front cinema-light-canvas"/></div>;
 }
