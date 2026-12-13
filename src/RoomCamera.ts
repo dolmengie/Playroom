@@ -8,14 +8,14 @@ export function useRoomCamera(options:Options){
  const latest=useRef(options);latest.current=options;
  const host=useRef<Record<string,Peer>>({}),player=useRef<Peer|null>(null),serial=useRef<Promise<void>>(Promise.resolve()),generation=useRef(0);
  const [streams,setStreams]=useState<Record<string,MediaStream>>({}),[states,setStates]=useState<Record<string,CameraStatus>>({}),[frames,setFrames]=useState<Record<string,{url:string;at:number}>>({}),[playerStatus,setPlayerStatus]=useState<CameraStatus>('unavailable');
- const [retry,setRetry]=useState(0);
+ const [retry,setRetry]=useState(0);const [hostVideo,setHostVideo]=useState(false);
  const transmit=(s:CameraSignal,id?:string)=>latest.current.send(s,id);
  const close=(p?:Peer|null)=>{if(p){p.pc.onconnectionstatechange=null;p.pc.onicecandidate=null;p.pc.ontrack=null;p.pc.close();}};
  const onSignal=(signal:CameraSignal,from?:string)=>{
   serial.current=serial.current.then(async()=>{
    const o=latest.current;if(!o.connected||!signal)return;
    if(o.role==='player'){
-    if(signal.type==='request-offer'){setRetry(v=>v+1);return;}
+    if(signal.type==='request-offer'){setRetry(v=>v+1);return;}if(signal.type==='video-visible'){setHostVideo(true);return;}if(signal.type==='video-hidden'){setHostVideo(false);return;}
     const p=player.current;if(!p||(signal.generation&&signal.generation!==p.generation))return;
     if(signal.type==='answer'&&p.pc.signalingState==='have-local-offer'){await p.pc.setRemoteDescription({type:'answer',sdp:signal.sdp});for(const c of p.pending.splice(0))await p.pc.addIceCandidate(c).catch(()=>{});}
     else if(signal.candidate){if(p.pc.remoteDescription)await p.pc.addIceCandidate(signal.candidate).catch(()=>{});else p.pending.push(signal.candidate);}
@@ -57,12 +57,13 @@ export function useRoomCamera(options:Options){
  },[options.role,options.code,options.connected,options.hostConnected,options.stream,retry]);
  // A low-rate JPEG relay is used only while the host displays team cameras,
  // and only when the direct video has not connected. No audio or recording.
- useEffect(()=>{if(options.role!=='player'||!options.reveal||!options.connected||!options.hostConnected||!options.stream||playerStatus==='live')return;
+ useEffect(()=>{if(options.role!=='player'||!options.reveal||!options.connected||!options.hostConnected||!options.stream||playerStatus==='live'&&hostVideo)return;
   let active=true;const video=document.createElement('video');video.muted=true;video.playsInline=true;video.autoplay=true;video.setAttribute('playsinline','');video.srcObject=options.stream;
   Object.assign(video.style,{position:'fixed',width:'1px',height:'1px',opacity:'0.01',pointerEvents:'none',left:'0',bottom:'0'});document.body.appendChild(video);
   const canvas=document.createElement('canvas'),ctx=canvas.getContext('2d');void video.play().catch(()=>{});
   const tick=()=>{if(!active||document.hidden||!ctx||video.readyState<2||!video.videoWidth)return;const ratio=Math.min(1,320/video.videoWidth,240/video.videoHeight);canvas.width=Math.max(1,Math.round(video.videoWidth*ratio));canvas.height=Math.max(1,Math.round(video.videoHeight*ratio));ctx.drawImage(video,0,0,canvas.width,canvas.height);const frame=canvas.toDataURL('image/jpeg',.55);if(frame.length<85000)latest.current.sendFrame(frame);};
   const timer=setInterval(tick,400);return()=>{active=false;clearInterval(timer);video.pause();video.srcObject=null;video.remove();};
- },[options.role,options.reveal,options.connected,options.hostConnected,options.stream,playerStatus]);
- return {streams,states,frames,playerStatus,onSignal,onFrame,retry:()=>setRetry(v=>v+1)};
+ },[options.role,options.reveal,options.connected,options.hostConnected,options.stream,playerStatus,hostVideo]);
+ useEffect(()=>{if(!options.reveal||!options.connected)setHostVideo(false);},[options.reveal,options.connected]);
+ return {streams,states,frames,playerStatus,onSignal,onFrame,reportVideo:(id:string,visible:boolean)=>transmit({type:visible?'video-visible':'video-hidden'},id),retry:()=>setRetry(v=>v+1)};
 }

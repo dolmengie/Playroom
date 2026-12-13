@@ -44,7 +44,7 @@ export function TeamCameraCaption({team,members}:{team:string;members:string[]})
  const label=[team,...members].join(' · ');
  return <div ref={outer} className="host-camera-caption jb-fit-caption" title={label} aria-label={label}><span ref={line}><b>{team}</b>{members.length?' · '+members.join(' · '):''}</span></div>;
 }
-export function CameraFeed({stream,connected,emptyLabel='참석자 없음',id,frame,status}:{stream?:MediaStream|null;connected:boolean;emptyLabel?:string;id?:string;frame?:string;status?:string}){
+export function CameraFeed({stream,connected,emptyLabel='참석자 없음',id,frame,status,onVideoState}:{stream?:MediaStream|null;connected:boolean;emptyLabel?:string;id?:string;frame?:string;status?:string;onVideoState?:(visible:boolean)=>void}){
  const video=useRef<HTMLVideoElement>(null);const [playing,setPlaying]=useState(false);
  useEffect(()=>{const el=video.current;setPlaying(false);if(!connected||!stream||!el)return;
  const tracks=stream.getVideoTracks();let active=true,lastTime=-1,lastFrameAt=0;
@@ -53,6 +53,6 @@ export function CameraFeed({stream,connected,emptyLabel='참석자 없음',id,fr
  const ended=()=>setPlaying(false);el.srcObject=stream;for(const t of tracks){t.addEventListener('ended',ended);t.addEventListener('unmute',refresh);}el.addEventListener('loadeddata',refresh);refresh();const timer=setInterval(inspect,350);
  return()=>{active=false;clearInterval(timer);el.removeEventListener('loadeddata',refresh);for(const t of tracks){t.removeEventListener('ended',ended);t.removeEventListener('unmute',refresh);}el.pause();el.srcObject=null;};
  },[stream,connected]);
- const visible=connected&&!!stream&&playing;const relayed=connected&&!visible&&!!frame;
+ const visible=connected&&!!stream&&playing;const relayed=connected&&!visible&&!!frame;const notify=useRef(onVideoState);notify.current=onVideoState;useEffect(()=>{notify.current?.(visible);return()=>notify.current?.(false);},[visible,id]);
  return <><video id={id} ref={video} autoPlay playsInline muted onPlaying={()=>{if(video.current?.videoWidth)setPlaying(true);}} className={visible?'jb-camera-live':'jb-camera-hidden'}/>{relayed&&<><img className="jb-camera-relay" src={frame} alt="팀 카메라 영상"/><small className="jb-camera-relay-label">저속 연결</small></>}{!visible&&!relayed&&<div className="jb-camera-placeholder" aria-label={connected?'카메라 영상 없음':emptyLabel}><svg viewBox="0 0 100 100" aria-hidden="true"><circle cx="50" cy="31" r="20" fill="currentColor"/><path d="M12 92V83C12 64 29 53 50 53S88 64 88 83V92Z" fill="currentColor"/></svg><span>{connected?(status==='unavailable'?'카메라 사용 안 함':status==='retrying'?'카메라 재연결 중':'카메라 연결 중'):emptyLabel}</span></div>}</>;
 }
