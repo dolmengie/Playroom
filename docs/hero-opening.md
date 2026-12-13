@@ -8,3 +8,9 @@
 - Shared audio time drives framing and effects; monotonic fallback for muted/blocked audio. Existing character rig is retained (2.5D, not a new 3D character model). No WebGL requirement for the new opening.
 - Pathfinder and existing licensed recordings retained, continuous 24-second ending phrase, accent detection at 20.2 s. Build generates the WAV and cues.
 - Browser test checks the actual soundtrack, arrival actor, shot progression, conducting pose, six objects and final handoff.
+
+## Continuity review
+- Removed angry climax expression; warm confident smile remains stable from silhouette to title.
+- Camera is interpolated from shot keys, with the same face anchor across all framing, instead of discontinuous position/scale changes.
+- Actor pose, arms, props, camera and accent share the audio clock. Arms rise before first prop and lower only after convergence. Six props have actual game names, separated in two columns before orbit. Trails converge below face; title emerges through the same glow.
+- Deterministic blocking test samples camera and object bounds every 10ms at four viewports. Browser test checks the smile and conducting pose. Actual visual quality still needs playback review.

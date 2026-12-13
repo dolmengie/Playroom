@@ -34,3 +34,22 @@
 .hero-film-title small{font-size:clamp(9px,2.6cqmin,22px);letter-spacing:.24em;color:#c8dded;font-weight:700;}
 .hero-skip.cinema-skip{z-index:40;background:#111d35db;border:1px solid #ddbf7f88;top:max(3.8dvh,env(safe-area-inset-top));right:max(16px,env(safe-area-inset-right));}
 @media(prefers-reduced-motion:reduce){.hero-opening *{animation:none!important;transition:none!important;}}
+
+/* Review pass: one continuous camera, physically anchored props, and an integrated title reveal. */
+.hero-opening{--hit:0;--ring-x:50%;--ring-y:58%}
+.hero-contact-shadow{position:absolute;left:0;top:0;z-index:4;border-radius:50%;background:radial-gradient(ellipse,#030616cf,transparent 70%);pointer-events:none}
+.hero-rings{left:var(--ring-x);top:var(--ring-y);width:min(78cqw,180cqh);height:46cqh;transform:translate(-50%,-50%) rotate(-5deg);}
+.hero-rings i{border-width:1px;opacity:.58;}
+.hero-trails{position:absolute;inset:0;width:100%;height:100%;z-index:4;overflow:hidden;pointer-events:none;filter:drop-shadow(0 0 5px #f9cf8e);}
+.hero-prop{filter:drop-shadow(0 3px 3px #030719b0) drop-shadow(0 0 6px #f8d58b55);}
+.hero-prop span{background:#0b1529d9;border:0;border-bottom:1px solid #c8a76a;border-radius:0;box-shadow:none;font-size:clamp(8px,2.2cqmin,14px);font-weight:750;padding:.15em .3em;}
+.hero-impact-glow{background:radial-gradient(ellipse at 50% 61%,#fff7d5cc,#ffc86d45 10%,#85c9ff15 26%,transparent 52%);opacity:calc(var(--charge)*.65);}
+.hero-accent{position:absolute;inset:0;z-index:19;opacity:calc(var(--hit)*.68);background:radial-gradient(ellipse at 50% 61%,#fffbe8 0,#ffe4a3b0 14%,#b6d8ff28 48%,transparent 85%);pointer-events:none;}
+.hero-title-core{position:absolute;left:50%;top:61%;width:12cqmin;height:12cqmin;border-radius:50%;transform:translate(-50%,-50%) scale(calc(.2 + var(--charge)*1.35));z-index:11;opacity:calc(var(--charge)*(1 - var(--reveal)));background:radial-gradient(circle,#fffef2 0,#ffe2a5 12%,#efb86075 34%,transparent 70%);box-shadow:0 0 24px #eebd6955;}
+.hero-film-title{background:radial-gradient(ellipse at 50% 50%,#243a5a48 0,#101e36b8 54%,#071024e8 100%);opacity:var(--reveal);transform:scale(calc(1.09 - var(--reveal)*.09));transition:none;}
+.hero-opening[data-shot="title"] .hero-film-title{opacity:var(--reveal);transform:scale(calc(1.09 - var(--reveal)*.09));}
+.hero-title-emblem{font-size:clamp(14px,5cqmin,45px);color:#ffe2a0;text-shadow:0 0 15px #e4b766;line-height:1;}
+.hero-film-title h2{background:linear-gradient(#fff7dd 5%,#f6daa1 40%,#c68c42 58%,#fff1b9 80%,#efcc83);background-clip:text;color:transparent;filter:drop-shadow(0 3px 0 #8d6738) drop-shadow(0 6px 2px #111a2a);text-shadow:none;}
+.hero-film-title h2 span{color:inherit;}
+.hero-film-title small{opacity:.88}
+.hero-film-bars{border-top-width:1.9cqh;border-bottom-width:1.9cqh}
