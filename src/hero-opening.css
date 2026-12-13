@@ -147,3 +147,24 @@
 @container(max-aspect-ratio:6/5){.hero-film-title .hero-title-lockup h2{flex-direction:column;gap:.04em;font-size:clamp(34px,min(19cqw,13cqh),110px);line-height:1.04;}}
 .hero-final-stars{z-index:22;}
 .hero-film-bars{border-top-width:2.5cqh;border-bottom-width:2.5cqh;}
+
+/* V6: persistent game constellations use the whole frame, not disposable comic panels. */
+.hero-opening{--host-title:0;--main-title:0;--logo-scale:1.24;}
+.hero-prop{z-index:8;display:grid;place-items:center;isolation:isolate;}
+.hero-game-halo{position:absolute;inset:-12%;z-index:-1;border-radius:50%;opacity:var(--plate,0);background:radial-gradient(ellipse,#bed8f72b 0,#3d6f9f22 42%,transparent 72%);border:1px solid #d7b77760;box-shadow:inset 0 0 12px #a7d7ff18,0 0 18px #8acbfa20;}
+.hero-prop span{bottom:auto;top:98%;opacity:var(--intro-label,0);background:#101a2de8;border:0;border-bottom:1px solid #dab576;color:#fff4d7;padding:.18em .65em .25em;line-height:1.12;white-space:nowrap;z-index:3;text-align:center;font-size:clamp(11px,3cqmin,23px);box-shadow:0 4px 10px #04091366;}
+.hero-prop span b,.hero-prop span small{display:block;}
+.hero-prop span small{font-size:.62em;color:#d1e4f3;font-weight:650;letter-spacing:0;margin-top:.2em;}
+.hero-opening[data-shot="orbit"] .hero-prop span,.hero-opening[data-shot="impact"] .hero-prop span{visibility:hidden;}
+.hero-prop svg{position:relative;z-index:1;}
+.hero-object-cinema{z-index:9;}
+.hero-opening[data-hero-renderer="webgl"] .hero-prop span{visibility:visible;}
+.hero-opening[data-hero-renderer="webgl"][data-shot="orbit"] .hero-prop span,.hero-opening[data-hero-renderer="webgl"][data-shot="impact"] .hero-prop span{visibility:hidden;}
+.hero-film-title,.hero-opening[data-shot="title"] .hero-film-title{opacity:var(--host-title);}
+.hero-title-lockup{transform:none;gap:clamp(6px,1.7cqmin,17px);}
+.hero-film-title .hero-title-lockup p{opacity:var(--host-title);transform:translateY(calc((1 - var(--host-title))*-2cqh));font-size:clamp(20px,5.8cqmin,54px);position:relative;z-index:2;}
+.hero-film-title .hero-title-lockup h2{opacity:var(--main-title);transform:scale(var(--logo-scale));font-size:clamp(28px,min(11.2cqw,20cqh),154px);width:max-content;max-width:100%;transform-origin:center;}
+.hero-film-title .hero-title-lockup small,.hero-title-rule:not(.hero-host-rule){opacity:var(--main-title);}
+.hero-title-burst{opacity:calc(var(--main-title)*.18 + var(--hit)*.54);}
+.hero-title-host-rule{opacity:var(--host-title);}
+@container(max-aspect-ratio:6/5){.hero-film-title .hero-title-lockup h2{font-size:clamp(34px,min(19cqw,13cqh),110px);}}

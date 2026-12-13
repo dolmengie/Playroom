@@ -35,14 +35,14 @@ export function HeroObjectCinema({getTime}:{getTime:()=>number}){
 
  const rice=new THREE.Group();const tray=mesh(new THREE.CylinderGeometry(.52,.43,.1,40),gold,0,-.24,0);tray.rotation.x=.7;rice.add(tray);for(let j=0;j<3;j++){const o=mesh(new THREE.CapsuleGeometry(.135,.16,5,12),ivory,(j-1)*.28,-.02+(j%2)*.12,.12);o.rotation.z=(j-1)*.55;rice.add(o);}
  const xylo=new THREE.Group();const base=panel(.95,.54,gold);base.rotation.z=-.14;xylo.add(base);[0xd94f54,0xe6aa54,0xeacb70,0x4bafa8,0x457fc6].forEach((color,i)=>{const p=panel(.135,.48-i*.055,new THREE.MeshStandardMaterial({color,metalness:.4,roughness:.25}));p.position.set((i-2)*.17,.04-(i-2)*.022,.12);p.rotation.z=-.14;xylo.add(p);});const mallet=mesh(new THREE.CylinderGeometry(.022,.022,.6,10),gold,.34,.04,.26);mallet.rotation.z=-.53;xylo.add(mallet,mesh(new THREE.SphereGeometry(.075,16,12),ruby,.49,.30,.26));
- const objects=[rice,cards,clock,balloon,bull,xylo];objects.forEach(o=>scene.add(o));
+ const objects=[rice,cards,clock,bull,xylo];objects.forEach(o=>scene.add(o));
  let w=1,h=1,raf=0,disposed=false;
  const resize=()=>{w=Math.max(1,root.clientWidth);h=Math.max(1,root.clientHeight);camera.left=-w/2;camera.right=w/2;camera.top=h/2;camera.bottom=-h/2;camera.updateProjectionMatrix();r.setPixelRatio(Math.min(1.35,devicePixelRatio||1,Math.sqrt(1000000/(w*h))));r.setSize(w,h,false);};resize();
  const ro=new ResizeObserver(resize);ro.observe(root);root.dataset.heroRenderer='webgl';
  const lost=(e:Event)=>{e.preventDefault();delete root.dataset.heroRenderer;cancelAnimationFrame(raf);};canvas.addEventListener('webglcontextlost',lost);
- const render=()=>{if(disposed)return;const t=getTime();for(let i=0;i<objects.length;i++){const o=objects[i],q=propAt(t,i,w,h);o.visible=q.opacity>.06;o.position.set(q.x-w/2,h/2-q.y,q.z*3);o.scale.setScalar(Math.max(.001,q.size*Math.min(1,q.opacity*1.4)*.78));o.rotation.set(.17*Math.sin(t*1.6+i),.35*Math.sin(t*1.3+i),-q.roll*Math.PI/180);}
- if(t>7.4&&t<20.5)r.render(scene,camera);else r.clear();raf=requestAnimationFrame(render);};raf=requestAnimationFrame(render);
- return()=>{disposed=true;cancelAnimationFrame(raf);ro.disconnect();canvas.removeEventListener('webglcontextlost',lost);delete root.dataset.heroRenderer;const gs=new Set<THREE.BufferGeometry>(),ms=new Set<THREE.Material>();[scene,seven].forEach(group=>group.traverse(o=>{if(o instanceof THREE.Mesh){gs.add(o.geometry);for(const m of Array.isArray(o.material)?o.material:[o.material])ms.add(m);}}));gs.forEach(g=>g.dispose());ms.forEach(m=>m.dispose());cardTex.dispose();numberTex.dispose();env.dispose();r.dispose();};
+ const render=()=>{if(disposed)return;const t=getTime();for(let i=0;i<objects.length;i++){const o=objects[i],q=propAt(t,i,w,h);o.visible=q.opacity>.06;o.position.set(q.x-w/2,h/2-q.y,q.z*3);o.scale.setScalar(Math.max(.001,q.size*Math.min(1,q.opacity*1.4)*.92));o.rotation.set(.17*Math.sin(t*1.6+i),.35*Math.sin(t*1.3+i),-q.roll*Math.PI/180);}
+ if(t>6.7&&t<20.5)r.render(scene,camera);else r.clear();raf=requestAnimationFrame(render);};raf=requestAnimationFrame(render);
+ return()=>{disposed=true;cancelAnimationFrame(raf);ro.disconnect();canvas.removeEventListener('webglcontextlost',lost);delete root.dataset.heroRenderer;const gs=new Set<THREE.BufferGeometry>(),ms=new Set<THREE.Material>();[scene,seven,balloon].forEach(group=>group.traverse(o=>{if(o instanceof THREE.Mesh){gs.add(o.geometry);for(const m of Array.isArray(o.material)?o.material:[o.material])ms.add(m);}}));gs.forEach(g=>g.dispose());ms.forEach(m=>m.dispose());cardTex.dispose();numberTex.dispose();env.dispose();r.dispose();};
  },[getTime]);
  return <canvas ref={ref} className="hero-object-cinema" aria-hidden="true"/>;
 }

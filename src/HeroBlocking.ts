@@ -3,6 +3,10 @@
 // rather than jumping the actor between unrelated positions.
 export type Shot='arrival'|'portrait'|'summon'|'orbit'|'impact'|'title';
 export const EDIT_RATE=4/3;
+export const GAME_ART=[0,1,2,4,5] as const;
+export const GAME_COUNT=GAME_ART.length;
+export const GAME_STARTS=[6.8,7.75,8.7,9.65,10.6] as const;
+export const TITLE_PRE=19.2,TITLE_HIT=20.2;
 export const clamp=(x:number)=>Math.max(0,Math.min(1,x));
 export const ease=(x:number)=>{const t=clamp(x);return t*t*(3-2*t);};
 export const mix=(a:number,b:number,t:number)=>a+(b-a)*t;
@@ -13,8 +17,8 @@ type Key=[number,number,number,number,number,number,number];
 const keys:Key[]=[
  [0,.50,.74,.43,1.03,.025,0],[1.0,.50,.74,.43,1.08,.018,0],
  [2.2,.50,.74,.43,1.18,0,0],[3.8,.50,.74,.43,1.27,0,0],
- [4.65,.50,1.72,.40,1.64,-.035,-2],[5.55,.50,1.78,.40,1.69,-.025,-2],
- [7.45,.50,.72,.49,1.18,0,0],[9.5,.50,.72,.49,1.18,0,0],
+ [4.65,.50,1.43,.40,1.55,-.035,-2],[5.3,.50,1.43,.40,1.58,-.025,-2],
+ [6.7,.50,.71,.49,1.18,0,0],[9.5,.50,.71,.49,1.18,0,0],
  [11.8,.50,.72,.49,1.19,0,0],[13.25,.47,.74,.49,1.25,.075,2.5],
  [14.6,.50,.75,.49,1.26,0,0],[16.4,.53,.72,.49,1.22,-.075,-2.5],
  [17.55,.50,.77,.49,1.28,0,0],[19.4,.50,.68,.49,1.12,0,0],
@@ -22,15 +26,14 @@ const keys:Key[]=[
 // Each beat has an actual screen event, not only an animation duration.
 export const STORY_BEATS=[
  [0,'gate'],[1.15,'reveal'],[2.65,'greeting'],[4,'portrait'],[5.35,'challenge'],
- [7.65,'games-one'],[9.0,'games-two'],[10.35,'games-three'],
- [12,'orbit'],[14.2,'surge'],[16.5,'gather'],[19.0,'release'],[20.2,'title'],[22.05,'finale']
+ [6.8,'game-one'],[7.75,'game-two'],[8.7,'game-three'],[9.65,'game-four'],[10.6,'game-five'],
+ [12,'orbit'],[14.2,'surge'],[16.5,'gather'],[19.2,'host-title'],[20.2,'title'],[22.05,'finale']
 ] as const;
 export function beatAt(t:number){let beat:string=STORY_BEATS[0][1];for(const [at,name] of STORY_BEATS){if(t<at)break;beat=name;}return beat;}
-export function comicAt(t:number){
- const index=t>=10.35?2:t>=9?1:t>=7.65?0:-1;
- const at=index===0?7.65:index===1?9:10.35;
- const age=t-at;
- return {index:index>=0&&age<1.28?index:-1,age,opacity:index>=0?ease(age/.18)*(1-ease((age-1.05)/.23)):0};
+export function titleAt(t:number){
+ const lead=ease((t-TITLE_PRE)/.28),age=t-TITLE_HIT;
+ const main=ease(age/.13),scale=age<0?1.24:age<.24?mix(1.24,.97,ease(age/.24)):mix(.97,1,ease((age-.24)/.29));
+ return {lead,main,scale,hit:Math.exp(-Math.pow(age/.17,2))};
 }
 export function cameraAt(t:number,W:number,H:number){
  const U=Math.min(W,H),idx=keys.findIndex(k=>k[0]>=t),b=keys[idx<0?keys.length-1:idx],a=keys[Math.max(0,(idx<0?keys.length-1:idx)-1)];
@@ -41,7 +44,7 @@ export function cameraAt(t:number,W:number,H:number){
  return {x,headY,centerY,height,bg:get(4),pan:get(5)*U,roll:get(6),footY:headY+.55*height};
 }
 export function conductorAt(t:number){
- const lift=ease((t-6.4)/1.2)*(1-ease((t-19.3)/.9));
+ const lift=ease((t-6.05)/1.1)*(1-ease((t-19.15)/.85));
  const walk=0; // planted shoes throughout the entrance
  const sweep=(Math.sin((t-11.7)*2.2)*.65+Math.sin((t-14.2)*3.3)*.35)*ease((t-11.7)/1.2)*(1-ease((t-17)/1.1));
  return {lift,walk,sweep};
@@ -49,7 +52,7 @@ export function conductorAt(t:number){
 // Shared rig angles used by the actor and the palm projection.
 export function filmPoseAt(t:number){
  const cue=conductorAt(t),w=0,lift=cue.lift;
- const greet=ease((t-2.6)/.36)*(1-ease((t-3.65)/.35)),invite=ease((t-5.35)/.35)*(1-ease((t-6.35)/.40));
+ const greet=ease((t-2.6)/.36)*(1-ease((t-3.65)/.35)),invite=ease((t-5.35)/.35)*(1-ease((t-6.05)/.35));
  const nod=Math.sin(Math.PI*clamp((t-4.1)/.85)), gather=ease((t-16.5)/2.3)*(1-ease((t-19.3)/.6));
  return {...cue,w,y:0,lean:0,head:3*nod-2*lift-3*invite,
  shoulderL:21+greet*76+invite*52+lift*(124+6*cue.sweep+6*gather),
@@ -74,16 +77,26 @@ export function crownAt(t:number,W:number,H:number){
  const radius=Math.min(W*(.30+.025*surge),U*(.95+.09*surge),Math.min(c.x,W-c.x)-U*.15);
  return {x:c.x,y,radius,ry:U*.072,palms,coreX:W*.5,coreY:Math.max(U*.18,c.headY-U*.29)};
 }
+// Five persistent game worlds enter from distinct edges, fill the frame, and only
+// converge after the last one has had a full second of screen time.
 export function propAt(t:number,i:number,W:number,H:number){
  const U=Math.min(W,H),wide=W/H>1.2,c=cameraAt(t,W,H),crown=crownAt(t,W,H);
- const born=ease((t-7.65-i*.54)/.95),orbit=ease((t-10.7)/1.8),flight=ease((t-17.5-i*.13)/2.45);
+ const start=GAME_STARTS[i],born=ease((t-start)/.72),orbit=ease((t-12)/1.4),flight=ease((t-17.1-i*.09)/1.85);
  if(born===0)return {x:c.x,y:c.headY,size:0,born,flight,z:0,opacity:0,roll:0};
- const side=i%2===0?-1:1,row=Math.floor(i/2),palm=crown.palms[i%2];
- const slotX=c.x+side*crown.radius*(.86+row*.065),slotY=c.headY-U*(.075+row*.112);
- const theta=i*Math.PI/3+(t-11.8)*.95+ease((t-14.2)/2.3)*1.35+(t>=16.5?Math.pow(t-16.5,2)*.16:0),z=Math.sin(theta);
- const orbitX=crown.x+Math.cos(theta)*crown.radius,orbitY=crown.y+z*crown.ry;
- const x0=mix(mix(palm.x,slotX,born),orbitX,orbit),y0=mix(mix(palm.y,slotY,born),orbitY,orbit);
- const x=mix(x0,crown.coreX,flight),y=mix(y0,crown.coreY,flight);
- const size=U*(wide?.195:.165)*(.91+.16*z*orbit)*born*(1+.15*Math.sin(flight*Math.PI))*(1-.80*ease((flight-.58)/.42));
- return {x,y,size,born,flight,z,opacity:born*(1-ease((flight-.78)/.22)),roll:Math.cos(theta)*13*orbit};
+ const spots=wide?[[.15,.24],[.85,.24],[.13,.72],[.87,.72],[.5,.17]]:[[.22,.22],[.78,.22],[.22,.69],[.78,.69],[.5,.105]];
+ const edges=[[.04,.06],[.96,.06],[.035,.88],[.965,.88],[.5,.035]];
+ const [sx,sy]=spots[i],[ex,ey]=edges[i],phase=t*1.75+i*1.47;
+ const side=i%2===0?-1:1;
+ const size0=U*(wide?.255:.205),pulse=1+.035*Math.sin(phase);
+ // Intro position is clamped by the growing object radius; no clipped labels.
+ const size=size0*born*pulse*(1-.23*orbit)*(1-.82*ease((flight-.42)/.58));
+ const bx=mix(ex*W,sx*W+Math.sin(phase)*U*.027,born),by=mix(ey*H,sy*H+Math.cos(phase)*U*.025,born);
+ const theta=i*Math.PI*2/GAME_COUNT+(t-12)*1.08+ease((t-14.2)/2.3)*1.45+(t>=16.5?Math.pow(t-16.5,2)*.18:0),z=Math.sin(theta);
+ const rx=Math.min(W*.36,U*1.1,Math.min(c.x,W-c.x)-U*.15);
+ // An overhead arc with a higher back half avoids the host and keeps five objects distinct.
+ const orbitX=crown.x+Math.cos(theta)*rx,orbitY=crown.y+z*crown.ry;
+ const pad=size*.5+U*.018;
+ const x=Math.max(pad,Math.min(W-pad,mix(mix(bx,orbitX,orbit),crown.coreX,flight)));
+ const y=Math.max(pad,Math.min(H-pad,mix(mix(by,orbitY,orbit),crown.coreY,flight)));
+ return {x,y,size,born,flight,z,opacity:born*(1-ease((flight-.85)/.15)),roll:side*5*Math.sin(phase)*(1-orbit)+Math.cos(theta)*13*orbit};
 }

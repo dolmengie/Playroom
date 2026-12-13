@@ -3,12 +3,13 @@ import {Character} from './Character';
 import {OPENING_MS} from './IntroChoreography';
 import {HeroObjectCinema} from './HeroObjectCinema';
 import {HeroAtmosphere} from './HeroAtmosphere';
-import {cameraAt,propAt,conductorAt,crownAt,shotAt,beatAt,comicAt,ease,mix,EDIT_RATE} from './HeroBlocking';
+import {cameraAt,propAt,conductorAt,crownAt,shotAt,beatAt,ease,mix,EDIT_RATE,GAME_ART,titleAt} from './HeroBlocking';
 import type {Shot} from './HeroBlocking';
 import './hero-opening.css';
 
-const names=['떡 먹은 종범이','없는 카드 찾기','시계 문제','풍선 터트리기','과녁 문제','실로폰 음 맞히기'];
-const shortNames=['떡 찾기','카드','시계','풍선','과녁','실로폰'];
+const names=['떡 먹은 종범이','없는 카드 찾기','시계 문제','과녁 문제','실로폰 음 맞히기'];
+const shortNames=['떡 찾기','카드','시계','과녁','실로폰'];
+const challenges=['떡을 찾아라!','기억하라!','시간을 맞혀라!','정확하게!','소리에 집중!'];
 const seed=(i:number)=>{const n=Math.sin(i*127.1+31.7)*43758.5453;return n-Math.floor(n);};
 function GameArt({index,prefix='hero-object'}:{index:number;prefix?:string}){
  const id=prefix+'-'+index;
@@ -36,16 +37,16 @@ export function HeroOpening({getAudioTime,finish}:{getAudioTime:()=>number|null;
  const root=useRef<HTMLDivElement>(null),actor=useRef<HTMLDivElement>(null),world=useRef<HTMLDivElement>(null),props=useRef<(HTMLDivElement|null)[]>([]),fx=useRef<HTMLDivElement>(null),shadow=useRef<HTMLDivElement>(null),trails=useRef<SVGSVGElement>(null);
  const filmTime=useRef(0);const getFilmTime=useRef(()=>filmTime.current).current;
  const callbacks=useRef({getAudioTime,finish});callbacks.current={getAudioTime,finish};
- const [shot,setShot]=useState<Shot>('arrival');const [comic,setComic]=useState(-1);
+ const [shot,setShot]=useState<Shot>('arrival');
  useEffect(()=>{const el=root.current,a=actor.current,w=world.current,e=fx.current;if(!el||!a||!w||!e)return;
- let raf=0,ended=false,prev:Shot='arrival',prevComic=-1,last=0;const start=performance.now(),duration=OPENING_MS/1000;
+ let raf=0,ended=false,prev:Shot='arrival',last=0;const start=performance.now(),duration=OPENING_MS/1000;
  let envelope:number[]=[];let disposed=false;void fetch('/audio/bgm/intro-cues.json').then(r=>r.ok?r.json():null).then(v=>{if(!disposed&&Array.isArray(v?.energy))envelope=v.energy;}).catch(()=>{});
  const render=(now:number)=>{if(ended)return;const wall=(now-start)/1000,media=callbacks.current.getAudioTime();const actual=Math.max(last,Math.min(duration,media===null?wall:media));last=actual;const t=actual*EDIT_RATE;filmTime.current=t;
  if(actual>=duration-.035||wall>30){ended=true;callbacks.current.finish();return;}
  const s=shotAt(t);if(s!==prev){prev=s;setShot(s);}
  const W=el.clientWidth,H=el.clientHeight,U=Math.min(W,H);if(W<2||H<2){raf=requestAnimationFrame(render);return;}
- const amp=envelope[Math.floor(actual*20)]??.45,c=cameraAt(t,W,H),crown=crownAt(t,W,H),pose=conductorAt(t),out=ease((t-20.2)/.22),charge=ease((t-17.1)/2.8),hit=Math.exp(-Math.pow((t-20.2)/.16,2));
- const actorH=c.height,mini=comicAt(t);if(mini.index!==prevComic){prevComic=mini.index;setComic(mini.index);}el.dataset.beat=beatAt(t);el.style.setProperty('--door',String(ease((t-.2)/1.4)));el.style.setProperty('--comic-opacity',String(mini.opacity));el.style.setProperty('--surge',String(ease((t-14.2)/.45)*(1-ease((t-15.75)/.65))));el.style.setProperty('--finale',String(ease((t-21.65)/.5)*(1-ease((t-23.7)/.3))));const dt=t-20.2,logo=dt<0?1.55:dt<.26?mix(1.55,.96,ease(dt/.26)):mix(.96,1,ease((dt-.26)/.32));el.style.setProperty('--logo-scale',String(logo));el.style.setProperty('--logo-sweep',String(ease((dt-.32)/1.15)));
+ const amp=envelope[Math.floor(actual*20)]??.45,c=cameraAt(t,W,H),crown=crownAt(t,W,H),pose=conductorAt(t),title=titleAt(t),out=title.lead,charge=ease((t-17.1)/1.9),hit=title.hit;
+ const actorH=c.height;el.dataset.beat=beatAt(t);el.style.setProperty('--door',String(ease((t-.2)/1.4)));el.style.setProperty('--surge',String(ease((t-14.2)/.45)*(1-ease((t-15.75)/.65))));el.style.setProperty('--finale',String(ease((t-21.65)/.5)*(1-ease((t-23.7)/.3))));const dt=t-20.2;el.style.setProperty('--logo-scale',String(title.scale));el.style.setProperty('--host-title',String(title.lead));el.style.setProperty('--main-title',String(title.main));el.style.setProperty('--logo-sweep',String(ease((dt-.32)/1.15)));
  a.style.width=actorH*184/249+'px';a.style.height=actorH+'px';a.style.transform='translate3d('+c.x+'px,'+c.centerY+'px,0) translate(-50%,-50%) rotate('+c.roll*.35+'deg)';a.style.opacity=String(1-out);
  a.style.filter='brightness('+mix(.32,1.01,ease((t-.25)/1.3))+') contrast(1.09) saturate(.88) drop-shadow(-2px 0 1px #e7c17d88) drop-shadow(3px 0 3px #76bdff66) drop-shadow(0 7px 7px #05081ccc)';
  if(shadow.current){const sh=shadow.current;sh.style.width=actorH*.39+'px';sh.style.height=actorH*.072+'px';sh.style.transform='translate3d('+c.x+'px,'+c.footY+'px,0) translate(-50%,-50%)';sh.style.opacity=String(.72*(1-out)*(1-ease((actorH/U-1)/.4)));}
@@ -54,7 +55,7 @@ export function HeroOpening({getAudioTime,finish}:{getAudioTime:()=>number|null;
  el.style.setProperty('--ring-x',crown.x+'px');el.style.setProperty('--ring-y',crown.y+'px');el.style.setProperty('--ring-width',(crown.radius*2)+'px');el.style.setProperty('--ring-height',(crown.ry*2)+'px');el.style.setProperty('--core-y',crown.coreY+'px');el.style.setProperty('--orbit-on',String(ease((t-10.7)/1.8)*(1-ease((t-17.5)/2.5))));el.dataset.filmTime=t.toFixed(2);
  const paths=trails.current?.querySelectorAll<SVGPathElement>('.hero-object-trail');if(trails.current){trails.current.setAttribute('viewBox','0 0 '+W+' '+H);const links=trails.current.querySelectorAll<SVGPathElement>('.hero-palm-link'),lights=trails.current.querySelectorAll<SVGCircleElement>('.hero-palm-light');crown.palms.forEach((p,i)=>{const side=i===0?-1:1,tx=crown.x+side*crown.radius*.65,ty=crown.y;links[i]?.setAttribute('d','M'+p.x+' '+p.y+' C'+(p.x+side*U*.10)+' '+(p.y-U*.14)+' '+(tx-side*U*.12)+' '+(ty+U*.12)+' '+tx+' '+ty);links[i]?.setAttribute('opacity',String(pose.lift*(1-out)*(.35+amp*.35)));lights[i]?.setAttribute('cx',String(p.x));lights[i]?.setAttribute('cy',String(p.y));lights[i]?.setAttribute('r',String(U*(.010+.008*amp)));lights[i]?.setAttribute('opacity',String(pose.lift*(1-out)));});}
  props.current.forEach((p,i)=>{if(!p)return;const q=propAt(t,i,W,H),old=propAt(Math.max(0,t-.22),i,W,H);
- p.style.width=q.size+'px';p.style.height=q.size+'px';p.style.transform='translate3d('+q.x+'px,'+q.y+'px,0) translate(-50%,-50%) rotate('+q.roll+'deg)';p.style.opacity=String(q.opacity);p.style.zIndex=q.z>0&&t>11.5?'8':'3';p.dataset.propCenterY=q.y.toFixed(2);p.dataset.propRadius=(q.size/2).toFixed(2);p.dataset.propOpacity=q.opacity.toFixed(3);
+ p.style.width=q.size+'px';p.style.height=q.size+'px';p.style.transform='translate3d('+q.x+'px,'+q.y+'px,0) translate(-50%,-50%) rotate('+q.roll+'deg)';p.style.opacity=String(q.opacity);p.style.zIndex=q.z>0&&t>11.5?'8':'3';p.dataset.propCenterY=q.y.toFixed(2);p.dataset.propRadius=(q.size/2).toFixed(2);p.dataset.propOpacity=q.opacity.toFixed(3);p.dataset.propCenterX=q.x.toFixed(2);p.style.setProperty('--intro-label',String((1-ease((t-12)/.6))*q.born));p.style.setProperty('--plate',String((1-ease((t-12)/1.4))*q.born));
  // Trails are drawn from the actual object positions, not decorative unrelated circles.
  const line=paths?.[i];if(line){line.setAttribute('d','M'+old.x+' '+old.y+' Q'+((old.x+q.x)/2)+' '+((old.y+q.y)/2-8)+' '+q.x+' '+q.y);line.setAttribute('opacity',String(q.opacity*(.3+amp*.5)));}});
  e.style.opacity=String((.15+.40*amp)*pose.lift*(1-out));raf=requestAnimationFrame(render);
@@ -66,10 +67,10 @@ export function HeroOpening({getAudioTime,finish}:{getAudioTime:()=>number|null;
  <div className="hero-back-glow"/><div className="hero-rings"><i/><i/><i/></div>
  <HeroAtmosphere getTime={getFilmTime}/><div ref={shadow} className="hero-contact-shadow"/><div ref={actor} className="hero-actor"><Character face="smile" costume="tuxedo" motion="film-host" filmClock={getFilmTime} cleanFace direction={1}/></div>
  <svg ref={trails} className="hero-trails" aria-hidden="true"><defs><linearGradient id="hero-palm-ray" x1="0" y1="1" x2="0" y2="0"><stop stopColor="#fff6cc"/><stop offset=".55" stopColor="#8bdcff"/><stop offset="1" stopColor="#ffd991"/></linearGradient></defs>{[0,1].map(i=><path className="hero-palm-link" key={'link'+i} fill="none" stroke="url(#hero-palm-ray)" strokeWidth="2.6" strokeLinecap="round" opacity="0"/>)}{names.map((n,i)=><path className="hero-object-trail" key={n} fill="none" stroke={i%2?'#88d5ff':'#ffdb91'} strokeWidth="3" strokeLinecap="round" opacity="0"/>)}{[0,1].map(i=><circle className="hero-palm-light" key={'palm'+i} fill="#fff4c8" opacity="0"/>)}</svg>
- <HeroObjectCinema getTime={getFilmTime}/>{names.map((n,i)=><div className="hero-prop" key={n} ref={node=>{props.current[i]=node;}}><GameArt index={i}/><span title={n}>{shortNames[i]}</span></div>)}
- {comic>=0&&<div className="hero-comic-pair" key={comic} data-comic-pair={comic}>{[comic*2,comic*2+1].map((i)=><div className={'hero-comic-cut cut-'+i} key={i}><div className="hero-comic-streak"/><GameArt index={i} prefix={'comic-'+comic}/><strong>{['떡을 찾아라!','기억하라!','시간을 맞혀라!','순간을 잡아라!','정확하게!','소리에 집중!'][i]}</strong></div>)}</div>}
+ <HeroObjectCinema getTime={getFilmTime}/>{names.map((n,i)=><div className="hero-prop" key={n} ref={node=>{props.current[i]=node;}}><div className="hero-game-halo"/><GameArt index={GAME_ART[i]}/><span title={n}><b>{shortNames[i]}</b><small>{challenges[i]}</small></span></div>)}
+
  <div ref={fx} className="hero-energy">{Array.from({length:34},(_,i)=><i key={i} style={{left:(seed(i+3)*100)+'%',top:(seed(i+99)*100)+'%',animationDelay:(-seed(i+15)*3)+'s',animationDuration:(1.1+seed(i+45)*2)+'s'}}/>)}</div>
  <div className="hero-speed-lines"/><div className="hero-impact-glow"/><div className="hero-accent"/><div className="hero-title-core"/><div className="hero-final-stars">{Array.from({length:22},(_,i)=><i key={i} style={{left:(8+seed(i+201)*84)+'%',top:(10+seed(i+301)*80)+'%',animationDelay:(-seed(i+401)*1.7)+'s'}}/>)}</div><div className="hero-vignette"/><div className="hero-film-bars"/>
- <div className="hero-film-title"><div className="hero-title-backplate"/><div className="hero-title-burst"/><div className="hero-title-lockup"><div className="hero-title-rule"/><p>박종범의</p><h2><span className="hero-title-first">브레인</span><span className="hero-title-second">서바이버</span></h2><div className="hero-title-rule"/><small>2026 FAMILY GAME SHOW</small></div></div>
+ <div className="hero-film-title"><div className="hero-title-backplate"/><div className="hero-title-burst"/><div className="hero-title-lockup"><div className="hero-title-rule hero-host-rule"/><p>박종범의</p><h2><span className="hero-title-first">브레인</span><span className="hero-title-second">서바이버</span></h2><div className="hero-title-rule"/><small>2026 FAMILY GAME SHOW</small></div></div>
  </div>;
 }
