@@ -18,18 +18,9 @@ export const WELCOME_DURATION=8200;
 type IntroPhase='arrive'|'greet'|'bow'|'present'|'run'|'jump'|'impact'|'title'|'settle'|'reveal'|'ready';
 const timeline:readonly [number,IntroPhase][]=[[1100,'greet'],[2250,'bow'],[3750,'present'],[4500,'run'],[5150,'jump'],[5600,'impact'],[5800,'title'],[6850,'settle'],[7250,'reveal'],[WELCOME_DURATION,'ready']];
 const reduced=()=>typeof window!=='undefined'&&window.matchMedia('(prefers-reduced-motion: reduce)').matches;
-const confetti=Array.from({length:48},(_,i)=>({angle:i*137.508,dist:110+(i*47)%240,delay:(i%4)*.025,spin:(i%2?1:-1)*(110+i*13),color:['#fff0bd','#ffd17a','#ed9a47','#f9ebd0','#ee8271'][i%5]}));
 function CinematicActor({phase}:{phase:IntroPhase}){
  const motion=phase==='arrive'?'walk':phase==='run'?'run':phase==='jump'?'jump':phase==='bow'?'formal-bow':phase==='present'?'present':phase==='greet'?'greet':'idle';
  return <div className="cinema-actor" data-motion={motion} aria-hidden="true"><div className="cinema-actor-shadow"/><div className="cinema-actor-body"><Character face="smile" cleanFace costume="tuxedo" motion="cinematic-host" once direction={1}/></div><div className="cinema-speed-lines"><i/><i/><i/></div></div>;
-}
-function ImpactEffects(){
- return <div className="cinema-effects" aria-hidden="true">
-  <div className="cinema-bloom"/><div className="cinema-flare"/><div className="cinema-lens-ghosts"><i/><i/><i/></div><div className="cinema-shock-ring"/><div className="cinema-shock-ring second"/>
-  <div className="cinema-rays">{Array.from({length:20},(_,i)=><i key={i} style={{'--angle':i*18+'deg'} as CSSProperties}/>)}</div>
-  <div className="cinema-confetti">{confetti.map((q,i)=><i key={i} style={{'--angle':q.angle+'deg','--dist':q.dist+'px','--delay':q.delay+'s','--spin':q.spin+'deg','--color':q.color} as CSSProperties}/>)}</div>
-  <div className="cinema-starburst">✦</div><div className="cinema-final-sparks">{Array.from({length:12},(_,i)=><i key={i} style={{'--angle':i*30+'deg','--delay':(i%4)*.05+'s'} as CSSProperties}>✦</i>)}</div>
- </div>;
 }
 export function WelcomeStage({enter}:{enter:()=>void}){
  const [phase,setPhase]=useState<IntroPhase>(()=>reduced()?'ready':'arrive');
@@ -54,7 +45,7 @@ export function WelcomeStage({enter}:{enter:()=>void}){
    <div className="welcome-ribbon"><span/> BRAIN SURVIVOR <span/></div><p className="welcome-tagline">오늘의 주인공은 우리 가족!</p></div>
   </div>
   <div className="welcome-action"><button ref={entry} type="button" className="welcome-enter" disabled={!ready} onClick={enter}><span className="welcome-button-glint" aria-hidden="true"/><span>입장하기</span><ArrowRight size={22}/></button><div className="welcome-caption"><Trophy size={14}/> 함께 웃고, 함께 도전하는 시간</div></div>
-  {!ready&&<div className="cinema-animation" key={playId} aria-hidden="true"><div className="cinema-proscenium"/><div className="cinema-stage-podium"/><CinematicActor phase={phase}/><div className="cinema-title-trim"/><div className="cinema-flying-title">브레인<span>서바이버</span></div></div>}
+  {!ready&&<div className="cinema-animation" key={playId} aria-hidden="true"><div className="cinema-proscenium"/><div className="cinema-stage-podium"/><CinematicActor phase={phase}/><div className="cinema-title-trim"/><div className="cinema-impact-flash"/><div className="cinema-flying-title">브레인<span>서바이버</span></div></div>}
   {!ready?<button type="button" className="cinema-skip" onClick={skip}>건너뛰기 <span aria-hidden="true">»</span></button>:<button type="button" className="cinema-skip cinema-replay" onClick={replay} disabled={reduced()}>오프닝 다시 보기</button>}
  </section>;
 }

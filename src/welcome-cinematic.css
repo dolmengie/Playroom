@@ -178,3 +178,8 @@
 @media(orientation:portrait){.cinema-stage{grid-template-rows:auto minmax(0,1fr) auto;gap:clamp(5px,1.5dvh,14px)}.cinema-stage .welcome-logo-wrap{width:min(94%,620px)}.cinema-stage .welcome-composition{align-self:center}.cinema-stage .welcome-action{align-self:start}.cinema-stage .welcome-medallion{width:clamp(65px,min(29vw,18dvh),150px)}}
 @media(orientation:landscape){.cinema-stage .welcome-composition{grid-template-columns:auto minmax(0,1fr);grid-template-rows:minmax(0,1fr);max-width:min(90%,900px);gap:clamp(9px,3vw,35px)}.cinema-stage .welcome-medallion{width:clamp(72px,29dvh,160px)}.cinema-stage .welcome-logo-wrap{width:100%}}
 @media(prefers-reduced-motion:reduce){.cinema-light-canvas{display:none!important}}
+
+/* The ready screen is a single centered composition, not a banner and isolated footer. */
+@media(orientation:portrait){.cinema-stage{grid-template-rows:auto auto;align-content:center;gap:clamp(16px,3.8dvh,32px);padding-top:max(65px,calc(env(safe-area-inset-top) + 46px));padding-bottom:max(18px,env(safe-area-inset-bottom))}.cinema-stage .welcome-kicker{position:absolute;top:max(16px,calc(env(safe-area-inset-top) + 8px));left:0;right:0}.cinema-stage .welcome-composition{grid-row:1}.cinema-stage .welcome-action{grid-row:2;align-self:center}.cinema-stage .welcome-logo-wrap{width:min(100%,620px)}}
+.cinema-impact-flash{position:absolute;inset:0;pointer-events:none;z-index:7;background:radial-gradient(ellipse at var(--impact-x) var(--impact-y),#fff4d7d9,#ffda8c55 23%,transparent 68%);opacity:0;mix-blend-mode:screen;animation:cinema-single-bloom .6s 5.58s both}
+@keyframes cinema-single-bloom{0%{opacity:0}20%{opacity:.85}100%{opacity:0}}

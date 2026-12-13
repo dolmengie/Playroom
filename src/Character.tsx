@@ -124,7 +124,7 @@ export function Character({face='neutral',costume='basic',motion='idle',prop='',
  }else if(grounded){p.x+=1.4*Math.sin(phase);const maxDy=Math.sqrt(Math.max(1,36.7*36.7-(p.x/p.sx)**2));p.y=Math.max(p.y+2,21-p.sy*(maxDy-16));const dy=(204-p.y-183)/p.sy+183-167;const a=legIK(-p.x/p.sx,dy,1),b=legIK(-p.x/p.sx,dy,-1);p.hipL=a[0];p.kneeL=a[1];p.hipR=b[0];p.kneeR=b[1];ankleL=-a[0]-a[1];ankleR=-b[0]-b[1];}
  // Continuous sleeve/trouser paths share their shoulder and hip anchors with the torso.
  let follow=Math.sin(phase-.65),formal=motion==='cinematic-host'?.92*ease((t-.40)/.08)*ease((.65-t)/.09):motion==='formal-bow'?ease(t/.30)*ease((1-t)/.32):0;
- if(motion==='cinematic-host'){if(t>=.19&&t<=.78){p.x=0;p.y=0;p.hipL=1;p.hipR=-1;p.kneeL=0;p.kneeR=0;ankleL=-1;ankleR=1;}else{ankleL=-(p.hipL+p.kneeL);ankleR=-(p.hipR+p.kneeR);}follow=0;}
+ if(motion==='cinematic-host'){const planted=ease((t-.12)/.07)*ease((.85-t)/.07);p.x*=1-planted;p.y*=1-planted;p.hipL+=(1-p.hipL)*planted;p.hipR+=(-1-p.hipR)*planted;p.kneeL*=1-planted;p.kneeR*=1-planted;ankleL=-(p.hipL+p.kneeL);ankleR=-(p.hipR+p.kneeR);follow=0;}
  if(previous&&!reduced){const blend=ease((now-start)/260);for(const k of Object.keys(p) as (keyof Pose)[])p[k]=previous.pose[k]+(p[k]-previous.pose[k])*blend;ankleL=previous.ankleL+(ankleL-previous.ankleL)*blend;ankleR=previous.ankleR+(ankleR-previous.ankleR)*blend;formal=previous.formal+(formal-previous.formal)*blend;follow=previous.follow+(follow-previous.follow)*blend;}
  lastPose.current={pose:{...p},ankleL,ankleR,formal,follow};
  const pivot=motion==='roll'?112:motion==='crawl'?124:183;transform('root','translate('+p.x+' '+p.y+') translate(80 '+pivot+') rotate('+p.r+') scale('+direction*p.sx+' '+p.sy+') translate(-80 -'+pivot+')');
