@@ -6,7 +6,6 @@
  --read-support:clamp(15px,3.65vmin,23px);
  --read-status:clamp(13px,3.1vmin,18px);
 }
-.app.brain-app.family-festival[data-ui-version] .welcome-music-unlock{position:absolute;z-index:12;bottom:max(12px,env(safe-area-inset-bottom));right:max(12px,env(safe-area-inset-right));display:inline-flex;align-items:center;gap:6px;border:1px solid #d8b580;background:#fffcf2;color:#76502c;border-radius:20px;min-height:36px;padding:5px 11px;font-weight:800;font-size:var(--read-status);box-shadow:0 2px 8px #895d2b1a}
 .app.brain-app.family-festival[data-ui-version] .stage-game-hud{gap:clamp(4px,1.2vmin,10px);padding-right:36px}
 .app.brain-app.family-festival[data-ui-version] .stage-game-hud .brain-stage-label{font-size:var(--read-support);font-weight:850;line-height:1.25;color:#65452f;white-space:normal;overflow:visible;text-overflow:clip}
 .app.brain-app.family-festival[data-ui-version] :is(.stage-clock,.stage-submissions){font-size:var(--read-support);padding:3px 8px;line-height:1.2}
@@ -63,5 +62,4 @@
 }
 @media(max-height:340px) and (orientation:landscape){
  .app.brain-app.family-festival[data-ui-version] .brain-stage[data-game-phase="ANSWERING"]:has(.gs-host-options)>.gs-stage:has(.gs-memory){max-height:40px}
- .app.brain-app.family-festival[data-ui-version] .welcome-music-unlock{min-height:30px;bottom:7px;right:7px}
 }
