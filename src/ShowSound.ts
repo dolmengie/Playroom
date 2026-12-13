@@ -6,12 +6,13 @@ export const TRACKS={
  sneak:{title:'Sneaky Snitch',isrc:'USUAN1100772'},
  playful:{title:'Fluffing a Duck',isrc:'USUAN1100768'}
 } as const;
-type Track=keyof typeof TRACKS;
+type Track=keyof typeof TRACKS|'intro';
 type Cue='click'|'start'|'answer'|'tick'|'reveal'|'correct'|'finish'|'toss'|'eat'|'swap'|'submit'|'pop';
 const ROOT='https://incompetech.com/music/royalty-free/mp3-royaltyfree/';
-export const remoteTrack=(k:Track)=>ROOT+encodeURIComponent(TRACKS[k].title)+'.mp3';
+export const remoteTrack=(k:keyof typeof TRACKS)=>ROOT+encodeURIComponent(TRACKS[k].title)+'.mp3';
 export function musicFor(screen:string,host:boolean,id:string|null|undefined,phase:string|undefined,status:string|undefined):Track|null{
- if(screen==='welcome'||screen==='home'||screen==='join')return 'welcome';
+ if(screen==='welcome')return 'intro';
+ if(screen==='home'||screen==='join')return 'welcome';
  if(!host||status==='PAUSED')return null;
  if(status==='ENDED')return 'welcome';
  if(!id||phase==='WAITING')return 'show';
@@ -24,18 +25,20 @@ export function musicFor(screen:string,host:boolean,id:string|null|undefined,pha
 }
 const cueNotes:Record<Cue,[number,number,number][]>={click:[[660,0,.065]],start:[[392,0,.12],[523,.12,.12],[659,.24,.12],[784,.36,.26]],answer:[[523,0,.13],[784,.15,.25]],tick:[[880,0,.075]],reveal:[[330,0,.10],[494,.11,.10],[659,.22,.12],[880,.35,.35]],correct:[[523,0,.12],[659,.13,.12],[784,.26,.14],[1047,.41,.35]],finish:[[392,0,.16],[523,.17,.16],[659,.34,.16],[784,.51,.42]],toss:[[330,0,.15],[660,.08,.17]],eat:[[170,0,.07],[130,.12,.065]],swap:[[245,0,.10],[330,.07,.12]],submit:[[660,0,.08],[880,.09,.16]],pop:[[220,0,.07],[480,0,.045]]};
 export function useShowSound(track:Track|null,level:number,enabled:boolean){
- const audio=useRef<HTMLAudioElement|null>(null),ctx=useRef<AudioContext|null>(null),active=useRef<Track|null>(null),desired=useRef<Track|null>(track),volume=useRef(level),allowed=useRef(enabled),unlocked=useRef(false),[blocked,setBlocked]=useState(false);
+ const audio=useRef<HTMLAudioElement|null>(null),ctx=useRef<AudioContext|null>(null),active=useRef<Track|null>(null),desired=useRef<Track|null>(track),volume=useRef(level),allowed=useRef(enabled),unlocked=useRef(false),[blocked,setBlocked]=useState(false),[playing,setPlaying]=useState(false);
  desired.current=track;volume.current=level;allowed.current=enabled;
+ const play=(a:HTMLAudioElement)=>{void a.play().then(()=>{if(audio.current===a&&!a.paused){setPlaying(true);setBlocked(false);}}).catch(()=>{if(audio.current===a&&a.paused){setPlaying(false);setBlocked(true);}});};
  const start=(force=false)=>{unlocked.current=true;if(force){allowed.current=true;if(volume.current<=0)volume.current=.65;}if(!allowed.current||volume.current<=0||document.hidden)return;try{const C=window.AudioContext||(window as any).webkitAudioContext;if(C){if(!ctx.current||ctx.current.state==='closed')ctx.current=new C();void ctx.current?.resume().catch(()=>{});}}catch{}
- const a=audio.current;if(a&&desired.current){a.volume=Math.min(1,volume.current*.32);if(!a.getAttribute('src'))a.src='/audio/bgm/'+desired.current+'.mp3';void a.play().then(()=>setBlocked(false)).catch(()=>setBlocked(true));}};
- useEffect(()=>{const a=new Audio();a.loop=true;a.preload='auto';audio.current=a;
- const unlock=()=>start();const visibility=()=>{if(document.hidden){a.pause();}else if(unlocked.current)start();else if(desired.current&&allowed.current&&volume.current>0)void a.play().then(()=>setBlocked(false)).catch(()=>setBlocked(true));};
+ const a=audio.current;if(a&&desired.current){a.volume=Math.min(1,volume.current*.32);if(!a.getAttribute('src'))a.src='/audio/bgm/'+desired.current+(desired.current==='intro'?'.wav':'.mp3');play(a);}};
+ useEffect(()=>{const a=new Audio();a.loop=true;a.preload='auto';audio.current=a;const onPlaying=()=>{if(audio.current===a){setPlaying(true);setBlocked(false);}};const onPause=()=>{if(audio.current===a)setPlaying(false);};a.addEventListener('playing',onPlaying);a.addEventListener('pause',onPause);a.addEventListener('ended',onPause);
+ const unlock=()=>start();const visibility=()=>{if(document.hidden){a.pause();}else if(unlocked.current)start();else if(desired.current&&allowed.current&&volume.current>0)play(a);};
  document.addEventListener('pointerdown',unlock);document.addEventListener('keydown',unlock);document.addEventListener('visibilitychange',visibility);const hide=()=>a.pause();window.addEventListener('pagehide',hide);
- return()=>{document.removeEventListener('pointerdown',unlock);document.removeEventListener('keydown',unlock);document.removeEventListener('visibilitychange',visibility);window.removeEventListener('pagehide',hide);a.pause();a.onerror=null;a.removeAttribute('src');a.load();audio.current=null;active.current=null;const old=ctx.current;ctx.current=null;void old?.close().catch(()=>{});};},[]);
- useEffect(()=>{const a=audio.current;if(!a)return;if(!enabled||!track||level<=0){a.pause();active.current=null;setBlocked(false);return;}
- a.volume=Math.min(1,level*.32);if(active.current!==track){a.pause();active.current=track;let remote=false;const key=track;a.onerror=()=>{if(active.current!==key)return;if(!remote){remote=true;a.src=remoteTrack(key);if(unlocked.current)start();else if(!document.hidden)void a.play().then(()=>setBlocked(false)).catch(()=>setBlocked(true));}else setBlocked(true);};a.src='/audio/bgm/'+track+'.mp3';}
- if(unlocked.current)start();else if(!document.hidden)void a.play().then(()=>setBlocked(false)).catch(()=>setBlocked(true));else setBlocked(true);
+ return()=>{document.removeEventListener('pointerdown',unlock);document.removeEventListener('keydown',unlock);document.removeEventListener('visibilitychange',visibility);window.removeEventListener('pagehide',hide);a.removeEventListener('playing',onPlaying);a.removeEventListener('pause',onPause);a.removeEventListener('ended',onPause);a.pause();a.onerror=null;a.removeAttribute('src');a.load();audio.current=null;active.current=null;const old=ctx.current;ctx.current=null;void old?.close().catch(()=>{});};},[]);
+ useEffect(()=>{const a=audio.current;if(!a)return;if(!enabled||!track||level<=0){a.pause();active.current=null;setPlaying(false);setBlocked(false);return;}
+ a.volume=Math.min(1,level*.32);if(active.current!==track){a.pause();setPlaying(false);active.current=track;a.loop=track!=='intro';let remote=false;const key=track;a.onerror=()=>{if(active.current!==key)return;if(key!=='intro'&&!remote){remote=true;a.src=remoteTrack(key);if(unlocked.current)start();else if(!document.hidden)play(a);}else{setPlaying(false);setBlocked(true);}};a.src='/audio/bgm/'+track+(track==='intro'?'.wav':'.mp3');}
+ if(unlocked.current)start();else if(!document.hidden)play(a);else setBlocked(true);
  },[track,enabled,level]);
  const cue=(name:Cue)=>{if(!allowed.current||!unlocked.current||document.hidden||volume.current<=0)return;const c=ctx.current;if(!c||c.state!=='running')return;for(const [hz,offset,dur] of cueNotes[name]){const o=c.createOscillator(),g=c.createGain(),t=c.currentTime+offset+.005;o.type=name==='eat'?'triangle':name==='swap'?'sine':'sine';o.frequency.value=hz;if(name==='toss')o.frequency.exponentialRampToValueAtTime(hz*1.55,t+dur);if(name==='eat'||name==='pop')o.frequency.exponentialRampToValueAtTime(hz*.65,t+dur);g.gain.setValueAtTime(.0001,t);g.gain.exponentialRampToValueAtTime(Math.max(.0002,volume.current*.115),t+.012);g.gain.exponentialRampToValueAtTime(.0001,t+dur);o.connect(g);g.connect(c.destination);o.start(t);o.stop(t+dur+.015);o.onended=()=>{o.disconnect();g.disconnect();};}};
- return {unlock:start,cue,blocked};
+ const restartIntro=()=>{const a=audio.current;if(a&&desired.current==='intro'){try{a.currentTime=0;}catch{}start();}};
+ return {unlock:start,cue,blocked,playing,restartIntro};
 }
