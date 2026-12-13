@@ -1,4 +1,4 @@
-import {useEffect,useRef,useState} from 'react';
+import {useEffect,useId,useRef,useState} from 'react';
 import './character.css';
 const ROOT='/characters/jongbeom/';
 export const FACES=['neutral','smile','laugh','wink','surprise','shock','thinking','shy','angry','sulky','sad','cry','eating','amazed','cheer','sleep'] as const;
@@ -6,86 +6,106 @@ export const COSTUMES=['basic','suit','sport','detective','diver','pajamas','che
 export const PROPS=['','ball','balloon','book','card','clipboard','clock','fish','flag','flashlight','gift','glasses','hat','headphones','heart','mallet','magnifier','mask','microphone','number','phone','puzzle','riceCake','star','stone','target','trophy','umbrella','watermelon','whistle','xylophone'];
 export const MOTIONS=["idle","breathe","blink","walk","run","jump","land","sit","stand","turn","crawl","roll","kick","spin","fall","slide","balance","squat","stretch","hop","sneak","dodge","throw","catch","eat","chew","play","hold","point","lift","hide","tap","laugh","cry","clap","shock","cheer","angry","shy","sad","nod","shake","cancan","wave","step","twist","shuffle","bounce","moonwalk","disco","swing","bow","enter","exit","teleport","zoom","salute","greet","reveal","celebrate"];
 export const EFFECTS=['','anger','confetti','dust','firework','glow','heart','impact','note','question','ring','shock','sleep','smoke','spark','speed','splash','star','sweat','tear','wind'];
-type Pose={x:number;y:number;r:number;a:number;b:number;l:number;k:number;s:number};
-const rest:Pose={x:0,y:0,r:0,a:12,b:-12,l:0,k:0,s:1};
+type Pose={x:number;y:number;r:number;head:number;lean:number;sx:number;sy:number;shoulderL:number;shoulderR:number;elbowL:number;elbowR:number;hipL:number;hipR:number;kneeL:number;kneeR:number};
+const rest:Pose={x:0,y:0,r:0,head:0,lean:0,sx:1,sy:1,shoulderL:12,shoulderR:-12,elbowL:8,elbowR:-8,hipL:0,hipR:0,kneeL:0,kneeR:0};
 const clamp=(x:number)=>Math.max(0,Math.min(1,x));
-export function poseAt(motion:string,p:number):Pose{
- const t=clamp(p), w=Math.sin(t*Math.PI*2), h=Math.sin(t*Math.PI), q=Math.sin(t*Math.PI*4);
- const v={...rest};
- switch(motion){
- case 'idle':case 'breathe':case 'blink':v.y=-1.5*h;v.s=1+.015*h;break;
- case 'walk':case 'run':case 'moonwalk':case 'sneak':v.a=35*w;v.b=-35*w;v.l=-35*w;v.k=35*w;v.y=-3*Math.abs(w);v.r=motion==='run'?10:motion==='sneak'?18:0;break;
- case 'jump':case 'hop':case 'bounce':v.y=-24*h;v.a=-75*h;v.b=75*h;v.l=25*h;v.k=-25*h;break;
- case 'land':case 'squat':case 'sit':v.y=13*h;v.s=1-.16*h;v.l=45*h;v.k=-45*h;break;
- case 'stand':v.y=8*(1-t);v.s=.9+.1*t;break;
- case 'turn':case 'spin':v.r=360*t;break;
- case 'roll':v.r=360*t;v.y=-5*h;v.l=35*h;v.k=-35*h;break;
- case 'crawl':v.r=70*h;v.y=12*h;v.a=55*q;v.b=-55*q;v.l=40*q;v.k=-40*q;break;
- case 'kick':case 'cancan':v.l=-90*h;v.k=motion==='cancan'?80*Math.max(0,-w):0;v.a=55*h;v.b=-55*h;break;
- case 'fall':v.r=90*h;v.y=12*h;break;
- case 'slide':case 'dodge':v.x=13*w;v.r=18*w;v.y=5*h;break;
- case 'balance':v.r=12*w;v.a=80;v.b=-80;v.l=12*w;break;
- case 'stretch':case 'lift':case 'salute':v.a=motion==='salute'?145:160*h;v.b=motion==='salute'?-12:-160*h;break;
- case 'throw':v.a=160*h;v.r=-12*h;break;
- case 'catch':v.a=110*h;v.b=-110*h;v.y=6*h;break;
- case 'eat':case 'chew':v.a=95;v.y=-2*Math.abs(q);v.s=1+.025*q;break;
- case 'play':case 'tap':v.a=65+20*q;v.b=-65-20*q;break;
- case 'hold':v.a=55;v.b=-55;break;
- case 'point':v.a=95;break;
- case 'hide':v.y=18*h;v.s=1-.35*h;break;
- case 'laugh':case 'cry':v.y=3*q;v.r=5*w;break;
- case 'clap':v.a=70+25*q;v.b=-70-25*q;break;
- case 'shock':v.y=-10*h;v.a=100*h;v.b=-100*h;break;
- case 'cheer':case 'celebrate':v.y=-18*Math.abs(w);v.a=150;v.b=-150;break;
- case 'angry':v.r=4*q;v.a=35;v.b=-35;break;
- case 'shy':case 'sad':v.r=-7*h;v.y=5*h;break;
- case 'nod':v.s=1-.07*Math.abs(w);break;
- case 'shake':v.x=5*q;break;
- case 'wave':case 'greet':v.a=135+25*q;break;
- case 'step':case 'shuffle':v.x=8*w;v.l=35*w;v.k=-35*w;break;
- case 'twist':case 'disco':case 'swing':v.r=15*w;v.a=85+45*w;v.b=-85+45*w;v.l=25*w;v.k=-25*w;break;
- case 'bow':v.r=24*h;v.y=5*h;break;
- case 'enter':v.x=-30*(1-t);v.s=.7+.3*t;break;
- case 'exit':v.x=30*t;v.s=1-.3*t;break;
- case 'teleport':v.s=.2+.8*Math.abs(2*t-1);break;
- case 'zoom':v.s=1+.2*h;break;
- case 'reveal':v.s=.8+.2*t;v.a=100*h;v.b=-100*h;break;
- }
- return v;
+const ease=(x:number)=>{const t=clamp(x);return t*t*(3-2*t)};
+type Frame=[number,Partial<Pose>];
+function keyframes(t:number,frames:Frame[]):Pose{
+ const full=frames.map(([at,p])=>[at,{...rest,...p}] as const);const index=full.findIndex(f=>f[0]>=t);
+ if(index<=0)return full[index===0?0:full.length-1][1];
+ const [a,p]=full[index-1],[b,q]=full[index];const u=ease((t-a)/(b-a));const out={...rest};for(const k of Object.keys(out) as (keyof Pose)[])out[k]=p[k]+(q[k]-p[k])*u;return out;
 }
-const durations:Record<string,number>={idle:1800,breathe:2200,blink:1600,walk:850,run:550,jump:1000,roll:1400,crawl:1500,chew:550,wave:1200,cheer:1000,cancan:850};
+const JUMP:Frame[]=[[0,{}],[.16,{y:9,sx:1.09,sy:.92,hipL:25,hipR:-25,kneeL:-40,kneeR:40,shoulderL:42,shoulderR:-42,head:5}],[.42,{y:-31,sx:.96,sy:1.04,shoulderL:145,shoulderR:-145,elbowL:-25,elbowR:25,hipL:-22,hipR:22,kneeL:55,kneeR:-55,head:-4}],[.68,{y:-21,shoulderL:95,shoulderR:-95,hipL:-15,hipR:15,kneeL:25,kneeR:-25}],[.85,{y:7,sx:1.09,sy:.93,hipL:25,hipR:-25,kneeL:-35,kneeR:35}],[1,{}]];
+const ROLL:Frame[]=[[0,{}],[.2,{y:15,r:18,lean:10,sx:1.04,sy:.86,shoulderL:75,shoulderR:-75,elbowL:45,elbowR:-45,hipL:35,hipR:-35,kneeL:-70,kneeR:70,head:8}],[.48,{r:175,y:14,sx:.88,sy:.88,shoulderL:90,shoulderR:-90,elbowL:55,elbowR:-55,hipL:50,hipR:-50,kneeL:-75,kneeR:75}],[.76,{r:330,y:14,sx:.94,sy:.87,shoulderL:60,shoulderR:-60,hipL:35,hipR:-35,kneeL:-55,kneeR:55}],[1,{r:360}]];
+const THROW:Frame[]=[[0,{shoulderL:35,elbowL:65,head:6}],[.25,{y:5,lean:-9,shoulderL:30,elbowL:90,head:8}],[.48,{y:-5,lean:8,shoulderL:155,elbowL:12,head:-8}],[.7,{shoulderL:105,elbowL:35,head:-10}],[1,{shoulderL:35,elbowL:65}]];
+export function poseAt(motion:string,p:number):Pose{
+ const t=clamp(p),w=Math.sin(t*2*Math.PI),q=Math.sin(t*4*Math.PI),h=Math.sin(t*Math.PI),v={...rest};
+ switch(motion){
+ case 'jump':case 'hop':case 'bounce':return keyframes(t,JUMP);
+ case 'roll':return keyframes(t,ROLL);
+ case 'throw':return keyframes(t,THROW);
+ case 'crawl':{const n=ease(t/.18)*ease((1-t)/.18);v.r=72*n;v.y=15*n;v.head=-18*n;v.shoulderL=45*n+35*q*n;v.shoulderR=-45*n+35*q*n;v.elbowL=65*n;v.elbowR=-65*n;v.hipL=28*q*n;v.hipR=-28*q*n;v.kneeL=70*n;v.kneeR=-70*n;v.sy=1-.13*n;break;}
+ case 'walk':case 'run':case 'moonwalk':case 'sneak':{const a=motion==='run'?52:motion==='sneak'?23:35;v.hipL=a*w;v.hipR=-a*w;v.kneeL=48*Math.max(0,-w);v.kneeR=-48*Math.max(0,w);v.shoulderL=-a*w;v.shoulderR=a*w;v.elbowL=motion==='run'?65:22;v.elbowR=-v.elbowL;v.y=-5*Math.abs(w);v.lean=motion==='run'?13:motion==='sneak'?19:4;v.head=-v.lean*.4+2*q;break;}
+ case 'land':case 'squat':case 'sit':v.y=13*h;v.sy=1-.12*h;v.sx=1+.07*h;v.hipL=30*h;v.hipR=-30*h;v.kneeL=-52*h;v.kneeR=52*h;v.shoulderL=35*h;v.shoulderR=-35*h;break;
+ case 'stand':v.y=10*(1-t);v.sy=.9+.1*t;break;
+ case 'turn':case 'spin':v.r=360*ease(t);v.head=5*w;v.y=-4*h;break;
+ case 'kick':case 'cancan':v.hipL=-95*Math.max(0,w);v.hipR=95*Math.max(0,-w);v.kneeL=35*Math.max(0,-w);v.kneeR=-35*Math.max(0,w);v.shoulderL=65;v.shoulderR=-65;v.lean=9*w;v.head=-5*w;break;
+ case 'fall':v.r=90*ease(t);v.y=12*ease(t);v.shoulderL=75*h;v.shoulderR=-75*h;break;
+ case 'slide':case 'dodge':v.x=16*w;v.lean=23*w;v.y=6*h;v.kneeL=30*h;v.kneeR=-30*h;break;
+ case 'balance':v.lean=13*w;v.head=-9*w;v.shoulderL=85;v.shoulderR=-85;v.hipL=12*w;v.hipR=-12*w;break;
+ case 'stretch':case 'lift':case 'salute':v.shoulderL=motion==='salute'?135:155*h;v.shoulderR=motion==='salute'?-12:-155*h;v.elbowL=motion==='salute'?55:12;v.head=-6*h;v.sy=1+.035*h;break;
+ case 'catch':v.shoulderL=125*h;v.shoulderR=-125*h;v.elbowL=45*h;v.elbowR=-45*h;v.head=-8*h;v.y=5*h;break;
+ case 'eat':case 'chew':v.shoulderL=110+7*q;v.elbowL=45+12*q;v.head=3*q;v.y=-1.2*Math.abs(q);v.sy=1+.015*q;break;
+ case 'play':case 'tap':v.shoulderL=65+22*q;v.shoulderR=-65+22*q;v.elbowL=28+18*q;v.elbowR=-28+18*q;v.head=3*w;break;
+ case 'hold':v.shoulderL=40;v.shoulderR=-40;v.elbowL=65;v.elbowR=-65;v.head=3*w;break;
+ case 'point':v.shoulderL=100;v.elbowL=8;v.head=-5+3*w;break;
+ case 'hide':v.y=16*h;v.sy=1-.16*h;v.shoulderL=80*h;v.shoulderR=-80*h;v.elbowL=70*h;v.elbowR=-70*h;break;
+ case 'laugh':case 'cry':v.y=2.5*q;v.head=5*w;v.shoulderL=25+8*q;v.shoulderR=-25-8*q;break;
+ case 'clap':v.shoulderL=55+12*q;v.shoulderR=-55-12*q;v.elbowL=85-20*q;v.elbowR=-85+20*q;v.head=3*w;break;
+ case 'shock':v.y=-10*h;v.shoulderL=115*h;v.shoulderR=-115*h;v.head=-8*h;v.sy=1+.04*h;break;
+ case 'cheer':case 'celebrate':v.y=-14*Math.abs(w);v.shoulderL=145+15*q;v.shoulderR=-145+15*q;v.elbowL=24;v.elbowR=-24;v.head=6*w;v.hipL=15*w;v.hipR=-15*w;break;
+ case 'angry':v.lean=3*q;v.shoulderL=35;v.shoulderR=-35;v.head=4*q;break;
+ case 'shy':case 'sad':v.head=-9*h;v.y=4*h;v.shoulderL=24;v.shoulderR=-24;v.elbowL=38;v.elbowR=-38;break;
+ case 'nod':v.head=8*w;v.sy=1-.025*Math.abs(w);break;
+ case 'shake':v.head=12*q;break;
+ case 'wave':case 'greet':v.shoulderL=135+6*w;v.elbowL=20+30*q;v.head=5*w;v.y=-2*h;break;
+ case 'step':case 'shuffle':v.x=9*w;v.hipL=38*w;v.hipR=-38*w;v.kneeL=30*Math.max(0,-w);v.kneeR=-30*Math.max(0,w);v.head=-4*w;break;
+ case 'twist':case 'disco':case 'swing':v.lean=13*w;v.shoulderL=80+55*w;v.shoulderR=-80+55*w;v.elbowL=35+20*q;v.elbowR=-35+20*q;v.hipL=25*w;v.hipR=-25*w;v.kneeL=25*Math.max(0,w);v.kneeR=-25*Math.max(0,-w);v.head=-8*w;v.y=-4*Math.abs(w);break;
+ case 'bow':v.lean=24*h;v.head=14*h;v.y=5*h;break;
+ case 'enter':v.x=-27*(1-ease(t));v.sx=v.sy=.7+.3*ease(t);break;
+ case 'exit':v.x=27*ease(t);v.sx=v.sy=1-.3*ease(t);break;
+ case 'teleport':v.sx=v.sy=.2+.8*Math.abs(2*t-1);break;
+ case 'zoom':v.sx=v.sy=1+.12*h;break;
+ case 'reveal':v.sx=v.sy=.85+.15*ease(t);v.shoulderL=100*h;v.shoulderR=-100*h;break;
+ default:v.y=-1.6*h;v.sy=1+.015*h;v.head=1.8*w;v.shoulderL=12+2*w;v.shoulderR=-12-2*w;
+ }return v;
+}
+const durations:Record<string,number>={idle:2700,breathe:3200,blink:2100,walk:1050,run:650,jump:1350,roll:1600,crawl:1800,chew:780,wave:1900,greet:1900,cheer:1600,cancan:1350,disco:1800,throw:1450,catch:1200};
+const palette:Record<string,[string,string]>={basic:['#536483','#17243d'],suit:['#526075','#202939'],sport:['#40a5d7','#20547d'],detective:['#ad8d64','#66523d'],diver:['#439aa7','#254c63'],pajamas:['#a48eca','#5b5186'],chef:['#f5f2ed','#b3bac7'],magician:['#8b62a9','#3c2a66'],dance:['#d06b9b','#653970'],hero:['#e4686a','#9e304c']};
+const validFace=(f:string)=>FACES.includes(f as typeof FACES[number])?f:'neutral';
+// Some original stickers include a hand, a fork or symbols. UI uses them unaltered; full-body animation crops the shoulder strip and uses the existing clean expressions where necessary.
+const rigFaces:Record<string,string>={cheer:'laugh',eating:'smile',thinking:'neutral',shy:'smile'};
+export function Portrait({face='smile',className=''}:{face?:string;className?:string}){return <img className={'jb-portrait '+className} src={ROOT+'faces/'+validFace(face)+'.webp'} alt="" draggable={false}/>;}
 export function Character({face='neutral',costume='basic',motion='idle',prop='',effect='',hand='relaxed',speed=1,direction=1,progress,small=false}:{face?:string;costume?:string;motion?:string;prop?:string;effect?:string;hand?:string;speed?:number;direction?:number;progress?:number;small?:boolean}){
- const root=useRef<SVGGElement>(null);
- const armA=useRef<SVGGElement>(null),armB=useRef<SVGGElement>(null),legA=useRef<SVGGElement>(null),legB=useRef<SVGGElement>(null);
- useEffect(()=>{
-  let id=0;const start=performance.now();const reduced=window.matchMedia('(prefers-reduced-motion: reduce)').matches;
-  const render=(t:number)=>{const p=poseAt(motion,reduced?0:progress??((t-start)*speed/(durations[motion]||1200))%1);
-   root.current?.setAttribute('transform','translate('+p.x+' '+p.y+') translate(60 105) rotate('+p.r+') scale('+direction*p.s+' '+p.s+') translate(-60 -105)');
-   armA.current?.setAttribute('transform','rotate('+p.a+' 42 100)');armB.current?.setAttribute('transform','rotate('+p.b+' 78 100)');
-   legA.current?.setAttribute('transform','rotate('+p.l+' 50 123)');legB.current?.setAttribute('transform','rotate('+p.k+' 70 123)');
-   if(progress===undefined&&!reduced)id=requestAnimationFrame(render);
-  };render(start);return()=>cancelAnimationFrame(id);
- },[motion,speed,direction,progress]);
- const img=(folder:string,name:string,x:number,y:number,w:number,h:number)=> <image href={ROOT+folder+'/'+name} x={x} y={y} width={w} height={h}/>;
- return <svg className={'jb-character'+(small?' jb-small':'')} viewBox="0 0 120 160" aria-hidden="true" focusable="false">
-  <ellipse cx="60" cy="149" rx="26" ry="4" fill="#000" opacity=".15"/>
-  <g ref={root}>
-   <g ref={legA}>{img('body','thigh.svg',33,108,34,36)}{img('body','shin.svg',33,122,34,35)}{img('body','shoe.svg',31,135,37,24)}</g>
-   <g ref={legB}>{img('body','thigh.svg',53,108,34,36)}{img('body','shin.svg',53,122,34,35)}{img('body','shoe.svg',51,135,37,24)}</g>
-   <g ref={armA}>{img('body','upper-arm.svg',25,89,34,37)}{img('body','forearm.svg',25,105,34,35)}{img('hands',hand+'.svg',29,120,26,26)}{prop&&img('props',prop+'.svg',12,112,37,37)}</g>
-   <g ref={armB}>{img('body','upper-arm.svg',61,89,34,37)}{img('body','forearm.svg',61,105,34,35)}{img('hands',hand+'.svg',65,120,26,26)}</g>
-   {img('costumes',costume+'.svg',22,78,76,72)}
-   {img('faces',(FACES.includes(face as typeof FACES[number])?face:'neutral')+'.webp',4,0,112,110)}
-   {effect&&img('effects',effect+'.svg',82,2,36,36)}
-  </g>
- </svg>;
+ const uid=useId().replace(/:/g,'_');const refs=useRef<Record<string,SVGGElement|null>>({});const shadow=useRef<SVGEllipseElement>(null);
+ const attach=(key:string)=>(node:SVGGElement|null)=>{refs.current[key]=node};
+ const transform=(key:string,value:string)=>refs.current[key]?.setAttribute('transform',value);
+ useEffect(()=>{let id=0;const start=performance.now(),reduced=window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+ const render=(now:number)=>{const p=poseAt(motion,reduced?0:progress??((now-start)*speed/(durations[motion]||1700))%1);
+ transform('root','translate('+p.x+' '+p.y+') translate(80 183) rotate('+p.r+') scale('+direction*p.sx+' '+p.sy+') translate(-80 -183)');
+ transform('torso','rotate('+p.lean+' 80 164)');transform('head','rotate('+p.head+' 80 122)');
+ for(const [k,v,x,y] of [['al',p.shoulderL,55,132],['ar',p.shoulderR,105,132],['el',p.elbowL,55,151],['er',p.elbowR,105,151],['ll',p.hipL,68,167],['lr',p.hipR,92,167],['kl',p.kneeL,68,187],['kr',p.kneeR,92,187]] as [string,number,number,number][])transform(k,'rotate('+v+' '+x+' '+y+')');
+ shadow.current?.setAttribute('rx',String(30-Math.min(12,Math.max(0,-p.y)*.3)));shadow.current?.setAttribute('opacity',String(.19-Math.min(.1,Math.max(0,-p.y)*.003)));
+ if(progress===undefined&&!reduced)id=requestAnimationFrame(render);
+ };render(start);return()=>cancelAnimationFrame(id);},[motion,speed,direction,progress]);
+ const [light,dark]=palette[costume]||palette.basic;
+ const fill=(n:string)=>'url(#'+uid+n+')';
+ const asset=(folder:string,name:string,x:number,y:number,w:number,h:number)=><image href={ROOT+folder+'/'+name} x={x} y={y} width={w} height={h}/>;
+ const skin=fill('skin'),cloth=fill('cloth'),pants=fill('pants'),shoe=fill('shoe');
+ const leg=(left:boolean)=>{const x=left?68:92;return <g ref={attach(left?'ll':'lr')}><path d={'M'+(x-9)+' 162 Q'+x+' 159 '+(x+9)+' 164 L'+(x+8)+' 190 Q'+x+' 195 '+(x-8)+' 190Z'} fill={pants} stroke="#253246" strokeWidth="1.3"/><g ref={attach(left?'kl':'kr')}><path d={'M'+(x-8)+' 184 Q'+x+' 181 '+(x+8)+' 185 L'+(x+7)+' 204 Q'+x+' 208 '+(x-7)+' 204Z'} fill={pants} stroke="#253246" strokeWidth="1.1"/><path d={'M'+(x-9)+' 200 Q'+x+' 196 '+(x+8)+' 201 L'+(x+12)+' 207 Q'+(x+13)+' 213 '+(x+7)+' 214 H'+(x-10)+' Q'+(x-14)+' 211 '+(x-9)+' 200Z'} fill={shoe} stroke="#172234" strokeWidth="1.3"/><path d={'M'+(x-10)+' 211 H'+(x+9)} stroke="#bdc5d4" strokeWidth="2" strokeLinecap="round"/></g></g>};
+ const arm=(left:boolean)=>{const x=left?55:105;return <g ref={attach(left?'al':'ar')}><path d={'M'+(x-8)+' 129 Q'+x+' 123 '+(x+8)+' 130 L'+(x+8)+' 152 Q'+x+' 158 '+(x-8)+' 152Z'} fill={cloth} stroke={dark} strokeWidth="1.3"/><g ref={attach(left?'el':'er')}><path d={'M'+(x-7)+' 149 Q'+x+' 146 '+(x+7)+' 150 L'+(x+6)+' 167 Q'+x+' 172 '+(x-6)+' 167Z'} fill={cloth} stroke={dark} strokeWidth="1.1"/><path d={'M'+(x-6)+' 166 Q'+(x-10)+' 172 '+(x-6)+' 178 Q'+x+' 182 '+(x+6)+' 177 Q'+(x+9)+' 171 '+(x+5)+' 167Z'} fill={skin} stroke="#ba8065" strokeWidth="1"/>{hand!=='relaxed'&&asset('hands',hand+'.svg',x-10,163,20,20)}{left&&prop&&asset('props',prop+'.svg',x-16,151,33,33)}</g></g>};
+ return <svg className={'jb-character'+(small?' jb-small':'')} viewBox="-12 -24 184 249" aria-hidden="true" focusable="false">
+ <defs><linearGradient id={uid+'cloth'} x1="0" y1="0" x2="1" y2="1"><stop stopColor={light}/><stop offset=".5" stopColor={dark}/><stop offset="1" stopColor={dark}/></linearGradient><linearGradient id={uid+'pants'} x2="1" y2=".8"><stop stopColor="#53617a"/><stop offset="1" stopColor="#202a3c"/></linearGradient><linearGradient id={uid+'shoe'} x2="0" y2="1"><stop stopColor="#506078"/><stop offset="1" stopColor="#182231"/></linearGradient><linearGradient id={uid+'skin'} x2=".8" y2="1"><stop stopColor="#ffe1b5"/><stop offset="1" stopColor="#dc9d78"/></linearGradient><clipPath id={uid+'headclip'}><path d="M7 -3 H153 V92 Q145 110 118 119 Q80 135 42 119 Q15 110 7 92Z"/></clipPath></defs>
+ <ellipse ref={shadow} cx="80" cy="215" rx="30" ry="5" fill="#152034" opacity=".19"/>
+ <g ref={attach('root')}>{leg(true)}{leg(false)}<g ref={attach('torso')}>
+ {arm(true)}{arm(false)}
+ <path d="M63 116 Q80 110 97 116 Q110 122 107 144 L104 166 Q80 174 56 166 L53 144 Q50 124 63 116Z" fill={cloth} stroke={dark} strokeWidth="1.5"/>
+ <path d="M63 119 Q80 137 97 119 Q95 135 80 140 Q65 135 63 119Z" fill={dark} opacity=".9"/>
+ <path d="M69 124 Q80 132 91 124" fill="none" stroke={light} strokeWidth="2.4" strokeLinecap="round"/>
+ <path d="M68 145 Q80 152 92 145 L90 156 Q80 161 70 156Z" fill={light} opacity=".16"/>
+ <path d="M78 135 V148 M82 135 V148" stroke={light} strokeWidth="1.5" strokeLinecap="round"/>
+ <path d="M70 111 Q80 115 90 111 L90 126 Q80 133 70 126Z" fill={skin} stroke="#ba8065" strokeWidth="1"/>
+ <g ref={attach('head')} clipPath={'url(#'+uid+'headclip)'}>{asset('faces',validFace(rigFaces[face]||face)+'.webp',0,-2,160,132)}</g>
+ {effect&&asset('effects',effect+'.svg',119,10,40,40)}
+ </g></g></svg>;
 }
 const scenes:Record<string,[string,string,string,string]>={
  'rice-thief':['smile','basic','riceCake','eat'],'spot-difference':['thinking','detective','magnifier','point'],'missing-card':['thinking','basic','card','hold'],'night-visitor':['neutral','detective','flashlight','sneak'],'balloon-pop':['smile','basic','balloon','hold'],'count-fish':['amazed','diver','fish','wave'],'ringtone':['neutral','basic','phone','hold'],'number-combo':['thinking','basic','number','point'],'clock':['neutral','basic','clock','point'],'watermelon-seeds':['eating','chef','watermelon','chew'],'target':['neutral','sport','ball','throw'],'xylophone':['smile','basic','mallet','play'],'fart-count':['shy','basic','','shy'],'can-can':['smile','dance','','cancan'],'sprint':['neutral','sport','','run'],'stepping-stones':['neutral','sport','stone','balance'],'dance-dance':['smile','dance','','disco'],'shapes':['thinking','basic','card','point'],'picture-puzzle':['thinking','basic','puzzle','hold'],'who-is-it':['thinking','detective','mask','hold']};
-export function GameMascot({id,small=false}:{id:string;small?:boolean}){const [face,costume,prop,motion]=scenes[id]||['smile','basic','','idle'];return <Character face={face} costume={costume} prop={prop} motion={small?'idle':motion} small={small}/>;}
-export function Mascot({face='smile',motion='idle',prop='',costume='basic'}:{face?:string;motion?:string;prop?:string;costume?:string}){return <span className="jb-inline"><Character face={face} motion={motion} prop={prop} costume={costume} small/></span>;}
+export function GameMascot({id,small=false}:{id:string;small?:boolean}){const [face,costume,prop,motion]=scenes[id]||['smile','basic','','idle'];return small?<Portrait face={face}/>:<Character face={face} costume={costume} prop={prop} motion={motion}/>;}
+export function Mascot({face='smile',motion='idle',prop='',costume='basic'}:{face?:string;motion?:string;prop?:string;costume?:string}){return <span className="jb-inline"><Portrait face={face}/></span>;}
 export function CharacterLab({close}:{close:()=>void}){
  const [face,setFace]=useState<string>('smile'),[motion,setMotion]=useState('wave'),[costume,setCostume]=useState('basic'),[prop,setProp]=useState(''),[effect,setEffect]=useState(''),[hand,setHand]=useState('relaxed'),[speed,setSpeed]=useState(1),[direction,setDirection]=useState(1);
  const select=(label:string,value:string,values:readonly string[],change:(v:string)=>void)=><label>{label}<select value={value} onChange={e=>change(e.target.value)}>{values.map(v=><option key={v} value={v}>{v||'없음'}</option>)}</select></label>;
- return <div className="jb-lab-backdrop"><section className="jb-lab" role="dialog" aria-modal="true" aria-label="캐릭터 테스트룸"><header><h2>캐릭터 테스트룸</h2><button className="secondary" onClick={close}>닫기</button></header><div className="jb-lab-content"><div className="jb-lab-preview"><Character face={face} motion={motion} costume={costume} prop={prop} effect={effect} hand={hand} speed={speed} direction={direction}/></div><div className="jb-lab-controls">{select('표정',face,FACES,setFace)}{select('동작',motion,MOTIONS,setMotion)}{select('의상',costume,COSTUMES,setCostume)}{select('소품',prop,PROPS,setProp)}{select('효과',effect,EFFECTS,setEffect)}{select('손',hand,['relaxed','clap','fist','grip','hold','open','peace','pinch','point','stop','thumb','wave'],setHand)}<label>속도 {speed.toFixed(1)}배<input type="range" min=".5" max="2" step=".1" value={speed} onChange={e=>setSpeed(Number(e.target.value))}/></label><button className="secondary" onClick={()=>setDirection(d=>-d)}>좌우 반전</button></div></div></section></div>;
+ return <div className="jb-lab-backdrop"><section className="jb-lab" role="dialog" aria-modal="true" aria-label="캐릭터 테스트룸"><header><h2>캐릭터 테스트룸</h2><button className="secondary" onClick={close}>닫기</button></header><div className="jb-lab-content"><div className="jb-lab-preview"><Character face={face} motion={motion} costume={costume} prop={prop} effect={effect} hand={hand} speed={speed} direction={direction}/><div className="jb-lab-face"><Portrait face={face}/><small>원본 표정</small></div></div><div className="jb-lab-controls">{select('표정',face,FACES,setFace)}{select('동작',motion,MOTIONS,setMotion)}{select('의상',costume,COSTUMES,setCostume)}{select('소품',prop,PROPS,setProp)}{select('효과',effect,EFFECTS,setEffect)}{select('손',hand,['relaxed','clap','fist','grip','hold','open','peace','pinch','point','stop','thumb','wave'],setHand)}<label>속도 {speed.toFixed(1)}배<input type="range" min=".5" max="2" step=".1" value={speed} onChange={e=>setSpeed(Number(e.target.value))}/></label><button className="secondary" onClick={()=>setDirection(d=>-d)}>좌우 반전</button></div></div></section></div>;
 }
