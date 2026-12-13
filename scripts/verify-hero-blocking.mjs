@@ -32,3 +32,5 @@ for(const [w,h] of [[320,570],[390,740],[914,411],[1440,900]])for(let i=0;i<4;i+
  assert.ok(cos>.94,'hand direction matches game target');assert.ok(filmPoseAt(t,w,h).lookX*side>.7,'head turns toward game');
 }
 assert.ok(filmPoseAt(12.5).lookY<-.7);assert.ok(filmPoseAt(17.5).lookY<-.7);console.log('Shared game targets, directed body acting and gathering attention passed.');
+
+for(const [w,h] of [[320,570],[390,740],[914,411],[1440,900]])for(let i=0;i<5;i++){const t=GAME_STARTS[i],p=propAt(t+.03,i,w,h),hands=palmsAt(t,w,h),o=i===4?{x:(hands[0].x+hands[1].x)/2,y:(hands[0].y+hands[1].y)/2}:hands[i%2];assert.ok(Math.hypot(p.x-o.x,p.y-o.y)<Math.min(w,h)*.03,'game launches from presenter hand');}assert.ok(Math.abs(armJointsAt(17.95,-1).a)>Math.abs(armJointsAt(17.3,-1).a),'arms close toward center as games converge');

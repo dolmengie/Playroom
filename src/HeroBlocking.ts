@@ -101,7 +101,7 @@ export function filmPoseAt(t:number,W=914,H=411){
   }
   shoulder=mix(shoulder,side*-128,g.lift);elbow=mix(elbow,side*-26,follow.lift);
   // Gathering: shoulders turn toward the center, forearms close inward.
-  shoulder=mix(shoulder,side*-143,g.finish);elbow=mix(elbow,side*-24,follow.finish);
+  const close=ease((t-17.1)/.78);shoulder=mix(shoulder,side*-(130+31*close),g.finish);elbow=mix(elbow,side*-(14+19*close),follow.finish);
   return {shoulder,elbow};
  };
  const l=arm(-1),r=arm(1);
@@ -145,13 +145,14 @@ export function propAt(t:number,i:number,W:number,H:number){
  const U=Math.min(W,H),wide=W/H>1.2,c=cameraAt(t,W,H),crown=crownAt(t,W,H);
  const start=GAME_STARTS[i],cue=gameCueAt(t,i),born=ease((t-start)/.72),orbit=ease((t-12)/1.4),flight=ease((t-17.1-i*.09)/1.85);
  if(born===0)return {x:c.x,y:c.headY,size:0,born,flight,z:0,opacity:0,roll:0};
- const edges=[[.04,.06],[.96,.06],[.035,.88],[.965,.88],[.5,.035]];
- const slot=gameSlotAt(t,i,W,H),[ex,ey]=edges[i],phase=t*1.75+i*1.47;
+ const slot=gameSlotAt(t,i,W,H),phase=t*1.75+i*1.47;
+ // The presenter initiates the action: game travels from the indicated hand toward its zone.
+ const launch=palmsAt(start,W,H),origin=i===4?{x:(launch[0].x+launch[1].x)/2,y:(launch[0].y+launch[1].y)/2}:launch[i%2];
  const side=i%2===0?-1:1;
  const size0=U*(wide?(i===4?.215:.255):.205),pulse=1+.035*Math.sin(phase);
  // Intro position is clamped by the growing object radius; no clipped labels.
  const size=size0*born*pulse*(1+.075*cue.hit)*(1-.23*orbit)*(1-.82*ease((flight-.42)/.58));
- const bx=mix(ex*W,slot.x,born),by=mix(ey*H,slot.y,born);
+ const bx=mix(origin.x,slot.x,born),by=mix(origin.y,slot.y,born);
  const theta=i*Math.PI*2/GAME_COUNT+(t-12)*1.08+ease((t-14.2)/2.3)*1.45+(t>=16.5?Math.pow(t-16.5,2)*.18:0),z=Math.sin(theta);
  const rx=crown.radius;
  // An overhead arc with a higher back half avoids the host and keeps five objects distinct.
