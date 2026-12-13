@@ -38,7 +38,7 @@ export function poseAt(motion:string,p:number):Pose{
  case 'balance':v.lean=13*w;v.head=-9*w;v.shoulderL=85;v.shoulderR=-85;v.hipL=12*w;v.hipR=-12*w;break;
  case 'stretch':case 'lift':case 'salute':v.shoulderL=motion==='salute'?135:155*h;v.shoulderR=motion==='salute'?-12:-155*h;v.elbowL=motion==='salute'?55:12;v.head=-6*h;v.sy=1+.035*h;break;
  case 'catch':v.shoulderL=125*h;v.shoulderR=-125*h;v.elbowL=45*h;v.elbowR=-45*h;v.head=-8*h;v.y=5*h;break;
- case 'eat':case 'chew':v.shoulderL=110+7*q;v.elbowL=45+12*q;v.head=3*q;v.y=-1.2*Math.abs(q);v.sy=1+.015*q;break;
+ case 'eat':case 'chew':v.shoulderL=-110+4*q;v.elbowL=-42+7*q;v.head=3*q;v.y=-1.2*Math.abs(q);v.sy=1+.015*q;break;
  case 'play':case 'tap':v.shoulderL=65+22*q;v.shoulderR=-65+22*q;v.elbowL=28+18*q;v.elbowR=-28+18*q;v.head=3*w;break;
  case 'hold':v.shoulderL=40;v.shoulderR=-40;v.elbowL=65;v.elbowR=-65;v.head=3*w;break;
  case 'point':v.shoulderL=100;v.elbowL=8;v.head=-5+3*w;break;
@@ -46,12 +46,12 @@ export function poseAt(motion:string,p:number):Pose{
  case 'laugh':case 'cry':v.y=2.5*q;v.head=5*w;v.shoulderL=25+8*q;v.shoulderR=-25-8*q;break;
  case 'clap':v.shoulderL=55+12*q;v.shoulderR=-55-12*q;v.elbowL=85-20*q;v.elbowR=-85+20*q;v.head=3*w;break;
  case 'shock':v.y=-10*h;v.shoulderL=115*h;v.shoulderR=-115*h;v.head=-8*h;v.sy=1+.04*h;break;
- case 'cheer':case 'celebrate':v.y=-14*Math.abs(w);v.shoulderL=145+15*q;v.shoulderR=-145+15*q;v.elbowL=24;v.elbowR=-24;v.head=6*w;v.hipL=15*w;v.hipR=-15*w;break;
+ case 'cheer':case 'celebrate':v.y=-14*Math.abs(w);v.shoulderL=110+6*q;v.shoulderR=-110+6*q;v.elbowL=8+4*w;v.elbowR=-8+4*w;v.head=6*w;v.hipL=15*w;v.hipR=-15*w;break;
  case 'angry':v.lean=3*q;v.shoulderL=35;v.shoulderR=-35;v.head=4*q;break;
  case 'shy':case 'sad':v.head=-9*h;v.y=4*h;v.shoulderL=24;v.shoulderR=-24;v.elbowL=38;v.elbowR=-38;break;
  case 'nod':v.head=8*w;v.sy=1-.025*Math.abs(w);break;
  case 'shake':v.head=12*q;break;
- case 'wave':case 'greet':v.shoulderL=135+6*w;v.elbowL=20+30*q;v.head=5*w;v.y=-2*h;break;
+ case 'wave':case 'greet':v.shoulderL=105+5*w;v.elbowL=12+12*q;v.head=5*w;v.y=-2*h;break;
  case 'step':case 'shuffle':v.x=9*w;v.hipL=38*w;v.hipR=-38*w;v.kneeL=30*Math.max(0,-w);v.kneeR=-30*Math.max(0,w);v.head=-4*w;break;
  case 'twist':case 'disco':case 'swing':v.lean=13*w;v.shoulderL=80+55*w;v.shoulderR=-80+55*w;v.elbowL=35+20*q;v.elbowR=-35+20*q;v.hipL=25*w;v.hipR=-25*w;v.kneeL=25*Math.max(0,w);v.kneeR=-25*Math.max(0,-w);v.head=-8*w;v.y=-4*Math.abs(w);break;
  case 'bow':v.lean=24*h;v.head=14*h;v.y=5*h;break;
@@ -107,7 +107,13 @@ export function Character({face='neutral',costume='basic',motion='idle',prop='',
   const attachX=side==='l'?69:91;
   // Keep the sleeve root inside the chest; the rounded stroke continues smoothly through the elbow.
   line('arm'+side,'M'+attachX+' 133 Q'+x+' '+y+' '+(x+(e[0]-x)*.4)+' '+(y+(e[1]-y)*.4)+' L'+(e[0]+(x-e[0])*.3)+' '+(e[1]+(y-e[1])*.3)+' Q'+e[0]+' '+e[1]+' '+(e[0]+(w[0]-e[0])*.3)+' '+(e[1]+(w[1]-e[1])*.3)+' L'+w[0]+' '+w[1]);
-  transform('hand'+side,'translate('+w[0]+' '+w[1]+') rotate('+(a+b+(side==='l'?1:-1)*follow*4)+')');
+  const handTransform='translate('+w[0]+' '+w[1]+') rotate('+(a+b+(side==='l'?1:-1)*follow*4)+')';
+  transform('hand'+side,handTransform);transform('front-hand'+side,handTransform);
+  // Raised forearms can pass in front of the head; the shoulder remains behind the torso.
+  const foreground=w[1]<SHOULDER.y+2&&['cheer','celebrate','wave','greet','eat','chew','throw','catch','lift','stretch','salute','jump','hop','bounce','shock','hide','disco','twist','swing','reveal','point'].includes(motion);
+  line('front-arm'+side,'M'+(e[0]+(x-e[0])*.18)+' '+(e[1]+(y-e[1])*.18)+' Q'+e[0]+' '+e[1]+' '+(e[0]+(w[0]-e[0])*.35)+' '+(e[1]+(w[1]-e[1])*.35)+' L'+w[0]+' '+w[1]);
+  refs.current['front-'+side]?.setAttribute('visibility',foreground?'visible':'hidden');
+  refs.current['hand'+side]?.setAttribute('visibility',foreground?'hidden':'visible');
  }
  for(const [side,x,a,b,ankle] of [['l',68,p.hipL,p.kneeL,ankleL],['r',92,p.hipR,p.kneeR,ankleR]] as const){
   const y=167,e=advance(x,y,20,a),w=advance(e[0],e[1],17,a+b);
@@ -122,9 +128,11 @@ export function Character({face='neutral',costume='basic',motion='idle',prop='',
  const fill=(n:string)=>'url(#'+uid+n+')';
  const asset=(folder:string,name:string,x:number,y:number,w:number,h:number)=><image href={ROOT+folder+'/'+name} x={x} y={y} width={w} height={h}/>;
  const skin=fill('skin'),cloth=fill('cloth'),pants=fill('pants'),shoe=fill('shoe');
- const segment=(key:string,d:string,color:string,width:number,shade:string)=><><path ref={node=>{limbs.current[key+'-shade']=node;}} d={d} fill="none" stroke={shade} strokeWidth={width+(key.startsWith('arm')?.65:1.4)} strokeLinecap="round" strokeLinejoin="round"/><path ref={node=>{limbs.current[key]=node;}} d={d} fill="none" stroke={color} strokeWidth={width} strokeLinecap="round" strokeLinejoin="round"/></>;
+ const segment=(key:string,d:string,color:string,width:number,shade:string)=><><path ref={node=>{limbs.current[key+'-shade']=node;}} d={d} fill="none" stroke={shade} strokeWidth={width+(key.includes('arm')?.65:1.4)} strokeLinecap="round" strokeLinejoin="round"/><path ref={node=>{limbs.current[key]=node;}} d={d} fill="none" stroke={color} strokeWidth={width} strokeLinecap="round" strokeLinejoin="round"/></>;
  const leg=(left:boolean)=>{const x=left?68:92,k=left?'l':'r';return <g>{segment('leg'+k,'M'+x+' 160V204',pants,17,'#26354a')}<g ref={attach('foot'+k)} transform={'translate('+x+' 204)'}><path d="M-8 -4Q0 -7 7 -3L10 3Q11 9 6 10H-8Q-11 7-8 -4Z" fill={shoe} stroke="#172234" strokeWidth="1.2"/><path d="M-8 7H8" stroke="#bdc5d4" strokeWidth="2" strokeLinecap="round"/></g></g>};
- const arm=(left:boolean)=>{const x=left?SHOULDER.left:SHOULDER.right,k=left?'l':'r',end=SHOULDER.y+SHOULDER.upper+SHOULDER.lower;return <g>{segment('arm'+k,'M'+(left?69:91)+' 133 Q'+x+' '+SHOULDER.y+' '+x+' '+(SHOULDER.y+7)+' V'+end,cloth,SHOULDER.width,dark)}<g ref={attach('hand'+k)} transform={'translate('+x+' '+end+')'}><path d="M-6 -2Q-9 5-5 10Q0 14 5 10Q9 5 5 -2Z" fill={skin} stroke="#ba8065" strokeWidth=".8"/>{hand!=='relaxed'&&asset('hands',hand+'.svg',-10,-4,20,20)}{left&&prop&&asset('props',prop+'.svg',-16,-15,33,33)}</g></g>};
+ const handArt=(left:boolean)=><><path d="M-6 -2Q-9 5-5 10Q0 14 5 10Q9 5 5 -2Z" fill={skin} stroke="#ba8065" strokeWidth=".8"/>{hand!=='relaxed'&&asset('hands',hand+'.svg',-10,-4,20,20)}{left&&prop&&asset('props',prop+'.svg',-16,-15,33,33)}</>;
+ const frontArm=(left:boolean)=>{const k=left?'l':'r';return <g ref={attach('front-'+k)} className="jb-raised-arm" visibility="hidden">{segment('front-arm'+k,'M0 0',cloth,SHOULDER.width,dark)}<g ref={attach('front-hand'+k)} className="jb-raised-hand">{handArt(left)}</g></g>;};
+ const arm=(left:boolean)=>{const x=left?SHOULDER.left:SHOULDER.right,k=left?'l':'r',end=SHOULDER.y+SHOULDER.upper+SHOULDER.lower;return <g>{segment('arm'+k,'M'+(left?69:91)+' 133 Q'+x+' '+SHOULDER.y+' '+x+' '+(SHOULDER.y+7)+' V'+end,cloth,SHOULDER.width,dark)}<g ref={attach('hand'+k)} transform={'translate('+x+' '+end+')'}>{handArt(left)}</g></g>};
  return <svg className={'jb-character'+(small?' jb-small':'')} viewBox="-12 -24 184 249" aria-hidden="true" focusable="false">
  <defs><linearGradient id={uid+'cloth'} gradientUnits="userSpaceOnUse" x1="48" y1="114" x2="113" y2="177"><stop stopColor={light}/><stop offset=".5" stopColor={dark}/><stop offset="1" stopColor={dark}/></linearGradient><linearGradient id={uid+'pants'} gradientUnits="userSpaceOnUse" x1="56" y1="159" x2="105" y2="208"><stop stopColor="#53617a"/><stop offset="1" stopColor="#202a3c"/></linearGradient><linearGradient id={uid+'shoe'} x2="0" y2="1"><stop stopColor="#506078"/><stop offset="1" stopColor="#182231"/></linearGradient><linearGradient id={uid+'skin'} x2=".8" y2="1"><stop stopColor="#ffe1b5"/><stop offset="1" stopColor="#dc9d78"/></linearGradient><clipPath id={uid+'headclip'}><path d={JAWS[headFace]||JAWS.neutral}/></clipPath></defs>
  <ellipse ref={shadow} cx="80" cy="215" rx="30" ry="5" fill="#152034" opacity=".19"/>
@@ -137,6 +145,7 @@ export function Character({face='neutral',costume='basic',motion='idle',prop='',
  <path d="M78 135 V148 M82 135 V148" stroke={light} strokeWidth="1.5" strokeLinecap="round"/>
  <path d="M68 111Q80 115 92 111L91 124Q80 130 69 124Z" fill={skin}/>
  <g ref={attach('head')}><svg x={headX} y={-2+chinOffset} width="144.32" height="132" viewBox="0 0 328 300" overflow="visible"><image href={ROOT+'faces/'+headFace+'.webp'} width="328" height="300" clipPath={'url(#'+uid+'headclip)'}/></svg></g>
+ {frontArm(true)}{frontArm(false)}
  {effect&&asset('effects',effect+'.svg',119,10,40,40)}
  </g></g></svg>;
 }
