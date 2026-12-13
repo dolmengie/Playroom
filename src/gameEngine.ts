@@ -112,9 +112,9 @@ const C: Record<Exclude<BrainGameId, 'rice-thief'>, GameChallenge[]> = {
 export function getChallenge(id: BrainGameId, round: number): GameChallenge {
   if (id === 'rice-thief') {
     const rounds: { startSlot: number; seconds: number; swaps: [number, number][] }[] = [
-      { startSlot: 1, seconds: 22, swaps: [[0,3],[1,2],[0,1],[2,3],[1,3],[0,2],[0,3],[1,2],[0,1],[2,3],[1,3],[0,2]] },
-      { startSlot: 3, seconds: 25, swaps: [[3,1],[0,2],[1,0],[2,3],[0,1],[3,2],[1,3],[0,2],[2,1],[3,0],[1,2],[0,3],[2,0],[1,3]] },
-      { startSlot: 0, seconds: 28, swaps: [[0,2],[1,3],[2,1],[0,3],[1,2],[3,0],[0,1],[2,3],[1,3],[0,2],[3,1],[2,0],[1,2],[3,0],[0,3],[1,2]] },
+      { startSlot: 1, seconds: 25, swaps: [[0,3],[1,2],[0,1],[2,3],[1,3],[0,2],[0,3],[1,2]] },
+      { startSlot: 3, seconds: 31, swaps: [[3,1],[0,2],[1,0],[2,3],[0,1],[3,2],[1,3],[0,2],[2,1],[3,0]] },
+      { startSlot: 0, seconds: 37, swaps: [[0,2],[1,3],[2,1],[0,3],[1,2],[3,0],[0,1],[2,3],[1,3],[0,2],[3,1],[2,0]] },
     ];
     const roundData = rounds[Math.min(round, rounds.length - 1)];
     const slots = [0, 1, 2, 3];
