@@ -67,7 +67,7 @@ export function gestureAt(t:number){
  const aims=GAME_STARTS.map(start=>beat(start-.36,.32,start+.48,.38));
  const presentL=Math.max(aims[0],aims[2],aims[4]),presentR=Math.max(aims[1],aims[3],aims[4]);
  const lift=beat(11.45,.65,13.5,.72);
- const finish=beat(16.4,.38,18.45,.48);
+ const finish=beat(16.4,.38,18.35,.45);
  return {greet,presentL,presentR,lift,finish,aims};
 }
 export function conductorAt(t:number){const g=gestureAt(t);return {lift:g.lift,walk:0,sweep:0};}

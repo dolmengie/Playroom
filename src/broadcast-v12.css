@@ -120,3 +120,42 @@
 .app.brain-app.family-festival .tutorial-visual .rice-thief-arena{width:100%;max-width:none}
 .app.brain-app.family-festival .player-card .number-pad-title{color:#183950;font-size:clamp(15px,4.1vmin,31px);font-weight:900;line-height:1.18}
 @media(orientation:portrait){.app.brain-app.family-festival .rice-actor.jb-rice-actor{height:min(82cqh,33.83cqw);bottom:18%!important}}
+
+/* V15: full-screen broadcast slates, one reading focus at a time. */
+.app.brain-app.family-festival .game-phase-slate{isolation:isolate;position:relative;display:grid;place-items:center;overflow:hidden;width:100%;height:100%;min-height:0;flex:1 1 0;container-type:size;background:radial-gradient(ellipse at 50% 48%,#355978,#111e35 55%,#070e20);color:#fff9e3;border-radius:12px}
+.app.brain-app.family-festival .phase-slate-start{background:radial-gradient(ellipse at 50% 48%,#78552d,#26314e 52%,#080e20)}
+.app.brain-app.family-festival .phase-slate-rays{position:absolute;inset:-50%;z-index:-1;background:repeating-conic-gradient(from 15deg,#e5c58a00 0deg 13deg,#d4c4a91e 14deg 15deg,#e5c58a00 16deg 30deg);mask-image:radial-gradient(ellipse,transparent 13%,#000 44%,transparent 74%);animation:phase-rays 12s linear infinite}
+.app.brain-app.family-festival .phase-slate-body{width:95%;height:90%;min-height:0;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:clamp(4px,2cqh,18px);text-align:center;animation:phase-card-in .35s cubic-bezier(.17,.7,.25,1) both}
+.app.brain-app.family-festival .phase-slate-round{font-size:clamp(12px,3.8cqmin,28px);font-weight:800;letter-spacing:.14em;color:#d9e9ff}
+.app.brain-app.family-festival .phase-slate-icon{width:clamp(22px,12cqmin,86px);height:clamp(22px,12cqmin,86px);display:grid;place-items:center;color:#f9d793}
+.app.brain-app.family-festival .phase-slate-icon svg{width:80%;height:80%}
+.app.brain-app.family-festival .phase-slate-body h2{margin:0;color:#f8f8ed;font-family:"Arial Black","Malgun Gothic",sans-serif;font-size:clamp(35px,min(15cqw,23cqh),155px);font-weight:1000;line-height:1.03;letter-spacing:-.06em;text-shadow:0 3px 0 #8e6a40,0 5px 0 #152238,0 8px 14px #050b18}
+.app.brain-app.family-festival .phase-slate-start h2{color:#ffdb81}
+.app.brain-app.family-festival .phase-slate-body p{font-size:clamp(15px,5cqmin,39px);font-weight:800;color:#e1ebf4;line-height:1.14;margin:0}
+.app.brain-app.family-festival .phase-slate-body strong{font-size:clamp(12px,3cqmin,24px);color:#ffe4aa}
+@keyframes phase-card-in{from{opacity:0;transform:scale(.87)}to{opacity:1;transform:scale(1)}}@keyframes phase-rays{to{transform:rotate(360deg)}}
+.app.brain-app.family-festival .round-intro.stage-led-tutorial{grid-template-columns:minmax(0,1fr);grid-template-rows:auto minmax(0,1fr) auto;gap:clamp(3px,1vmin,9px);padding:clamp(3px,1vmin,10px)}
+.app.brain-app.family-festival .stage-led-tutorial .tutorial-heading{padding:clamp(4px,1vmin,9px) 6px;background:#16354c;color:#fff5df;border:1px solid #d5b477;gap:2px}
+.app.brain-app.family-festival .stage-led-tutorial .tutorial-heading h2{color:#fff9e9;font-size:clamp(17px,4.8vmin,40px);font-weight:900;line-height:1.14}
+.app.brain-app.family-festival .stage-led-tutorial .round-intro-kicker{color:#8ce8f3;font-size:clamp(11px,2.5vmin,19px)}
+.app.brain-app.family-festival .stage-led-tutorial .tutorial-visual{height:100%;max-height:none;align-self:stretch}
+.app.brain-app.family-festival .stage-teaching-band{display:grid;gap:3px;text-align:center;justify-content:center;align-content:center;background:#153c51;border:1px solid #c8b07b;border-radius:7px;padding:clamp(4px,1vmin,10px) 6px;min-height:0}
+.app.brain-app.family-festival .stage-teaching-band[data-example-revealed="true"]{background:#1e594c;border-color:#9bd2a8}
+.app.brain-app.family-festival .stage-teaching-band .tutorial-example-answer{background:none;padding:0;color:#fff8e6!important;font-size:clamp(15px,4vmin,34px);font-weight:900;line-height:1.2;overflow-wrap:anywhere}
+.app.brain-app.family-festival .stage-teaching-band .tutorial-question{color:#e5f1e8;font-size:clamp(11px,2.8vmin,22px);line-height:1.18}
+.app.brain-app.family-festival .stage-teaching-band .tutorial-paused{color:#ffdf92;font-size:clamp(11px,2.7vmin,20px)}
+.app.brain-app.family-festival .stage-game-hud{order:-1;display:flex;align-items:center;gap:clamp(4px,1vmin,12px);flex:none;min-width:0;padding-right:36px}
+.app.brain-app.family-festival .stage-game-hud .brain-stage-label{flex:1;padding-right:4px;min-width:0;text-align:left;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;font-size:clamp(12px,3vmin,24px)}
+.app.brain-app.family-festival .stage-clock,.app.brain-app.family-festival .stage-submissions{flex:none;background:#243e57;color:#fff4d6;border-radius:5px;font-weight:900;padding:2px 7px;font-size:clamp(13px,3.5vmin,26px);font-variant-numeric:tabular-nums}
+.app.brain-app.family-festival .stage-clock[data-urgent="true"]{background:#a6343e;color:white}
+.app.brain-app.family-festival .stage-submissions{background:#1e6053;font-size:clamp(11px,2.8vmin,21px)}
+.app.brain-app.family-festival .stage-answer-highlight{background:#1c5b48;color:#fff5db!important;font-size:clamp(16px,4.2vmin,35px)!important;border:1px solid #8bbb98;border-radius:8px;padding:4px 8px;line-height:1.18}
+.app.brain-app.family-festival .rice-thief-arena .rice-scene-callout{position:absolute;z-index:7;top:3%;left:3%;right:3%;display:flex;justify-content:center;pointer-events:none;text-align:center}
+.app.brain-app.family-festival .rice-scene-callout span{display:inline-block;max-width:96%;color:#fffdf1;background:#16394df2;border:1px solid #fff3cb;border-radius:8px;box-shadow:0 2px 4px #162c3550;padding:clamp(3px,1cqh,8px) clamp(6px,2cqw,20px);font-size:clamp(12px,min(5cqw,8cqh),37px);font-weight:900;line-height:1.16;animation:rice-caption-in .22s ease-out both}
+.app.brain-app.family-festival .rice-scene-callout[data-rice-cue="eat"] span{background:#8b4b24;color:#ffedb5}
+.app.brain-app.family-festival .rice-scene-callout[data-rice-cue="track"] span{background:#175b4c}
+.app.brain-app.family-festival .rice-thief-arena .rice-actor.jb-rice-actor{height:min(73cqh,33.83cqw)}
+.app.brain-app.family-festival .tutorial-visual .rice-scene-callout span{font-size:clamp(11px,min(4.8cqw,9cqh),28px)}
+@keyframes rice-caption-in{from{opacity:0;transform:translateY(-5px)}to{opacity:1;transform:translateY(0)}}
+@media(orientation:portrait){.app.brain-app.family-festival .rice-thief-arena .rice-actor.jb-rice-actor{height:min(70cqh,33.83cqw);bottom:18%!important}}
+@media(prefers-reduced-motion:reduce){.app.brain-app.family-festival .phase-slate-rays,.app.brain-app.family-festival .phase-slate-body,.app.brain-app.family-festival .rice-scene-callout span{animation:none}}

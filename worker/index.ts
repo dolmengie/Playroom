@@ -24,7 +24,7 @@ type RoomState = {
   scoredRounds?: string[];
 };
 const ANSWER_SECONDS = 10;
-const INTRO_SECONDS = 10;
+const INTRO_SECONDS = 13;
 const ROUND_COUNT = 3;
 const ROUND_POINTS = 100;
 const GAME_IDS: BrainGameId[] = ['rice-thief','spot-difference','missing-card','night-visitor','balloon-pop','count-fish','ringtone','number-combo','clock','watermelon-seeds','target','xylophone','fart-count','can-can','sprint','stepping-stones','dance-dance','shapes','picture-puzzle','who-is-it'];
