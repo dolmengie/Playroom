@@ -61,13 +61,14 @@ function TutorialDemo({id,seconds,total,paused,endsAt,audioContext,volume=0}:{id
  const plan=sample.audio?audioPlan(id,sample.scene?.audio||[],sample.scene?.references||[]):null;const audioLabel=plan?(reveal?'재생 완료':heard||([...plan.steps].reverse().find(s=>elapsed>=s.start)?.label||'예시 소리 준비')):'';
  return <GameScene id={id} round={0} phase={phase} seconds={Math.max(0,sample.duration-time)} duration={sample.duration} scene={sample.scene} answer={sample.answer} audioLabel={audioLabel} elapsed={time} example/>;
 }
-function RoundBriefing({room,seconds,audioContext,volume}:{room:PublicRoom;seconds:number;audioContext:AudioContext|null;volume:number}){
+function RoundBriefing({room,seconds,audioContext,volume,onCountdown}:{room:PublicRoom;seconds:number;audioContext:AudioContext|null;volume:number;onCountdown?:(n:number)=>void}){
  const total=briefingSeconds(room.roundIndex),paused=room.status==='PAUSED';
  const read=()=>paused?Math.max(0,(room.pausedRemaining??seconds*1000)/1000):room.endsAt?Math.max(0,(room.endsAt-Date.now())/1000):total;
  const [,refresh]=useState(0);
  useEffect(()=>{if(paused)return;const timer=window.setInterval(()=>refresh(n=>n+1),60);return()=>clearInterval(timer);},[room.endsAt,paused]);
  // The displayed phase uses the latest corrected deadline, not stale component state.
  const time=briefingAt(total,read());
+ const lastCount=useRef(0);const countCue=useRef(onCountdown);countCue.current=onCountdown;useEffect(()=>{if(paused||time.stage!=='start'||time.countdown===lastCount.current)return;lastCount.current=time.countdown;countCue.current?.(time.countdown);},[paused,time.stage,time.countdown]);
  const id=room.gameId||'',title=BRAIN_GAMES.find(g=>g.id===id)?.title||'',sample=tutorials[id];
  if(time.stage!=='demo')return <GamePhaseSlate key={time.stage} stage={time.stage} title={title} round={room.roundIndex} total={room.roundCount} paused={paused} countdown={time.countdown}/>;
  return <RoundIntro title={title} instruction={room.game?.instruction||''} round={room.roundIndex} total={room.roundCount} seconds={Math.ceil(time.demoRemaining)} paused={paused} gameId={id} prompt={room.game?.prompt} demo={<TutorialDemo key={id+':'+room.roundIndex} id={id} seconds={time.demoRemaining} total={time.demoDuration} endsAt={room.endsAt===null?null:room.endsAt-START_SLATE_SECONDS*1000} paused={paused} audioContext={audioContext} volume={volume}/>} showAnswer={time.demoElapsed>=(sample?.duration||4)}/>;
@@ -171,7 +172,7 @@ const [publicRooms,setPublicRooms]=useState<PublicRoom[]>([]);const [roomsLoadin
    </article>;})()}
   </section>}
   {hostScreening&&room&&<section className={`game-layout host-game-layout host-screening phase-${room.gamePhase.toLowerCase()} ${room.gameId==='rice-thief'?'is-rice':''}`} aria-label="사회자 전용 게임 상영 화면">
-  <div className="screening-stage">{room.gamePhase==='INTRO'?<RoundBriefing key={room.code+':'+room.roundToken+':'+room.gameId+':'+room.roundIndex} room={room} seconds={seconds} audioContext={isHost?audioContext.current:null} volume={isHost&&soundOn?quizLevel/100:0}/>:renderGameStage()}</div>
+  <div className="screening-stage">{room.gamePhase==='INTRO'?<RoundBriefing key={room.code+':'+room.roundToken+':'+room.gameId+':'+room.roundIndex} room={room} seconds={seconds} audioContext={isHost?audioContext.current:null} volume={isHost&&soundOn?quizLevel/100:0} onCountdown={isHost?n=>sound.cue(n===1?'countdownLast':'countdown'):undefined}/>:renderGameStage()}</div>
   <button className="screening-menu-toggle" aria-label="상영 조작 메뉴" title="상영 조작 메뉴" aria-expanded={screeningControls} onClick={()=>setScreeningControls(v=>!v)}>⋯</button>
   {(screeningControls||room.status==='PAUSED')&&<div className="screening-controls" role="group" aria-label="상영 조작">
     {room.status==='PAUSED'?<button className="primary" onClick={resumeScreening}><Play size={18}/> 재개</button>:<button className="secondary" onClick={()=>send('GAME_PAUSE')}><Pause size={18}/> 일시정지</button>}

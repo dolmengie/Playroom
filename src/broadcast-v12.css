@@ -180,3 +180,7 @@
 .app.brain-app.family-festival .phase-countdown-number{font-size:min(32cqw,32cqh);font-weight:1000;line-height:1;color:#fff2c4;font-variant-numeric:tabular-nums;text-shadow:0 3px 0 #9b723d,0 5px 12px #040c19;animation:phase-number-in .24s ease-out both}
 @keyframes phase-number-in{from{transform:scale(.72);opacity:.5}to{transform:scale(1);opacity:1}}
 @media(prefers-reduced-motion:reduce){.app.brain-app.family-festival .phase-countdown-number{animation:none}}
+
+/* V26: preparation cue and uncropped team camera framing. */
+.app.brain-app.family-festival .phase-slate-body p.phase-slate-ready{font-size:clamp(16px,min(6cqw,7cqh),46px);font-weight:900;color:#fff4cd;letter-spacing:-.03em;text-shadow:0 2px 8px #071020}
+.app.brain-app.family-festival .host-camera-tile video,.app.brain-app.family-festival .player-self-camera video,.app.brain-app.family-festival .jb-camera-relay{object-fit:contain!important;object-position:center!important;background:#101722}
