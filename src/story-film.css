@@ -1,0 +1,25 @@
+/* One director, one heading. No competing timelines. */
+.story-stage{--story-title-opacity:0;--story-title-transform:none;--story-panel-opacity:0;--story-medal-opacity:0;--story-copy-opacity:0;--story-action-opacity:0;--story-background-opacity:1}
+.story-film{position:absolute;inset:0;pointer-events:none;z-index:2;overflow:hidden}
+.story-back,.story-front{position:absolute;inset:0;width:100%;height:100%}
+.story-back{z-index:0;opacity:var(--story-background-opacity)}
+.story-stage .story-actor{position:absolute;z-index:1;animation:none;transform-origin:center;width:180px;opacity:0;aspect-ratio:184/249}
+.story-stage .story-front{z-index:2;mix-blend-mode:normal;opacity:var(--story-background-opacity)}
+.story-stage .welcome-composition{z-index:3;isolation:auto;perspective:none;transform:none}
+.story-stage .welcome-logo-wrap,.story-stage .welcome-logo-slot{isolation:auto;transform:none}
+.story-stage .welcome-logo{isolation:auto;transform:none;transform-style:flat;overflow:visible;position:relative}
+.story-playing .welcome-logo{background:transparent;border-color:transparent;box-shadow:none}
+.story-playing .welcome-logo:before{content:"";position:absolute;inset:-2px;border:2px solid #e8c57e;border-radius:inherit;background:linear-gradient(145deg,#2f4841,#102e2d 48%,#17242c);box-shadow:0 3px 0 #9b6b35,0 6px 0 #634026,0 12px 23px #02091088,inset 0 0 0 3px #d3ac6630;opacity:var(--story-panel-opacity);z-index:-1}
+.story-playing .welcome-logo h1{opacity:var(--story-title-opacity);transform:var(--story-title-transform);transform-origin:center;position:relative;z-index:4;animation:none!important}
+.story-playing .welcome-host,.story-playing .welcome-logo-shine{opacity:var(--story-panel-opacity);animation:none}
+.story-playing .welcome-medallion{opacity:var(--story-medal-opacity);animation:none}
+.story-playing .welcome-kicker,.story-playing .welcome-frame,.story-playing .welcome-ribbon,.story-playing .welcome-tagline{opacity:var(--story-copy-opacity);animation:none!important}
+.story-playing .welcome-action{opacity:var(--story-action-opacity);animation:none;pointer-events:none}
+.story-stage .welcome-logo h1{font-size:clamp(31px,min(10vw,9dvh),82px);line-height:1.1}
+.story-stage .welcome-tagline{font-size:clamp(14px,3.7vmin,20px)!important;font-weight:700!important;line-height:1.35;letter-spacing:-.02em;text-align:center}
+.story-stage .welcome-logo-wrap{gap:8px}
+.story-stage .welcome-action{gap:6px}
+.story-ready .welcome-logo-shine{animation:cinema-logo-glint 1.05s ease-out both}
+.story-stage .cinema-skip{z-index:12}
+@media(orientation:landscape){.story-stage .welcome-logo h1{font-size:clamp(26px,min(5.9vw,10dvh),76px)}}
+@media(prefers-reduced-motion:reduce){.story-film{display:none!important}}

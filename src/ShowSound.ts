@@ -11,7 +11,8 @@ type Cue='click'|'start'|'answer'|'tick'|'reveal'|'correct'|'finish'|'toss'|'eat
 const ROOT='https://incompetech.com/music/royalty-free/mp3-royaltyfree/';
 export const remoteTrack=(k:Track)=>ROOT+encodeURIComponent(TRACKS[k].title)+'.mp3';
 export function musicFor(screen:string,host:boolean,id:string|null|undefined,phase:string|undefined,status:string|undefined):Track|null{
- if(screen==='welcome'||screen==='home'||screen==='join')return 'welcome';
+ if(screen==='welcome')return null;
+ if(screen==='home'||screen==='join')return 'welcome';
  if(!host||status==='PAUSED')return null;
  if(status==='ENDED')return 'welcome';
  if(!id||phase==='WAITING')return 'show';
