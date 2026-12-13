@@ -1,0 +1,18 @@
+# V12 full application review — first ten scoped passes
+
+Scope: welcome retained, home/create, team join, host game menu, 20 game definitions and shared scenes, host screening and reveal, participant answers, network/camera and visual system. This is one source-audit cycle divided into ten passes, not ten complete visual QA cycles. Existing V11 CI succeeded. Full device and subjective visual review remain open.
+
+| Pass | Finding | Implementation | Check |
+|---|---|---|---|
+| 1 | 중복 방 생성·입장 요청 및 카메라 권한 대기 | 요청 잠금, 팀 중복 검증, 카메라 선택 입장 후 비동기 처리 | entryLock, finally, cameraEpoch |
+| 2 | 메인에서 네트워크 오류와 빈 목록 구분 불가 | 목록 폴링 중첩 제거, 실패 상태 표시, 생성 버튼 잠금 | roomsFailed/inFlight |
+| 3 | 팀원 선택 이전에 입장 버튼 활성화, 카메라 의사 확인 부족 | 선택 완료에 따라 활성화하고 카메라 체크박스 제공 | join-submit disabled 조건 |
+| 4 | 사회자 메뉴 게임 수 및 사용 가능 상태 불명확 | 주제/전체 게임 수 표시, 비활성 정의 반영, 카드 그래픽 통일 | 6개 분류/20개 정의 |
+| 5 | 문제 시작 전 정보 위계 부족 | 20게임 공통 설명 화면에 규칙 제목·시작 카운트 디자인 강화 | RoundIntro 공유 적용 |
+| 6 | 게임 연출 공통 화면의 시각 스타일 혼재, 달리기 화난 얼굴, 동작 빈 배열 오류 | 게임 아트 상태 표기, 달리기 표정·결승선, 안전한 춤 시간 계산 | 20게임 렌더러 공유 및 기존 게임별 테스트 |
+| 7 | 참가자 답변 마감/확정 상태와 결과 피드백 | 임박 시간 강조, 제출 완료 문구, 팀 결과 제목 | player-qtop/data-urgent, submitted |
+| 8 | 연결 끊겼거나 답변 만료 시 명령 처리 | 중요 사회자 조작과 참가자 선택의 상태 가드 강화 | connected/status/seconds 검사 |
+| 9 | 카메라 결과 영역 긴 이름과 선택 상태 | 좁은 화면 캡션 최소 폭, 카메라 요청 중 재클릭 방지 및 방 이탈 정리 | 카메라 epoch와 캡션 보호 |
+| 10 | 오프닝과 메인/사회자/참가자 디자인 분리 | 남색·금색·청록 디자인 토큰, 타이틀/헤더/메뉴/답변/카메라 공통 테마 적용, 모션 제한 | 마지막 스타일 시트 및 기존 레이아웃 보존 |
+
+No game rules, answer timing, score values or title choreography changed intentionally. Camera consent is opt-in before entry, requested asynchronously after entry. Existing browser tests extended for input gating and optional camera. All twenty game-specific bespoke art upgrades remain a follow-up, not certified.

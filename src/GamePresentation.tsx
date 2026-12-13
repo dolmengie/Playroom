@@ -40,7 +40,7 @@ export function GameBackdrop({id}:{id:string}){
 }
 export function TeamCameraCaption({team,members}:{team:string;members:string[]}){
  const outer=useRef<HTMLDivElement>(null),line=useRef<HTMLSpanElement>(null);
- useEffect(()=>{const el=outer.current,t=line.current;if(!el||!t)return;const fit=()=>{t.style.fontSize='';let size=parseFloat(getComputedStyle(t).fontSize);const available=el.clientWidth-14;while(t.scrollWidth>available&&size>10){size-=.5;t.style.fontSize=size+'px';}};fit();const ro=new ResizeObserver(fit);ro.observe(el);return()=>ro.disconnect();},[team,members.join('|')]);
+ useEffect(()=>{const el=outer.current,t=line.current;if(!el||!t)return;const fit=()=>{t.style.fontSize='';let size=parseFloat(getComputedStyle(t).fontSize);const available=Math.max(0,el.clientWidth-14);while(t.scrollWidth>available&&size>10){size-=.5;t.style.fontSize=size+'px';}};fit();const ro=new ResizeObserver(fit);ro.observe(el);return()=>ro.disconnect();},[team,members.join('|')]);
  const label=[team,...members].join(' · ');
  return <div ref={outer} className="host-camera-caption jb-fit-caption" title={label} aria-label={label}><span ref={line}><b>{team}</b>{members.length?' · '+members.join(' · '):''}</span></div>;
 }
