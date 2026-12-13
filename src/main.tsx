@@ -4,4 +4,5 @@ import App from './App';
 import './style.css';
 import './responsive.css';
 import './family-theme.css';
+import './fullscreen.css';
 createRoot(document.getElementById('root')!).render(<React.StrictMode><App /></React.StrictMode>);

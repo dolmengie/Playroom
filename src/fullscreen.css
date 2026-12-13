@@ -1,0 +1,24 @@
+/* Fullscreen uses the document root, so dialogs, cameras and sound controls stay available. */
+html:fullscreen,html:-webkit-full-screen{background:#fff9ef}
+.app.brain-app.family-festival{padding-top:max(var(--fit-pad,6px),env(safe-area-inset-top));padding-right:max(var(--fit-pad,6px),env(safe-area-inset-right));padding-bottom:max(var(--fit-pad,6px),env(safe-area-inset-bottom));padding-left:max(var(--fit-pad,6px),env(safe-area-inset-left))}
+.app.brain-app.family-festival .fullscreen-toggle{display:inline-flex;align-items:center;justify-content:center;gap:4px;flex:none;white-space:nowrap}
+.app.brain-app.family-festival .game-heading{grid-template-columns:auto auto auto minmax(0,1fr)}
+.app.brain-app.family-festival .game-heading-right>.fullscreen-toggle{grid-column:3;grid-row:1;min-width:30px;min-height:30px;margin:0;padding:4px}
+.app.brain-app.family-festival .host-team-status{grid-column:4;grid-row:1}
+.app.brain-app.family-festival .join-flow-top{gap:4px;flex-wrap:wrap}
+.app.brain-app.family-festival .fullscreen-notice{position:fixed;top:max(8px,env(safe-area-inset-top));left:50%;transform:translateX(-50%);width:max-content;max-width:90vw;padding:8px 12px;border-radius:10px;background:#fffdf7;color:#344738;border:1px solid #d4c4a5;box-shadow:0 3px 14px #0002;z-index:13000;font-size:12px;pointer-events:none}
+.app.brain-app.family-festival.immersive-game{--fit-pad:clamp(3px,.8vmin,9px);--fit-gap:clamp(3px,.7dvh,7px)}
+.app.brain-app.family-festival.immersive-game .game-heading{box-shadow:none;padding:3px 4px;gap:3px}
+.app.brain-app.family-festival.immersive-game .brain-game-head>.eyebrow{display:none}
+.app.brain-app.family-festival.immersive-game .brain-main,.app.brain-app.family-festival.immersive-game .player-card{border-radius:10px;box-shadow:none}
+.app.brain-app.family-festival.immersive-game .brain-stage{box-shadow:none}
+.app.brain-app.family-festival.immersive-game .control-top{margin:0;flex:0 0 auto}
+.app.brain-app.family-festival.immersive-game .brain-game-head h2{margin:0}
+.app.brain-app.family-festival.immersive-game .brain-game-head p{margin:2px 0 0}
+@media(max-width:650px) and (orientation:portrait){
+ .app.brain-app.family-festival .game-heading{grid-template-columns:auto auto auto minmax(0,1fr);grid-template-rows:auto auto}
+ .app.brain-app.family-festival .host-team-status{grid-column:1/-1;grid-row:2}
+ .app.brain-app.family-festival .brain-home .admin-toolbar .fullscreen-toggle{padding-inline:7px}
+}
+@media(max-width:400px){.app.brain-app.family-festival .brain-home .fullscreen-toggle span{display:none}.app.brain-app.family-festival .brain-home .admin-toolbar .fullscreen-toggle{min-width:32px}}
+@media(orientation:landscape) and (max-height:520px){.app.brain-app.family-festival.immersive-game .brain-game-head p{font-size:clamp(10px,2.8dvh,13px)}}
