@@ -156,6 +156,7 @@ export default {
 export class RoomDurableObject {
   private state: DurableObjectState;
   private sockets = new Set<WebSocket>();
+  private cameraFrameAt = new WeakMap<WebSocket,number>();
   constructor(state: DurableObjectState) { this.state=state; }
   private async getState():Promise<RoomState|null>{
     const room=await this.state.storage.get<RoomState>('room')??null;
@@ -288,6 +289,15 @@ export class RoomDurableObject {
   private async handleMessage(socket:WebSocket,role:string,data:any){
     const room=await this.getState();if(!room)return;
     if(data.type==='PING'){socket.send(JSON.stringify({type:'PONG',at:Date.now()}));return;}
+    if(data.type==='CAMERA_FRAME'){
+      if(role!=='player'||room.status==='ENDED'||!['TEAM_REVEAL','TEAM_CONFIRMED'].includes(room.gamePhase)||!room.hostConnected)return;
+      const a=socket.deserializeAttachment() as {participantId?:string}|null;
+      if(!a?.participantId||!room.participants.some(p=>p.id===a.participantId))return;
+      const frame=data.frame;if(typeof frame!=='string'||frame.length>85000||!/^data:image\/jpeg;base64,[A-Za-z0-9+/=]+$/.test(frame))return;
+      const now=Date.now();if(now-(this.cameraFrameAt.get(socket)||0)<300)return;this.cameraFrameAt.set(socket,now);
+      const host=[...this.sockets].find(s=>{try{return (s.deserializeAttachment() as any)?.role==='host'&&s.readyState===WebSocket.OPEN;}catch{return false;}});
+      if(host)host.send(JSON.stringify({type:'CAMERA_FRAME',fromId:a.participantId,frame}));return;
+    }
     if(data.type==='SIGNAL'){
       const a=socket.deserializeAttachment() as {participantId?:string}|null;
       if(role==='player'){

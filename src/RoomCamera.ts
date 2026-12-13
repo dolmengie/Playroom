@@ -1,0 +1,68 @@
+import {useEffect,useRef,useState} from 'react';
+export type CameraStatus='connecting'|'live'|'retrying'|'unavailable'|'relay';
+export const ICE_CONFIG:RTCConfiguration={iceServers:[{urls:['stun:stun.l.google.com:19302','stun:stun.cloudflare.com:3478']}],iceCandidatePoolSize:0};
+export type CameraSignal={type?:string;generation?:string;sdp?:string;candidate?:RTCIceCandidateInit};
+type Peer={pc:RTCPeerConnection;generation:string;pending:RTCIceCandidateInit[]};
+type Options={role?:'host'|'player';code?:string;connected:boolean;hostConnected:boolean;reveal:boolean;stream:MediaStream|null;participantIds:string[];send:(signal:CameraSignal,targetId?:string)=>void;sendFrame:(frame:string)=>void};
+export function useRoomCamera(options:Options){
+ const latest=useRef(options);latest.current=options;
+ const host=useRef<Record<string,Peer>>({}),player=useRef<Peer|null>(null),serial=useRef<Promise<void>>(Promise.resolve()),generation=useRef(0);
+ const [streams,setStreams]=useState<Record<string,MediaStream>>({}),[states,setStates]=useState<Record<string,CameraStatus>>({}),[frames,setFrames]=useState<Record<string,{url:string;at:number}>>({}),[playerStatus,setPlayerStatus]=useState<CameraStatus>('unavailable');
+ const [retry,setRetry]=useState(0);
+ const transmit=(s:CameraSignal,id?:string)=>latest.current.send(s,id);
+ const close=(p?:Peer|null)=>{if(p){p.pc.onconnectionstatechange=null;p.pc.onicecandidate=null;p.pc.ontrack=null;p.pc.close();}};
+ const onSignal=(signal:CameraSignal,from?:string)=>{
+  serial.current=serial.current.then(async()=>{
+   const o=latest.current;if(!o.connected||!signal)return;
+   if(o.role==='player'){
+    if(signal.type==='request-offer'){setRetry(v=>v+1);return;}
+    const p=player.current;if(!p||(signal.generation&&signal.generation!==p.generation))return;
+    if(signal.type==='answer'&&p.pc.signalingState==='have-local-offer'){await p.pc.setRemoteDescription({type:'answer',sdp:signal.sdp});for(const c of p.pending.splice(0))await p.pc.addIceCandidate(c).catch(()=>{});}
+    else if(signal.candidate){if(p.pc.remoteDescription)await p.pc.addIceCandidate(signal.candidate).catch(()=>{});else p.pending.push(signal.candidate);}
+    return;
+   }
+   if(o.role!=='host'||!from)return;
+   if(signal.type==='camera-unavailable'){setStates(s=>({...s,[from]:'unavailable'}));return;}
+   if(signal.type==='offer'){
+    close(host.current[from]);const pc=new RTCPeerConnection(ICE_CONFIG),p:Peer={pc,generation:signal.generation||'',pending:[]};host.current[from]=p;
+    setStates(s=>({...s,[from]:'connecting'}));
+    pc.onicecandidate=e=>{if(e.candidate&&p.generation)transmit({type:'candidate',generation:p.generation,candidate:e.candidate.toJSON()},from);};
+    pc.ontrack=e=>{if(host.current[from]!==p)return;const stream=e.streams[0]||new MediaStream([e.track]);setStreams(s=>({...s,[from]:stream}));};
+    pc.onconnectionstatechange=()=>{if(host.current[from]!==p)return;const state=pc.connectionState;setStates(s=>({...s,[from]:state==='connected'?'live':state==='failed'||state==='disconnected'?'retrying':'connecting'}));if(state==='failed')transmit({type:'request-offer'},from);};
+    await pc.setRemoteDescription({type:'offer',sdp:signal.sdp});await pc.setLocalDescription(await pc.createAnswer());
+    transmit({type:'answer',sdp:pc.localDescription?.sdp,generation:p.generation},from);
+   }else if(signal.candidate){const p=host.current[from];if(!p||signal.generation&&signal.generation!==p.generation)return;if(p.pc.remoteDescription)await p.pc.addIceCandidate(signal.candidate).catch(()=>{});else p.pending.push(signal.candidate);}
+  }).catch(()=>{if(from)setStates(s=>({...s,[from]:'retrying'}));else setPlayerStatus('retrying');});
+ };
+ const onFrame=(from:string,url:string)=>{if(latest.current.role!=='host'||!latest.current.reveal||!/^data:image\/jpeg;base64,[A-Za-z0-9+/=]+$/.test(url)||url.length>85000)return;setFrames(s=>({...s,[from]:{url,at:Date.now()}}));};
+ useEffect(()=>{if(options.role!=='host')return;return()=>{Object.values(host.current).forEach(close);host.current={};setStreams({});setStates({});setFrames({});};},[options.role,options.code,options.connected]);
+ const ids=options.participantIds.join('|');
+ useEffect(()=>{if(options.role!=='host'||!options.connected)return;const ask=()=>{for(const id of latest.current.participantIds){const p=host.current[id];if(!p||['failed','closed','disconnected'].includes(p.pc.connectionState))transmit({type:'request-offer'},id);}};ask();const timer=setInterval(ask,8000);return()=>clearInterval(timer);},[options.role,options.code,options.connected,ids]);
+ useEffect(()=>{if(options.role!=='host'||options.reveal)return;setFrames({});},[options.role,options.reveal]);
+ useEffect(()=>{if(options.role!=='host'||!options.reveal)return;const timer=setInterval(()=>setFrames(s=>{const next=Object.fromEntries(Object.entries(s).filter(([,v])=>Date.now()-v.at<3500));return Object.keys(next).length===Object.keys(s).length?s:next;}),1500);return()=>clearInterval(timer);},[options.role,options.reveal]);
+ useEffect(()=>{
+  if(options.role!=='player'||!options.connected||!options.hostConnected)return;
+  if(!options.stream||!options.stream.getVideoTracks().some(t=>t.readyState==='live')){setPlayerStatus('unavailable');transmit({type:'camera-unavailable'});return;}
+  let cancelled=false,timer:ReturnType<typeof setTimeout>|undefined,p:Peer|null=null;
+  const reconnect=()=>{if(!cancelled&&!timer)timer=setTimeout(()=>{timer=undefined;if(!cancelled)setRetry(v=>v+1);},3500);};
+  const start=async()=>{try{const pc=new RTCPeerConnection(ICE_CONFIG);p={pc,generation:Date.now()+'-'+(++generation.current),pending:[]};player.current=p;setPlayerStatus('connecting');
+   const current=p;const early:RTCIceCandidateInit[]=[];let offered=false;
+   pc.onicecandidate=e=>{if(!e.candidate||cancelled)return;const candidate=e.candidate.toJSON();if(offered)transmit({type:'candidate',generation:current.generation,candidate});else early.push(candidate);};
+   pc.onconnectionstatechange=()=>{if(cancelled)return;const state=pc.connectionState;if(state==='connected'){setPlayerStatus('live');if(timer){clearTimeout(timer);timer=undefined;}}else if(state==='failed'||state==='disconnected'){setPlayerStatus('retrying');reconnect();}};
+   options.stream!.getVideoTracks().forEach(t=>pc.addTrack(t,options.stream!));await pc.setLocalDescription(await pc.createOffer());if(cancelled)return;
+   transmit({type:'offer',sdp:pc.localDescription?.sdp,generation:current.generation});offered=true;early.forEach(candidate=>transmit({type:'candidate',generation:current.generation,candidate}));
+   timer=setTimeout(()=>{timer=undefined;if(!cancelled&&pc.connectionState!=='connected'){setPlayerStatus('retrying');setRetry(v=>v+1);}},10000);
+  }catch{if(!cancelled){setPlayerStatus('retrying');reconnect();}}};
+  void start();return()=>{cancelled=true;if(timer)clearTimeout(timer);close(p);if(player.current===p)player.current=null;};
+ },[options.role,options.code,options.connected,options.hostConnected,options.stream,retry]);
+ // A low-rate JPEG relay is used only while the host displays team cameras,
+ // and only when the direct video has not connected. No audio or recording.
+ useEffect(()=>{if(options.role!=='player'||!options.reveal||!options.connected||!options.hostConnected||!options.stream||playerStatus==='live')return;
+  let active=true;const video=document.createElement('video');video.muted=true;video.playsInline=true;video.autoplay=true;video.setAttribute('playsinline','');video.srcObject=options.stream;
+  Object.assign(video.style,{position:'fixed',width:'1px',height:'1px',opacity:'0.01',pointerEvents:'none',left:'0',bottom:'0'});document.body.appendChild(video);
+  const canvas=document.createElement('canvas'),ctx=canvas.getContext('2d');void video.play().catch(()=>{});
+  const tick=()=>{if(!active||document.hidden||!ctx||video.readyState<2||!video.videoWidth)return;const ratio=Math.min(1,320/video.videoWidth,240/video.videoHeight);canvas.width=Math.max(1,Math.round(video.videoWidth*ratio));canvas.height=Math.max(1,Math.round(video.videoHeight*ratio));ctx.drawImage(video,0,0,canvas.width,canvas.height);const frame=canvas.toDataURL('image/jpeg',.55);if(frame.length<85000)latest.current.sendFrame(frame);};
+  const timer=setInterval(tick,400);return()=>{active=false;clearInterval(timer);video.pause();video.srcObject=null;video.remove();};
+ },[options.role,options.reveal,options.connected,options.hostConnected,options.stream,playerStatus]);
+ return {streams,states,frames,playerStatus,onSignal,onFrame,retry:()=>setRetry(v=>v+1)};
+}
