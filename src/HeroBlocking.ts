@@ -27,7 +27,7 @@ const keys:Key[]=[
 export const STORY_BEATS=[
  [0,'gate'],[1.15,'reveal'],[2.65,'greeting'],[4,'portrait'],[5.35,'challenge'],
  [6.8,'game-one'],[7.75,'game-two'],[8.7,'game-three'],[9.65,'game-four'],[10.6,'game-five'],
- [12,'orbit'],[14.2,'surge'],[16.5,'gather'],[19.2,'host-title'],[20.2,'title'],[22.05,'finale']
+ [12,'orbit'],[14.2,'surge'],[16.5,'focus'],[17.1,'gather'],[19.2,'host-title'],[20.2,'title'],[22.05,'finale']
 ] as const;
 export function beatAt(t:number){let beat:string=STORY_BEATS[0][1];for(const [at,name] of STORY_BEATS){if(t<at)break;beat=name;}return beat;}
 export function titleAt(t:number){
@@ -57,7 +57,8 @@ export function hostFaceAt(t:number){
  if(t<10.3)return 'neutral';
  if(t<11.55)return 'surprise';
  if(t<13.95)return 'smile';
- if(t<17.8)return 'neutral';
+ if(t<16.45)return 'neutral';
+ if(t<18.85)return 'focus';
  return 'smile';
 }
 export function gestureAt(t:number){
@@ -66,7 +67,7 @@ export function gestureAt(t:number){
  const aims=GAME_STARTS.map(start=>beat(start-.36,.32,start+.48,.38));
  const presentL=Math.max(aims[0],aims[2],aims[4]),presentR=Math.max(aims[1],aims[3],aims[4]);
  const lift=beat(11.45,.65,13.5,.72);
- const finish=beat(16.75,.52,18.05,.65);
+ const finish=beat(16.4,.38,18.45,.48);
  return {greet,presentL,presentR,lift,finish,aims};
 }
 export function conductorAt(t:number){const g=gestureAt(t);return {lift:g.lift,walk:0,sweep:0};}
@@ -101,11 +102,11 @@ export function filmPoseAt(t:number,W=914,H=411){
   }
   shoulder=mix(shoulder,side*-128,g.lift);elbow=mix(elbow,side*-26,follow.lift);
   // Gathering: shoulders turn toward the center, forearms close inward.
-  const close=ease((t-17.1)/.78);shoulder=mix(shoulder,side*-(130+31*close),g.finish);elbow=mix(elbow,side*-(14+19*close),follow.finish);
+  const raise=ease((t-16.95)/.55),close=ease((t-17.5)/.55);shoulder=mix(shoulder,side*-(20+110*raise+31*close),g.finish);elbow=mix(elbow,side*(104*(1-raise)-14*raise-19*close),follow.finish);
   return {shoulder,elbow};
  };
  const l=arm(-1),r=arm(1);
- return {...cue,w:0,y:0,lean,head:-lean*.55+10*lookX+2*g.greet+2*g.finish,
+ return {...cue,w:0,y:0,lean,head:-lean*.55+10*lookX+2*g.greet+4*g.finish*(1-ease((t-17.25)/.5)),
  shoulderL:l.shoulder,shoulderR:r.shoulder,elbowL:l.elbow,elbowR:r.elbow,reach:1,
  shoulderXL,shoulderXR,shoulderYL,shoulderYR,upper:22,lower:19,lookX,lookY};
 }
@@ -153,7 +154,7 @@ export function propAt(t:number,i:number,W:number,H:number){
  // Intro position is clamped by the growing object radius; no clipped labels.
  const size=size0*born*pulse*(1+.075*cue.hit)*(1-.23*orbit)*(1-.82*ease((flight-.42)/.58));
  const bx=mix(origin.x,slot.x,born),by=mix(origin.y,slot.y,born);
- const theta=i*Math.PI*2/GAME_COUNT+(t-12)*1.08+ease((t-14.2)/2.3)*1.45+(t>=16.5?Math.pow(t-16.5,2)*.18:0),z=Math.sin(theta);
+ const theta=i*Math.PI*2/GAME_COUNT+(t-12)*1.08+ease((t-14.2)/2.3)*1.45+(t>=16.45?Math.pow(t-16.45,2)*.44:0),z=Math.sin(theta);
  const rx=crown.radius;
  // An overhead arc with a higher back half avoids the host and keeps five objects distinct.
  const orbitX=crown.x+Math.cos(theta)*rx,orbitY=crown.y+z*crown.ry;
