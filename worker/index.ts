@@ -21,7 +21,7 @@ type RoomState = {
   teamNames: string[]; memberRoster: string[];
   gameId: BrainGameId|null;
   gamePhase:'WAITING'|'INTRO'|'MEMORIZE'|'ANSWERING'|'REVEALED'|'TEAM_REVEAL'|'TEAM_CONFIRMED';
-  roundIndex:number; gameSeed?:number; roundToken?:string; gameAnswers:Record<string,number>;
+  roundIndex:number; gameSeed?:number; roundToken?:string; confirmedAt?:number; gameAnswers:Record<string,number>;
   scoredRounds?: string[];
 };
 const ANSWER_SECONDS = 10;
@@ -183,7 +183,7 @@ export class RoomDurableObject {
   private publicState(room:RoomState,host=true){
     const c=room.gameId?getChallenge(room.gameId,room.roundIndex,room.gameSeed):null;
     const raw=this.challenge(room);const challenge=raw&&!host?{...raw,scene:undefined,visual:'',startSlot:0,swaps:[]}:raw;
-    return {code:room.code,title:room.title,status:room.status,serverNow:Date.now(),roundToken:room.roundToken,hostConnected:room.hostConnected??false,startedAt:room.startedAt,endsAt:room.endsAt,pausedRemaining:room.pausedRemaining??null,teamNames:room.teamNames,memberRoster:room.memberRoster,
+    return {code:room.code,title:room.title,status:room.status,serverNow:Date.now(),roundToken:room.roundToken,confirmedAt:room.gamePhase==='TEAM_CONFIRMED'?room.confirmedAt:undefined,hostConnected:room.hostConnected??false,startedAt:room.startedAt,endsAt:room.endsAt,pausedRemaining:room.pausedRemaining??null,teamNames:room.teamNames,memberRoster:room.memberRoster,
       participants:room.participants.map(p=>({id:p.id,teamId:p.teamId,name:p.teamName,teamName:p.teamName,members:p.members,joinedAt:p.joinedAt,connected:p.connected,score:p.score})),
       gameId:room.gameId,gamePhase:room.gamePhase,roundIndex:room.roundIndex,roundCount:ROUND_COUNT,answerSeconds:ANSWER_SECONDS,introSeconds:briefingSeconds(room.roundIndex),game:challenge,
       correctSlot:['REVEALED','TEAM_REVEAL','TEAM_CONFIRMED'].includes(room.gamePhase)&&room.gameId==='rice-thief'?c?.answer:undefined,
@@ -333,7 +333,7 @@ export class RoomDurableObject {
       }else if(data.type==='GAME_TEAMS_REVEAL'){
         if(room.gamePhase!=='REVEALED')return;room.gamePhase='TEAM_REVEAL';
       }else if(data.type==='GAME_TEAMS_CONFIRM'){
-        if(room.gamePhase!=='TEAM_REVEAL')return;room.gamePhase='TEAM_CONFIRMED';
+        if(room.gamePhase!=='TEAM_REVEAL')return;room.gamePhase='TEAM_CONFIRMED';room.confirmedAt=Date.now();
       }else if(data.type==='GAME_NEXT'){
         if(room.gamePhase!=='TEAM_CONFIRMED'||room.roundIndex>=ROUND_COUNT-1)return;room.roundIndex++;room.status='LOBBY';room.gamePhase='WAITING';room.gameAnswers={};room.endsAt=null;await this.state.storage.deleteAlarm();
       }else if(data.type==='GAME_RESET'){
