@@ -40,7 +40,25 @@ for(let n=1525;n<=1899;n++){assert.equal(hostFaceAt(n/100),'effort');}for(const 
 for(const [w,h] of [[320,570],[390,740],[914,411],[1440,900]])for(let i=0;i<GAME_COUNT;i++){assert.equal(propAt(BURST_AT,i,w,h).opacity,0,'all games collected before flash');}assert.equal(burstAt(18.99).flash,0);assert.ok(burstAt(19.25).flash>.99);assert.equal(burstAt(19.25).spread,1);assert.equal(burstAt(20.1).flash,0);assert.equal(titleAt(19.25).lead,0);assert.ok(tensionAt(18.5)>.8);assert.equal(tensionAt(19),0);for(let n=0;n<=2400;n++)assert.notEqual(hostFaceAt(n/100),'wink');console.log('Long effort, full collection, single exposure and banner timing passed.');
 
 // Announcer begins with the host title and does not replay on later frames.
-const voiceSrc=readFileSync('src/introVoice.ts','utf8');const voiceCode=stripTypeScriptTypes(voiceSrc);const {INTRO_VOICE_START,INTRO_VOICE_LIMIT,voiceCueAt,chooseKoreanVoice}=await import('data:text/javascript;base64,'+Buffer.from(voiceCode).toString('base64'));
+const voiceSrc=readFileSync('src/introVoice.ts','utf8');const voiceCode=stripTypeScriptTypes(voiceSrc);const {INTRO_VOICE_START,INTRO_VOICE_LIMIT,voiceCueAt,INTRO_VOICE_URL,primeIntroVoice,playIntroVoice}=await import('data:text/javascript;base64,'+Buffer.from(voiceCode).toString('base64'));
 assert.ok(Math.abs(INTRO_VOICE_START*EDIT_RATE-TITLE_PRE)<.03);assert.ok(INTRO_VOICE_LIMIT<18);
 assert.equal(voiceCueAt(14,false,true),false);assert.equal(voiceCueAt(INTRO_VOICE_START,false,true),true);assert.equal(voiceCueAt(INTRO_VOICE_START,true,true),false);assert.equal(voiceCueAt(INTRO_VOICE_START,false,false),false);assert.equal(voiceCueAt(16,false,true),false);
-const choices=[{name:'English Male',lang:'en-US'},{name:'SunHi',lang:'ko-KR'},{name:'Microsoft InJoon',lang:'ko-KR'}];assert.equal(chooseKoreanVoice(choices)?.name,'Microsoft InJoon');assert.equal(chooseKoreanVoice(choices.slice(0,1)),undefined);console.log('Intro announcer cue alignment, one-shot and Korean male preference verified.');
+assert.equal(INTRO_VOICE_URL,'/audio/brain-survival-announcer.mp3');
+const voiceAsset=readFileSync('public'+INTRO_VOICE_URL);
+assert.equal(voiceAsset.length,6240,'verified recorded MP3 size');
+assert.equal(voiceAsset[0],255);assert.equal(voiceAsset[1],243);
+assert.ok(!voiceSrc.includes('SpeechSynthesisUtterance'));
+let started=0,stopped=0,ended=0,decoded=0,source;
+globalThis.window={AudioContext:class{
+ state='running';destination={};
+ decodeAudioData(){decoded++;return Promise.resolve({duration:1.56});}
+ createGain(){return {gain:{value:0},connect(){},disconnect(){}};}
+ createBufferSource(){return source={connect(){},disconnect(){},start(){started++;},stop(){stopped++;},onended:null};}
+}};
+globalThis.Audio=class{load(){}};
+globalThis.fetch=async()=>({ok:true,arrayBuffer:async()=>new ArrayBuffer(6240)});
+primeIntroVoice();await new Promise(r=>setTimeout(r,0));assert.equal(decoded,1);
+let cancel=playIntroVoice(.8,()=>ended++);assert.equal(started,1);source.onended();cancel();assert.equal(ended,1);
+cancel=playIntroVoice(.8,()=>ended++);cancel();cancel();assert.equal(stopped,1);assert.equal(ended,2);
+playIntroVoice(0,()=>ended++);assert.equal(ended,3);assert.equal(started,2);
+console.log('Recorded announcer asset, timing, playback, cancellation and mute verified.');

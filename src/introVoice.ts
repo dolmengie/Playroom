@@ -1,26 +1,51 @@
-// The banner clock is the source of truth; no asynchronous network TTS request.
+// A recorded announcer is preloaded and unlocked by the entry button.
+// The film's banner clock is the source of truth; never fall back to robotic TTS.
 export const INTRO_VOICE_START=14.61,INTRO_VOICE_LIMIT=17.92;
-export const INTRO_VOICE_TEXT='박종범의~ 브레인 서바이버!';
-export type VoiceCandidate={name:string;lang:string;localService?:boolean;default?:boolean};
-export function chooseKoreanVoice<T extends VoiceCandidate>(voices:T[]):T|undefined{
- const ko=voices.filter(v=>/^ko(?:[-_]|$)/i.test(v.lang));
- const male=(v:T)=>/(?:injoon|hyunsu|bongjin|gookmin|seojun|준|현수|봉진|남성|\bmale\b|\bman\b)/i.test(v.name);
- const female=(v:T)=>/(?:sunhi|soonbok|jimin|yuna|여성|female)/i.test(v.name);
- return [...ko].sort((a,b)=>((male(b)?100:0)-(female(b)?20:0)+(b.localService?5:0)+(b.default?1:0))-((male(a)?100:0)-(female(a)?20:0)+(a.localService?5:0)+(a.default?1:0)))[0];
-}
+export const INTRO_VOICE_URL='/audio/brain-survival-announcer.mp3';
+let context:AudioContext|null=null,buffer:AudioBuffer|null=null,loading:Promise<void>|null=null;
+let fallback:HTMLAudioElement|null=null;
 export function voiceCueAt(time:number,played:boolean,enabled:boolean){return enabled&&!played&&time>=INTRO_VOICE_START&&time<INTRO_VOICE_START+.55;}
-export function primeIntroVoice(){try{window.speechSynthesis?.getVoices();}catch{}}
-export function playIntroVoice(volume:number,onEnd:()=>void):()=>void{
- let done=false;const end=()=>{if(done)return;done=true;onEnd();};
+export function primeIntroVoice(){
  try{
-  const synth=window.speechSynthesis;if(!synth||typeof SpeechSynthesisUtterance==='undefined'||volume<=0){end();return ()=>{};}
-  const voices=synth.getVoices(),voice=chooseKoreanVoice(voices);
-  // If voices have not finished loading, let the system resolve ko-KR.
-  if(voices.length&&!voice){end();return ()=>{};}
-  const utterance=new SpeechSynthesisUtterance(INTRO_VOICE_TEXT);utterance.lang='ko-KR';
-  if(voice)utterance.voice=voice;
-  utterance.rate=1.05;utterance.pitch=.91;utterance.volume=Math.min(1,Math.max(0,volume));
-  utterance.onend=end;utterance.onerror=end;synth.speak(utterance);
-  return ()=>{if(!done){done=true;utterance.onend=null;utterance.onerror=null;synth.cancel();onEnd();}};
+  if(!fallback){fallback=new Audio(INTRO_VOICE_URL);fallback.preload='auto';fallback.load();}
+ }catch{}
+ try{
+  const C=window.AudioContext||(window as Window & {webkitAudioContext?:typeof AudioContext}).webkitAudioContext;
+  if(!C)return;
+  if(!context||context.state==='closed')context=new C();
+  const c=context;
+  if(c.state!=='running')void c.resume().catch(()=>{});
+  if(!buffer&&!loading)loading=fetch(INTRO_VOICE_URL).then(r=>{
+   if(!r.ok)throw new Error('Intro voice unavailable');
+   return r.arrayBuffer();
+  }).then(bytes=>c.decodeAudioData(bytes)).then(decoded=>{buffer=decoded;}).catch(()=>{}).finally(()=>{loading=null;});
+ }catch{}
+}
+export function playIntroVoice(volume:number,onEnd:()=>void):()=>void{
+ let done=false,stop=()=>{};
+ const end=()=>{if(done)return;done=true;onEnd();};
+ const level=Math.min(1,Math.max(0,volume));
+ if(!(level>0)){end();return ()=>{};}
+ try{
+  const c=context;
+  if(c&&c.state==='running'&&buffer){
+   const source=c.createBufferSource(),gain=c.createGain();
+   source.buffer=buffer;gain.gain.value=level;source.connect(gain);gain.connect(c.destination);
+   const cleanup=()=>{source.disconnect();gain.disconnect();};
+   source.onended=()=>{cleanup();end();};
+   stop=()=>{source.onended=null;try{source.stop();}catch{}cleanup();end();};
+   source.start();return ()=>{if(!done)stop();};
+  }
+ }catch{}
+ // A preloaded media element is a fallback for browsers lacking Web Audio.
+ try{
+  const a=fallback??new Audio(INTRO_VOICE_URL);fallback=a;
+  a.pause();a.currentTime=0;a.volume=level;
+  const cleanup=()=>{a.removeEventListener('ended',finish);a.removeEventListener('error',finish);};
+  const finish=()=>{cleanup();end();};
+  a.addEventListener('ended',finish,{once:true});a.addEventListener('error',finish,{once:true});
+  stop=()=>{cleanup();a.pause();try{a.currentTime=0;}catch{}end();};
+  void a.play().catch(finish);
+  return ()=>{if(!done)stop();};
  }catch{end();return ()=>{};}
 }
