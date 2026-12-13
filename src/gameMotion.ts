@@ -13,3 +13,17 @@ export function performanceBeat(elapsed:number,duration:number,count:number){
  const span=duration/Math.max(1,count),index=Math.max(0,Math.min(count-1,Math.floor(elapsed/Math.max(.01,span)))),p=unit((elapsed-index*span)/Math.max(.01,span));
  return {index,progress:unit((p-.06)/.83),active:p>=.06&&p<.9};
 }
+
+// Compute identity at every instant from the same timed swaps used by scoring.
+// Simultaneous swaps must use disjoint endpoints; finish all moves before reusing a slot.
+export function riceFrame(count:number,swaps:[number,number][],windows:[number,number][],elapsed:number){
+ const slots=Array.from({length:count},(_,i)=>i),active:{pair:[number,number];progress:number;index:number}[]=[];
+ for(let i=0;i<swaps.length;i++){const [a,b]=swaps[i],[start,end]=windows[i];if(elapsed>=end){[slots[a],slots[b]]=[slots[b],slots[a]];}else if(elapsed>=start){active.push({pair:[a,b],progress:unit((elapsed-start)/Math.max(.001,end-start)),index:i});}}
+ return {slots,active};
+}
+export const REVEAL_SLATE=1.2,REVEAL_PROOF=2;
+export function revealPlayback(seconds:number,audio:boolean,elapsed:number){
+ const speed=audio?1.5:2,playLength=Math.max(1,seconds)/speed;
+ const stage=elapsed<REVEAL_SLATE?'slate':elapsed<REVEAL_SLATE+playLength?'replay':elapsed<REVEAL_SLATE+playLength+REVEAL_PROOF?'proof':'ready';
+ return {stage,speed,position:Math.min(seconds,Math.max(0,(elapsed-REVEAL_SLATE)*speed)),total:REVEAL_SLATE+playLength+REVEAL_PROOF};
+}

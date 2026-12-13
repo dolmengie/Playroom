@@ -16,7 +16,7 @@ export function musicFor(screen:string,host:boolean,id:string|null|undefined,pha
  if(!host||status==='PAUSED')return null;
  if(status==='ENDED')return 'welcome';
  if(!id||phase==='WAITING')return 'show';
- if(['ringtone','xylophone','fart-count'].includes(id)&&['INTRO','MEMORIZE','ANSWERING'].includes(phase||''))return null;
+ if(['ringtone','xylophone','fart-count'].includes(id)&&['INTRO','MEMORIZE','ANSWERING','REVEALED'].includes(phase||''))return null;
  if(phase==='ANSWERING')return 'sneak';
  if(['REVEALED','TEAM_REVEAL','TEAM_CONFIRMED'].includes(phase||''))return 'show';
  if(['rice-thief','night-visitor','who-is-it'].includes(id))return id==='rice-thief'?'comic':'sneak';

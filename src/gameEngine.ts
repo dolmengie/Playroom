@@ -11,14 +11,22 @@ export type GameChallenge = {
   startSlot?: number;
   swaps?: [number, number][];
   actorCount?:number;
+  swapWindows?:[number,number][];
 };
 
 export function getChallenge(id: BrainGameId, round: number, seed?:number): GameChallenge {
   if (id === 'rice-thief') {
-    const r=Math.max(0,Math.min(2,round)),actorCount=[4,5,6][r],random=roundRandom(seed??1729,r);
-    const swaps:[number,number][]=[];const startSlot=Math.floor(random()*actorCount);
-    for(let i=0;i<[10,13,16][r];i++){let a=0,b=0;do{a=Math.floor(random()*actorCount);b=Math.floor(random()*actorCount);}while(a===b||(swaps.length>0&&swaps[swaps.length-1].includes(a)&&swaps[swaps.length-1].includes(b)));swaps.push([a,b]);}
-    const roundData={startSlot,seconds:[23,21,20][r],swaps};
+    const r=Math.max(0,Math.min(2,round)),actorCount=[6,8,10][r],random=roundRandom(seed??1729,r);
+    const swaps:[number,number][]=[],swapWindows:[number,number][]=[];const startSlot=Math.floor(random()*actorCount),seconds=[20,19,18][r],waves=[10,13,16][r],pairs=[2,3,4][r],span=(seconds-5.2-1)/waves;
+    for(let wave=0;wave<waves;wave++){
+      const order=Array.from({length:actorCount},(_,i)=>i);
+      for(let i=order.length-1;i>0;i--){const j=Math.floor(random()*(i+1));[order[i],order[j]]=[order[j],order[i]];}
+      // Every wave has disjoint pairs. Their starts overlap with slight offsets,
+      // so tracking is difficult but no character is assigned to two moves.
+      for(let pair=0;pair<pairs;pair++){const a=order[pair*2],b=order[pair*2+1],offset=pair*.065+random()*.04;
+        swaps.push([a,b]);swapWindows.push([5.2+(wave+offset)*span,5.2+(wave+Math.min(.97,offset+.65+random()*.07))*span]);}
+    }
+    const roundData={startSlot,seconds,swaps};
     const slots=Array.from({length:actorCount},(_,i)=>i);
     for(const [a,b] of swaps)[slots[a],slots[b]]=[slots[b],slots[a]];
     const answer = slots.indexOf(roundData.startSlot);
@@ -26,7 +34,7 @@ export function getChallenge(id: BrainGameId, round: number, seed?:number): Game
       prompt: '떡 먹은 종범이는 몇 번일까요?',
       visual: '',
       options: Array.from({length:actorCount},(_,i)=>(i+1)+'번 종범이'),
-      actorCount,
+      actorCount,swapWindows,
       answer,
       instruction: '떡을 먹은 종범이를 눈으로 끝까지 따라가세요!',
       seconds: roundData.seconds,
@@ -39,11 +47,12 @@ export function getChallenge(id: BrainGameId, round: number, seed?:number): Game
   return design;
 }
 
+const slotLabel=(slot:number)=>slot+1;
 // Evidence is computed from the exact round payload, never from a fresh random question.
 export function answerEvidence(id:string,r:number,c:{options:string[];answer?:number;correctAnswer?:number;startSlot?:number;swaps?:[number,number][]},d?:SceneData):string{
  const a=c.options[c.correctAnswer??c.answer??0]||'',n=d?.numbers||[],t=d?.tokens||[],m=d?.motions||[],audio=d?.audio||[];
  switch(id){
- case 'rice-thief':{let slot=c.startSlot??0;const path=[slot+1];for(const [x,y] of c.swaps||[]){const next=slot===x?y:slot===y?x:slot;if(next!==slot)path.push(next+1);slot=next;}return '떡 먹은 사람의 이동: '+path.join(' → ')+'번';}
+ case 'rice-thief':{let slot=c.startSlot??0;const path=[slot+1];for(const [x,y] of c.swaps||[]){const next=slot===x?y:slot===y?x:slot;if(next!==slot)path.push(next+1);slot=next;}return '떡을 먹은 '+path[0]+'번이 '+(path.length-1)+'번 이동 → 최종 '+slotLabel(slot)+'번';}
  case 'spot-difference':return '표시된 위치 '+t.map((x,i)=>x!==d?.other?.[i]?i+1:0).filter(Boolean).join(', ')+' · 총 '+a;
  case 'missing-card':return '처음 배열의 '+((d?.marks?.[0]??0)+1)+'번째 카드가 '+a+'였습니다.';
  case 'night-visitor':case 'who-is-it':return (d?.clues||[]).join(' / ')+' → 모든 단서와 일치: '+a;

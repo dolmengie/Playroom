@@ -12,11 +12,11 @@ import {raceMotion,performanceBeat} from './gameMotion';
 const memory=new Set(['missing-card','number-combo','count-fish','can-can','dance-dance','stepping-stones','ringtone','xylophone','fart-count','balloon-pop','spot-difference','watermelon-seeds','target','sprint','picture-puzzle']);
 const audioIds=new Set(['ringtone','xylophone','fart-count']);
 export const isAudioGame=(id:string|null|undefined)=>!!id&&audioIds.has(id);
-export function playRoundAudio(ctx:AudioContext,id:string,notes:number[],volume=1,references:number[][]=[],onLabel?:(label:string)=>void){
+export function playRoundAudio(ctx:AudioContext,id:string,notes:number[],volume=1,references:number[][]=[],onLabel?:(label:string)=>void,rate=1){
  const {pcm,plan}=renderRound(id,notes,references);const buffer=ctx.createBuffer(1,pcm.length,AUDIO_RATE);buffer.copyToChannel(pcm,0);
- const source=ctx.createBufferSource(),gain=ctx.createGain();source.buffer=buffer;gain.gain.value=Math.max(0,Math.min(1,volume));source.connect(gain);gain.connect(ctx.destination);
+ const source=ctx.createBufferSource(),gain=ctx.createGain();source.buffer=buffer;source.playbackRate.value=rate;gain.gain.value=Math.max(0,Math.min(1,volume));source.connect(gain);gain.connect(ctx.destination);
  const start=ctx.currentTime+.10;let previous='',stopped=false;onLabel?.('잠시 후 소리가 나옵니다');
- const sync=()=>{if(stopped||ctx.state!=='running')return;const elapsed=ctx.currentTime-start;const label=elapsed>=plan.duration?'재생 완료':([...plan.steps].reverse().find(s=>elapsed>=s.start)?.label||'잠시 후 소리가 나옵니다');if(label!==previous){previous=label;onLabel?.(label);}};
+ const sync=()=>{if(stopped||ctx.state!=='running')return;const elapsed=(ctx.currentTime-start)*rate;const label=elapsed>=plan.duration?'재생 완료':([...plan.steps].reverse().find(s=>elapsed>=s.start)?.label||'잠시 후 소리가 나옵니다');if(label!==previous){previous=label;onLabel?.(label);}};
  const timer=setInterval(sync,50);source.onended=()=>{clearInterval(timer);if(!stopped)onLabel?.('재생 완료');source.disconnect();gain.disconnect();};source.start(start);
  return ()=>{stopped=true;clearInterval(timer);try{source.stop();}catch{}source.disconnect();gain.disconnect();};
 }

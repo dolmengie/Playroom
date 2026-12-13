@@ -245,3 +245,19 @@
 .app.brain-app.family-festival .player-self-camera>.host-camera-mark{top:6px;left:6px;bottom:auto}
 .app.brain-app.family-festival :is(.jb-team-camera-tile,.player-self-camera)[data-outcome=absent]>.host-camera-mark{background:#e5e7eb;color:#667085;border-color:#a0a8b3;box-shadow:none}
 .app.brain-app.family-festival .result-score-rise{pointer-events:none}
+
+/* V30 full-screen solution replay, dense but individually traceable actors. */
+.app.brain-app.family-festival .rice-thief-arena[data-actor-count] .rice-actor.jb-rice-actor{height:min(73cqh,calc(var(--actor-width)*1.65));bottom:8%}
+.app.brain-app.family-festival .rice-thief-arena[data-actor-count] .rice-number{font-size:clamp(9px,2.5vmin,22px);padding:1px 3px}
+.app.brain-app.family-festival .rice-thief-arena .rice-answer-reveal{z-index:7!important}
+.app.brain-app.family-festival .rice-thief-arena .rice-answer-reveal .rice-actor-motion{filter:drop-shadow(0 0 3px #fff4a1) drop-shadow(0 0 8px #0b9565)}
+.app.brain-app.family-festival .player-game-layout .rice-number-options{grid-template-columns:repeat(var(--rice-answer-cols,3),minmax(0,1fr));grid-template-rows:repeat(2,minmax(0,1fr));gap:clamp(3px,1vmin,8px)}
+.app.brain-app.family-festival .rice-number-options .number-pad-key{font-size:clamp(19px,5vmin,48px);padding:2px;min-width:0}
+.app.brain-app.family-festival .host-screening .brain-stage[data-review-stage]{position:relative}
+.app.brain-app.family-festival .answer-reveal-slate{position:absolute;inset:0;display:grid;place-items:center;z-index:7;background:#10243bbb;pointer-events:none}
+.app.brain-app.family-festival .answer-reveal-slate strong{font-size:clamp(36px,12vmin,105px);font-weight:1000;letter-spacing:-.04em;color:#ffe5a5;text-shadow:0 4px 0 #6e4d26,0 7px 22px #091221;animation:phase-card-in .3s ease-out both}
+.app.brain-app.family-festival .answer-replay-chip{position:absolute;top:clamp(6px,2vmin,16px);left:50%;transform:translateX(-50%);z-index:6;pointer-events:none;background:#142e47e8;color:#ffe0a0;padding:5px 12px;border-radius:20px;font-size:clamp(10px,2.7vmin,20px);font-weight:800}
+.app.brain-app.family-festival .host-screening .answer-evidence{max-height:35%;flex:0 0 auto}
+.app.brain-app.family-festival .answer-team-reveal{min-height:0;padding:7px 12px;white-space:nowrap;font-size:clamp(12px,3vmin,22px)}
+@media(orientation:portrait){.app.brain-app.family-festival .rice-thief-arena[data-actor-count] .rice-actor.jb-rice-actor{height:min(67cqh,calc(var(--actor-width)*1.65));bottom:18%!important}}
+@media(prefers-reduced-motion:reduce){.app.brain-app.family-festival .answer-reveal-slate strong{animation:none}}
