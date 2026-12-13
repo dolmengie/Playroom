@@ -197,3 +197,8 @@
 
 /* The opening starts only from the initial banner's entry button. */
 .cinema-ready .welcome-enter:disabled{opacity:.8;cursor:wait}
+
+/* Separate opaque orbit foreground from the additive lighting behind the podium. */
+.cinema-orbit-foreground{position:absolute;inset:0;width:100%;height:100%;z-index:6;pointer-events:none;mix-blend-mode:normal}
+.cinema-stage .cinema-actor-body{filter:drop-shadow(2px 4px 3px #01070caa) drop-shadow(-2px -2px 2px #ffedcba0) drop-shadow(3px -1px 4px #a0dfff48)}
+@media(prefers-reduced-motion:reduce){.cinema-orbit-foreground{display:none!important}}
