@@ -19,3 +19,6 @@ No game rules, answer timing, score values or title choreography changed intenti
 
 ## Second source-review cycle: game-specific art and answer clarity
 Clock metallic rim, fish depth shading, watermelon lighting, target arrow flight and separated repeated-score impacts, comparison differences highlighted after reveal, designed playing cards and back, richer puzzle artwork, safe stepping-stone timing and reveal, audio completed-state styling, clues labeled. No score or answer change. Added worst-case repeated target impact spacing test. Not a complete visual review of every game; browser build still separate.
+
+## Scoped passes 3–6
+3 motion: shared seeded shuffle motion with two depth lanes and no CSS interpolation lag, race easing and dance action beats; natural expressions. 4 composition: runner distance aligns with 0–100m track and dancer positions labeled; round intro mascot contact shadow. 5 staging: pose once for introduction, clear countdown and round-specific keyed scenes. 6 lighting: stage shadow, fish shading and restrained background; prior individual art changes retained. Deterministic motion tests added; not full manual visual certification.

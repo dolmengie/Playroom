@@ -30,3 +30,7 @@ console.log('Independently solved '+count+' rounds across all 20 games.');
 
 for(const score of [10,30,60,100]){const p=targetPoints(Array(7).fill(score));for(let i=0;i<p.length;i++)for(let j=i+1;j<p.length;j++)assert.ok(Math.hypot(p[i].x-p[j].x,p[i].y-p[j].y)>9,'same-score arrows remain distinct');assert.ok(p.every(v=>scoreAt(v.x,v.y)===score));}
 console.log('Target repeated-score separation passed.');
+
+const {swapMotion,raceMotion,performanceBeat}=await import(await load('src/gameMotion.ts'));
+let motionChecks=0;for(let a=0;a<4;a++)for(let b=0;b<4;b++)if(a!==b){assert.equal(swapMotion(a,b,0,true).x,a);assert.equal(swapMotion(a,b,1,true).x,b);for(let i=0;i<=100;i++){const p=i/100,u=swapMotion(a,b,p,true),v=swapMotion(b,a,p,false);assert.ok(u.x>=Math.min(a,b)&&u.x<=Math.max(a,b));assert.ok(u.lane>=0&&v.lane<=0);assert.ok(Math.abs(u.x+v.x-a-b)<1e-8);motionChecks++;}}
+for(let end=15;end<95;end++){let prev=-1;for(let i=0;i<=100;i++){const p=raceMotion(i/10,10,end);assert.ok(p.position>=prev&&p.position<=end);prev=p.position;motionChecks++;}assert.equal(prev,end);}for(let count=3;count<=7;count++)for(let i=0;i<=100;i++){const b=performanceBeat(i/10,10,count);assert.ok(b.index>=0&&b.index<count&&b.progress>=0&&b.progress<=1);motionChecks++;}console.log('Deterministic action staging: '+motionChecks+' samples passed.');
