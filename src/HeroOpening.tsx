@@ -1,15 +1,17 @@
 import {useEffect,useRef,useState} from 'react';
-import {Character} from './Character';
+import {Character,Portrait} from './Character';
 import {OPENING_MS} from './IntroChoreography';
 import {HeroObjectCinema} from './HeroObjectCinema';
 import {HeroAtmosphere} from './HeroAtmosphere';
-import {cameraAt,propAt,conductorAt,crownAt,shotAt,beatAt,ease,mix,EDIT_RATE,GAME_ART,titleAt} from './HeroBlocking';
+import {cameraAt,propAt,conductorAt,crownAt,shotAt,beatAt,ease,mix,EDIT_RATE,GAME_ART,titleAt,gameCueAt} from './HeroBlocking';
 import type {Shot} from './HeroBlocking';
 import './hero-opening.css';
 
 const names=['떡 먹은 종범이','없는 카드 찾기','시계 문제','과녁 문제','실로폰 음 맞히기'];
 const shortNames=['떡 찾기','카드','시계','과녁','실로폰'];
-const challenges=['떡을 찾아라!','기억하라!','시간을 맞혀라!','정확하게!','소리에 집중!'];
+const challenges=['누가 떡을 먹었을까?','사라진 카드를 기억하라','시침과 분침을 읽어라','과녁 점수를 합산하라','같은 멜로디를 찾아라'];
+const gameColors=['#ffc16d','#76dfff','#f4e477','#ff8e92','#bca5ff'];
+const gameTags=['관찰력','기억력','추리력','순발력','청각'];
 const seed=(i:number)=>{const n=Math.sin(i*127.1+31.7)*43758.5453;return n-Math.floor(n);};
 function GameArt({index,prefix='hero-object'}:{index:number;prefix?:string}){
  const id=prefix+'-'+index;
@@ -53,11 +55,11 @@ export function HeroOpening({getAudioTime,finish}:{getAudioTime:()=>number|null;
  w.style.transform='translate3d('+c.pan+'px,'+((c.bg-1)*H*.09)+'px,0) scale('+c.bg+') rotate('+(-c.roll)+'deg)';
  el.style.setProperty('--power',String(pose.lift*(.50+amp*.50)*(1-out)));el.style.setProperty('--charge',String(charge*(1-out)));el.style.setProperty('--hit',String(hit));el.style.setProperty('--reveal',String(out));el.style.setProperty('--light',String(.25+amp*.35));el.style.setProperty('--ring-turn',(t*24)+'deg');
  el.style.setProperty('--ring-x',crown.x+'px');el.style.setProperty('--ring-y',crown.y+'px');el.style.setProperty('--ring-width',(crown.radius*2)+'px');el.style.setProperty('--ring-height',(crown.ry*2)+'px');el.style.setProperty('--core-y',crown.coreY+'px');el.style.setProperty('--orbit-on',String(ease((t-10.7)/1.8)*(1-ease((t-17.5)/2.5))));el.dataset.filmTime=t.toFixed(2);
- const paths=trails.current?.querySelectorAll<SVGPathElement>('.hero-object-trail');if(trails.current){trails.current.setAttribute('viewBox','0 0 '+W+' '+H);const links=trails.current.querySelectorAll<SVGPathElement>('.hero-palm-link'),lights=trails.current.querySelectorAll<SVGCircleElement>('.hero-palm-light');crown.palms.forEach((p,i)=>{const side=i===0?-1:1,tx=crown.x+side*crown.radius*.65,ty=crown.y;links[i]?.setAttribute('d','M'+p.x+' '+p.y+' C'+(p.x+side*U*.10)+' '+(p.y-U*.14)+' '+(tx-side*U*.12)+' '+(ty+U*.12)+' '+tx+' '+ty);links[i]?.setAttribute('opacity',String(pose.lift*(1-out)*(.35+amp*.35)));lights[i]?.setAttribute('cx',String(p.x));lights[i]?.setAttribute('cy',String(p.y));lights[i]?.setAttribute('r',String(U*(.010+.008*amp)));lights[i]?.setAttribute('opacity',String(pose.lift*(1-out)));});}
- props.current.forEach((p,i)=>{if(!p)return;const q=propAt(t,i,W,H),old=propAt(Math.max(0,t-.22),i,W,H);
- p.style.width=q.size+'px';p.style.height=q.size+'px';p.style.transform='translate3d('+q.x+'px,'+q.y+'px,0) translate(-50%,-50%) rotate('+q.roll+'deg)';p.style.opacity=String(q.opacity);p.style.zIndex=q.z>0&&t>11.5?'8':'3';p.dataset.propCenterY=q.y.toFixed(2);p.dataset.propRadius=(q.size/2).toFixed(2);p.dataset.propOpacity=q.opacity.toFixed(3);p.dataset.propCenterX=q.x.toFixed(2);p.style.setProperty('--intro-label',String((1-ease((t-12)/.6))*q.born));p.style.setProperty('--plate',String((1-ease((t-12)/1.4))*q.born));p.style.setProperty('--game-motion',String(1-ease((t-12)/1.4)));
+ const paths=trails.current?.querySelectorAll<SVGPathElement>('.hero-object-trail');if(trails.current){trails.current.setAttribute('viewBox','0 0 '+W+' '+H);const lights=trails.current.querySelectorAll<SVGGElement>('.hero-palm-burst');crown.palms.forEach((p,i)=>{const pulse=1+.18*Math.sin(t*7+i),strength=pose.lift*(1-out)*(.65+amp*.35);const g=lights[i];g?.setAttribute('transform','translate('+p.x+' '+p.y+') scale('+U*.0018*pulse+')');g?.setAttribute('opacity',String(strength));});}
+ props.current.forEach((p,i)=>{if(!p)return;const q=propAt(t,i,W,H),old=propAt(Math.max(0,t-.22),i,W,H),cue=gameCueAt(t,i);
+ p.style.width=q.size+'px';p.style.height=q.size+'px';p.style.transform='translate3d('+q.x+'px,'+q.y+'px,0) translate(-50%,-50%) rotate('+q.roll+'deg)';p.style.opacity=String(q.opacity);p.style.zIndex=q.z>0&&t>11.5?'8':'3';p.dataset.propCenterY=q.y.toFixed(2);p.dataset.propRadius=(q.size/2).toFixed(2);p.dataset.propOpacity=q.opacity.toFixed(3);p.dataset.propCenterX=q.x.toFixed(2);p.style.setProperty('--intro-label',String((1-ease((t-12)/.6))*q.born));p.style.setProperty('--plate',String((1-ease((t-12)/1.4))*q.born));p.style.setProperty('--game-motion',String(1-ease((t-12)/1.4)));p.style.setProperty('--game-impact',String(cue.hit));p.style.setProperty('--game-focus',String(cue.focus));p.style.setProperty('--game-reveal',String(cue.reveal));p.dataset.gamePhase=cue.phase;
  // Trails are drawn from the actual object positions, not decorative unrelated circles.
- const line=paths?.[i];if(line){line.setAttribute('d','M'+old.x+' '+old.y+' Q'+((old.x+q.x)/2)+' '+((old.y+q.y)/2-8)+' '+q.x+' '+q.y);line.setAttribute('opacity',String(q.opacity*(.3+amp*.5)));}});
+ const line=paths?.[i];if(line){line.setAttribute('d','M'+old.x+' '+old.y+' Q'+((old.x+q.x)/2)+' '+((old.y+q.y)/2-8)+' '+q.x+' '+q.y);line.setAttribute('opacity',String(q.opacity*(.15+.5*cue.hit+.35*ease((t-12)/.9))* (1-ease((t-18.5)/.7))));}});
  e.style.opacity=String((.15+.40*amp)*pose.lift*(1-out));raf=requestAnimationFrame(render);
  };raf=requestAnimationFrame(render);return()=>{disposed=true;ended=true;cancelAnimationFrame(raf);};
  },[]);
@@ -66,11 +68,11 @@ export function HeroOpening({getAudioTime,finish}:{getAudioTime:()=>number|null;
  <div className="hero-doorway"><div className="hero-door left"><i/><b/></div><div className="hero-door right"><i/><b/></div><div className="hero-door-flare"/></div>
  <div className="hero-back-glow"/><div className="hero-rings"><i/><i/><i/></div>
  <HeroAtmosphere getTime={getFilmTime}/><div ref={shadow} className="hero-contact-shadow"/><div ref={actor} className="hero-actor"><Character face="smile" costume="tuxedo" motion="film-host" filmClock={getFilmTime} cleanFace direction={1}/></div>
- <svg ref={trails} className="hero-trails" aria-hidden="true"><defs><linearGradient id="hero-palm-ray" x1="0" y1="1" x2="0" y2="0"><stop stopColor="#fff6cc"/><stop offset=".55" stopColor="#8bdcff"/><stop offset="1" stopColor="#ffd991"/></linearGradient></defs>{[0,1].map(i=><path className="hero-palm-link" key={'link'+i} fill="none" stroke="url(#hero-palm-ray)" strokeWidth="2.6" strokeLinecap="round" opacity="0"/>)}{names.map((n,i)=><path className="hero-object-trail" key={n} fill="none" stroke={i%2?'#88d5ff':'#ffdb91'} strokeWidth="3" strokeLinecap="round" opacity="0"/>)}{[0,1].map(i=><circle className="hero-palm-light" key={'palm'+i} fill="#fff4c8" opacity="0"/>)}</svg>
- <HeroObjectCinema getTime={getFilmTime}/>{names.map((n,i)=><div className="hero-prop" data-game-index={i} key={n} ref={node=>{props.current[i]=node;}}><div className="hero-game-halo"/><GameArt index={GAME_ART[i]}/><span title={n}><b>{shortNames[i]}</b><small>{challenges[i]}</small></span></div>)}
+ <svg ref={trails} className="hero-trails" aria-hidden="true"><defs><radialGradient id="hero-palm-core"><stop stopColor="#ffffff"/><stop offset=".25" stopColor="#fff5cd"/><stop offset=".55" stopColor="#82d9ff" stopOpacity=".75"/><stop offset="1" stopColor="#6eaaff" stopOpacity="0"/></radialGradient></defs>{names.map((n,i)=><path className="hero-object-trail" key={n} fill="none" stroke={gameColors[i]} strokeWidth="3" strokeLinecap="round" opacity="0"/>)}{[0,1].map(i=><g key={i} className="hero-palm-burst" opacity="0"><circle r="35" fill="url(#hero-palm-core)"/><circle r="16" fill="none" stroke="#ffe9b9" strokeWidth="1.8"/>{Array.from({length:8},(_,j)=><path key={j} d="M0 -22 L0 -39" transform={'rotate('+j*45+')'} stroke={j%2?'#ffe0a2':'#a0e6ff'} strokeWidth="1.8" strokeLinecap="round"/>)}</g>)}</svg>
+ <HeroObjectCinema getTime={getFilmTime}/>{names.map((n,i)=><div className="hero-prop" data-game-index={i} key={n} style={{'--game-color':gameColors[i]} as React.CSSProperties} ref={node=>{props.current[i]=node;}}><div className="hero-game-halo"/><div className="hero-game-impact"/><GameArt index={GAME_ART[i]}/><span className="hero-game-caption" title={n}><em>{gameTags[i]}</em><b>{shortNames[i]}</b><small>{challenges[i]}</small></span></div>)}
 
  <div ref={fx} className="hero-energy">{Array.from({length:34},(_,i)=><i key={i} style={{left:(seed(i+3)*100)+'%',top:(seed(i+99)*100)+'%',animationDelay:(-seed(i+15)*3)+'s',animationDuration:(1.1+seed(i+45)*2)+'s'}}/>)}</div>
  <div className="hero-speed-lines"/><div className="hero-impact-glow"/><div className="hero-accent"/><div className="hero-title-core"/><div className="hero-final-stars">{Array.from({length:22},(_,i)=><i key={i} style={{left:(8+seed(i+201)*84)+'%',top:(10+seed(i+301)*80)+'%',animationDelay:(-seed(i+401)*1.7)+'s'}}/>)}</div><div className="hero-vignette"/><div className="hero-film-bars"/>
- <div className="hero-film-title"><div className="hero-title-backplate"/><div className="hero-title-burst"/><div className="hero-title-lockup"><div className="hero-title-rule hero-host-rule"/><p>박종범의</p><h2><span className="hero-title-first">브레인</span><span className="hero-title-second">서바이버</span></h2><div className="hero-title-rule"/><small>2026 FAMILY GAME SHOW</small></div></div>
+ <div className="hero-film-title"><div className="hero-title-backplate"/><div className="hero-title-burst"/><div className="hero-title-lockup"><div className="hero-title-rule hero-host-rule"/><p className="hero-host-signature"><span className="hero-host-sticker"><Portrait face="laugh" cleanFace/></span><span className="hero-host-name">박종범의</span></p><h2><span className="hero-title-first">브레인</span><span className="hero-title-second">서바이버</span></h2><div className="hero-title-rule"/><small>2026 FAMILY GAME SHOW</small></div></div>
  </div>;
 }

@@ -178,3 +178,22 @@
 .hero-prop .hero-action-mallet{transform-origin:77px 95px;animation:hero-mallet-strike .75s ease-in-out infinite;}
 .hero-opening[data-shot="orbit"] .hero-prop svg *,.hero-opening[data-shot="impact"] .hero-prop svg *{animation:none;}
 .hero-title-lockup h2{will-change:transform,opacity;}
+
+/* V7: graphic identity and action-led anime introduction. */
+.hero-film-title .hero-title-lockup p.hero-host-signature{display:flex;align-items:center;justify-content:center;gap:.14em;margin:0;line-height:1;white-space:nowrap;font-size:clamp(28px,9cqmin,90px);letter-spacing:-.085em;opacity:var(--host-title);transform:translateY(calc((1 - var(--host-title))*-2cqh));}
+.hero-host-name{font-family:"Black Han Sans","Jua","Arial Black","Malgun Gothic","Apple SD Gothic Neo",sans-serif;font-weight:1000;font-style:italic;transform:skewX(-7deg) rotate(-3deg);color:#5ef4ff;-webkit-text-fill-color:#5ef4ff;-webkit-text-stroke:1px #e6fdff;paint-order:stroke fill;text-shadow:0 3px 0 #167ba1,0 5px 0 #122d5b,0 8px 0 #09142f,0 0 13px #42e6ff7a,0 9px 10px #020613;}
+.hero-host-sticker{width:1.28em;height:1.14em;display:grid;place-items:center;flex:none;position:relative;transform:rotate(-9deg);filter:drop-shadow(2px 0 0 #fff7da) drop-shadow(-2px 0 0 #fff7da) drop-shadow(0 2px 0 #fff7da) drop-shadow(0 -2px 0 #fff7da) drop-shadow(0 4px 4px #020613);}
+.hero-host-sticker .jb-portrait{width:100%;height:100%;display:block;overflow:visible;}
+.hero-title-lockup{gap:clamp(7px,1.6cqmin,16px);}
+.hero-host-rule{width:56%;opacity:calc(var(--host-title)*.7);}
+.hero-game-halo{inset:-9%;border:0;background:radial-gradient(ellipse,color-mix(in srgb,var(--game-color) 24%,transparent),transparent 69%);box-shadow:none;opacity:var(--plate,0);}
+.hero-game-impact{position:absolute;inset:-26%;z-index:-2;opacity:calc(var(--game-impact,0)*.85);background:repeating-conic-gradient(from 12deg,transparent 0deg 13deg,var(--game-color) 14deg 16deg,transparent 17deg 27deg);mask-image:radial-gradient(circle,transparent 25%,#000 43%,transparent 73%);transform:scale(calc(.8 + var(--game-impact,0)*.28));}
+.hero-prop span.hero-game-caption{display:flex;flex-direction:column;align-items:flex-start;justify-content:center;gap:.12em;min-width:5.9em;max-width:9em;text-align:left;padding:.28em .52em .33em .66em;background:linear-gradient(110deg,#071322f7,#203651ed);border:0;border-left:3px solid var(--game-color);border-bottom:1px solid color-mix(in srgb,var(--game-color) 70%,transparent);clip-path:polygon(0 0,100% 0,100% 81%,94% 100%,0 100%);font-size:clamp(10px,2.65cqmin,22px);letter-spacing:-.045em;opacity:var(--intro-label,0);transform:translateY(calc((1 - var(--game-reveal,0))*6px));}
+.hero-game-caption em{font-size:.57em;font-weight:800;font-style:normal;color:var(--game-color);letter-spacing:.13em;}
+.hero-game-caption b{font-family:"Arial Black","Malgun Gothic",sans-serif;color:#fff7de;font-size:1.12em;font-weight:1000;line-height:1.05;}
+.hero-game-caption small{font-size:.57em;color:#e0e9f8;white-space:normal;line-height:1.15;font-weight:650;letter-spacing:-.025em;}
+.hero-prop[data-game-index="4"] span.hero-game-caption{min-width:5.7em;}
+.hero-palm-burst{filter:drop-shadow(0 0 5px #c1efff) drop-shadow(0 0 11px #69bcff);}
+.hero-opening[data-shot="orbit"] .hero-game-halo,.hero-opening[data-shot="impact"] .hero-game-halo{opacity:0;}
+@container(max-aspect-ratio:6/5){.hero-film-title .hero-title-lockup p.hero-host-signature{font-size:clamp(26px,10.5cqw,68px);}.hero-game-caption small{display:none;}.hero-prop span.hero-game-caption{min-width:4.2em;padding:.2em .4em;}}
+@media(prefers-reduced-motion:reduce){.hero-game-impact{display:none;}}

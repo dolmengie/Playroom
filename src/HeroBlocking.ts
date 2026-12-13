@@ -79,9 +79,14 @@ export function crownAt(t:number,W:number,H:number){
 }
 // Five persistent game worlds enter from distinct edges, fill the frame, and only
 // converge after the last one has had a full second of screen time.
+// Pose-to-pose timing: anticipate, accelerate, impact, then settle into persistent motion.
+export function gameCueAt(t:number,i:number){
+ const age=t-GAME_STARTS[i],reveal=ease(age/.42),hit=Math.exp(-Math.pow((age-.49)/.15,2)),focus=ease(age/.28)*(1-ease((age-.72)/.4));
+ return {reveal,hit,focus,phase:age<0?'waiting':age<.32?'anticipation':age<.56?'strike':age<.85?'settle':'live'};
+}
 export function propAt(t:number,i:number,W:number,H:number){
  const U=Math.min(W,H),wide=W/H>1.2,c=cameraAt(t,W,H),crown=crownAt(t,W,H);
- const start=GAME_STARTS[i],born=ease((t-start)/.72),orbit=ease((t-12)/1.4),flight=ease((t-17.1-i*.09)/1.85);
+ const start=GAME_STARTS[i],cue=gameCueAt(t,i),born=ease((t-start)/.72),orbit=ease((t-12)/1.4),flight=ease((t-17.1-i*.09)/1.85);
  if(born===0)return {x:c.x,y:c.headY,size:0,born,flight,z:0,opacity:0,roll:0};
  const spots=wide?[[.15,.24],[.85,.24],[.13,.72],[.87,.72],[.5,.135]]:[[.22,.22],[.78,.22],[.22,.69],[.78,.69],[.5,.105]];
  const edges=[[.04,.06],[.96,.06],[.035,.88],[.965,.88],[.5,.035]];
@@ -89,7 +94,7 @@ export function propAt(t:number,i:number,W:number,H:number){
  const side=i%2===0?-1:1;
  const size0=U*(wide?(i===4?.215:.255):.205),pulse=1+.035*Math.sin(phase);
  // Intro position is clamped by the growing object radius; no clipped labels.
- const size=size0*born*pulse*(1-.23*orbit)*(1-.82*ease((flight-.42)/.58));
+ const size=size0*born*pulse*(1+.075*cue.hit)*(1-.23*orbit)*(1-.82*ease((flight-.42)/.58));
  const bx=mix(ex*W,sx*W+Math.sin(phase)*U*.027,born),by=mix(ey*H,sy*H+Math.cos(phase)*U*.025,born);
  const theta=i*Math.PI*2/GAME_COUNT+(t-12)*1.08+ease((t-14.2)/2.3)*1.45+(t>=16.5?Math.pow(t-16.5,2)*.18:0),z=Math.sin(theta);
  const rx=Math.min(W*.36,U*1.1,Math.min(c.x,W-c.x)-U*.15);

@@ -1,7 +1,7 @@
 import {useEffect,useRef} from 'react';
 import * as THREE from 'three';
 import {RoomEnvironment} from 'three/addons/environments/RoomEnvironment.js';
-import {propAt} from './HeroBlocking';
+import {propAt,gameCueAt} from './HeroBlocking';
 const TAU=Math.PI*2;
 function rounded(w:number,h:number,r:number){const s=new THREE.Shape();const x=-w/2,y=-h/2;s.moveTo(x+r,y);s.lineTo(x+w-r,y);s.quadraticCurveTo(x+w,y,x+w,y+r);s.lineTo(x+w,y+h-r);s.quadraticCurveTo(x+w,y+h,x+w-r,y+h);s.lineTo(x+r,y+h);s.quadraticCurveTo(x,y+h,x,y+h-r);s.lineTo(x,y+r);s.quadraticCurveTo(x,y,x+r,y);return s;}
 function faceTexture(kind:string){const c=document.createElement('canvas');c.width=c.height=256;const x=c.getContext('2d')!;x.clearRect(0,0,256,256);x.textAlign='center';x.textBaseline='middle';if(kind==='card'){x.fillStyle='#a92136';x.font='bold 50px serif';x.fillText('A',38,44);x.fillText('A',218,212);x.beginPath();x.moveTo(128,195);x.bezierCurveTo(8,119,80,52,128,108);x.bezierCurveTo(176,52,248,119,128,195);x.fill();}else{const gr=x.createLinearGradient(0,0,0,256);gr.addColorStop(0,'#fff9d6');gr.addColorStop(.4,'#ffd36b');gr.addColorStop(1,'#ba681d');x.fillStyle=gr;x.font='900 198px sans-serif';x.fillText('7',128,139);}const tex=new THREE.CanvasTexture(c);tex.colorSpace=THREE.SRGBColorSpace;return tex;}
@@ -13,7 +13,7 @@ export function HeroObjectCinema({getTime}:{getTime:()=>number}){
  let r:THREE.WebGLRenderer;try{r=new THREE.WebGLRenderer({canvas,alpha:true,antialias:true,powerPreference:'low-power'});}catch{return;}
  const gl=r.getContext(),debug=gl.getExtension('WEBGL_debug_renderer_info'),device=debug?String(gl.getParameter(debug.UNMASKED_RENDERER_WEBGL)):'';
  if(/swiftshader|llvmpipe|software|softpipe/i.test(device)){r.dispose();return;}
- const scene=new THREE.Scene(),camera=new THREE.OrthographicCamera(-1,1,1,-1,.1,2000);camera.position.z=1000;
+ const scene=new THREE.Scene(),camera=new THREE.PerspectiveCamera(38,1,.1,5000);
  r.setClearColor(0,0);r.outputColorSpace=THREE.SRGBColorSpace;r.toneMapping=THREE.ACESFilmicToneMapping;r.toneMappingExposure=1.25;
  const pmrem=new THREE.PMREMGenerator(r),room=new RoomEnvironment(),env=pmrem.fromScene(room,.04);scene.environment=env.texture;room.dispose();pmrem.dispose();
  scene.add(new THREE.HemisphereLight(0xffedc5,0x31578d,2.3));const key=new THREE.DirectionalLight(0xffdf9c,4.5);key.position.set(-4,7,9);scene.add(key);const rim=new THREE.DirectionalLight(0x78caff,3.0);rim.position.set(5,1,-3);scene.add(rim);
@@ -37,10 +37,10 @@ export function HeroObjectCinema({getTime}:{getTime:()=>number}){
  const xylo=new THREE.Group();const base=panel(.95,.54,gold);base.rotation.z=-.14;xylo.add(base);[0xd94f54,0xe6aa54,0xeacb70,0x4bafa8,0x457fc6].forEach((color,i)=>{const p=panel(.135,.48-i*.055,new THREE.MeshStandardMaterial({color,metalness:.4,roughness:.25}));p.position.set((i-2)*.17,.04-(i-2)*.022,.12);p.rotation.z=-.14;xylo.add(p);});const mallet=mesh(new THREE.CylinderGeometry(.022,.022,.6,10),gold,.34,.04,.26);mallet.rotation.z=-.53;xylo.add(mallet,mesh(new THREE.SphereGeometry(.075,16,12),ruby,.49,.30,.26));
  const objects=[rice,cards,clock,bull,xylo];objects.forEach(o=>scene.add(o));
  let w=1,h=1,raf=0,disposed=false;
- const resize=()=>{w=Math.max(1,root.clientWidth);h=Math.max(1,root.clientHeight);camera.left=-w/2;camera.right=w/2;camera.top=h/2;camera.bottom=-h/2;camera.updateProjectionMatrix();r.setPixelRatio(Math.min(1.35,devicePixelRatio||1,Math.sqrt(1000000/(w*h))));r.setSize(w,h,false);};resize();
+ const resize=()=>{w=Math.max(1,root.clientWidth);h=Math.max(1,root.clientHeight);camera.aspect=w/h;camera.position.z=h/(2*Math.tan(camera.fov*Math.PI/360));camera.far=camera.position.z+1500;camera.updateProjectionMatrix();r.setPixelRatio(Math.min(1.35,devicePixelRatio||1,Math.sqrt(1000000/(w*h))));r.setSize(w,h,false);};resize();
  const ro=new ResizeObserver(resize);ro.observe(root);root.dataset.heroRenderer='webgl';
  const lost=(e:Event)=>{e.preventDefault();delete root.dataset.heroRenderer;cancelAnimationFrame(raf);};canvas.addEventListener('webglcontextlost',lost);
- const render=()=>{if(disposed)return;const t=getTime();for(let i=0;i<objects.length;i++){const o=objects[i],q=propAt(t,i,w,h);o.visible=q.opacity>.06;o.position.set(q.x-w/2,h/2-q.y,q.z*3);o.scale.setScalar(Math.max(.001,q.size*Math.min(1,q.opacity*1.4)*.92));o.rotation.set(.17*Math.sin(t*1.6+i),.35*Math.sin(t*1.3+i),-q.roll*Math.PI/180);}
+ const render=()=>{if(disposed)return;const t=getTime();for(let i=0;i<objects.length;i++){const o=objects[i],q=propAt(t,i,w,h),cue=gameCueAt(t,i),depth=q.size*(.30*q.z+.22*cue.focus),perspective=(camera.position.z-depth)/camera.position.z;o.visible=q.opacity>.06;o.position.set((q.x-w/2)*perspective,(h/2-q.y)*perspective,depth);o.scale.setScalar(Math.max(.001,q.size*Math.min(1,q.opacity*1.4)*.92*perspective));o.rotation.set(.17*Math.sin(t*1.6+i)+.20*cue.hit,.35*Math.sin(t*1.3+i)+.40*cue.focus,-q.roll*Math.PI/180);}
  const play=Math.max(0,Math.min(1,(13.4-t)/1.4));const ricePiece=rice.children[2];if(ricePiece)ricePiece.position.y=.12+play*.13*Math.max(0,Math.sin(t*4));backCard();function backCard(){const c=cards.children[0];if(c)c.rotation.z=-.18+play*.28*Math.sin(t*3.3);}minute.rotation.z=1.1+play*Math.sin(t*3.2)*.85;shaft.position.z=.35+play*.15*Math.max(0,Math.sin(t*4));mallet.rotation.z=-.53+play*.4*Math.sin(t*5);if(t>6.7&&t<20.5)r.render(scene,camera);else r.clear();raf=requestAnimationFrame(render);};raf=requestAnimationFrame(render);
  return()=>{disposed=true;cancelAnimationFrame(raf);ro.disconnect();canvas.removeEventListener('webglcontextlost',lost);delete root.dataset.heroRenderer;const gs=new Set<THREE.BufferGeometry>(),ms=new Set<THREE.Material>();[scene,seven,balloon].forEach(group=>group.traverse(o=>{if(o instanceof THREE.Mesh){gs.add(o.geometry);for(const m of Array.isArray(o.material)?o.material:[o.material])ms.add(m);}}));gs.forEach(g=>g.dispose());ms.forEach(m=>m.dispose());cardTex.dispose();numberTex.dispose();env.dispose();r.dispose();};
  },[getTime]);
