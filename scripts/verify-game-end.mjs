@@ -27,7 +27,7 @@ console.log('Mini-game end, preserved room and next-game start verified in '+cou
  await room.handleMessage(host,'host',{type:'SELECT_GAME',gameId:'target'});assert.equal(state.gameId,'clock');
  state.endsAt=Date.now()-1;await room.alarm();assert.equal(state.gamePhase,'MEMORIZE');assert.ok(state.endsAt>Date.now());
  state.endsAt=Date.now()-1;await room.alarm();assert.equal(state.gamePhase,'ANSWERING');assert.ok(state.endsAt-Date.now()>9500&&state.endsAt-Date.now()<=10000);
- const challenge=room.challenge(state);
+ const challenge=room.challenge(state);state.roundToken='active-token';await room.handleMessage(participant,'player',{type:'GAME_ANSWER',choice:0,gameId:'clock',roundIndex:0,roundToken:'old-token'});assert.deepEqual(state.gameAnswers,{});assert.equal(messages.at(-1).command,'GAME_ANSWER');assert.equal(room.publicState(state).roundToken,'active-token');assert.ok(Math.abs(room.publicState(state).serverNow-Date.now())<1000);
  await room.handleMessage(participant,'player',{type:'GAME_ANSWER',choice:0,gameId:'clock',roundIndex:2});assert.deepEqual(state.gameAnswers,{});assert.equal(messages.at(-1).command,'GAME_ANSWER');
  await room.handleMessage(participant,'player',{type:'GAME_ANSWER',choice:1,gameId:'clock',roundIndex:0});assert.equal(state.gameAnswers.a,1);
  await room.handleMessage(participant,'player',{type:'GAME_ANSWER',choice:2,gameId:'clock',roundIndex:0});assert.equal(state.gameAnswers.a,1);assert.equal(messages.at(-1).room.gameAnswersCount,1);
@@ -51,3 +51,5 @@ console.log('Mini-game end, preserved room and next-game start verified in '+cou
  console.log('Balloon exact ordered input, invalid sequences, hidden solutions and scoring passed.');
  state={...state,gameId:'number-combo',gamePhase:'ANSWERING',roundIndex:0,gameSeed:77,endsAt:Date.now()+10000,gameAnswers:{},scoredRounds:[]};const {getDesignedRound}=await import(design);const correct=getDesignedRound('number-combo',0,77).solution;assert.equal(room.publicState(state).game.options.length,0);await room.handleMessage(participant,'player',{type:'GAME_ANSWER',sequence:correct,gameId:'number-combo',roundIndex:0});state.endsAt=Date.now()-1;await room.alarm();assert.equal(room.publicState(state).gameResults[0].correct,true);
 }
+
+const {localDeadline}=await import(load('src/sessionTiming.ts'));const first=localDeadline('r:1',15000,5000,100000,null);assert.equal(first.local,110000);assert.strictEqual(localDeadline('r:1',15000,5100,100500,first),first);assert.equal(localDeadline('r:2',25000,15000,120000,first).local,130000);assert.equal(localDeadline('r:2',null,15000,120000,first),null);assert.equal(localDeadline('legacy',25000,undefined,120000,null).local,25000);console.log('Server/local deadline synchronization, stable repeated state, stale round token passed.');

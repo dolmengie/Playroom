@@ -61,3 +61,11 @@
 .app.brain-app.family-festival .gs-game-count-fish .gs-art{background:linear-gradient(170deg,#c7edf57d,#4385a64a)}
 .app.brain-app.family-festival .gs-stage .jb-backdrop{filter:saturate(.85)}
 .app.brain-app.family-festival .gs-art[data-visual="scene"]{isolation:isolate}
+
+/* State feedback remains still and legible; clear keyboard focus without layout motion. */
+.app.brain-app.family-festival :is(button,select,input):focus-visible{outline:3px solid #4a9fc2;outline-offset:2px}
+.app.brain-app.family-festival .player-progress-state .timer-number{font-variant-numeric:tabular-nums}
+.app.brain-app.family-festival .game-heading .connection{color:#e1e8f0}
+.app.brain-app.family-festival .game-heading .connection.online{color:#a5f2d1}
+.app.brain-app.family-festival .round-intro .jb-character{transform-origin:50% 90%}
+@media(prefers-reduced-motion:reduce){.app.brain-app.family-festival .rice-actor.jb-rice-actor{transition:none!important}.app.brain-app.family-festival .round-intro .jb-character{animation:none!important}}

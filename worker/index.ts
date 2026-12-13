@@ -20,7 +20,7 @@ type RoomState = {
   teamNames: string[]; memberRoster: string[];
   gameId: BrainGameId|null;
   gamePhase:'WAITING'|'INTRO'|'MEMORIZE'|'ANSWERING'|'REVEALED'|'TEAM_REVEAL'|'TEAM_CONFIRMED';
-  roundIndex:number; gameSeed?:number; gameAnswers:Record<string,number>;
+  roundIndex:number; gameSeed?:number; roundToken?:string; gameAnswers:Record<string,number>;
   scoredRounds?: string[];
 };
 const ANSWER_SECONDS = 10;
@@ -121,8 +121,9 @@ export default {
       let code = '';
       for (let i=0;i<8;i++) { const candidate=randomCode(); const exists=await env.DB.prepare('SELECT code FROM rooms WHERE code=? AND status=?').bind(candidate,'active').first(); if(!exists){code=candidate;break;} }
       if (!code) return json({error:'방 번호를 발급하지 못했습니다. 다시 시도해주세요.'},503);
+      const teamNames = [...new Set((Array.isArray(body.teamNames)?body.teamNames:['A팀','B팀','C팀','D팀']).map(x=>String(x).trim().slice(0,20)).filter(Boolean))].slice(0,12);
+      if(teamNames.length<2)return json({error:'서로 다른 팀 이름을 2개 이상 등록해주세요.'},400);
       await env.DB.prepare('INSERT INTO rooms(code,created_at,status) VALUES(?,?,?)').bind(code,Date.now(),'active').run();
-      const teamNames = [...new Set((body.teamNames||['A팀','B팀','C팀','D팀']).map(x=>String(x).trim().slice(0,20)).filter(Boolean))].slice(0,12);
       const stub=env.ROOMS.get(env.ROOMS.idFromName(code));
       const result=await stub.fetch('https://room.internal/create',{method:'POST',body:JSON.stringify({code,title:body.title?.trim()||'박종범의 브레인서바이버',teamNames,memberRoster:cleanNames(body.memberRoster)})});
       return new Response(await result.text(),{status:result.status,headers:{'content-type':'application/json'}});
@@ -181,7 +182,7 @@ export class RoomDurableObject {
   private publicState(room:RoomState,host=true){
     const c=room.gameId?getChallenge(room.gameId,room.roundIndex,room.gameSeed):null;
     const raw=this.challenge(room);const challenge=raw&&!host?{...raw,scene:undefined,visual:'',startSlot:0,swaps:[]}:raw;
-    return {code:room.code,title:room.title,status:room.status,hostConnected:room.hostConnected??false,startedAt:room.startedAt,endsAt:room.endsAt,pausedRemaining:room.pausedRemaining??null,teamNames:room.teamNames,memberRoster:room.memberRoster,
+    return {code:room.code,title:room.title,status:room.status,serverNow:Date.now(),roundToken:room.roundToken,hostConnected:room.hostConnected??false,startedAt:room.startedAt,endsAt:room.endsAt,pausedRemaining:room.pausedRemaining??null,teamNames:room.teamNames,memberRoster:room.memberRoster,
       participants:room.participants.map(p=>({id:p.id,teamId:p.teamId,name:p.teamName,teamName:p.teamName,members:p.members,joinedAt:p.joinedAt,connected:p.connected,score:p.score})),
       gameId:room.gameId,gamePhase:room.gamePhase,roundIndex:room.roundIndex,roundCount:ROUND_COUNT,answerSeconds:ANSWER_SECONDS,introSeconds:INTRO_SECONDS,game:challenge,
       correctSlot:['REVEALED','TEAM_REVEAL','TEAM_CONFIRMED'].includes(room.gamePhase)&&room.gameId==='rice-thief'?c?.answer:undefined,
@@ -275,9 +276,9 @@ export class RoomDurableObject {
       room.scoredRounds=[...(room.scoredRounds??[]),key];
     }
   }
-  private async endRoom(){const room=await this.getState();if(!room||room.status==='ENDED')return;room.status='ENDED';room.endsAt=null;await this.state.storage.deleteAlarm();await this.save(room);this.broadcast(room);}
+  private async endRoom(){const room=await this.getState();if(!room||room.status==='ENDED')return;room.status='ENDED';room.endsAt=null;room.pausedRemaining=null;room.hostDisconnectedPause=false;await this.state.storage.deleteAlarm();await this.save(room);this.broadcast(room);}
   private async setHostConnected(connected:boolean){
-    const room=await this.getState();if(!room)return;
+    const room=await this.getState();if(!room||room.status==='ENDED')return;
     if(!connected&&[...this.sockets].some(s=>{try{return s.readyState===WebSocket.OPEN&&(s.deserializeAttachment() as any)?.role==='host';}catch{return false;}}))return;
     room.hostConnected=connected;
     if(!connected&&room.status==='PLAYING'&&room.endsAt!==null){
@@ -320,7 +321,7 @@ export class RoomDurableObject {
       if(room.status==='ENDED'){socket.send(JSON.stringify({type:'ERROR',message:'종료된 게임방입니다. 새 게임방을 만들어주세요.'}));return;}
       if(data.type==='SELECT_GAME'){
         if(!GAME_IDS.includes(data.gameId)||room.gameId!==null||room.status!=='LOBBY')return;
-        room.gameId=data.gameId;room.gameSeed=crypto.getRandomValues(new Uint32Array(1))[0];room.gamePhase='WAITING';room.roundIndex=0;room.gameAnswers={};room.status='LOBBY';room.endsAt=null;room.pausedRemaining=null;room.hostDisconnectedPause=false;await this.state.storage.deleteAlarm();
+        room.gameId=data.gameId;room.roundToken=crypto.randomUUID();room.gameSeed=crypto.getRandomValues(new Uint32Array(1))[0];room.gamePhase='WAITING';room.roundIndex=0;room.gameAnswers={};room.status='LOBBY';room.endsAt=null;room.pausedRemaining=null;room.hostDisconnectedPause=false;await this.state.storage.deleteAlarm();
       }else if(data.type==='GAME_START'){
         if(!room.gameId||room.gamePhase!=='WAITING'||room.status!=='LOBBY')return;room.status='PLAYING';room.gamePhase='INTRO';room.gameAnswers={};room.endsAt=Date.now()+INTRO_SECONDS*1000;await this.state.storage.setAlarm(room.endsAt);
       }else if(data.type==='GAME_AUDIO_RESTART'){
@@ -349,7 +350,7 @@ export class RoomDurableObject {
     if(role==='player'&&data.type==='GAME_ANSWER'){
       const rejectAnswer=(message:string)=>socket.send(JSON.stringify({type:'ERROR',message,command:'GAME_ANSWER'}));
       if(room.status!=='PLAYING'||room.gamePhase!=='ANSWERING'||Date.now()>=(room.endsAt||0)){rejectAnswer('답변 시간이 끝났거나 일시정지되었습니다.');return;}
-      if((data.gameId!==undefined&&data.gameId!==room.gameId)||(data.roundIndex!==undefined&&data.roundIndex!==room.roundIndex)){rejectAnswer('이전 라운드 답변입니다. 현재 문제를 확인해주세요.');return;}
+      if((data.roundToken!==undefined&&data.roundToken!==room.roundToken)||(data.gameId!==undefined&&data.gameId!==room.gameId)||(data.roundIndex!==undefined&&data.roundIndex!==room.roundIndex)){rejectAnswer('이전 라운드 답변입니다. 현재 문제를 확인해주세요.');return;}
       const a=socket.deserializeAttachment() as {participantId?:string}|null;const p=room.participants.find(x=>x.id===a?.participantId);
       const c=room.gameId?getChallenge(room.gameId,room.roundIndex,room.gameSeed):null;
       if(!p||!c){rejectAnswer('유효한 답변을 선택해주세요.');return;}
