@@ -47,9 +47,9 @@ export function TeamCameraCaption({team,members}:{team:string;members:string[]})
 export function CameraFeed({stream,connected,emptyLabel='참석자 없음',id,frame,status,onVideoState}:{stream?:MediaStream|null;connected:boolean;emptyLabel?:string;id?:string;frame?:string;status?:string;onVideoState?:(visible:boolean)=>void}){
  const video=useRef<HTMLVideoElement>(null);const [playing,setPlaying]=useState(false);
  useEffect(()=>{const el=video.current;setPlaying(false);if(!connected||!stream||!el)return;
- const tracks=stream.getVideoTracks();let active=true,lastTime=-1,lastFrameAt=0;
+ const tracks=stream.getVideoTracks();let active=true,lastTime=-1,lastFrameAt=Date.now(),lastRetryAt=0;
  const refresh=()=>{if(active){el.muted=true;el.playsInline=true;void el.play().catch(()=>{});}};
- const inspect=()=>{if(!active)return;if(el.readyState>=2&&el.videoWidth>0&&el.currentTime!==lastTime){lastTime=el.currentTime;lastFrameAt=Date.now();setPlaying(true);}else if(Date.now()-lastFrameAt>2500){setPlaying(false);refresh();}};
+ const inspect=()=>{if(!active)return;if(el.readyState>=2&&el.videoWidth>0&&el.currentTime!==lastTime){lastTime=el.currentTime;lastFrameAt=Date.now();setPlaying(true);}else if(Date.now()-lastFrameAt>2500){setPlaying(false);const now=Date.now();if(now-lastRetryAt>1500){lastRetryAt=now;refresh();}}};
  let frameId=0;const frameReady=()=>{if(!active)return;inspect();if(typeof el.requestVideoFrameCallback==='function')frameId=el.requestVideoFrameCallback(frameReady);};const ended=()=>setPlaying(false);el.srcObject=stream;for(const t of tracks){t.addEventListener('ended',ended);t.addEventListener('unmute',refresh);}el.addEventListener('loadeddata',refresh);el.addEventListener('loadeddata',inspect);el.addEventListener('timeupdate',inspect);refresh();inspect();if(typeof el.requestVideoFrameCallback==='function')frameId=el.requestVideoFrameCallback(frameReady);const timer=setInterval(inspect,120);
  return()=>{active=false;clearInterval(timer);if(frameId&&typeof el.cancelVideoFrameCallback==='function')el.cancelVideoFrameCallback(frameId);el.removeEventListener('loadeddata',refresh);el.removeEventListener('loadeddata',inspect);el.removeEventListener('timeupdate',inspect);for(const t of tracks){t.removeEventListener('ended',ended);t.removeEventListener('unmute',refresh);}el.pause();el.srcObject=null;};
  },[stream,connected]);

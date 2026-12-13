@@ -30,7 +30,6 @@ export const TRACKS={
   "isrc": "USUAN1900027"
  },
  "holidayTree": {"title":"Oh, Christmas Tree","isrc":"USUAN1100366"},
- "holidayRap": {"title":"Christmas Rap","isrc":"USUAN1500080"},
  "holidayDrama": {
   "title": "Sugar Plum Breakdown",
   "isrc": "USUAN1100624"

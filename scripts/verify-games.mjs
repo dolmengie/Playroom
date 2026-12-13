@@ -82,7 +82,7 @@ let holidayChecks=0;
 for(let pass=0;pass<10;pass++){
  for(const {id} of BRAIN_GAMES){
   const c=getChallenge(id,pass%3,pass*1777+77),p=holidayProfile(id);
-  assert.ok(HOLIDAY_PROFILES[id]);assert.ok(TRACKS[p.track]);assert.ok(/^#[0-9a-f]{6}$/i.test(p.color)&&/^#[0-9a-f]{6}$/i.test(p.trim));assert.ok(p.style.length>2);
+  assert.ok(HOLIDAY_PROFILES[id]);assert.ok(TRACKS[p.track]);assert.ok(!['holidayCalm','holidaySneak','holidayDrama'].includes(p.track)||['ringtone','xylophone'].includes(id),'No subdued BGM for visual/action games: '+id);assert.ok(/^#[0-9a-f]{6}$/i.test(p.color)&&/^#[0-9a-f]{6}$/i.test(p.trim));assert.ok(p.style.length>2);
   const d=getDesignedRound(id,pass%3,pass*1777+77),count=Math.max(d?.tokens?.length||0,d?.numbers?.length||0,d?.motions?.length||0,1);
   let last=-1;for(let t=0;t<c.seconds;t+=.17){const event=motionEvent(id,t,c.seconds,count);if(event){assert.ok(Number.isInteger(event.key)&&event.key>=last);last=event.key;assert.ok(event.cue.length>0);}}
   assert.equal(motionEvent(id,c.seconds,c.seconds,count),null);
@@ -92,6 +92,6 @@ for(let pass=0;pass<10;pass++){
  }
  console.log('Holiday audit pass '+(pass+1)+'/10: all 20 game profiles, motion cues, result persistence, answer completion');
 }
-console.log('Holiday scenarios checked: '+holidayChecks);
+assert.equal(holidayChecks,200);assert.equal(holidayProfile('rice-thief').track,'holidayComic');assert.equal(holidayProfile('spot-difference').track,'holidayTree');assert.equal(holidayProfile('count-fish').track,'holidayRush');console.log('Holiday scenarios checked: '+holidayChecks);
 
 assert.equal(holidayFile('holidayLobby'),'We Wish You');assert.equal(holidayFile('holidayRush'),'Jingle Bells');for(let n=1;n<=7;n++){for(let k=0;k<n;k++)assert.equal(motionEvent('target',.631+k*.35,9,n)?.key,k);assert.equal(motionEvent('target',.64+n*.35,9,n),null);}assert.equal(motionEvent('number-combo',9.99,10,14),null);console.log('Holiday file alias and exact target/digit cue boundaries verified.');
