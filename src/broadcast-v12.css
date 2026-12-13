@@ -206,3 +206,7 @@
 .app.brain-app.family-festival .gs-solved-tile,.app.brain-app.family-festival .gs-suspects>[data-solved="true"]{outline:3px solid #3aa67c;border-radius:9px;background:#d8f4df}
 .app.brain-app.family-festival .gs-puzzle{min-height:0;max-height:100%;width:100%}
 .app.brain-app.family-festival .gs-puzzle>div{min-height:0;flex:1 1 0}
+
+.app.brain-app.family-festival .rice-thief-arena .rice-answer-reveal .rice-actor-motion{filter:drop-shadow(0 0 9px #119e72)}
+.app.brain-app.family-festival .rice-thief-arena .rice-correct-label{font-size:clamp(9px,2.1vmin,17px);white-space:nowrap;max-width:100%;z-index:6}
+.app.brain-app.family-festival .answer-evidence>span{flex:1 1 48%;min-width:0;font-size:clamp(10px,2.5vmin,20px)}
