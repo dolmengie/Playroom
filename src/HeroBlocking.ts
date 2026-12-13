@@ -12,11 +12,11 @@ const keys:Key[]=[
  [0,.45,.30,.63,1.02,.025,0],[1.2,.46,.43,.57,1.08,.018,0],
  [2.8,.50,.74,.43,1.21,0,0],[3.8,.50,.80,.40,1.26,0,0],
  [4.65,.50,1.72,.40,1.64,-.035,-2],[6.1,.50,1.78,.40,1.69,-.025,-2],
- [7.45,.50,.84,.35,1.18,0,0],[9.5,.50,.84,.35,1.18,0,0],
- [11.8,.50,.84,.35,1.19,0,0],[13.25,.47,.86,.35,1.25,.075,2.5],
- [14.6,.50,.87,.35,1.26,0,0],[16.4,.53,.84,.35,1.22,-.075,-2.5],
- [17.55,.50,.90,.35,1.28,0,0],[19.4,.50,.79,.36,1.12,0,0],
- [20.2,.50,.76,.36,1.10,0,0],[24,.50,.76,.36,1.10,0,0]];
+ [7.45,.50,0.7223999999999999,.49,1.18,0,0],[9.5,.50,0.7223999999999999,.49,1.18,0,0],
+ [11.8,.50,0.7223999999999999,.49,1.19,0,0],[13.25,.47,0.7395999999999999,.49,1.25,.075,2.5],
+ [14.6,.50,0.7482,.49,1.26,0,0],[16.4,.53,0.7223999999999999,.49,1.22,-.075,-2.5],
+ [17.55,.50,0.774,.49,1.28,0,0],[19.4,.50,0.6794,.49,1.12,0,0],
+ [20.2,.50,0.6536,.49,1.10,0,0],[24,.50,0.6536,.49,1.10,0,0]];
 export function cameraAt(t:number,W:number,H:number){
  const U=Math.min(W,H),idx=keys.findIndex(k=>k[0]>=t),b=keys[idx<0?keys.length-1:idx],a=keys[Math.max(0,(idx<0?keys.length-1:idx)-1)];
  const q=ease((t-a[0])/Math.max(.001,b[0]-a[0]));
@@ -31,18 +31,39 @@ export function conductorAt(t:number){
  const sweep=Math.sin((t-11.7)*2.2)*ease((t-11.7)/1.2)*(1-ease((t-17)/1.1));
  return {lift,walk,sweep};
 }
+// Shared rig angles used by the actor and the palm projection.
+export function filmPoseAt(t:number){
+ const cue=conductorAt(t),w=Math.sin(t*Math.PI*2/.92)*cue.walk,lift=cue.lift;
+ return {...cue,w,y:-2*Math.abs(w),lean:2*w,head:-2*lift+2*w,
+ shoulderL:21-20*w+lift*(124+6*cue.sweep),shoulderR:-21+20*w+lift*(-124+6*cue.sweep),
+ elbowL:6+12*lift,elbowR:-6-12*lift,reach:1+.33*lift};
+}
+export function palmsAt(t:number,W:number,H:number){
+ const c=cameraAt(t,W,H),p=filmPoseAt(t),k=c.height/249,rot=c.roll*.35*Math.PI/180;
+ const arm=(side:number)=>{
+  const a=(side===-1?p.shoulderL:p.shoulderR)*Math.PI/180,b=(side===-1?p.elbowL:p.elbowR)*Math.PI/180;
+  const x=(side===-1?65:95)-19*p.reach*Math.sin(a)-(17*p.reach+9)*Math.sin(a+b);
+  const y=135+19*p.reach*Math.cos(a)+(17*p.reach+9)*Math.cos(a+b)+p.y;
+  const dx=(x-80)*k,dy=(y-100.5)*k;
+  return {x:c.x+dx*Math.cos(rot)-dy*Math.sin(rot),y:c.centerY+dx*Math.sin(rot)+dy*Math.cos(rot)};
+ };return [arm(-1),arm(1)] as const;
+}
+export function crownAt(t:number,W:number,H:number){
+ const U=Math.min(W,H),c=cameraAt(t,W,H),palms=palmsAt(t,W,H),handY=(palms[0].y+palms[1].y)/2;
+ const y=Math.max(U*.19,Math.min(c.headY-U*.27,handY-U*.24));
+ const radius=Math.min(W*.32,U*1.02,Math.min(c.x,W-c.x)-U*.15);
+ return {x:c.x,y,radius,ry:U*.072,palms,coreX:W*.5,coreY:Math.max(U*.18,c.headY-U*.29)};
+}
 export function propAt(t:number,i:number,W:number,H:number){
- const U=Math.min(W,H),wide=W/H>1.2,c=cameraAt(t,W,H);
- const born=ease((t-7.6-i*.54)/.8),orbit=ease((t-10.7)/1.8),flight=ease((t-17.5-i*.13)/2.45);
- // During summoning, the props occupy two clear columns, leaving the host's face and gesture readable.
- const side=i%2===0?-1:1,row=Math.floor(i/2),radius=wide?Math.min(W*.36,U*1.02):W*.36;
- const slotX=W*.5+side*radius,slotY=H*(.31+row*.20);
- const theta=i*Math.PI/3+(t-11.8)*.95+(t>=16.5?Math.pow(t-16.5,2)*.16:0);
- const z=Math.sin(theta);
- const orbitX=c.x+Math.cos(theta)*radius,orbitY=H*.58+z*Math.min(H*.18,U*.24);
- const x0=mix(slotX,orbitX,orbit),y0=mix(slotY,orbitY,orbit);
- // Converge below the face, then lift the energy up to the title on the musical accent.
- const x=mix(x0,W*.5,flight),y=mix(y0,H*.61,flight);
- const size=U*(wide?.23:.22)*(.92+.18*z*orbit)*born*(1+.22*Math.sin(flight*Math.PI))*(1-.80*ease((flight-.58)/.42));
- return {x,y,size,born,flight,z,opacity:born*(1-ease((flight-.78)/.22)),roll:Math.cos(theta)*14*orbit};
+ const U=Math.min(W,H),wide=W/H>1.2,c=cameraAt(t,W,H),crown=crownAt(t,W,H);
+ const born=ease((t-7.65-i*.54)/.95),orbit=ease((t-10.7)/1.8),flight=ease((t-17.5-i*.13)/2.45);
+ if(born===0)return {x:c.x,y:c.headY,size:0,born,flight,z:0,opacity:0,roll:0};
+ const side=i%2===0?-1:1,row=Math.floor(i/2),palm=crown.palms[i%2];
+ const slotX=c.x+side*crown.radius*(.86+row*.065),slotY=c.headY-U*(.075+row*.112);
+ const theta=i*Math.PI/3+(t-11.8)*.95+(t>=16.5?Math.pow(t-16.5,2)*.16:0),z=Math.sin(theta);
+ const orbitX=crown.x+Math.cos(theta)*crown.radius,orbitY=crown.y+z*crown.ry;
+ const x0=mix(mix(palm.x,slotX,born),orbitX,orbit),y0=mix(mix(palm.y,slotY,born),orbitY,orbit);
+ const x=mix(x0,crown.coreX,flight),y=mix(y0,crown.coreY,flight);
+ const size=U*(wide?.195:.165)*(.91+.16*z*orbit)*born*(1+.15*Math.sin(flight*Math.PI))*(1-.80*ease((flight-.58)/.42));
+ return {x,y,size,born,flight,z,opacity:born*(1-ease((flight-.78)/.22)),roll:Math.cos(theta)*13*orbit};
 }

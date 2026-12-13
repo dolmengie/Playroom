@@ -14,3 +14,11 @@
 - Camera is interpolated from shot keys, with the same face anchor across all framing, instead of discontinuous position/scale changes.
 - Actor pose, arms, props, camera and accent share the audio clock. Arms rise before first prop and lower only after convergence. Six props have actual game names, separated in two columns before orbit. Trails converge below face; title emerges through the same glow.
 - Deterministic blocking test samples camera and object bounds every 10ms at four viewports. Browser test checks the smile and conducting pose. Actual visual quality still needs playback review.
+
+## Five-perspective review: overhead choreography
+1. Acting: shared film rig and palm projection; objects originate from hands, rise and orbit overhead.
+2. Camera: reserve upper frame for objects, shift head down in wide shots, retain close-up and smooth transition.
+3. Space: orbital crown above both palms and face, depth ordering and visible trajectory trails.
+4. Story: approach, smile, raise hands, summon, crown orbit, gather overhead, musical title accent.
+5. Effects/audio: palm-linked light rays, overhead arcs, trails and impact glow share crown coordinates and soundtrack clock. Same licensed recording.
+Tests sample 100 Hz at four viewport sizes and add a browser assertion against actual rendered palms. These check blocking, not subjective visual quality.

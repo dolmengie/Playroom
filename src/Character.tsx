@@ -1,7 +1,7 @@
 import {useEffect,useId,useRef,useState} from 'react';
 import './character.css';
 import {orbitCue} from './IntroChoreography';
-import {conductorAt} from './HeroBlocking';
+import {filmPoseAt} from './HeroBlocking';
 const ROOT='/characters/jongbeom/';
 export const FACES=['neutral','smile','laugh','wink','surprise','shock','thinking','shy','angry','sulky','sad','cry','eating','amazed','cheer','sleep'] as const;
 export const COSTUMES=['basic','suit','tuxedo','sport','detective','diver','pajamas','chef','magician','dance','hero'];
@@ -119,8 +119,8 @@ export function Character({face='neutral',costume='basic',motion='idle',prop='',
  useEffect(()=>{let id=0;const start=motion==='cinematic-host'&&cinematicStart!==undefined?cinematicStart:performance.now(),reduced=window.matchMedia('(prefers-reduced-motion: reduce)').matches;
  const previous=smoothTransitions?lastPose.current:null;
  const render=(now:number)=>{const elapsed=Math.max(0,now-start)*speed/(durations[motion]||1700);const hostTime=elapsed*7600;const cinematicTime=hostTime<4250?hostTime:hostTime<6250?4250:hostTime-2000;const t=reduced?0:progress??(motion==='cinematic-host'?clamp(cinematicTime/5600):once?Math.min(1,elapsed):elapsed%1);const p=poseAt(motion,t);
- const film=motion==='film-host'?conductorAt(filmClock?.()??0):null;
- if(film){const sec=filmClock?.()??0,gait=sec*Math.PI*2/.92,w=Math.sin(gait)*film.walk;const lift=film.lift;p.x=0;p.y=-2*Math.abs(w);p.r=0;p.lean=2*w;p.head=-2*lift+2*w;p.sx=p.sy=1;p.shoulderL=21-20*w+lift*(114+8*film.sweep);p.shoulderR=-21+20*w+lift*(-114+8*film.sweep);p.elbowL=6+7*lift;p.elbowR=-6-7*lift;p.hipL=3+24*w;p.hipR=-3-24*w;p.kneeL=22*Math.max(0,-w);p.kneeR=-22*Math.max(0,w);characterSvg.current?.setAttribute('data-conducting',lift>.35?'true':'false');characterSvg.current?.setAttribute('data-film-face',face);}
+ const film=motion==='film-host'?filmPoseAt(filmClock?.()??0):null;
+ if(film){const w=film.w,lift=film.lift;p.x=0;p.y=film.y;p.r=0;p.lean=film.lean;p.head=film.head;p.sx=p.sy=1;p.shoulderL=film.shoulderL;p.shoulderR=film.shoulderR;p.elbowL=film.elbowL;p.elbowR=film.elbowR;p.hipL=3+24*w;p.hipR=-3-24*w;p.kneeL=22*Math.max(0,-w);p.kneeR=-22*Math.max(0,w);characterSvg.current?.setAttribute('data-conducting',lift>.35?'true':'false');characterSvg.current?.setAttribute('data-film-face',face);}
  // The host summons and conducts the game world, with both open hands above shoulder level.
  const conduct=motion==='cinematic-host'&&!reduced?orbitCue(hostTime/1000):{lift:0,angle:0,sweep:0};
  if(motion==='film-conduct')characterSvg.current?.setAttribute('data-conducting',t>.055&&t<.97?'true':'false');
@@ -142,12 +142,12 @@ export function Character({face='neutral',costume='basic',motion='idle',prop='',
  const advance=(x:number,y:number,len:number,deg:number)=>{const a=deg*Math.PI/180;return [x-len*Math.sin(a),y+len*Math.cos(a)] as const;};
  const line=(key:string,d:string)=>{limbs.current[key]?.setAttribute('d',d);limbs.current[key+'-shade']?.setAttribute('d',d);};
  for(const [side,x,a,b] of [['l',SHOULDER.left,p.shoulderL,p.elbowL],['r',SHOULDER.right,p.shoulderR,p.elbowR]] as const){
-  const y=SHOULDER.y,reach=1+.33*(film?.lift??conduct.lift),e=advance(x,y,SHOULDER.upper*reach,a),w=advance(e[0],e[1],SHOULDER.lower*reach,a+b);
+  const y=SHOULDER.y,reach=film?.reach??(1+.33*conduct.lift),e=advance(x,y,SHOULDER.upper*reach,a),w=advance(e[0],e[1],SHOULDER.lower*reach,a+b);
   const attachX=side==='l'?69:91;
   // Keep the sleeve root inside the chest; the rounded stroke continues smoothly through the elbow.
   line('arm'+side,'M'+attachX+' 133 Q'+x+' '+y+' '+(x+(e[0]-x)*.4)+' '+(y+(e[1]-y)*.4)+' L'+(e[0]+(x-e[0])*.3)+' '+(e[1]+(y-e[1])*.3)+' Q'+e[0]+' '+e[1]+' '+(e[0]+(w[0]-e[0])*.3)+' '+(e[1]+(w[1]-e[1])*.3)+' L'+w[0]+' '+w[1]);
   const handTransform='translate('+w[0]+' '+w[1]+') rotate('+(a+b+(side==='l'?1:-1)*follow*4)+')';
-  transform('hand'+side,handTransform);transform('front-hand'+side,handTransform);
+  transform('hand'+side,handTransform);transform('front-hand'+side,handTransform);if(film){refs.current['front-hand'+side]?.setAttribute('data-film-palm',side);}
   // Raised forearms can pass in front of the head; the shoulder remains behind the torso.
   const foreground=w[1]<SHOULDER.y+2&&(motion==='cinematic-host'||motion==='film-host'||smoothTransitions||['cheer','celebrate','wave','greet','eat','chew','throw','catch','lift','stretch','salute','jump','hop','bounce','shock','hide','disco','twist','swing','reveal','point','present'].includes(motion));
   line('front-arm'+side,'M'+(e[0]+(x-e[0])*.18)+' '+(e[1]+(y-e[1])*.18)+' Q'+e[0]+' '+e[1]+' '+(e[0]+(w[0]-e[0])*.35)+' '+(e[1]+(w[1]-e[1])*.35)+' L'+w[0]+' '+w[1]);

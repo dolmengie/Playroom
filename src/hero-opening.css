@@ -53,3 +53,20 @@
 .hero-film-title h2 span{color:inherit;}
 .hero-film-title small{opacity:.88}
 .hero-film-bars{border-top-width:1.9cqh;border-bottom-width:1.9cqh}
+
+/* Overhead crown: luminous geometry follows the projected hand-driven plane. */
+.hero-opening{--ring-width:65cqw;--ring-height:14cqmin;--core-y:25%;--orbit-on:0;}
+.hero-rings{width:var(--ring-width);height:var(--ring-height);transform:translate(-50%,-50%);opacity:calc(var(--power)*var(--orbit-on));}
+.hero-rings i{inset:0;border:1.5px solid #ffe8b7;transform:rotate(-4deg);opacity:.68;box-shadow:0 0 9px #f2cc87aa;}
+.hero-rings i:nth-child(2){inset:-14% -2%;transform:rotate(5deg);border-color:#89d8ff;opacity:.48;}
+.hero-rings i:nth-child(3){inset:14% 8%;transform:rotate(-6deg);border:1px dashed #fff4be;opacity:.4;}
+.hero-trails{z-index:7;filter:drop-shadow(0 0 4px #ffd78e) drop-shadow(0 0 8px #75caff88);}
+.hero-palm-link{stroke-dasharray:7 3;animation:hero-ray-flow .7s linear infinite;}
+@keyframes hero-ray-flow{to{stroke-dashoffset:-20}}
+.hero-palm-light{filter:drop-shadow(0 0 5px #fff2bb) drop-shadow(0 0 10px #72caff);}
+.hero-back-glow{background:radial-gradient(ellipse at var(--ring-x) var(--ring-y),#e9cb8d44,transparent 40%),radial-gradient(ellipse at 50% 54%,#82caff22,transparent 50%);}
+.hero-impact-glow{background:radial-gradient(ellipse at 50% var(--core-y),#fff7d5cc,#ffc86d45 10%,#85c9ff15 26%,transparent 52%);}
+.hero-accent{background:radial-gradient(ellipse at 50% var(--core-y),#fffbe8 0,#ffe4a3b0 14%,#b6d8ff28 48%,transparent 85%);}
+.hero-title-core{top:var(--core-y);}
+.hero-speed-lines{background:repeating-conic-gradient(from 4deg at 50% var(--core-y),transparent 0deg 9deg,#a8dfff60 9.2deg 9.6deg,transparent 10deg 21deg,#ffdf8c50 21.5deg 21.9deg);}
+.hero-prop span{font-size:clamp(9px,2.35cqmin,14px);bottom:-7%;}
