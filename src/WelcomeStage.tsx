@@ -13,21 +13,21 @@ function StageLights({compact=false}:{compact?:boolean}){
 }
 export function LobbyLights(){return <StageLights compact/>;}
 // One finite cinematic. All times are in milliseconds from the same start.
-export const WELCOME_DURATION=5200;
-type IntroPhase='arrive'|'greet'|'run'|'jump'|'impact'|'title'|'settle'|'reveal'|'ready';
-const timeline:readonly [number,IntroPhase][]=[[620,'greet'],[1650,'run'],[2250,'jump'],[2600,'impact'],[2790,'title'],[3650,'settle'],[4150,'reveal'],[WELCOME_DURATION,'ready']];
+export const WELCOME_DURATION=8200;
+type IntroPhase='arrive'|'greet'|'bow'|'present'|'run'|'jump'|'impact'|'title'|'settle'|'reveal'|'ready';
+const timeline:readonly [number,IntroPhase][]=[[1100,'greet'],[2250,'bow'],[3750,'present'],[4500,'run'],[5150,'jump'],[5600,'impact'],[5800,'title'],[6850,'settle'],[7250,'reveal'],[WELCOME_DURATION,'ready']];
 const reduced=()=>typeof window!=='undefined'&&window.matchMedia('(prefers-reduced-motion: reduce)').matches;
-const confetti=Array.from({length:30},(_,i)=>({angle:i*137.508,dist:90+(i*47)%170,delay:(i%4)*.025,spin:(i%2?1:-1)*(110+i*13),color:['#fff0bd','#ffd17a','#ed9a47','#f9ebd0','#ee8271'][i%5]}));
+const confetti=Array.from({length:48},(_,i)=>({angle:i*137.508,dist:110+(i*47)%240,delay:(i%4)*.025,spin:(i%2?1:-1)*(110+i*13),color:['#fff0bd','#ffd17a','#ed9a47','#f9ebd0','#ee8271'][i%5]}));
 function CinematicActor({phase}:{phase:IntroPhase}){
- const motion=phase==='arrive'||phase==='run'?'run':phase==='jump'?'jump':'greet';
- return <div className="cinema-actor" data-motion={motion} aria-hidden="true"><div className="cinema-actor-shadow"/><div className="cinema-actor-body"><Character face={phase==='greet'?'laugh':'smile'} costume="suit" motion={motion} speed={motion==='run'?1.65:motion==='greet'?1.75:2.5} direction={1}/></div><div className="cinema-speed-lines"><i/><i/><i/></div></div>;
+ const motion=phase==='arrive'?'walk':phase==='run'?'run':phase==='jump'?'jump':phase==='bow'?'formal-bow':phase==='present'?'present':phase==='greet'?'greet':'idle';
+ return <div className="cinema-actor" data-motion={motion} aria-hidden="true"><div className="cinema-actor-shadow"/><div className="cinema-actor-body"><Character face={phase==='greet'?'laugh':'smile'} costume="tuxedo" motion={motion} speed={motion==='run'?1.55:motion==='jump'?2.4:motion==='greet'?1.05:1} direction={1}/></div><div className="cinema-speed-lines"><i/><i/><i/></div></div>;
 }
 function ImpactEffects(){
  return <div className="cinema-effects" aria-hidden="true">
   <div className="cinema-bloom"/><div className="cinema-flare"/><div className="cinema-shock-ring"/><div className="cinema-shock-ring second"/>
-  <div className="cinema-rays">{Array.from({length:12},(_,i)=><i key={i} style={{'--angle':i*30+'deg'} as CSSProperties}/>)}</div>
+  <div className="cinema-rays">{Array.from({length:20},(_,i)=><i key={i} style={{'--angle':i*30+'deg'} as CSSProperties}/>)}</div>
   <div className="cinema-confetti">{confetti.map((q,i)=><i key={i} style={{'--angle':q.angle+'deg','--dist':q.dist+'px','--delay':q.delay+'s','--spin':q.spin+'deg','--color':q.color} as CSSProperties}/>)}</div>
-  <div className="cinema-starburst">✦</div>
+  <div className="cinema-starburst">✦</div><div className="cinema-final-sparks">{Array.from({length:12},(_,i)=><i key={i} style={{'--angle':i*30+'deg','--delay':(i%4)*.05+'s'} as CSSProperties}>✦</i>)}</div>
  </div>;
 }
 export function WelcomeStage({enter}:{enter:()=>void}){
@@ -35,7 +35,7 @@ export function WelcomeStage({enter}:{enter:()=>void}){
  const [playId,setPlayId]=useState(0);
  const stage=useRef<HTMLElement>(null),anchor=useRef<HTMLDivElement>(null),entry=useRef<HTMLButtonElement>(null);
  const ready=phase==='ready';
- useLayoutEffect(()=>{const el=stage.current,target=anchor.current;if(!el||!target)return;const measure=()=>{const a=el.getBoundingClientRect(),b=target.getBoundingClientRect();const x=b.left+b.width/2-a.left,y=b.top+b.height/2-a.top;el.style.setProperty('--impact-x',x+'px');el.style.setProperty('--impact-y',y+'px');el.style.setProperty('--greet-x',(a.width*.5-x)+'px');el.style.setProperty('--greet-y',(a.height*.47-y)+'px');el.style.setProperty('--title-cover',String(Math.max(3.6,a.width/Math.max(1,b.width)*2.1,a.height/Math.max(1,b.height)*2.25)));};measure();const ro=new ResizeObserver(measure);ro.observe(el);ro.observe(target);return()=>ro.disconnect();},[playId]);
+ useLayoutEffect(()=>{const el=stage.current,target=anchor.current;if(!el||!target)return;const measure=()=>{const a=el.getBoundingClientRect(),b=target.getBoundingClientRect();const x=b.left+b.width/2-a.left,y=b.top+b.height/2-a.top;el.style.setProperty('--impact-x',x+'px');el.style.setProperty('--impact-y',y+'px');el.style.setProperty('--greet-x',(a.width*.5-x)+'px');el.style.setProperty('--greet-y',(a.height*.43-y)+'px');el.style.setProperty('--title-cover',String(Math.max(3.6,a.width/Math.max(1,b.width)*2.1,a.height/Math.max(1,b.height)*2.25)));};measure();const ro=new ResizeObserver(measure);ro.observe(el);ro.observe(target);return()=>ro.disconnect();},[playId]);
  useEffect(()=>{if(ready)return;const media=window.matchMedia('(prefers-reduced-motion: reduce)');const stop=()=>{if(media.matches)setPhase('ready');};media.addEventListener('change',stop);return()=>media.removeEventListener('change',stop);},[ready]);
  useEffect(()=>{if(reduced()){setPhase('ready');return;}const timers=timeline.map(([ms,next])=>window.setTimeout(()=>setPhase(prev=>prev==='ready'?'ready':next),ms));return()=>timers.forEach(window.clearTimeout);},[playId]);
  const skip=()=>{setPhase('ready');window.requestAnimationFrame(()=>entry.current?.focus({preventScroll:true}));};
@@ -51,7 +51,7 @@ export function WelcomeStage({enter}:{enter:()=>void}){
    <p className="welcome-tagline">오늘의 주인공은 우리 가족!</p>
   </div>
   <div className="welcome-action"><button ref={entry} type="button" className="welcome-enter" disabled={!ready} onClick={enter}><span className="welcome-button-glint" aria-hidden="true"/><span>입장하기</span><ArrowRight size={22}/></button><div className="welcome-caption"><Trophy size={14}/> 함께 웃고, 함께 도전하는 시간</div></div>
-  {!ready&&<div className="cinema-animation" key={playId} aria-hidden="true"><CinematicActor phase={phase}/><div className="cinema-greeting">어서 와요!<small>브레인 서바이버에 오신 것을 환영합니다</small></div><ImpactEffects/></div>}
+  {!ready&&<div className="cinema-animation" key={playId} aria-hidden="true"><div className="cinema-proscenium"/><div className="cinema-host-spot"/><div className="cinema-stage-podium"/><CinematicActor phase={phase}/><div className="cinema-greeting">환영합니다!<small>오늘의 진행자 박종범입니다</small></div><div className="cinema-host-caption">SHOW TIME <span>✦</span> 시작합니다!</div><ImpactEffects/></div>}
   {!ready?<button type="button" className="cinema-skip" onClick={skip}>건너뛰기 <span aria-hidden="true">»</span></button>:<button type="button" className="cinema-skip cinema-replay" onClick={replay} disabled={reduced()}>오프닝 다시 보기</button>}
  </section>;
 }

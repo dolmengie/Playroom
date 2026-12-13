@@ -2,7 +2,7 @@ import {useEffect,useId,useRef,useState} from 'react';
 import './character.css';
 const ROOT='/characters/jongbeom/';
 export const FACES=['neutral','smile','laugh','wink','surprise','shock','thinking','shy','angry','sulky','sad','cry','eating','amazed','cheer','sleep'] as const;
-export const COSTUMES=['basic','suit','sport','detective','diver','pajamas','chef','magician','dance','hero'];
+export const COSTUMES=['basic','suit','tuxedo','sport','detective','diver','pajamas','chef','magician','dance','hero'];
 export const PROPS=['','ball','balloon','book','card','clipboard','clock','fish','flag','flashlight','gift','glasses','hat','headphones','heart','mallet','magnifier','mask','microphone','number','phone','puzzle','riceCake','star','stone','target','trophy','umbrella','watermelon','whistle','xylophone'];
 export const MOTIONS=["idle","breathe","blink","walk","run","jump","land","sit","stand","turn","crawl","roll","kick","spin","fall","slide","balance","squat","stretch","hop","sneak","dodge","throw","catch","eat","chew","play","hold","point","lift","hide","tap","laugh","cry","clap","shock","cheer","angry","shy","sad","nod","shake","cancan","wave","step","twist","shuffle","bounce","moonwalk","disco","swing","bow","enter","exit","teleport","zoom","salute","greet","reveal","celebrate"];
 export const EFFECTS=['','anger','confetti','dust','firework','glow','heart','impact','note','question','ring','shock','sleep','smoke','spark','speed','splash','star','sweat','tear','wind'];
@@ -55,6 +55,8 @@ export function poseAt(motion:string,p:number):Pose{
  case 'step':case 'shuffle':v.x=9*w;v.hipL=38*w;v.hipR=-38*w;v.kneeL=30*Math.max(0,-w);v.kneeR=-30*Math.max(0,w);v.head=-4*w;break;
  case 'twist':case 'disco':case 'swing':v.lean=13*w;v.shoulderL=80+55*w;v.shoulderR=-80+55*w;v.elbowL=35+20*q;v.elbowR=-35+20*q;v.hipL=25*w;v.hipR=-25*w;v.kneeL=25*Math.max(0,w);v.kneeR=-25*Math.max(0,-w);v.head=-8*w;v.y=-4*Math.abs(w);break;
  case 'bow':v.lean=24*h;v.head=14*h;v.y=5*h;break;
+ case 'formal-bow':{const b=ease(t/.30)*ease((1-t)/.32);v.head=0;v.shoulderL=12+12*b;v.shoulderR=-13-10*b;v.elbowL=-5;v.elbowR=5;break;}
+ case 'present':{const b=ease(t/.25);v.shoulderL=112*b;v.shoulderR=-70*b;v.elbowL=12;v.elbowR=-18;v.head=-4*b;break;}
  case 'enter':v.x=-27*(1-ease(t));v.sx=v.sy=.7+.3*ease(t);break;
  case 'exit':v.x=27*ease(t);v.sx=v.sy=1-.3*ease(t);break;
  case 'teleport':v.sx=v.sy=.2+.8*Math.abs(2*t-1);break;
@@ -64,8 +66,8 @@ export function poseAt(motion:string,p:number):Pose{
  }return v;
 }
 const SHOULDER={left:65,right:95,y:135,upper:19,lower:17,width:13};
-const durations:Record<string,number>={idle:2700,breathe:3200,blink:2100,walk:1050,run:650,jump:1350,roll:1600,crawl:1800,chew:780,wave:1900,greet:1900,cheer:1600,cancan:1350,disco:1800,throw:1450,catch:1200};
-const palette:Record<string,[string,string]>={basic:['#536483','#17243d'],suit:['#526075','#202939'],sport:['#40a5d7','#20547d'],detective:['#ad8d64','#66523d'],diver:['#439aa7','#254c63'],pajamas:['#a48eca','#5b5186'],chef:['#f5f2ed','#b3bac7'],magician:['#8b62a9','#3c2a66'],dance:['#d06b9b','#653970'],hero:['#e4686a','#9e304c']};
+const durations:Record<string,number>={idle:2700,breathe:3200,blink:2100,walk:1050,run:650,jump:1350,roll:1600,crawl:1800,chew:780,wave:1900,greet:1900,'formal-bow':1500,present:900,cheer:1600,cancan:1350,disco:1800,throw:1450,catch:1200};
+const palette:Record<string,[string,string]>={basic:['#536483','#17243d'],suit:['#526075','#202939'],tuxedo:['#35434d','#101c27'],sport:['#40a5d7','#20547d'],detective:['#ad8d64','#66523d'],diver:['#439aa7','#254c63'],pajamas:['#a48eca','#5b5186'],chef:['#f5f2ed','#b3bac7'],magician:['#8b62a9','#3c2a66'],dance:['#d06b9b','#653970'],hero:['#e4686a','#9e304c']};
 const validFace=(f:string)=>FACES.includes(f as typeof FACES[number])?f:'neutral';
 // Some original stickers include a hand, a fork or symbols. UI uses them unaltered; full-body animation crops the shoulder strip and uses the existing clean expressions where necessary.
 const rigFaces:Record<string,string>={cheer:'laugh',eating:'sulky',thinking:'neutral',wink:'smile',shock:'surprise',sleep:'smile'};
@@ -90,7 +92,7 @@ export function Character({face='neutral',costume='basic',motion='idle',prop='',
  const transform=(key:string,value:string)=>refs.current[key]?.setAttribute('transform',value);
  useEffect(()=>{let id=0;const start=performance.now(),reduced=window.matchMedia('(prefers-reduced-motion: reduce)').matches;
  const render=(now:number)=>{const t=reduced?0:progress??((now-start)*speed/(durations[motion]||1700))%1;const p=poseAt(motion,t);
- const gait=['walk','run','moonwalk','sneak','step','shuffle'].includes(motion);const grounded=['idle','breathe','blink','wave','greet','hold','point','play','tap','eat','chew','laugh','cry','clap','angry','shy','sad','nod','shake','salute','bow','balance','disco','twist','swing','land','squat','sit'].includes(motion);
+ const gait=['walk','run','moonwalk','sneak','step','shuffle'].includes(motion);const grounded=['idle','breathe','blink','wave','greet','hold','point','play','tap','eat','chew','laugh','cry','clap','angry','shy','sad','nod','shake','salute','bow','formal-bow','present','balance','disco','twist','swing','land','squat','sit'].includes(motion);
  let ankleL=0,ankleR=0;const phase=t*2*Math.PI;
  if(gait){const stride=motion==='run'?17:motion==='sneak'?7:12;const stridePhase=(t%1+1)%1;const step=(offset:number)=>{const z=(stridePhase+offset)%1;return z<.57?{x:stride*(1-2*z/.57),lift:0}:{x:stride*(-1+2*(z-.57)/.43),lift:Math.sin(Math.PI*(z-.57)/.43)*(motion==='run'?13:8)};};const l=step(0),r=step(.5);p.x=2.5*Math.sin(phase);const maxY=(dx:number)=>Math.sqrt(Math.max(1,36.7*36.7-dx*dx));p.y=Math.max(2+2*Math.cos(phase*2),36-l.lift-maxY(l.x-p.x),36-r.lift-maxY(r.x-p.x));p.lean=(motion==='run'?11:4)+3*Math.sin(phase);p.head=-p.lean*.55+2*Math.sin(phase-.5);p.shoulderL=23*Math.sin(phase+.65);p.shoulderR=-23*Math.sin(phase+.65);p.elbowL=25+12*Math.sin(phase+.9);p.elbowR=-25+12*Math.sin(phase+.9);const a=legIK(l.x-p.x,36-p.y-l.lift,1),b=legIK(r.x-p.x,36-p.y-r.lift,-1);p.hipL=a[0];p.kneeL=a[1];p.hipR=b[0];p.kneeR=b[1];ankleL=-a[0]-a[1];ankleR=-b[0]-b[1];}
  else if(['idle','breathe','blink'].includes(motion)){// Resting stance: stable feet and nearly straight knees, with breathing confined to the chest/head.
@@ -99,7 +101,7 @@ export function Character({face='neutral',costume='basic',motion='idle',prop='',
  // Continuous sleeve/trouser paths share their shoulder and hip anchors with the torso.
  const follow=Math.sin(phase-.65);
  const pivot=motion==='roll'?112:motion==='crawl'?124:183;transform('root','translate('+p.x+' '+p.y+') translate(80 '+pivot+') rotate('+p.r+') scale('+direction*p.sx+' '+p.sy+') translate(-80 -'+pivot+')');
- transform('torso','rotate('+p.lean+' 80 164)');transform('head','rotate('+p.head+' 80 122)');
+ const formal=motion==='formal-bow'?ease(t/.30)*ease((1-t)/.32):0;transform('torso','translate(80 164) scale('+(1+.045*formal)+' '+(1-.29*formal)+') translate(-80 -164) rotate('+p.lean+' 80 164)');transform('head','translate(0 '+(formal*9)+') rotate('+p.head+' 80 122)');
  const advance=(x:number,y:number,len:number,deg:number)=>{const a=deg*Math.PI/180;return [x-len*Math.sin(a),y+len*Math.cos(a)] as const;};
  const line=(key:string,d:string)=>{limbs.current[key]?.setAttribute('d',d);limbs.current[key+'-shade']?.setAttribute('d',d);};
  for(const [side,x,a,b] of [['l',SHOULDER.left,p.shoulderL,p.elbowL],['r',SHOULDER.right,p.shoulderR,p.elbowR]] as const){
@@ -110,7 +112,7 @@ export function Character({face='neutral',costume='basic',motion='idle',prop='',
   const handTransform='translate('+w[0]+' '+w[1]+') rotate('+(a+b+(side==='l'?1:-1)*follow*4)+')';
   transform('hand'+side,handTransform);transform('front-hand'+side,handTransform);
   // Raised forearms can pass in front of the head; the shoulder remains behind the torso.
-  const foreground=w[1]<SHOULDER.y+2&&['cheer','celebrate','wave','greet','eat','chew','throw','catch','lift','stretch','salute','jump','hop','bounce','shock','hide','disco','twist','swing','reveal','point'].includes(motion);
+  const foreground=w[1]<SHOULDER.y+2&&['cheer','celebrate','wave','greet','eat','chew','throw','catch','lift','stretch','salute','jump','hop','bounce','shock','hide','disco','twist','swing','reveal','point','present'].includes(motion);
   line('front-arm'+side,'M'+(e[0]+(x-e[0])*.18)+' '+(e[1]+(y-e[1])*.18)+' Q'+e[0]+' '+e[1]+' '+(e[0]+(w[0]-e[0])*.35)+' '+(e[1]+(w[1]-e[1])*.35)+' L'+w[0]+' '+w[1]);
   refs.current['front-'+side]?.setAttribute('visibility',foreground?'visible':'hidden');
   refs.current['hand'+side]?.setAttribute('visibility',foreground?'hidden':'visible');
@@ -143,7 +145,7 @@ export function Character({face='neutral',costume='basic',motion='idle',prop='',
  <path d="M69 124 Q80 132 91 124" fill="none" stroke={light} strokeWidth="2.4" strokeLinecap="round"/>
  <path d="M68 145 Q80 152 92 145 L90 156 Q80 161 70 156Z" fill={light} opacity=".16"/>
  <path d="M78 135 V148 M82 135 V148" stroke={light} strokeWidth="1.5" strokeLinecap="round"/>
- <path d="M68 111Q80 115 92 111L91 124Q80 130 69 124Z" fill={skin}/>{badge&&<g transform="translate(92 140)"><circle r="8" fill="#f8f0cf" stroke="#5c4c32"/>{badge==='star'?<path d="M0 -6 2 -2 6 -2 3 1 4 5 0 3 -4 5 -3 1 -6 -2 -2 -2Z" fill="#ad7723"/>:<path d="M2 -5A5 5 0 1 0 4 4A5 5 0 0 1 2 -5Z" fill="#5965a4"/>}</g>}
+ <path d="M68 111Q80 115 92 111L91 124Q80 130 69 124Z" fill={skin}/>{costume==='tuxedo'&&<g className="jb-tuxedo-details" data-costume="tuxedo"><path d="M68 121 80 130 92 121 86 156H74Z" fill="#fff8eb" stroke="#c9c4b5" strokeWidth=".5"/><path d="M63 120 74 129 68 137 80 159 58 136Z" fill="#43525b" stroke="#101c27" strokeWidth=".6"/><path d="M97 120 86 129 92 137 80 159 102 136Z" fill="#43525b" stroke="#101c27" strokeWidth=".6"/><path d="M73 126 80 130 87 126 87 135 80 131 73 135Z" fill="#16232b" stroke="#101c27" strokeWidth=".6"/><circle cx="80" cy="141" r="1.2" fill="#19232b"/><circle cx="80" cy="148" r="1.2" fill="#19232b"/><circle cx="80" cy="159" r="1.5" fill="#d9b775"/><path d="M91 139H99L98 143H91Z" fill="#f7e2ad"/><path d="M57 151 69 149M91 149 103 151" stroke="#111d28" strokeWidth="1.1" strokeLinecap="round"/></g>}{badge&&<g transform="translate(92 140)"><circle r="8" fill="#f8f0cf" stroke="#5c4c32"/>{badge==='star'?<path d="M0 -6 2 -2 6 -2 3 1 4 5 0 3 -4 5 -3 1 -6 -2 -2 -2Z" fill="#ad7723"/>:<path d="M2 -5A5 5 0 1 0 4 4A5 5 0 0 1 2 -5Z" fill="#5965a4"/>}</g>}
  <g ref={attach('head')}><svg x={headX} y={-2+chinOffset} width="144.32" height="132" viewBox="0 0 328 300" overflow="visible"><image href={ROOT+'faces/'+headFace+'.webp'} width="328" height="300" clipPath={'url(#'+uid+'headclip)'}/></svg>{hatColor&&<g><path d="M28 39Q38 4 80 3Q122 4 132 39L126 50H34Z" fill={hatColor} stroke="#293b4b" strokeWidth="2"/><path d="M31 40Q80 54 129 40L139 48Q80 68 21 48Z" fill={hatColor} stroke="#293b4b" strokeWidth="2"/><path d="M49 20Q77 7 102 16" fill="none" stroke="#fff" opacity=".35" strokeWidth="5" strokeLinecap="round"/></g>}</g>
  {frontArm(true)}{frontArm(false)}
  {effect&&asset('effects',effect+'.svg',119,10,40,40)}
