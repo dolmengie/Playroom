@@ -1,29 +1,78 @@
-/* Fullscreen uses the document root, so dialogs, cameras and sound controls stay available. */
+/* Edge-to-edge viewport. No installation and no extra fullscreen controls. */
+html,body,#root{width:100%;height:100%;margin:0;min-height:0;overscroll-behavior:none}
 html:fullscreen,html:-webkit-full-screen{background:#fff9ef}
-.app.brain-app.family-festival{padding-top:max(var(--fit-pad,6px),env(safe-area-inset-top));padding-right:max(var(--fit-pad,6px),env(safe-area-inset-right));padding-bottom:max(var(--fit-pad,6px),env(safe-area-inset-bottom));padding-left:max(var(--fit-pad,6px),env(safe-area-inset-left))}
-.app.brain-app.family-festival .fullscreen-toggle{display:inline-flex;align-items:center;justify-content:center;gap:4px;flex:none;white-space:nowrap}
-.app.brain-app.family-festival .game-heading{grid-template-columns:auto auto auto minmax(0,1fr)}
-.app.brain-app.family-festival .game-heading-right>.fullscreen-toggle{grid-column:3;grid-row:1;min-width:30px;min-height:30px;margin:0;padding:4px}
-.app.brain-app.family-festival .host-team-status{grid-column:4;grid-row:1}
+.app.brain-app.family-festival{height:100dvh;max-height:100dvh;min-height:0;width:100%;max-width:none;--fit-pad:clamp(4px,1vmin,10px);--fit-gap:clamp(4px,.8dvh,9px);padding-top:max(var(--fit-pad),env(safe-area-inset-top));padding-right:max(var(--fit-pad),env(safe-area-inset-right));padding-bottom:max(var(--fit-pad),env(safe-area-inset-bottom));padding-left:max(var(--fit-pad),env(safe-area-inset-left))}
+.app.brain-app.family-festival .fullscreen-notice{position:fixed;top:max(8px,env(safe-area-inset-top));left:50%;transform:translateX(-50%);width:max-content;max-width:90vw;padding:8px 12px;border-radius:10px;background:#fffdf7;color:#344738;border:1px solid #d4c4a5;z-index:13000;font-size:12px;pointer-events:none}
+.app.brain-app.family-festival .game-layout,.app.brain-app.family-festival .brain-host-layout,.app.brain-app.family-festival .join-flow{width:100%;max-width:none;min-height:0}
+.app.brain-app.family-festival .game-heading{grid-template-columns:auto auto minmax(0,1fr);box-shadow:none;padding:3px 4px;gap:3px}
+.app.brain-app.family-festival .host-team-status{grid-column:3;grid-row:1}
 .app.brain-app.family-festival .join-flow-top{gap:4px;flex-wrap:wrap}
-.app.brain-app.family-festival .fullscreen-notice{position:fixed;top:max(8px,env(safe-area-inset-top));left:50%;transform:translateX(-50%);width:max-content;max-width:90vw;padding:8px 12px;border-radius:10px;background:#fffdf7;color:#344738;border:1px solid #d4c4a5;box-shadow:0 3px 14px #0002;z-index:13000;font-size:12px;pointer-events:none}
-.app.brain-app.family-festival.immersive-game{--fit-pad:clamp(3px,.8vmin,9px);--fit-gap:clamp(3px,.7dvh,7px)}
-.app.brain-app.family-festival.immersive-game .game-heading{box-shadow:none;padding:3px 4px;gap:3px}
+.app.brain-app.family-festival .brain-home{width:100%;max-width:none;justify-content:space-between}
+.app.brain-app.family-festival .brain-home .home-grid{width:100%;max-width:none;flex:1 1 0;min-height:0;justify-content:safe center}
+.app.brain-app.family-festival .brain-home .player-grid .join-panel{flex:1 1 0;display:flex;flex-direction:column;justify-content:center;min-height:0;overflow:auto}
+.app.brain-app.family-festival .brain-home .public-room-list{max-height:none;min-height:55px;flex:1 1 auto}
+.app.brain-app.family-festival .brain-home .admin-grid .home-create{flex:1 1 auto;align-content:space-evenly}
+.app.brain-app.family-festival .host-game-layout .brain-main,.app.brain-app.family-festival .player-game-layout .player-card{height:100%;border-radius:10px;box-shadow:none}
+.app.brain-app.family-festival .host-game-layout .brain-stage{flex:1 1 0;justify-content:stretch;min-height:0;box-shadow:none}
+.app.brain-app.family-festival .host-game-layout .brain-stage>.gs-stage.gs-full{flex:1 1 0;min-height:0;max-height:none;margin:0;grid-template-rows:minmax(0,1fr);align-items:stretch;padding:clamp(12px,2dvh,20px) 5px 5px}
+.app.brain-app.family-festival .gs-stage>.gs-art{container-type:size;width:100%;height:100%;min-height:0;max-height:none;align-self:stretch;padding:clamp(4px,.8vmin,10px)}
+/* Art grows with its actual allocated area, not a fixed fraction of the phone height.
+   Preserve SVG aspect ratios and fit labels inside the same available area. */
+.app.brain-app.family-festival .gs-art>.gs-wide-svg{width:100%;height:100%;max-height:100%;object-fit:contain}
+.app.brain-app.family-festival .gs-art>.gs-clock{height:100%;width:auto;max-width:100%;max-height:100%}
+.app.brain-app.family-festival .gs-art>.gs-target{height:100%;max-height:100%;min-height:0}
+.app.brain-app.family-festival .gs-art>.gs-target svg{height:100%;width:auto;max-width:72%;max-height:100%}
+.app.brain-app.family-festival .gs-art>.gs-dancers{height:100%;max-height:100%;min-height:0}
+.app.brain-app.family-festival .gs-dancers>div{width:min(32%,55cqh);height:100%}
+.app.brain-app.family-festival .gs-dancers:not(.gs-trio)>div{width:min(100%,75cqh)}
+.app.brain-app.family-festival .gs-dancers svg{width:100%;height:100%;max-height:none}
+.app.brain-app.family-festival .gs-art .gs-digit{font-size:clamp(35px,min(55cqh,50cqw),230px)}
+.app.brain-app.family-festival .gs-art .gs-memory{min-height:0;font-size:clamp(13px,min(6cqw,11cqh),36px)}
+.app.brain-app.family-festival .gs-art .gs-memory svg{width:min(27cqw,45cqh);height:min(65cqh,36cqw)}
+.app.brain-app.family-festival .gs-art .gs-tile{max-width:none;max-height:none;width:100%;font-size:clamp(12px,min(7cqw,20cqh),68px)}
+.app.brain-app.family-festival .gs-art .gs-wrap{width:100%;max-width:none;grid-template-columns:repeat(6,minmax(0,1fr));gap:clamp(2px,1cqw,9px)}
+.app.brain-app.family-festival .gs-art .gs-wrap .gs-tile{height:min(14cqw,27cqh);max-height:none}
+.app.brain-app.family-festival .gs-art .gs-comparison{height:100%;align-items:center;gap:clamp(3px,1cqw,12px)}
+.app.brain-app.family-festival .gs-art .gs-comparison-grid{grid-template-columns:repeat(3,minmax(0,1fr));gap:clamp(2px,.6cqw,6px)}
+.app.brain-app.family-festival .gs-art .gs-comparison-grid .gs-tile{height:min(14cqw,18cqh);width:100%;max-height:none;font-size:clamp(11px,min(8cqw,11cqh),54px)}
+.app.brain-app.family-festival .gs-art .gs-balloon-row.gs-wrap svg{height:min(22cqh,19cqw);max-height:none}
+.app.brain-app.family-festival .gs-art .gs-balloon b{font-size:clamp(9px,4cqh,20px)}
+.app.brain-app.family-festival .gs-art .gs-audio{padding:2px;gap:clamp(3px,3cqh,18px)}
+.app.brain-app.family-festival .gs-art .gs-equalizer{height:clamp(18px,24cqh,150px)}
+.app.brain-app.family-festival .gs-art .gs-equalizer i{width:clamp(4px,3cqw,24px)}
+.app.brain-app.family-festival .gs-art .gs-race{gap:clamp(3px,2cqh,12px)}
+.app.brain-app.family-festival .gs-art .gs-track{height:clamp(18px,23cqh,150px)}
+.app.brain-app.family-festival .gs-art .gs-runner{width:clamp(22px,17cqh,100px)}
+.app.brain-app.family-festival .gs-art .gs-stone-grid{width:min(95%,95cqh);gap:clamp(2px,1cqh,7px);padding:3px}
+.app.brain-app.family-festival .gs-art .gs-stone{height:clamp(10px,12cqh,80px);font-size:clamp(10px,6cqh,30px)}
+.app.brain-app.family-festival .gs-art .gs-puzzle{width:100%;grid-template-columns:repeat(2,minmax(0,1fr))}
+.app.brain-app.family-festival .gs-art .gs-puzzle>div svg{height:min(30cqh,13cqw);max-height:none}
+.app.brain-app.family-festival .gs-art .gs-suspects svg{height:min(38cqh,23cqw);max-height:none}
+.app.brain-app.family-festival .host-game-layout .brain-stage>.rice-thief-game{flex:1 1 0;min-height:0;align-items:stretch}
+.app.brain-app.family-festival .host-game-layout .rice-thief-arena{flex:1 1 0;width:100%;height:auto;max-width:none;min-height:0}
+.app.brain-app.family-festival .rice-actor.jb-rice-actor .jb-character{max-width:100%;height:100%}
+.app.brain-app.family-festival .host-game-layout .rice-thief-game>.rice-thief-instruction,.app.brain-app.family-festival .host-game-layout .rice-thief-game>.rice-thief-caption{flex:none;text-align:center}
+.app.brain-app.family-festival .immersive-game .brain-game-head>.eyebrow{display:none}
 .app.brain-app.family-festival.immersive-game .brain-game-head>.eyebrow{display:none}
-.app.brain-app.family-festival.immersive-game .brain-main,.app.brain-app.family-festival.immersive-game .player-card{border-radius:10px;box-shadow:none}
-.app.brain-app.family-festival.immersive-game .brain-stage{box-shadow:none}
 .app.brain-app.family-festival.immersive-game .control-top{margin:0;flex:0 0 auto}
 .app.brain-app.family-festival.immersive-game .brain-game-head h2{margin:0}
 .app.brain-app.family-festival.immersive-game .brain-game-head p{margin:2px 0 0}
-@media(max-width:650px) and (orientation:portrait){
- .app.brain-app.family-festival .game-heading{grid-template-columns:auto auto auto minmax(0,1fr);grid-template-rows:auto auto}
+.app.brain-app.family-festival .host-game-layout .brain-category-grid,.app.brain-app.family-festival .host-game-layout .brain-game-grid{flex:1 1 0;min-height:0;align-content:stretch;grid-auto-rows:minmax(min-content,1fr)}
+.app.brain-app.family-festival .player-game-layout .number-pad{max-width:none}
+.app.brain-app.family-festival .player-game-layout .player-progress-state,.app.brain-app.family-festival .player-game-layout .waiting-state{flex:1 1 0;min-height:0}
+.app.brain-app.family-festival .player-game-layout .player-confirmed-state .player-self-camera{flex:1 1 0;width:100%;max-width:none;height:auto;min-height:0}
+@media(orientation:portrait) and (max-width:650px){
+ .app.brain-app.family-festival .game-heading{grid-template-columns:auto auto minmax(0,1fr);grid-template-rows:auto auto}
  .app.brain-app.family-festival .host-team-status{grid-column:1/-1;grid-row:2}
- .app.brain-app.family-festival .brain-home .admin-toolbar .fullscreen-toggle{padding-inline:7px}
+ .app.brain-app.family-festival .brain-home .home-brand{flex:0 0 auto}
 }
-@media(max-width:400px){.app.brain-app.family-festival .brain-home .fullscreen-toggle span{display:none}.app.brain-app.family-festival .brain-home .admin-toolbar .fullscreen-toggle{min-width:32px}}
-@media(orientation:landscape) and (max-height:520px){.app.brain-app.family-festival.immersive-game .brain-game-head p{font-size:clamp(10px,2.8dvh,13px)}}
-
-/* Use the complete available viewport in game mode, including wide monitors. */
-.app.brain-app.family-festival.immersive-game .game-layout{width:100%;max-width:none}
-.app.brain-app.family-festival.immersive-game .brain-host-layout{max-width:none}
-@media(max-width:650px){.app.brain-app.family-festival .brain-home .admin-toolbar{gap:3px}.app.brain-app.family-festival .brain-home .admin-toolbar .fullscreen-toggle span{display:none}.app.brain-app.family-festival .brain-home .admin-toolbar .fullscreen-toggle{padding-inline:5px;min-width:30px}.app.brain-app.family-festival .brain-home .admin-toolbar button{padding-inline:clamp(4px,1.2vw,8px)}}
+@media(orientation:landscape){
+ .app.brain-app.family-festival .brain-home .home-grid{align-self:stretch;height:100%;max-height:100%}
+ .app.brain-app.family-festival .brain-home .home-brand{align-self:stretch}
+}
+@media(orientation:landscape) and (max-height:520px){
+ .app.brain-app.family-festival .host-game-layout:not(.is-rice) .brain-stage>.gs-stage.gs-full{height:100%;padding:13px 4px 4px}
+ .app.brain-app.family-festival .gs-art .gs-wrap{grid-template-columns:repeat(6,minmax(0,1fr))}
+ .app.brain-app.family-festival .gs-art .gs-audio-refs span{padding:3px 5px;font-size:11px}
+ .app.brain-app.family-festival .brain-home .home-grid{justify-content:safe center}
+}
