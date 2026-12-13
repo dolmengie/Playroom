@@ -3,7 +3,7 @@ import {readFileSync} from 'node:fs';
 import {stripTypeScriptTypes} from 'node:module';
 const load=(p,replacements={})=>{let code=stripTypeScriptTypes(readFileSync(p,'utf8'));for(const [k,v] of Object.entries(replacements))code=code.replaceAll("'"+k+"'",JSON.stringify(v));return 'data:text/javascript;base64,'+Buffer.from(code).toString('base64');};
 const design=load('src/roundDesign.ts'),engine=load('src/gameEngine.ts',{'./roundDesign':design});
-const {RoomDurableObject}=await import(load('worker/index.ts',{'../src/gameEngine':engine,'../src/roundDesign':design}));
+const {RoomDurableObject}=await import(load('worker/index.ts',{'../src/gameEngine':engine,'../src/roundDesign':design,'../src/briefingTimeline':load('src/briefingTimeline.ts')}));
 let count=0;
 for(const phase of ['WAITING','INTRO','MEMORIZE','ANSWERING','REVEALED','TEAM_REVEAL','TEAM_CONFIRMED'])for(const status of ['PLAYING','PAUSED']){
  const player={id:'p',teamId:'a',teamName:'A팀',members:['가족'],token:'p',joinedAt:0,connected:true,score:200};
@@ -36,7 +36,7 @@ console.log('Mini-game end, preserved room and next-game start verified in '+cou
  state.endsAt=Date.now()-1;await room.alarm();assert.equal(state.gamePhase,'REVEALED');assert.ok(state.scoredRounds.includes('clock:0'));
  const score=state.participants[0].score;await room.alarm();assert.equal(state.participants[0].score,score);
  await room.handleMessage(host,'host',{type:'GAME_TEAMS_REVEAL'});await room.handleMessage(host,'host',{type:'GAME_TEAMS_CONFIRM'});await room.handleMessage(host,'host',{type:'GAME_NEXT'});assert.equal(state.status,'LOBBY');assert.equal(state.roundIndex,1);assert.equal(state.gamePhase,'WAITING');
- await room.handleMessage(host,'host',{type:'GAME_START'});assert.equal(state.gamePhase,'INTRO');
+ await room.handleMessage(host,'host',{type:'GAME_START'});assert.equal(state.gamePhase,'INTRO');assert.equal(room.publicState(state).introSeconds,1.3);assert.ok(state.endsAt-Date.now()>1100&&state.endsAt-Date.now()<=1300);state.endsAt=Date.now()-1;await room.alarm();assert.equal(state.gamePhase,'MEMORIZE');assert.ok(state.endsAt-Date.now()>8800&&state.endsAt-Date.now()<=9000);
  console.log('Round lifecycle, 10-second deadline, duplicate/stale answers, pause and next round verified.');
 }
 
@@ -58,3 +58,5 @@ const {briefingAt,BRIEFING_SECONDS}=await import(load('src/briefingTimeline.ts')
 
 // Repeated deadline samples at different refresh steps and reconnect offsets.
 for(const step of [1,7,16,33,60,100,173,250,500,997]){let last=-1;for(let ms=0;ms<=13000;ms+=step){const x=briefingAt(13,(13000-ms)/1000),rank=['explain','demo','start'].indexOf(x.stage);assert.ok(rank>=last);last=rank;if(rank===0)assert.equal(x.demoElapsed,0);if(rank===2)assert.ok(x.demoElapsed>10.49);}assert.equal(briefingAt(13,0).stage,'start');}console.log('Ten clock sampling patterns verified without stage reversal.');
+
+const {briefingSeconds}=await import(load('src/briefingTimeline.ts'));assert.equal(briefingSeconds(0),13);for(const r of [1,2]){assert.equal(briefingSeconds(r),1.3);for(let n=0;n<=130;n++){const t=briefingAt(briefingSeconds(r),n/100);assert.equal(t.stage,'start');assert.equal(t.demoDuration,0);}}console.log('Rounds 2 and 3 skip all explanations.');

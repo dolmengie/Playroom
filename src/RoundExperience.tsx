@@ -6,7 +6,7 @@ import { GameBackdrop } from './GamePresentation';
 import {Play, BookOpen} from 'lucide-react';
 
 export function GamePhaseSlate({stage,title,round,total,paused}:{stage:'explain'|'start';title:string;round:number;total:number;paused:boolean}){
- const explain=stage==='explain';return <section className={'game-phase-slate phase-slate-'+stage} data-briefing-stage={stage} role="status" aria-label={explain?'게임 설명':'게임 시작'}><div className="phase-slate-rays" aria-hidden="true"/><div className="phase-slate-body"><span className="phase-slate-round">ROUND {round+1} / {total}</span><div className="phase-slate-icon">{explain?<BookOpen/>:<Play fill="currentColor"/>}</div><h2>{explain?'게임 설명':'게임 시작'}</h2><p>{title}</p>{paused&&<strong>일시정지</strong>}</div></section>;
+ const explain=stage==='explain';return <section className={'game-phase-slate phase-slate-'+stage} data-briefing-stage={stage} role="status" aria-label={explain?'게임 설명':'게임 시작'}><div className="phase-slate-rays" aria-hidden="true"/><div className="phase-slate-body"><span className="phase-slate-round">ROUND {round+1} / {total}{!explain?' · '+(['기본','도전','고난도'][round]||'도전'):''}</span><div className="phase-slate-icon">{explain?<BookOpen/>:<Play fill="currentColor"/>}</div><h2>{explain?'게임 설명':'게임 시작'}</h2><p>{title}</p>{paused&&<strong>일시정지</strong>}</div></section>;
 }
 export function RoundIntro({title,instruction,round,total,seconds,paused,gameId,prompt,demo,showAnswer}:{title:string;instruction:string;round:number;total:number;seconds:number;paused:boolean;gameId:string;prompt?:string;demo?:ReactNode;showAnswer?:boolean}){
  const sample=tutorials[gameId];
