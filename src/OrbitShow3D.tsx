@@ -13,6 +13,8 @@ export function OrbitShow3D({stage}:{stage:RefObject<HTMLElement|null>}){
  const canvas=useRef<HTMLCanvasElement>(null);
  useEffect(()=>{const target=canvas.current,el=stage.current;if(!target||!el)return;
  let renderer:THREE.WebGLRenderer;try{renderer=new THREE.WebGLRenderer({canvas:target,alpha:true,antialias:true,powerPreference:'low-power'});}catch{return;}
+ // CPU-only WebGL can block the main thread long enough to miss entire scenes. Keep the existing Canvas fallback on such devices.
+ const gl=renderer.getContext(),debug=gl.getExtension('WEBGL_debug_renderer_info');const gpu=debug?String(gl.getParameter(debug.UNMASKED_RENDERER_WEBGL)):'';if(/swiftshader|llvmpipe|software|softpipe/i.test(gpu)){renderer.dispose();el.dataset.orbitRenderer='canvas';return;}
  const scene=new THREE.Scene(),camera=new THREE.PerspectiveCamera(40,1,.1,100);camera.position.set(0,0,10);camera.lookAt(0,0,0);
  renderer.setClearColor(0,0);renderer.outputColorSpace=THREE.SRGBColorSpace;renderer.toneMapping=THREE.ACESFilmicToneMapping;renderer.toneMappingExposure=1.28;
  const pmrem=new THREE.PMREMGenerator(renderer),room=new RoomEnvironment();const env=pmrem.fromScene(room,.04);scene.environment=env.texture;room.dispose();pmrem.dispose();
@@ -51,7 +53,7 @@ export function OrbitShow3D({stage}:{stage:RefObject<HTMLElement|null>}){
  trail.visible=show>.02;trailMat.opacity=show*(.40+amp*.42);trailGeo.attributes.position.needsUpdate=true;
  const ft=t-8.83;confetti.visible=ft>0&&ft<1.96;if(confetti.visible){for(let i=0;i<confettiCount;i++){const a=i*2.399963,r=rand(i+12),vel=1.7+r*2.8,dir=i%2?-1:1;temp.position.set(dir*vw*.22+Math.cos(a)*vel*ft*.70, vh*.05+Math.abs(Math.sin(a))*vel*ft*.85-ft*ft*1.30,-.2+rand(i+900)*1.25);temp.rotation.set(a+ft*4,ft*(2+r*4),a-ft*3);const sc=smooth(ft/.1)*(1-smooth((ft-1.25)/.7));temp.scale.setScalar(Math.max(.001,sc));temp.updateMatrix();confetti.setMatrixAt(i,temp.matrix);}confetti.instanceMatrix.needsUpdate=true;}
  for(let i=0;i<glints.length;i++){const sp=glints[i],at=[4.26,4.78,5.32,5.86,7.62,8.85,9.20,9.48][i],dt=t-at,alpha=dt>0&&dt<.64?Math.sin(Math.PI*dt/.64)**2:0;sp.visible=alpha>.01;sp.material.opacity=alpha*.9;sp.position.set(i<4?Math.cos(i*2.05)*span*.85:Math.cos(i*2.3)*vw*.38, i<4?centerY+Math.sin(i*2.05)*height:vh*.27*Math.sin(i*2.3),1.2);sp.scale.setScalar(Math.min(vw,vh)*(.10+alpha*.13));}
- renderer.render(scene,camera);if(t<10.9)raf=requestAnimationFrame(render);
+ if(t>=4.0&&t<10.9)renderer.render(scene,camera);if(t<10.9)raf=requestAnimationFrame(render);
  };raf=requestAnimationFrame(render);
  return()=>{disposed=true;cancelAnimationFrame(raf);ro.disconnect();target.removeEventListener('webglcontextlost',lost);delete el.dataset.orbitRenderer;const materials=new Set<THREE.Material>();const geos=new Set<THREE.BufferGeometry>();scene.traverse(o=>{if(o instanceof THREE.Mesh||o instanceof THREE.Points){geos.add(o.geometry);for(const m of Array.isArray(o.material)?o.material:[o.material])materials.add(m);}else if(o instanceof THREE.Sprite)materials.add(o.material);});geos.forEach(x=>x.dispose());materials.forEach(x=>x.dispose());cardTex.dispose();numberTex.dispose();flareTex.dispose();env.dispose();renderer.dispose();};
  },[stage]);

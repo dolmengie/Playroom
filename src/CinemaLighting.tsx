@@ -7,7 +7,8 @@ export function CinemaLighting({stage}:{stage:RefObject<HTMLElement|null>}){
  const ref=useRef<HTMLCanvasElement>(null),orbitRef=useRef<HTMLCanvasElement>(null);
  useEffect(()=>{
  const canvas=ref.current,orbit=orbitRef.current,el=stage.current;if(!canvas||!orbit||!el)return;const ctx=canvas.getContext('2d',{alpha:true}),front=orbit.getContext('2d',{alpha:true});if(!ctx||!front)return;
- let w=1,h=1,dpr=1,frame=0,origin=performance.now();
+ let w=1,h=1,dpr=1,frame=0,origin=performance.now(),disposed=false,energy:number[]=[];
+ void fetch('/audio/bgm/intro-cues.json').then(r=>r.ok?r.json():null).then(v=>{if(!disposed&&Array.isArray(v?.energy))energy=v.energy;}).catch(()=>{});
  const resize=()=>{const r=el.getBoundingClientRect();w=Math.max(1,r.width);h=Math.max(1,r.height);dpr=Math.min(1.6,devicePixelRatio||1,Math.sqrt(1250000/(w*h)));canvas.width=Math.round(w*dpr);canvas.height=Math.round(h*dpr);orbit.width=canvas.width;orbit.height=canvas.height;};
  resize();const ro=new ResizeObserver(resize);ro.observe(el);
  const particles=Array.from({length:72},(_,i)=>({x:rand(i+1)*2-1,y:rand(i+173)*2-1,z:rand(i+397)*1.7+.15,r:rand(i+562)*1.6+.5,phase:rand(i+827)*Math.PI*2}));
@@ -16,7 +17,7 @@ export function CinemaLighting({stage}:{stage:RefObject<HTMLElement|null>}){
  const draw=(now:number)=>{
   const actual=(now-origin)/1000;if(actual>10.4)return;const sec=actual<4.25?actual:actual<6.25?4.25:actual-2;ctx.setTransform(dpr,0,0,dpr,0,0);ctx.clearRect(0,0,w,h);front.setTransform(dpr,0,0,dpr,0,0);front.clearRect(0,0,w,h);
   const u=Math.min(w,h),cx=w/2,cy=h*.43;
-  const pulse=1+0.32*Math.sin(actual*7.4)**2;
+  const amplitude=energy[Math.min(energy.length-1,Math.max(0,Math.floor(actual*20)))]??.4;const pulse=1+.38*amplitude;
   const cs=getComputedStyle(el),ix=parseFloat(cs.getPropertyValue('--impact-x'))||cx,iy=parseFloat(cs.getPropertyValue('--impact-y'))||cy;
   const arrival=smooth(sec/.45),host=arrival*(1-smooth((sec-4.7)/.9)),flight=smooth((sec-4.4)/.65)*(1-smooth((sec-5.65)/.6)),impact=Math.max(0,sec-5.56),energy=sec<5.56?0:Math.exp(-impact*3.25)*smooth(impact/.09);
   ctx.globalCompositeOperation='screen';
@@ -60,7 +61,7 @@ export function CinemaLighting({stage}:{stage:RefObject<HTMLElement|null>}){
   const land=actual-8.85;if(land>0&&land<1.5){const a=Math.sin(Math.PI*clamp(land/1.5));glow(ix,iy,u*(.35+land*.46),'rgba(255,204,117,',a*.68);ctx.save();ctx.translate(ix,iy);ctx.scale(1,.52);const rad=u*(.09+land*.70);ctx.lineWidth=Math.max(1,u*.009*(1-land/1.5));ctx.strokeStyle='rgba(255,236,175,'+(.85*(1-land/1.5))+')';ctx.beginPath();ctx.arc(0,0,rad,0,Math.PI*2);ctx.stroke();ctx.restore();}
   ctx.globalCompositeOperation='source-over';frame=requestAnimationFrame(draw);
  };
- frame=requestAnimationFrame(draw);return()=>{cancelAnimationFrame(frame);ro.disconnect();};
+ frame=requestAnimationFrame(draw);return()=>{disposed=true;cancelAnimationFrame(frame);ro.disconnect();};
  },[stage]);
  return <><canvas ref={ref} className="cinema-light-canvas" aria-hidden="true"/><canvas ref={orbitRef} className="cinema-orbit-foreground" aria-hidden="true"/></>;
 }
