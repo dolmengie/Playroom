@@ -5,10 +5,11 @@
   "type": "module",
   "scripts": {
     "dev": "vite",
-    "build": "npm run test:game && tsc -b && vite build",
+    "build": "npm run test:game && tsc -b && vite build && npm run test:layout",
     "deploy": "npm run build && wrangler deploy",
     "cf-typegen": "wrangler types",
-    "test:game": "node scripts/verify-games.mjs"
+    "test:game": "node scripts/verify-games.mjs",
+    "test:layout": "node scripts/verify-layout.mjs"
   },
   "dependencies": {
     "@vitejs/plugin-react": "latest",
