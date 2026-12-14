@@ -115,6 +115,13 @@ export function gestureAt(t:number){
 }
 // Single burst, not a repeating strobe; the flash dissipates over the first title reveal.
 export function burstAt(t:number){const age=t-BURST_AT,spread=ease(age/.19),flash=spread*(1-ease((age-.36)/.66));return {spread,flash,ring:ease(age/.72),afterglow:ease(age/.12)*(1-ease((age-.25)/1.1))};}
+// One controlled breath immediately before the existing effort cue. No change to music or film timing.
+export const BREATH_START=13.92, BREATH_EXHALE=14.48, BREATH_END=15.18;
+export function breathAt(t:number){
+ const inhale=ease((t-BREATH_START)/(BREATH_EXHALE-BREATH_START))*(1-ease((t-BREATH_EXHALE)/.37));
+ const exhale=ease((t-BREATH_EXHALE)/.27)*(1-ease((t-(BREATH_EXHALE+.27))/(BREATH_END-BREATH_EXHALE-.27)));
+ return {inhale,exhale,shoulder:-2.1*inhale+.85*exhale,headY:-3.2*inhale+4.2*exhale};
+}
 export function tensionAt(t:number){return ease((t-EFFORT_START)/.45)*(.55+.45*ease((t-16)/2.8))*(1-ease((t-18.84)/.16));}
 // Outward-knee brace with planted shoes. The legs release more gently than
 // the upper-body strain; inverse kinematics keeps both ankles fixed.
@@ -139,7 +146,8 @@ export function filmPoseAt(t:number,W=914,H=411){
  lookX+=Math.sin((t-12)*1.12)*.32*orbitLook;lookY-=.85*orbitLook+.9*g.finish;
  lookX=Math.max(-1,Math.min(1,lookX));lookY=Math.max(-1,Math.min(1,lookY));
  const brace=filmBraceAt(t),strain=tensionAt(t),acting=effortActingAt(t),shake=acting.body,lean=4*lookX*(1-g.lift)*(1-g.finish)-2*g.greet+1.75*shake-.85*g.finish;
- const shoulderXL=52-1.3*left,shoulderXR=108+1.3*right,shoulderYL=127-1.8*left+acting.shoulder*1.12,shoulderYR=127-1.8*right-acting.shoulder*1.04;
+ const breath=breathAt(t);
+ const shoulderXL=52-1.3*left,shoulderXR=108+1.3*right,shoulderYL=127-1.8*left+acting.shoulder*1.12+breath.shoulder,shoulderYR=127-1.8*right-acting.shoulder*1.04+breath.shoulder;
  const aimAngle=(side:number,i:number)=>{
   const slot=gameSlotAt(t,i,W,H),k=c.height/249,rot=(c.roll*.35+lean)*Math.PI/180;
   const sx=side===-1?shoulderXL:shoulderXR,sy=side===-1?shoulderYL:shoulderYR,tilt=lean*Math.PI/180;
@@ -167,7 +175,7 @@ export function filmPoseAt(t:number,W=914,H=411){
  const l=arm(-1),r=arm(1);
  return {...cue,w:0,y:brace.lowering,brace,lean,head:-lean*.55+10*lookX+2*g.greet+4*g.finish*(1-ease((t-17.25)/.5))+shake*1.20+actingCue.nod*(3+2*lookX),
  shoulderL:l.shoulder,shoulderR:r.shoulder,elbowL:l.elbow,elbowR:r.elbow,reach:1,
- shoulderXL,shoulderXR,shoulderYL,shoulderYR,upper:22,lower:19,lookX,lookY,strain};
+ shoulderXL,shoulderXR,shoulderYL,shoulderYR,upper:22,lower:19,lookX,lookY,strain,breath};
 }
 export function armJointsAt(t:number,side:number,W=914,H=411){
  const p=filmPoseAt(t,W,H),a=(side===-1?p.shoulderL:p.shoulderR)*Math.PI/180,b=(side===-1?p.elbowL:p.elbowR)*Math.PI/180;

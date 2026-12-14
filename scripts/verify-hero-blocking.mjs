@@ -1,7 +1,7 @@
 import assert from 'node:assert/strict';
 import {readFileSync} from 'node:fs';
 import {stripTypeScriptTypes} from 'node:module';
-const {cameraAt,propAt,conductorAt,crownAt,palmsAt,shotAt,beatAt,filmPoseAt,STORY_BEATS,EDIT_RATE,GAME_COUNT,GAME_STARTS,titleAt,gameCueAt,hostFaceAt,gestureAt,burstAt,tensionAt,BURST_AT,TITLE_PRE,armJointsAt,gameSlotAt,projectJoint,filmBraceAt,comicPanelAt,comicObjectMix,visualPropAt,fabricPath,gatherAnglesAt,filmHandOpenAt,filmHandPath,filmSleeveAt,effortActingAt,openingLightAt,energyStrokeAt,entranceAt,theatreAt,arrivalLegsAt,ARRIVAL_START,ARRIVAL_END}=await import('data:text/javascript;base64,'+Buffer.from(stripTypeScriptTypes(readFileSync('src/HeroBlocking.ts','utf8'))).toString('base64'));
+const {cameraAt,propAt,conductorAt,crownAt,palmsAt,shotAt,beatAt,filmPoseAt,STORY_BEATS,EDIT_RATE,GAME_COUNT,GAME_STARTS,titleAt,gameCueAt,hostFaceAt,gestureAt,burstAt,tensionAt,BURST_AT,TITLE_PRE,armJointsAt,gameSlotAt,projectJoint,filmBraceAt,comicPanelAt,comicObjectMix,visualPropAt,fabricPath,gatherAnglesAt,filmHandOpenAt,filmHandPath,filmSleeveAt,effortActingAt,openingLightAt,energyStrokeAt,entranceAt,theatreAt,arrivalLegsAt,ARRIVAL_START,ARRIVAL_END,breathAt,BREATH_START,BREATH_EXHALE,BREATH_END,EFFORT_START}=await import('data:text/javascript;base64,'+Buffer.from(stripTypeScriptTypes(readFileSync('src/HeroBlocking.ts','utf8'))).toString('base64'));
 for(const [w,h] of [[320,570],[390,740],[914,411],[1440,900]]){
  let prev=null;
  for(let n=0;n<=2400;n++){
@@ -252,3 +252,7 @@ for(const fps of [15,20,24,25,30,40,50,60,90,120]){
  assert.ok(openingLightAt(13.4).orbit>.9);assert.ok(openingLightAt(18.4).gather>.9);assert.ok(openingLightAt(19.3).after>.9);assert.ok(openingLightAt(21).titleGlow>.9);
 }
 console.log('Opening lighting and progressive upward facial heat: ten frame rates passed.');
+
+// One breath, before effort, bounded continuous movement and original leg/face timing.
+for(const fps of [24,30,60,120]){let last=0,peaks=0,rising=false;for(let n=0;n<=24*fps;n++){const t=n/fps,q=breathAt(t);assert.ok(q.inhale>=0&&q.inhale<=1&&q.exhale>=0&&q.exhale<=1);assert.ok(Math.abs(q.shoulder)<=2.1+1e-8&&Math.abs(q.headY)<=4.2+1e-8);if(t<BREATH_START||t>=BREATH_END)assert.deepEqual(q,{inhale:0,exhale:0,shoulder:0,headY:0});if(q.exhale>last+1e-8&&!rising){rising=true;peaks++;}if(q.exhale<last-1e-8)rising=false;last=q.exhale;if(t>=BREATH_START&&t<BREATH_END){assert.equal(hostFaceAt(t),'calm');assert.equal(filmBraceAt(t).lowering,0);assert.equal(effortActingAt(t).flush,0);}}assert.equal(peaks,1);}
+assert.equal(breathAt(BREATH_EXHALE).inhale,1);assert.ok(breathAt(BREATH_EXHALE+.27).exhale>.99);assert.ok(BREATH_END<EFFORT_START);assert.equal(hostFaceAt(EFFORT_START),'effort');console.log('Single pre-effort breath: face continuity, shoulder motion and unchanged effort timing passed.');

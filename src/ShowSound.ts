@@ -1,4 +1,5 @@
 import {useEffect,useRef,useState} from 'react';
+import {BREATH_EXHALE,BREATH_END,EDIT_RATE} from './HeroBlocking';
 import {TRACKS,holidayProfile,holidayFile,type MotionCue} from './holidayDesign';
 export {TRACKS} from './holidayDesign';
 type Track=keyof typeof TRACKS|'intro';
@@ -23,8 +24,10 @@ const cueNotes:Record<Cue,[number,number,number][]>={step:[[112,0,.07]],swish:[[
 export function useShowSound(track:Track|null,level:number,enabled:boolean,resultDucking=false){
  const audio=useRef<HTMLAudioElement|null>(null),ctx=useRef<AudioContext|null>(null),active=useRef<Track|null>(null),desired=useRef<Track|null>(track),volume=useRef(level),allowed=useRef(enabled),unlocked=useRef(false),introStopped=useRef(true),[blocked,setBlocked]=useState(false),[playing,setPlaying]=useState(false);
  const welcomeAudio=useRef<HTMLAudioElement|null>(null);
+ const breathPlayed=useRef(false),breathSource=useRef<AudioBufferSourceNode|null>(null);
  const duck=useRef(resultDucking),notes=useRef(new Set<OscillatorNode>());duck.current=resultDucking;
- const stopNotes=()=>{for(const o of notes.current){try{o.stop();}catch{}}notes.current.clear();};
+ const stopBreath=()=>{const s=breathSource.current;breathSource.current=null;if(s){try{s.stop();}catch{}s.disconnect();}};
+ const stopNotes=()=>{stopBreath();for(const o of notes.current){try{o.stop();}catch{}}notes.current.clear();};
  const bgmVolume=(level:number,t:Track|null)=>Math.min(1,level*(t==='intro'?.78:.32)*(duck.current?.15:1));
  desired.current=track;volume.current=level;allowed.current=enabled;
  const play=(a:HTMLAudioElement)=>{if(desired.current==='intro'&&introStopped.current)return;if(!a.paused&&!a.ended)return;void a.play().then(()=>{if(audio.current===a&&!a.paused){setPlaying(true);setBlocked(false);}}).catch(()=>{if(audio.current===a&&a.paused){setPlaying(false);setBlocked(true);}});};
@@ -44,8 +47,23 @@ export function useShowSound(track:Track|null,level:number,enabled:boolean,resul
  useEffect(()=>{stopNotes();},[resultDucking,enabled,level<=0]);
  const lastMotion=useRef(0);const cue=(name:Cue)=>{const result=name.startsWith('result');if(duck.current!==result)return;if(!allowed.current||!unlocked.current||document.hidden||volume.current<=0)return;const c=ctx.current;if(!c||c.state!=='running')return;if(result)stopNotes();if(['step','swish','land','chime','cardFlip','splash','hit','digit','danceBeat','swap','pop'].includes(name)){const now=performance.now();if(now-lastMotion.current<90)return;lastMotion.current=now;}for(const [hz,offset,dur] of cueNotes[name]){const o=c.createOscillator(),g=c.createGain(),t=c.currentTime+offset+.005;o.type=name==='resultDrum'||name==='resultWrong'||name==='resultWin'?'triangle':name==='eat'?'triangle':'sine';o.frequency.value=hz;if(name==='toss'||name==='swish'||name==='splash')o.frequency.exponentialRampToValueAtTime(hz*1.55,t+dur);if(name==='eat'||name==='pop'||name==='land'||name==='hit')o.frequency.exponentialRampToValueAtTime(hz*.65,t+dur);g.gain.setValueAtTime(.0001,t);g.gain.exponentialRampToValueAtTime(Math.max(.0002,volume.current*(result?(name==='resultWin'?.095:name==='resultDrum'?.34:name==='resultImpact'?.32:.24):name==='reveal'?.24:name==='countdown'||name==='countdownLast'?.36:.115)),t+.012);g.gain.exponentialRampToValueAtTime(.0001,t+dur);o.connect(g);g.connect(c.destination);notes.current.add(o);o.start(t);o.stop(t+dur+.015);o.onended=()=>{notes.current.delete(o);o.disconnect();g.disconnect();};}};
  const duckVoice=(_on:boolean)=>{/* Announcer is mixed into the soundtrack; do not duck the orchestra. */};
- const restartIntro=()=>{duckVoice(false);introStopped.current=false;welcomeAudio.current?.pause();const a=audio.current;if(a&&desired.current==='intro'){if(a.currentTime>.05){try{a.currentTime=0;}catch{}}start();}};
- const stopIntro=()=>{duckVoice(false);introStopped.current=true;if(desired.current==='intro')audio.current?.pause();};
- const getIntroTime=()=>{const a=audio.current;return a&&desired.current==='intro'&&!introStopped.current&&!a.ended&&(!a.paused||a.currentTime>0)?a.currentTime:null;};
+ const restartIntro=()=>{stopBreath();breathPlayed.current=false;duckVoice(false);introStopped.current=false;welcomeAudio.current?.pause();const a=audio.current;if(a&&desired.current==='intro'){if(a.currentTime>.05){try{a.currentTime=0;}catch{}}start();}};
+ const stopIntro=()=>{stopBreath();duckVoice(false);introStopped.current=true;if(desired.current==='intro')audio.current?.pause();};
+ // A single quiet breath-shaped noise, routed through the already unlocked sound context.
+ const getIntroTime=()=>{const a=audio.current;
+  if(!a||desired.current!=='intro'||introStopped.current||a.ended||(a.paused&&a.currentTime<=0))return null;
+  const t=a.currentTime,film=t*EDIT_RATE,c=ctx.current;
+  if(!breathPlayed.current&&film>=BREATH_EXHALE&&film<BREATH_EXHALE+.16&&!a.paused&&allowed.current&&volume.current>0&&!document.hidden&&c?.state==='running'){
+   breathPlayed.current=true;
+   try{
+    const length=Math.max(.08,(BREATH_END-film)/EDIT_RATE),n=Math.floor(c.sampleRate*length),buffer=c.createBuffer(1,n,c.sampleRate),data=buffer.getChannelData(0);
+    let low=0,seed=1751;
+    for(let i=0;i<n;i++){seed=(Math.imul(seed,1664525)+1013904223)>>>0;const white=seed/2147483648-1;low=.86*low+.14*white;const x=i/Math.max(1,n-1);data[i]=low*Math.pow(Math.sin(Math.PI*x),1.5);}
+    const source=c.createBufferSource(),filter=c.createBiquadFilter(),gain=c.createGain();source.buffer=buffer;filter.type='bandpass';filter.frequency.value=850;filter.Q.value=.55;gain.gain.value=volume.current*.30;source.connect(filter);filter.connect(gain);gain.connect(c.destination);breathSource.current=source;
+    source.onended=()=>{if(breathSource.current===source)breathSource.current=null;source.disconnect();filter.disconnect();gain.disconnect();};source.start();
+   }catch{/* Optional effect must never interrupt the opening. */}
+  }
+  return t;
+ };
  return {unlock:start,cue,blocked,playing,restartIntro,stopIntro,getIntroTime,duckVoice};
 }
