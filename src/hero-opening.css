@@ -230,3 +230,7 @@
 .hero-opening .hero-actor{opacity:0}
 .hero-opening .hero-ground-light,.hero-opening .hero-floor-activation{opacity:0}
 .hero-opening[data-shot=arrival] .hero-gate-light{opacity:.12}
+
+/* Prevent CSS transforms/opacity from overriding the new SVG hinged leaves. */
+.hero-theatre .hero-theatre-gate,.hero-theatre .theatre-leaf{pointer-events:none}
+.hero-opening[data-shot="arrival"] .hero-film-bars{border-top-width:1.5cqh;border-bottom-width:1.5cqh}

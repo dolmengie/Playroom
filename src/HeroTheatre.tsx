@@ -8,7 +8,7 @@ export function HeroTheatre({getTime}:{getTime:()=>number}){
  useEffect(()=>{const el=svg.current,root=el?.parentElement;if(!el||!root)return;let raf=0;
  const draw=()=>{const W=root.clientWidth,H=root.clientHeight;if(W<2||H<2){raf=requestAnimationFrame(draw);return;}
  const t=getTime(),s=theatreAt(t,W,H),cam=cameraAt(t,W,H),e=entranceAt(t);
- el.setAttribute('viewBox','0 0 '+W+' '+H);el.dataset.floorY=cam.footY.toFixed(2);el.dataset.stageY=s.y.toFixed(2);el.dataset.thresholdY=s.thresholdY.toFixed(2);el.dataset.doorOpen=e.door.toFixed(3);
+ el.setAttribute('viewBox','0 0 '+W+' '+H);el.dataset.floorY=cam.footY.toFixed(2);el.dataset.aperture=s.aperture.toFixed(2);el.dataset.stageY=s.y.toFixed(2);el.dataset.thresholdY=s.thresholdY.toFixed(2);el.dataset.doorOpen=e.door.toFixed(3);
  floor.current?.setAttribute('d','M0 '+s.horizon+'H'+W+'V'+H+'H0Z');
  const lines=rays.current?.querySelectorAll('path');lines?.forEach((p,i)=>{if(i<9){const x=(i-4)*W*.33+W*.5;p.setAttribute('d','M'+s.x+' '+s.horizon+'L'+x+' '+H);}else{const f=(i-8)/6,y=s.horizon+(H-s.horizon)*f*f;p.setAttribute('d','M0 '+y+'H'+W);}});
  // The floor extends toward the audience; the host's shoes land on its actual top plane.
@@ -16,7 +16,7 @@ export function HeroTheatre({getTime}:{getTime:()=>number}){
  deck.current?.setAttribute('opacity',String(1-ease((t-BURST_AT)/.3)));
  gate.current?.setAttribute('transform','translate('+s.x+' '+s.thresholdY+') scale('+s.gateScale+')');
  gate.current?.setAttribute('opacity',String(s.gateOpacity));
- const angle=e.door*Math.PI*.49,cos=Math.max(.035,Math.cos(angle)),skew=Math.sin(angle)*.22;
+ const angle=e.door*Math.PI*.49,cos=Math.max(.035,Math.cos(angle)),skew=Math.sin(angle)*.16;
  left.current?.setAttribute('transform','translate(-121 0) matrix('+cos+' '+skew+' 0 1 0 0)');
  right.current?.setAttribute('transform','translate(121 0) matrix('+(-cos)+' '+skew+' 0 1 0 0)');
  beam.current?.setAttribute('opacity',String(.16+.60*e.door*(1-e.frontLight*.72)));
@@ -26,7 +26,7 @@ export function HeroTheatre({getTime}:{getTime:()=>number}){
  const leaf=()=><><path d="M0 0V-244Q0-326 121-344V0Z" fill="url(#ht-door)" stroke="#e7bf78" strokeWidth="3"/><path d="M13-12V-241Q13-308 108-327V-12Z" fill="none" stroke="#b78349" strokeWidth="2"/><path d="M22-20V-228Q22-292 99-310V-20Z" fill="#442638" stroke="#8e5c3e" strokeWidth="2"/><path d="M34-34V-218Q34-270 87-287V-34Z" fill="url(#ht-inlay)" stroke="#c18c52" strokeWidth="1.4"/><path d="M35-73H86M35-151H86" stroke="#e5b971" strokeOpacity=".54" strokeWidth="2"/><path d="M48-122L61-142 74-122 61-102Z" fill="none" stroke="#e9c384" strokeWidth="2"/><path d="M102-161V-129" stroke="#fff0c5" strokeWidth="5" strokeLinecap="round"/><path d="M0-276V-24" stroke="#6d4b34" strokeWidth="4"/><circle cx="5" cy="-52" r="3" fill="#e5b971"/></>;
  return <svg ref={svg} className="hero-theatre" viewBox="0 0 1 1" aria-hidden="true">
  <defs>
-  <linearGradient id="ht-floor" x1="0" y1="0" x2="0" y2="1"><stop stopColor="#17273d" stopOpacity=".7"/><stop offset=".45" stopColor="#101c32"/><stop offset="1" stopColor="#070d1e"/></linearGradient>
+  <linearGradient id="ht-floor" x1="0" y1="0" x2="0" y2="1"><stop stopColor="#17273d"/><stop offset=".45" stopColor="#101c32"/><stop offset="1" stopColor="#070d1e"/></linearGradient>
   <linearGradient id="ht-deck" x1="0" y1="0" x2="0" y2="1"><stop stopColor="#34465d"/><stop offset=".48" stopColor="#293b50"/><stop offset="1" stopColor="#17263b"/></linearGradient>
   <linearGradient id="ht-rim" x1="0" y1="0" x2="0" y2="1"><stop stopColor="#d9ac69"/><stop offset=".3" stopColor="#785139"/><stop offset="1" stopColor="#251b27"/></linearGradient>
   <linearGradient id="ht-gold" x1="0" x2="1" y2=".7"><stop stopColor="#65432d"/><stop offset=".24" stopColor="#d6a65c"/><stop offset=".48" stopColor="#fff1c2"/><stop offset=".68" stopColor="#b27b43"/><stop offset="1" stopColor="#5b382a"/></linearGradient>
@@ -48,13 +48,13 @@ export function HeroTheatre({getTime}:{getTime:()=>number}){
   <path d="M-124 30Q0 48 124 30" fill="none" stroke="#ffe5a4" strokeWidth="1.6" opacity=".8"/>
   {[-1,1].map(side=><g key={side} transform={'scale('+side+' 1)'}><path d="M143 33L167 29" stroke="#ffe5a4" strokeWidth="2.2" strokeLinecap="round"/><path d="M177 24L190 20" stroke="#ffe5a4" strokeWidth="1.6" strokeLinecap="round"/></g>)}
  </g>
- <g ref={gate} className="hero-doorway hero-theatre-gate">
+ <g ref={gate} className="hero-theatre-gate">
   <path d="M-167 4V-244Q-167-376 0-380Q167-376 167-244V4Z" fill="#161c2d" stroke="#82613f" strokeWidth="3"/>
   <path d="M-144 0V-244Q-144-352 0-363Q144-352 144-244V0Z" fill="url(#ht-gold)" stroke="#ffdf9e" strokeWidth="2"/>
   <path d="M-121 0V-244Q-121-326 0-344Q121-326 121-244V0Z" fill="url(#ht-tunnel)" stroke="#452f2e" strokeWidth="4"/>
   <path d="M-104 0V-228Q-104-301 0-317Q104-301 104-228V0M-78-10V-219Q-78-279 0-289Q78-279 78-219V-10" fill="none" stroke="#fff2c4" strokeOpacity=".43" strokeWidth="2"/>
   <g ref={beam}><path d="M-67-265H67L116 0H-116Z" fill="url(#ht-beam)"/><ellipse cy="-8" rx="103" ry="13" fill="url(#ht-pool)"/></g>
-  <g ref={left} className="hero-door theatre-leaf left">{leaf()}</g><g ref={right} className="hero-door theatre-leaf right">{leaf()}</g>
+  <g ref={left} className="theatre-leaf left">{leaf()}</g><g ref={right} className="theatre-leaf right">{leaf()}</g>
   {[-1,1].map(side=><g key={side} transform={'scale('+side+' 1)'}><path d="M-170 3H-119V-13H-170Z M-169-239H-119V-256H-169Z" fill="url(#ht-gold)" stroke="#b78952" strokeWidth="1.2"/><rect x="-159" y="-240" width="30" height="227" rx="3" fill="url(#ht-gold)"/><path d="M-151-230V-25M-145-230V-25M-139-230V-25" stroke="#5d3e2d" strokeOpacity=".55" strokeWidth="1.5"/><path d="M-161-258Q-148-272-131-258" fill="none" stroke="#ffe0a0" strokeWidth="2"/></g>)}
   <path d="M-157-246Q-157-369 0-375Q157-369 157-246" fill="none" stroke="#f0ce92" strokeWidth="2.5"/>
   {Array.from({length:15},(_,i)=>{const a=Math.PI+i*Math.PI/14;return <circle key={i} cx={Math.cos(a)*151} cy={-245+Math.sin(a)*123} r="2.7" fill="#fff0c3" stroke="#b8874b" strokeWidth=".7"/>;})}

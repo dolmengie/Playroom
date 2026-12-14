@@ -47,8 +47,8 @@ function baseCameraAt(t:number,W:number,H:number){
 }
 export const ARRIVAL_START=1.82,ARRIVAL_END=3.10;
 export function entranceAt(t:number){
- const door=ease((t-.38)/1.78),walk=ease((t-ARRIVAL_START)/(ARRIVAL_END-ARRIVAL_START));
- const visible=ease((t-.95)/.58),frontLight=ease((t-1.48)/1.25);
+ const door=ease((t-.38)/2.02),walk=ease((t-ARRIVAL_START)/(ARRIVAL_END-ARRIVAL_START));
+ const visible=ease((t-1.03)/.58),frontLight=ease((t-1.60)/1.25);
  return {door,walk,visible,frontLight,gateOpacity:1-ease((t-3.85)/.85),scale:mix(.81,1,walk),depth:mix(.15,0,walk)};
 }
 export function cameraAt(t:number,W:number,H:number){
@@ -60,14 +60,16 @@ export function cameraAt(t:number,W:number,H:number){
 export function theatreAt(t:number,W:number,H:number){
  const c=baseCameraAt(t,W,H),e=entranceAt(t),u=Math.min(W,H),size=c.height;
  const thresholdY=c.footY-size*.15;
- return {x:c.x,y:c.footY,size,thresholdY,gateScale:size*.99/380,gateOpacity:e.gateOpacity,door:e.door,walk:e.walk,
+ const gateScale=Math.min(size*.99/380,W*.92/340),aperture=gateScale*242*(1-Math.max(.035,Math.cos(e.door*Math.PI*.49)));
+ const clearance=ease((e.walk-.12)/.65),revealWidth=mix(aperture,W*2,clearance);
+ return {x:c.x,y:c.footY,size,thresholdY,gateScale,aperture,revealWidth,gateOpacity:e.gateOpacity,door:e.door,walk:e.walk,
   horizon:Math.min(H,Math.max(0,thresholdY-size*.075)),floorRadius:Math.max(u*.31,size*.72)};
 }
 // Front-facing entrance steps. One shoe stays at the sole plane during each swing;
 // the later outward-knee effort rig is untouched.
 export function arrivalLegsAt(t:number){
  const rest=Math.PI/60,leg=(side:number,start:number)=>{
-  const p=clamp((t-start)/.54),lift=Math.sin(Math.PI*p)*5.2,dx=side*37*Math.sin(rest)+side*Math.sin(Math.PI*p)*1.9,dy=37*Math.cos(rest)-lift;
+  const p=clamp((t-start)/.54),lift=Math.pow(Math.sin(Math.PI*p),2)*5.2,dx=side*37*Math.sin(rest)+side*Math.pow(Math.sin(Math.PI*p),2)*1.9,dy=37*Math.cos(rest)-lift;
   if(p<=0||p>=1)return {hip:-side*3,knee:0,lift:0};
   const cos=Math.max(-1,Math.min(1,(dx*dx+dy*dy-20*20-17*17)/(2*20*17))),knee=side*Math.acos(cos),hip=Math.atan2(-dx,dy)-Math.atan2(17*Math.sin(knee),20+17*Math.cos(knee));
   return {hip:hip*180/Math.PI,knee:knee*180/Math.PI,lift};

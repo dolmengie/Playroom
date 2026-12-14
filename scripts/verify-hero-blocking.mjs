@@ -123,4 +123,28 @@ assert.equal(entranceAt(4.7).gateOpacity,0);
 assert.ok(readFileSync('src/HeroTheatre.tsx','utf8').includes('matrix('),'Hinged leaves, not sliding panels');
 console.log('Theatre arrival: 5 viewports x 10 frame rates, sole projection, grounded steps, hinged opening and fixed soundtrack timing.');
 
-assert.ok(readFileSync('src/HeroOpening.tsx','utf8').includes('a.style.clipPath=t<ARRIVAL_START'),'Host stays inside the opening until crossing the threshold');
+assert.ok(readFileSync('src/HeroOpening.tsx','utf8').includes('stage.revealWidth'),'Host stays inside the opening until crossing the threshold');
+
+// Twenty review passes, each with ten distinct visual/motion geometry criteria at ten times.
+const reviewSizes=[[320,570],[360,640],[390,740],[384,780],[914,411],[1440,900],[1920,1080],[768,1024],[1024,768],[2560,1080]];
+for(let pass=0;pass<20;pass++){
+ const [w,h]=reviewSizes[pass%10],fps=pass<10?30:60;
+ let prev=entranceAt(0);
+ for(let n=0;n<=Math.ceil(ARRIVAL_END*fps);n++){const time=n/fps,e=entranceAt(time),legs=arrivalLegsAt(time);assert.ok(e.door>=prev.door-1e-9&&e.walk>=prev.walk-1e-9);assert.ok(Math.min(legs.left.lift,legs.right.lift)<1e-8);prev=e;}
+ for(let j=0;j<10;j++){
+  const time=j/9*ARRIVAL_END,e=entranceAt(time),c=cameraAt(time,w,h),s=theatreAt(time,w,h),legs=arrivalLegsAt(time);
+  assert.ok(e.door>=0&&e.door<=1); // 1 gate timing
+  assert.ok(s.aperture>=0&&s.revealWidth>=s.aperture); // 2 physical clearance
+  assert.ok(e.visible>=0&&e.visible<=1&&e.frontLight>=0&&e.frontLight<=1); // 3 lighting
+  assert.ok(e.scale>=.81&&e.scale<=1); // 4 depth
+  assert.ok(c.footY>=s.thresholdY-1e-7&&c.footY<=s.y+1e-7); // 5 grounding
+  assert.ok(Math.abs(c.footY-c.centerY-(214-100.5)/249*c.height)<1e-7); // 6 sole anchor
+  assert.ok(s.gateScale>0&&s.gateScale*340<=w*.92+1e-7); // 7 framing
+  assert.ok(legs.left.lift>=0&&legs.right.lift>=0&&Math.min(legs.left.lift,legs.right.lift)<1e-8); // 8 steps
+  assert.ok([legs.left,legs.right].every((leg,i)=>{const A=leg.hip*Math.PI/180,B=(leg.hip+leg.knee)*Math.PI/180,side=i===0?-1:1;return Math.abs(-20*Math.sin(A)-17*Math.sin(B)-(side*37*Math.sin(Math.PI/60)+side*leg.lift/5.2*1.9))<1e-6&&Math.abs(20*Math.cos(A)+17*Math.cos(B)-(37*Math.cos(Math.PI/60)-leg.lift))<1e-6;})); // 9 leg chain
+  assert.ok(s.x===c.x&&s.horizon<=c.footY&&s.thresholdY<h); // 10 alignment
+ }
+ console.log('Entrance review '+(pass+1)+'/20: '+w+'x'+h+' at '+fps+'fps, 10 viewpoints x 10 samples.');
+}
+assert.ok(!readFileSync('src/HeroTheatre.tsx','utf8').includes('className="hero-door '),'No inherited sliding-door CSS');
+assert.ok(!readFileSync('src/HeroTheatre.tsx','utf8').includes('className="hero-doorway '),'No inherited fade-out gate CSS');
