@@ -391,9 +391,18 @@ export function openingLightAt(t:number){
  return {entrance,portrait,presentation,orbit,gather,after,titleGlow};
 }
 
-// Short, local electric arcs. The background never participates in the pulse.
-export const ELECTRIC_STARTS=[15.64,16.18,16.72,17.18,17.64,18.08,18.50] as const;
+// Deterministic local discharges: no random geometry changes during playback.
+export const ELECTRIC_STARTS=[15.64,16.18,16.72,17.18,17.53,17.82,18.06,18.28,18.49,18.70] as const;
 export const ELECTRIC_DURATION=.25;
+const electricRandom=(i:number)=>{const x=Math.sin(i*127.1+71.3)*43758.5453;return x-Math.floor(x);};
+export function electricGeometry(id:number){
+ const p=ease(id/(ELECTRIC_STARTS.length-1)),side=id%2===0?-1:1,anchorY=[-.15,.10,.23,-.07,.32][id%5],seed=100+id*37;
+ const count=7+id%3,reach=.20+.13*p,origin={x:side*(.28+.035*electricRandom(seed)),y:anchorY},points=[origin];
+ for(let j=1;j<=count;j++){const f=j/count,zig=(electricRandom(seed+j)-.5)*.11*(.65+.35*Math.sin(f*Math.PI));points.push({x:origin.x+side*(reach*f+zig*.42),y:origin.y+(electricRandom(seed+15)-.5)*.24*f+zig});}
+ const path=(pts:ReadonlyArray<{x:number;y:number}>)=>pts.map((q,i)=>(i?'L':'M')+q.x.toFixed(4)+' '+q.y.toFixed(4)).join(' ');
+ const forks=[2,4].map((j,k)=>{const q=points[j],dir=k===0?-1:1;return path([q,{x:q.x+side*.045,y:q.y+dir*.065},{x:q.x+side*.075,y:q.y+dir*.045},{x:q.x+side*(.095+.025*p),y:q.y+dir*.11}]);});
+ return {id,main:path(points),branches:forks.join(' '),x:origin.x+side*reach*.45,y:origin.y,reach,side,width:.008+.006*p};
+}
 export function electricAt(t:number){
- return ELECTRIC_STARTS.map((start,i)=>{const age=t-start,p=ease(age/.055)*(1-ease((age-.095)/.155));return {id:i,opacity:p*(.48+.44*ease((t-15.5)/2.8)),angle:(i*137.5)%360};});
+ return ELECTRIC_STARTS.map((start,i)=>{const age=t-start,p=ease(i/(ELECTRIC_STARTS.length-1)),pulse=ease(age/.055)*(1-ease((age-.095)/.155));return {id:i,opacity:pulse*(.48+.47*p),angle:(i*137.5)%360,light:pulse*(.25+.65*p)};});
 }

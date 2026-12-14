@@ -378,3 +378,7 @@
 
 /* Same overhead ring, fixed viewport surface; no animated CSS border or box transform. */
 .hero-opening .hero-rings{position:absolute;inset:0;width:100%;height:100%;display:block;z-index:2;pointer-events:none;overflow:hidden;shape-rendering:geometricPrecision}
+
+/* Electrical light is intentionally limited to the host, never a screen flash. */
+.hero-opening [data-electric-aura]{pointer-events:none;mix-blend-mode:normal}
+@media(prefers-reduced-motion:reduce){.hero-opening [data-electric-aura]{display:none}}

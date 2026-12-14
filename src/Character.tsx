@@ -127,7 +127,8 @@ const JAWS:Record<string,string>={
  cry:'M0 10H328V220H274Q260 236 254 239Q246 255 225 267Q201 276 174 274Q145 275 121 265Q98 254 86 240Q70 236 56 220H0Z',
  amazed:'M0 5H308V217H267Q255 229 244 232Q233 246 219 255Q198 265 174 264Q147 265 124 254Q104 244 91 231Q72 230 61 217H0Z'
 };
-export function Character({face='neutral',costume='basic',motion='idle',prop='',effect='',hand='relaxed',speed=1,direction=1,progress,small=false,hatColor,badge,jerseyColor,smoothTransitions=false,once=false,cleanFace=false,cinematicStart,filmClock,holiday}:{face?:string;costume?:string;motion?:string;prop?:string;effect?:string;hand?:string;speed?:number;direction?:number;progress?:number;small?:boolean;hatColor?:string;badge?:'star'|'moon';jerseyColor?:string;smoothTransitions?:boolean;once?:boolean;cleanFace?:boolean;cinematicStart?:number;filmClock?:()=>number;holiday?:HolidayProfile}){
+export type CharacterFilmFrame=(now:number,w:number,h:number)=>void;
+export function Character({face='neutral',costume='basic',motion='idle',prop='',effect='',hand='relaxed',speed=1,direction=1,progress,small=false,hatColor,badge,jerseyColor,smoothTransitions=false,once=false,cleanFace=false,cinematicStart,filmClock,registerFilmFrame,holiday}:{face?:string;costume?:string;motion?:string;prop?:string;effect?:string;hand?:string;speed?:number;direction?:number;progress?:number;small?:boolean;hatColor?:string;badge?:'star'|'moon';jerseyColor?:string;smoothTransitions?:boolean;once?:boolean;cleanFace?:boolean;cinematicStart?:number;filmClock?:()=>number;registerFilmFrame?:(paint:CharacterFilmFrame)=>()=>void;holiday?:HolidayProfile}){
  const uid=useId().replace(/:/g,'_');const refs=useRef<Record<string,SVGGElement|null>>({});const shadow=useRef<SVGEllipseElement>(null);const characterSvg=useRef<SVGSVGElement>(null);const limbs=useRef<Record<string,SVGPathElement|null>>({});
  const displayedFilmFace=useRef('neutral');const requestedFilmFace=useRef('');
  const lastPose=useRef<{pose:Pose;ankleL:number;ankleR:number;formal:number;follow:number}|null>(null);
@@ -135,7 +136,7 @@ export function Character({face='neutral',costume='basic',motion='idle',prop='',
  const transform=(key:string,value:string)=>refs.current[key]?.setAttribute('transform',value);
  useEffect(()=>{let id=0;const start=motion==='cinematic-host'&&cinematicStart!==undefined?cinematicStart:performance.now(),reduced=window.matchMedia('(prefers-reduced-motion: reduce)').matches;
  if(motion==='film-host')primeFilmFaces();
- const filmSvg=motion==='film-host'?characterSvg.current:null,filmStage=filmSvg?.closest('.hero-opening');let filmW=filmStage?.clientWidth||914,filmH=filmStage?.clientHeight||411;const measureFilm=()=>{filmW=filmStage?.clientWidth||914;filmH=filmStage?.clientHeight||411;};const filmObserver=filmStage?new ResizeObserver(measureFilm):null;if(filmStage)filmObserver?.observe(filmStage);
+ const filmSvg=motion==='film-host'?characterSvg.current:null,filmStage=filmSvg?.closest('.hero-opening');let filmW=filmStage?.clientWidth||914,filmH=filmStage?.clientHeight||411;const measureFilm=()=>{filmW=filmStage?.clientWidth||914;filmH=filmStage?.clientHeight||411;};const filmObserver=filmStage&&!registerFilmFrame?new ResizeObserver(measureFilm):null;if(filmStage)filmObserver?.observe(filmStage);
  const filmNodes=new Map<string,Element|null>();const filmNode=(selector:string)=>{if(!filmNodes.has(selector))filmNodes.set(selector,filmSvg?.querySelector(selector)??null);return filmNodes.get(selector);};const featureLayers=filmSvg?.querySelectorAll<SVGGElement>('[data-feature]');
  const previous=smoothTransitions?lastPose.current:null;
  const render=(now:number)=>{const elapsed=Math.max(0,now-start)*speed/(durations[motion]||1700);const hostTime=elapsed*7600;const cinematicTime=hostTime<4250?hostTime:hostTime<6250?4250:hostTime-2000;const t=reduced?0:progress??(motion==='cinematic-host'?clamp(cinematicTime/5600):once?Math.min(1,elapsed):elapsed%1);const p=poseAt(motion,t);
@@ -202,8 +203,8 @@ export function Character({face='neutral',costume='basic',motion='idle',prop='',
   transform('foot'+side,'translate('+w[0]+' '+w[1]+') rotate('+(a+b+ankle)+')');
  }
  shadow.current?.setAttribute('rx',String(30-Math.min(12,Math.max(0,-p.y)*.3)));shadow.current?.setAttribute('opacity',String(.19-Math.min(.1,Math.max(0,-p.y)*.003)));
- if(progress===undefined&&!reduced)id=requestAnimationFrame(render);
- };render(start);return()=>{filmObserver?.disconnect();cancelAnimationFrame(id);};},[motion,speed,direction,progress,smoothTransitions,once,cinematicStart,filmClock]);
+ if(progress===undefined&&!reduced&&!registerFilmFrame)id=requestAnimationFrame(render);
+ };render(start);const unregister=motion==='film-host'?registerFilmFrame?.((now,w,h)=>{filmW=w;filmH=h;render(now);characterSvg.current?.setAttribute('data-film-frame',String(filmClock?.().toFixed(2)));}):undefined;return()=>{unregister?.();filmObserver?.disconnect();cancelAnimationFrame(id);};},[motion,speed,direction,progress,smoothTransitions,once,cinematicStart,filmClock,registerFilmFrame]);
  const fixedHead=motion==='film-host',headFace=validFace(rigFaces[face]||face);const faceCenters:Record<string,number>={neutral:175,smile:175,laugh:179,surprise:176,shy:174,angry:183,sulky:179,sad:169,cry:173,amazed:173};const headX=80-(fixedHead?175:(faceCenters[headFace]||175))*.44;const chinOffset=fixedHead?0:headFace==='amazed'?4:headFace==='shy'||headFace==='surprise'?-2:0;
  const [light,dark]=jerseyColor?[jerseyColor,jerseyColor]:holiday?[holiday.color,holiday.color]:(palette[costume]||palette.basic);
  const fill=(n:string)=>'url(#'+uid+n+')';

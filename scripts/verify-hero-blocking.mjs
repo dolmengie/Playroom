@@ -1,7 +1,7 @@
 import assert from 'node:assert/strict';
 import {readFileSync} from 'node:fs';
 import {stripTypeScriptTypes} from 'node:module';
-const {ease,cameraAt,propAt,conductorAt,crownAt,palmsAt,shotAt,beatAt,filmPoseAt,STORY_BEATS,EDIT_RATE,GAME_COUNT,GAME_STARTS,SUMMON_PREP_START,SUMMON_NEUTRAL_START,titleAt,gameCueAt,hostFaceAt,gestureAt,burstAt,tensionAt,BURST_AT,TITLE_PRE,armJointsAt,gameSlotAt,projectJoint,filmBraceAt,comicPanelAt,comicObjectMix,visualPropAt,fabricPath,gatherAnglesAt,filmHandOpenAt,filmHandPath,filmSleeveAt,effortActingAt,openingLightAt,bodyRadianceAt,energyStrokeAt,electricAt,ELECTRIC_STARTS,audienceAt,orbitRingAt,overheadLineAlpha,audienceRows,AUDIENCE_STAGE_OFFSET,PORTRAIT_PUSH_START,PORTRAIT_PUSH_END,entranceAt,theatreAt,arrivalLegsAt,ARRIVAL_START,ARRIVAL_END,breathAt,breathVisualAt,BREATH_START,BREATH_EXHALE,BREATH_END,EFFORT_START}=await import('data:text/javascript;base64,'+Buffer.from(stripTypeScriptTypes(readFileSync('src/HeroBlocking.ts','utf8'))).toString('base64'));
+const {ease,cameraAt,propAt,conductorAt,crownAt,palmsAt,shotAt,beatAt,filmPoseAt,STORY_BEATS,EDIT_RATE,GAME_COUNT,GAME_STARTS,SUMMON_PREP_START,SUMMON_NEUTRAL_START,titleAt,gameCueAt,hostFaceAt,gestureAt,burstAt,tensionAt,BURST_AT,TITLE_PRE,armJointsAt,gameSlotAt,projectJoint,filmBraceAt,comicPanelAt,comicObjectMix,visualPropAt,fabricPath,gatherAnglesAt,filmHandOpenAt,filmHandPath,filmSleeveAt,effortActingAt,openingLightAt,bodyRadianceAt,energyStrokeAt,electricAt,electricGeometry,ELECTRIC_DURATION,ELECTRIC_STARTS,audienceAt,orbitRingAt,overheadLineAlpha,audienceRows,AUDIENCE_STAGE_OFFSET,PORTRAIT_PUSH_START,PORTRAIT_PUSH_END,entranceAt,theatreAt,arrivalLegsAt,ARRIVAL_START,ARRIVAL_END,breathAt,breathVisualAt,BREATH_START,BREATH_EXHALE,BREATH_END,EFFORT_START}=await import('data:text/javascript;base64,'+Buffer.from(stripTypeScriptTypes(readFileSync('src/HeroBlocking.ts','utf8'))).toString('base64'));
 for(const [w,h] of [[320,570],[390,740],[914,411],[1440,900]]){
  let prev=null;
  for(let n=0;n<=2400;n++){
@@ -296,13 +296,13 @@ for(const [w,h] of comicSizes)for(let n=0;n<=240;n++){const time=n/10,p=filmPose
 assert.ok(readFileSync('src/HeroOpening.tsx','utf8').includes('t===lastPaint&&viewW===W&&viewH===H'));
 console.log('Cinematic polish regression: shared hand projection, bounded title motion and duplicate-frame guard.');
 
-for(const fps of [15,20,24,25,30,40,50,60,90,120])for(let n=0;n<=24*fps;n++){const time=n/fps,arcs=electricAt(time);assert.equal(arcs.length,7);assert.ok(arcs.every(x=>x.opacity>=0&&x.opacity<=1&&Number.isFinite(x.angle)));if(time<15.25||time>=19)assert.ok(arcs.every(x=>x.opacity===0));assert.ok(arcs.filter(x=>x.opacity>.01).length<=1);}
+for(const fps of [15,20,24,25,30,40,50,60,90,120])for(let n=0;n<=24*fps;n++){const time=n/fps,arcs=electricAt(time);assert.equal(arcs.length,ELECTRIC_STARTS.length);assert.ok(arcs.every(x=>x.opacity>=0&&x.opacity<=1&&x.light>=0&&x.light<=1&&Number.isFinite(x.angle)));if(time<15.25||time>=19)assert.ok(arcs.every(x=>x.opacity===0));assert.ok(arcs.filter(x=>x.opacity>.01).length<=2);}
 for(const [w,h] of comicSizes)for(let i=0;i<GAME_COUNT;i++){const e=energyStrokeAt(GAME_STARTS[i]+.26,i,w,h);const oldTail=.36/.48,old=e.grow-oldTail*oldTail*(3-2*oldTail);assert.ok(e.grow-e.tail>=old*1.99,'Summon streak has twice the former visible path span at launch');}
 assert.ok(!readFileSync('src/HeroOpening.tsx','utf8').includes('q.z>0&&t>11.5'));
 
 const {makeIntroEffects}=await import('./intro-local-effects.mjs');for(const rate of [8000,16000,32000,48000]){const fx=makeIntroEffects(rate,EDIT_RATE,ELECTRIC_STARTS);let peak=0,charge=0,crowd=0;for(let i=0;i<fx.length;i++){const time=i/(rate*2),film=time*EDIT_RATE;peak=Math.max(peak,Math.abs(fx[i]));assert.ok(Number.isFinite(fx[i]));if(film<1.42||film>=19||(film>=4.26&&film<15.25))assert.equal(fx[i],0);if(film>16&&film<18.7)charge+=fx[i]*fx[i];if(film>1.8&&film<3.4)crowd+=fx[i]*fx[i];}assert.ok(peak<.4&&charge>1&&crowd>1);}
 
-assert.ok(readFileSync('src/HeroAtmosphere.tsx','utf8').includes('data-electric-aura')&&readFileSync('src/HeroAtmosphere.tsx','utf8').includes("scale(.39 .55)"),'Electrical arcs follow the host, not the background');
+assert.ok(readFileSync('src/HeroAtmosphere.tsx','utf8').includes('data-electric-aura')&&readFileSync('src/HeroAtmosphere.tsx','utf8').includes("actor.centerY")&&readFileSync('src/HeroAtmosphere.tsx','utf8').includes('shape.branches'),'Electrical arcs follow the host, not the background');
 
 // Compositor regression: fixed layout boxes, transformed presentation sizes and safe stroke endpoints.
 const stableOpening=readFileSync('src/HeroOpening.tsx','utf8'),stableStyles=readFileSync('src/hero-opening.css','utf8');
@@ -334,3 +334,10 @@ for(let n=0;n<200;n++){const p=top.map(p=>({...p,y:p.y+n/100})),q=top.map(p=>({.
 for(const [w,h] of [[320,570],[390,740],[914,411],[1440,900]])for(let i=0;i<GAME_COUNT;i++){let previous=null;for(let n=13*120;n<=19*120;n++){const t=n/120,u=Math.min(w,h),ring=orbitRingAt(t,crownAt(t,w,h,false),0),draw=visualPropAt(t,i,w,h),old=visualPropAt(t-.44,i,w,h),mid={x:(old.x+draw.x)/2,y:(old.y+draw.y)/2-u*.035},raw=draw.opacity*(.55*gameCueAt(t,i).hit+.24*ease((t-12)/.9)*(1-ease((t-17.1)/.7))+.6*ease((t-17.1)/.4))*(1-ease((t-18.5)/.7)),alpha=overheadLineAlpha(raw,ring,[old,mid,draw],Math.max(1,u*.0045));assert.ok(Number.isFinite(alpha)&&alpha>=0&&alpha<=raw+1e-9);if(previous!==null)assert.ok(Math.abs(alpha-previous)<.15,'Bounded frame-to-frame trail change');previous=alpha;}}
 assert.ok(!atmosphereFilm.includes('requestAnimationFrame')&&atmosphereFilm.includes('return registerFrame(render)')&&stableOpening.includes('atmosphereFrame.current?.(t,W,H,ring)'));
 assert.ok(stableOpening.includes('overheadLineAlpha(opacity,ring,points,width)')&&atmosphereFilm.includes('overheadLineAlpha(alpha,ring,[q,c1,c2,{x,y}],width)'));
+
+// Electrical geometry, density, luminosity and single-frame renderer regression.
+assert.equal(ELECTRIC_STARTS.length,10);assert.ok(ELECTRIC_STARTS.at(-1)+ELECTRIC_DURATION<BURST_AT);const gaps=ELECTRIC_STARTS.slice(1).map((s,i)=>s-ELECTRIC_STARTS[i]);assert.ok(gaps.slice(-3).every(g=>g<gaps[0]*.5));
+const shapes=ELECTRIC_STARTS.map((_,i)=>electricGeometry(i));assert.equal(new Set(shapes.map(s=>s.main)).size,shapes.length);for(const shape of shapes){assert.ok(shape.main.split('L').length>=8&&shape.branches.split('M').length===3);assert.ok(Math.abs(shape.x)<.55&&Math.abs(shape.y)<.4&&shape.width>0&&shape.width<=.0141);assert.deepEqual(shape,electricGeometry(shape.id));}
+assert.ok(electricAt(ELECTRIC_STARTS.at(-1)+.09).at(-1).light>electricAt(ELECTRIC_STARTS[0]+.09)[0].light*2);
+const theatreFilm=readFileSync('src/HeroTheatre.tsx','utf8');assert.ok(!theatreFilm.includes('requestAnimationFrame')&&stableOpening.includes('theatreFrame.current?.(t,W,H)')&&stableOpening.includes('characterFrame.current?.(now,W,H)'));
+assert.ok(rig.includes('registerFilmFrame?.')&&stableOpening.includes('filmTime.current=t;theatreFrame.current'));

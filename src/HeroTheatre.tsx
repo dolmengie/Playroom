@@ -3,11 +3,12 @@ import {cameraAt,theatreAt,entranceAt,ease,BURST_AT} from './HeroBlocking';
 
 // Screen-space stage and its proscenium share the host's camera and shoe plane.
 // SVG leaf geometry rotates around fixed side hinges instead of sliding off screen.
-export function HeroTheatre({getTime}:{getTime:()=>number}){
+export type TheatreFrame=(t:number,W:number,H:number)=>void;
+export function HeroTheatre({registerFrame}:{registerFrame:(paint:TheatreFrame)=>()=>void}){
  const svg=useRef<SVGSVGElement>(null),floor=useRef<SVGPathElement>(null),rays=useRef<SVGGElement>(null),deck=useRef<SVGGElement>(null),gate=useRef<SVGGElement>(null),left=useRef<SVGGElement>(null),right=useRef<SVGGElement>(null),beam=useRef<SVGGElement>(null),entranceLights=useRef<SVGGElement>(null),spot=useRef<SVGGElement>(null);
- useEffect(()=>{const el=svg.current,root=el?.parentElement;if(!el||!root)return;let raf=0,W=root.clientWidth,H=root.clientHeight,viewW=0,viewH=0;const measure=()=>{W=root.clientWidth;H=root.clientHeight;};const observer=new ResizeObserver(measure);observer.observe(root);const lines=rays.current?.querySelectorAll('path'),ray=spot.current?.querySelector('path');
- const draw=()=>{if(W<2||H<2){raf=requestAnimationFrame(draw);return;}
- const t=getTime(),s=theatreAt(t,W,H),cam=cameraAt(t,W,H),e=entranceAt(t);
+ useEffect(()=>{const el=svg.current;if(!el)return;let viewW=0,viewH=0,lastT=-1;const lines=rays.current?.querySelectorAll('path'),ray=spot.current?.querySelector('path');
+ const draw:TheatreFrame=(t,W,H)=>{if(W<2||H<2||(t===lastT&&viewW===W&&viewH===H))return;lastT=t;
+ const s=theatreAt(t,W,H),cam=cameraAt(t,W,H),e=entranceAt(t);
  if(viewW!==W||viewH!==H){viewW=W;viewH=H;el.setAttribute('viewBox','0 0 '+W+' '+H);}el.dataset.floorY=cam.footY.toFixed(2);el.dataset.aperture=s.aperture.toFixed(2);el.dataset.stageY=s.y.toFixed(2);el.dataset.thresholdY=s.thresholdY.toFixed(2);el.dataset.doorOpen=e.door.toFixed(3);
  floor.current?.setAttribute('d','M0 '+s.horizon+'H'+W+'V'+H+'H0Z');
  lines?.forEach((p,i)=>{if(i<9){const x=(i-4)*W*.33+W*.5;p.setAttribute('d','M'+s.x+' '+s.horizon+'L'+x+' '+H);}else{const f=(i-8)/6,y=s.horizon+(H-s.horizon)*f*f;p.setAttribute('d','M0 '+y+'H'+W);}});
@@ -22,9 +23,9 @@ export function HeroTheatre({getTime}:{getTime:()=>number}){
  beam.current?.setAttribute('opacity',String(.16+.60*e.door*(1-e.frontLight*.72)));
  const lights=entranceLights.current;lights?.setAttribute('transform','scale('+W+' '+H+')');lights?.setAttribute('opacity',String(.95*(1-ease((t-3.3)/1.2))));
  const aim=spot.current;aim?.setAttribute('transform','translate('+cam.x+' '+cam.footY+') scale('+Math.min(W,H)+')');aim?.setAttribute('opacity',String((.25+.75*e.frontLight)*e.visible*(1-ease((t-3.3)/1.2))));const top=-(cam.footY+H*.08)/Math.min(W,H);ray?.setAttribute('d','M-.028 '+top+'H.028L.24 .012H-.24Z');}else{entranceLights.current?.setAttribute('opacity','0');spot.current?.setAttribute('opacity','0');}
- el.style.setProperty('--stage-glow',String(.45+.25*e.frontLight));raf=requestAnimationFrame(draw);};
- draw();return()=>{observer.disconnect();cancelAnimationFrame(raf);};
- },[getTime]);
+ el.style.setProperty('--stage-glow',String(.45+.25*e.frontLight));el.dataset.frameTime=t.toFixed(2);};
+ return registerFrame(draw);
+ },[registerFrame]);
  const leaf=()=><><path d="M0 0V-244Q0-326 121-344V0Z" fill="url(#ht-door)" stroke="#e7bf78" strokeWidth="3"/><path d="M13-12V-241Q13-308 108-327V-12Z" fill="none" stroke="#b78349" strokeWidth="2"/><path d="M22-20V-228Q22-292 99-310V-20Z" fill="#442638" stroke="#8e5c3e" strokeWidth="2"/><path d="M34-34V-218Q34-270 87-287V-34Z" fill="url(#ht-inlay)" stroke="#c18c52" strokeWidth="1.4"/><path d="M35-73H86M35-151H86" stroke="#e5b971" strokeOpacity=".54" strokeWidth="2"/><path d="M48-122L61-142 74-122 61-102Z" fill="none" stroke="#e9c384" strokeWidth="2"/><path d="M102-161V-129" stroke="#fff0c5" strokeWidth="5" strokeLinecap="round"/><path d="M0-276V-24" stroke="#6d4b34" strokeWidth="4"/><circle cx="5" cy="-52" r="3" fill="#e5b971"/></>;
  return <svg ref={svg} className="hero-theatre" viewBox="0 0 1 1" aria-hidden="true">
  <defs>

@@ -14,7 +14,7 @@ export function makeIntroEffects(rate,editRate,electricStarts){
   const charge=ease((t-15.25)/.55)*(1-ease((t-18.76)/.24)),rise=ease((t-15.25)/3.5),age=Math.max(0,time-15.25/editRate);
   const phase=2*Math.PI*(63*age+18*age*age);
   const hum=charge*(.048*Math.sin(phase)+.025*Math.sin(phase*2.02)+.042*low)*(.55+.45*rise);
-  let zap=0;for(const start of electricStarts){const x=t-start;if(x>=0&&x<.25){const env=ease(x/.035)*(1-ease((x-.09)/.16));zap+=env*(.068*(noise-low)+.014*Math.sin(2*Math.PI*(910*time+11*Math.sin(time*117))));}}
+  let zap=0;for(let j=0;j<electricStarts.length;j++){const x=t-electricStarts[j];if(x>=0&&x<.25){const env=ease(x/.055)*(1-ease((x-.095)/.155)),strength=.68+.32*ease(j/Math.max(1,electricStarts.length-1));zap+=strength*env*(.068*(noise-low)+.014*Math.sin(2*Math.PI*(910*time+11*Math.sin(time*117))));}}zap=Math.max(-.13,Math.min(.13,zap));
   stereo[i*2]=cheer+hum+zap*.92;stereo[i*2+1]=cheer*.94+hum+zap*1.08;
  }
  return stereo;
