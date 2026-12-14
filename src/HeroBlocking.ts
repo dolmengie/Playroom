@@ -89,7 +89,7 @@ export function hostFaceAt(t:number){
  if(t<12)return 'smile';
  if(t<EFFORT_START)return 'neutral';
  if(t<BURST_AT)return 'effort';
- return 'smile';
+ return 'surprise';
 }
 export function gestureAt(t:number){
  const beat=(start:number,up:number,hold:number,down:number)=>ease((t-start)/up)*(1-ease((t-hold)/down));
