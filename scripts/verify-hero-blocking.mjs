@@ -1,7 +1,7 @@
 import assert from 'node:assert/strict';
 import {readFileSync} from 'node:fs';
 import {stripTypeScriptTypes} from 'node:module';
-const {cameraAt,propAt,conductorAt,crownAt,palmsAt,shotAt,beatAt,filmPoseAt,STORY_BEATS,EDIT_RATE,GAME_COUNT,GAME_STARTS,titleAt,gameCueAt,hostFaceAt,gestureAt,burstAt,tensionAt,BURST_AT,TITLE_PRE,armJointsAt,gameSlotAt,projectJoint,filmBraceAt,comicPanelAt,comicObjectMix,visualPropAt,fabricPath,gatherAnglesAt,filmHandOpenAt,filmHandPath,effortActingAt,energyStrokeAt,entranceAt,theatreAt,arrivalLegsAt,ARRIVAL_START,ARRIVAL_END}=await import('data:text/javascript;base64,'+Buffer.from(stripTypeScriptTypes(readFileSync('src/HeroBlocking.ts','utf8'))).toString('base64'));
+const {cameraAt,propAt,conductorAt,crownAt,palmsAt,shotAt,beatAt,filmPoseAt,STORY_BEATS,EDIT_RATE,GAME_COUNT,GAME_STARTS,titleAt,gameCueAt,hostFaceAt,gestureAt,burstAt,tensionAt,BURST_AT,TITLE_PRE,armJointsAt,gameSlotAt,projectJoint,filmBraceAt,comicPanelAt,comicObjectMix,visualPropAt,fabricPath,gatherAnglesAt,filmHandOpenAt,filmHandPath,filmSleeveAt,effortActingAt,energyStrokeAt,entranceAt,theatreAt,arrivalLegsAt,ARRIVAL_START,ARRIVAL_END}=await import('data:text/javascript;base64,'+Buffer.from(stripTypeScriptTypes(readFileSync('src/HeroBlocking.ts','utf8'))).toString('base64'));
 for(const [w,h] of [[320,570],[390,740],[914,411],[1440,900]]){
  let prev=null;
  for(let n=0;n<=2400;n++){
@@ -23,7 +23,7 @@ assert.ok(gestureAt(12.5).lift>.99);assert.equal(gestureAt(15).lift,0);
 console.log('Natural arm rest, short presentation and assembly gestures passed.');
 
 for(let n=0;n<=2400;n++){const t=n/100;for(const side of [-1,1]){const j=armJointsAt(t,side);assert.ok(Math.abs(Math.hypot(j.ex-j.sx,j.ey-j.sy)-22)<1e-8);assert.ok(Math.abs(Math.hypot(j.wx-j.ex,j.wy-j.ey)-19)<1e-8);}}
-const rest=armJointsAt(0,-1),present=armJointsAt(6.9,-1);assert.ok(Math.abs(present.a-rest.a)>60);assert.ok(present.sy<rest.sy-3);assert.ok(Math.abs(present.ex-rest.ex)>10);assert.ok(Math.abs(filmPoseAt(6.9).lean)>3);assert.ok(Math.abs(filmPoseAt(15).lean)<2);
+const rest=armJointsAt(0,-1),present=armJointsAt(6.9,-1);assert.ok(Math.abs(present.a-rest.a)>60);assert.ok(present.sy<rest.sy-1&&present.sy>rest.sy-2.1,'Shoulder articulates without shrugging');assert.ok(Math.abs(present.ex-rest.ex)>10);assert.ok(Math.abs(filmPoseAt(6.9).lean)>3);assert.ok(Math.abs(filmPoseAt(15).lean)<2);
 console.log('Shoulder translation, upper-arm rotation, elbow chain and chest participation passed.');
 
 for(const [w,h] of [[320,570],[390,740],[914,411],[1440,900]])for(let i=0;i<4;i++){
@@ -176,7 +176,7 @@ for(let pass=0;pass<10;pass++){
  console.log('Comic and rig review '+(pass+1)+'/10 '+w+'x'+h);
 }
 const panelSrc=readFileSync('src/ComicGamePanel.tsx','utf8');assert.ok(panelSrc.includes('instructions')&&panelSrc.includes('comic-example'));
-assert.ok(rig.includes('strain-features')&&rig.includes('fabricPath(j.sx'));
+assert.ok(rig.includes('strain-features')&&rig.includes('filmSleeveAt(filmT'));
 
 // Summoning and effort regression: 10 viewports, distinct comic silhouettes,
 // rotated bounding boxes, actual hand origin, beam head/tail and foot IK.
@@ -217,3 +217,20 @@ for(const [w,h] of comicSizes){
 // The host keeps his effort face until the burst, reacts with surprise and never smiles during the fusion reveal.
 for(const fps of [24,30,60,120]){for(let n=Math.ceil(19*fps);n<=24*fps;n++)assert.equal(hostFaceAt(n/fps),'surprise');}
 assert.ok(rig.includes('data-surprise-composite="continuous"')&&rig.includes("faces/surprise.webp")&&rig.includes("'sulky','surprise','laugh'"));
+
+// Tailored shoulder geometry: ten viewports, per-frame attachment and reach.
+for(const [w,h] of comicSizes){
+ for(let n=0;n<=720;n++){const time=n/30,pose=filmPoseAt(time,w,h);
+  assert.ok(pose.shoulderXL>=49&&pose.shoulderXR<=111);
+  assert.ok(pose.shoulderYL>=123&&pose.shoulderYL<=129&&pose.shoulderYR>=123&&pose.shoulderYR<=129);
+  for(const side of [-1,1]){
+   const s=filmSleeveAt(time,side,w,h),j=armJointsAt(time,side,w,h);
+   assert.ok(s.rootX>=59&&s.rootX<=101&&s.rootY>=121&&s.rootY<=128,'Sleeve rooted inside chest');
+   assert.ok(!/NaN|Infinity/.test(s.shoulder+s.main));
+   assert.ok(s.shoulder.endsWith(s.joinX+' '+s.joinY)&&s.main.startsWith('M'+s.joinX+' '+s.joinY+' '),'Shoulder and sleeve share a joint');
+   assert.equal(s.wx,j.wx);assert.equal(s.wy,j.wy);
+  }
+ }
+}
+assert.ok(rig.includes('data-film-shoulder={k}')&&rig.includes('data-film-sleeve-main={k}'));
+assert.ok(readFileSync('src/App.tsx','utf8').includes("lobbyState==='ready'&&!adminToken?'wink':'neutral'"));

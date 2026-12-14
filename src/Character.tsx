@@ -2,7 +2,7 @@ import {useEffect,useId,useRef,useState} from 'react';
 import './character.css';
 import {holidayProfile,type HolidayProfile} from './holidayDesign';
 import {orbitCue} from './IntroChoreography';
-import {filmPoseAt,armJointsAt,hostFaceAt,arrivalLegsAt,ARRIVAL_END,fabricPath,filmHandPath,filmHandOpenAt,effortActingAt} from './HeroBlocking';
+import {filmPoseAt,armJointsAt,hostFaceAt,arrivalLegsAt,ARRIVAL_END,fabricPath,filmHandPath,filmHandOpenAt,effortActingAt,filmSleeveAt} from './HeroBlocking';
 const ROOT='/characters/jongbeom/';
 const filmFaceImages=new Map<string,HTMLImageElement>();
 export function primeFilmFaces(){
@@ -155,10 +155,10 @@ export function Character({face='neutral',costume='basic',motion='idle',prop='',
  for(const [side,x,a,b] of [['l',SHOULDER.left,p.shoulderL,p.elbowL],['r',SHOULDER.right,p.shoulderR,p.elbowR]] as const){
   if(film){
    const j=armJointsAt(filmT,side==='l'?-1:1,fw,fh);
-   // Full visible shoulder-to-wrist chain. Separate sleeve geometry makes shoulder rotation readable.
+   // Continuous unoutlined textile connects the chest, shoulder, elbow and wrist.
    transform('film-upper-'+side,'translate('+j.sx+' '+j.sy+') rotate('+j.a+')');
    transform('film-lower-'+side,'translate('+j.ex+' '+j.ey+') rotate('+(j.a+j.b)+')');
-   const inward=side==='l'?3.4:-3.4;line('film-sleeve-'+side,fabricPath(j.sx+inward,j.sy+1,j.ex,j.ey,j.wx,j.wy));
+   const sleeve=filmSleeveAt(filmT,side==='l'?-1:1,fw,fh);line('film-shoulder-'+side,sleeve.shoulder);line('film-sleeve-'+side,sleeve.main);
    transform('film-cuff-'+side,'translate('+j.wx+' '+j.wy+') rotate('+(j.a+j.b)+')');
    transform('front-hand'+side,'translate('+j.wx+' '+j.wy+') rotate('+(j.a+j.b)+')');
    refs.current['front-'+side]?.setAttribute('visibility','visible');
@@ -197,8 +197,8 @@ export function Character({face='neutral',costume='basic',motion='idle',prop='',
  const frontArm=(left:boolean)=>{const k=left?'l':'r';
  if(motion==='film-host')return <g ref={attach('front-'+k)} className="jb-film-arm" visibility="hidden">
   <g ref={attach('film-upper-'+k)} data-film-upper={k}/><g ref={attach('film-lower-'+k)} data-film-lower={k}/>
-  <g data-film-sleeve={k}>{segment('film-sleeve-'+k,'M0 0',cloth,13.2,dark)}</g>
-  <g ref={attach('film-cuff-'+k)}><path d="M-5.6 -5Q0 -3.8 5.6 -5L5.1 .5Q0 1.5 -5.1 .5Z" fill="#fff4e2" stroke="#b4b5b7" strokeWidth=".45"/></g>
+  <g data-film-sleeve={k}><path ref={node=>{limbs.current['film-shoulder-'+k]=node;}} data-film-shoulder={k} d="M0 0" fill="none" stroke={cloth} strokeWidth="16.8" strokeLinecap="round" strokeLinejoin="round"/><path ref={node=>{limbs.current['film-sleeve-'+k]=node;}} data-film-sleeve-main={k} d="M0 0" fill="none" stroke={cloth} strokeWidth="13.0" strokeLinecap="round" strokeLinejoin="round"/></g>
+  <g ref={attach('film-cuff-'+k)}><path d="M-5.4 -5Q0 -3.8 5.4 -5L5.1 .5Q0 1.5 -5.1 .5Z" fill="#fff4e2" stroke="#b4b5b7" strokeWidth=".45"/></g>
   <g ref={attach('front-hand'+k)} className="jb-raised-hand"><path ref={node=>{limbs.current['film-hand-'+k]=node;}} data-film-hand={k} d={filmHandPath(.07,left?-1:1)} fill={skin} stroke="#a96d53" strokeWidth=".75" strokeLinejoin="round"/></g>
  </g>;
  return <g ref={attach('front-'+k)} className="jb-raised-arm" visibility="hidden">{segment('front-arm'+k,'M0 0',cloth,SHOULDER.width,dark)}<g ref={attach('front-hand'+k)} className="jb-raised-hand">{handArt(left)}</g></g>;};
@@ -208,7 +208,7 @@ export function Character({face='neutral',costume='basic',motion='idle',prop='',
  <ellipse className="jb-character-ground-shadow" ref={shadow} cx="80" cy="215" rx="34" ry="6" fill="#263b38" opacity=".24"/>
  <g ref={attach('root')}>{leg(true)}{leg(false)}{fixedHead&&<path d="M58 153Q80 157 102 153L104 169Q94 174 80 168Q66 174 56 169Z" fill={pants}/>}<g ref={attach('torso')}>
  {motion!=='film-host'&&<>{arm(true)}{arm(false)}</>}
- <path d="M63 118Q80 111 97 118C105 120 109 126 109 135Q109 148 106 164Q80 174 54 164Q51 148 51 135C51 126 55 120 63 118Z" fill={cloth}/><path d="M54 150Q55 159 56 165Q80 172 104 165Q105 159 106 150" fill="none" stroke={dark} strokeWidth=".9"/>
+ <path data-film-jacket={fixedHead?'true':undefined} d={fixedHead?'M66 117Q80 111 94 117C103 118 109 120 111 127Q112 145 106 164Q80 174 54 164Q48 145 49 127C51 120 57 118 66 117Z':'M63 118Q80 111 97 118C105 120 109 126 109 135Q109 148 106 164Q80 174 54 164Q51 148 51 135C51 126 55 120 63 118Z'} fill={cloth}/><path d="M54 150Q55 159 56 165Q80 172 104 165Q105 159 106 150" fill="none" stroke={dark} strokeWidth=".9"/>
  <path d="M66 119Q80 128 94 119Q93 131 80 134Q67 131 66 119Z" fill={dark} opacity=".85"/>
  <path d="M69 124 Q80 132 91 124" fill="none" stroke={light} strokeWidth="2.4" strokeLinecap="round"/>
  <path d="M68 145 Q80 152 92 145 L90 156 Q80 161 70 156Z" fill={light} opacity=".16"/>

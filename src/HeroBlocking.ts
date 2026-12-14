@@ -126,7 +126,7 @@ export function filmPoseAt(t:number,W=914,H=411){
  lookX+=Math.sin((t-12)*1.12)*.32*orbitLook;lookY-=.85*orbitLook+.9*g.finish;
  lookX=Math.max(-1,Math.min(1,lookX));lookY=Math.max(-1,Math.min(1,lookY));
  const brace=filmBraceAt(t),strain=tensionAt(t),acting=effortActingAt(t),shake=acting.body,lean=4*lookX*(1-g.lift)*(1-g.finish)-2*g.greet+1.75*shake-.85*g.finish;
- const shoulderXL=54-2.5*left,shoulderXR=106+2.5*right,shoulderYL=132-4*left+acting.shoulder*1.45,shoulderYR=132-4*right-acting.shoulder*1.25;
+ const shoulderXL=52-1.3*left,shoulderXR=108+1.3*right,shoulderYL=127-1.8*left+acting.shoulder*1.12,shoulderYR=127-1.8*right-acting.shoulder*1.04;
  const aimAngle=(side:number,i:number)=>{
   const slot=gameSlotAt(t,i,W,H),k=c.height/249,rot=(c.roll*.35+lean)*Math.PI/180;
   const sx=side===-1?shoulderXL:shoulderXR,sy=side===-1?shoulderYL:shoulderYR,tilt=lean*Math.PI/180;
@@ -280,4 +280,14 @@ export function energyStrokeAt(t:number,i:number,W:number,H:number){
  const end=point(grow),start=point(Math.min(tail,grow)),steps=12;
  const d=Array.from({length:steps+1},(_,k)=>{const v=point(mix(Math.min(tail,grow),grow,k/steps));return (k?'L':'M')+v.x.toFixed(2)+' '+v.y.toFixed(2);}).join(' ');
  return {d,x:end.x,y:end.y,startX:start.x,startY:start.y,originX:origin.x,originY:origin.y,alpha,grow,tail,tip:alpha*(1-ease((age-.28)/.38)),width:u*.015};
+}
+
+// Shared cloth gradient, tucked-in attachment, no outlined shoulder ball.
+export function filmSleeveAt(t:number,side:number,W=914,H=411){
+ const j=armJointsAt(t,side,W,H),rootX=j.sx-side*9,rootY=j.sy-1.5;
+ const seamX=j.sx-side*2.8,seamY=j.sy;
+ const startX=mix(seamX,j.ex,.24),startY=mix(seamY,j.ey,.24);
+ const shoulder='M'+rootX+' '+rootY+' Q'+seamX+' '+(seamY-1.6)+' '+startX+' '+startY;
+ const main=fabricPath(startX,startY,j.ex,j.ey,j.wx,j.wy);
+ return {rootX,rootY,shoulder,main,joinX:startX,joinY:startY,wx:j.wx,wy:j.wy};
 }
