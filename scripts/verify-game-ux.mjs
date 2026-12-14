@@ -5,6 +5,8 @@ const {GAME_UX,gameUx,inputGuide,validAnswerInput,inputProgress,optionText,displ
 const css=readFileSync('src/game-ux.css','utf8'),app=readFileSync('src/App.tsx','utf8'),scenes=readFileSync('src/GameScenes.tsx','utf8'),controls=readFileSync('src/RoundExperience.tsx','utf8');
 
 const names=['rice-thief','spot-difference','missing-card','night-visitor','balloon-pop','count-fish','ringtone','number-combo','clock','watermelon-seeds','target','xylophone','fart-count','can-can','sprint','stepping-stones','dance-dance','shapes','picture-puzzle','who-is-it'];
+const mascotSource=readFileSync('src/Character.tsx','utf8'),backdropSource=readFileSync('src/GamePresentation.tsx','utf8');for(const id of names){assert.ok(mascotSource.includes("'"+id+"':["),'Game-specific actor '+id);assert.ok(backdropSource.includes("'"+id+"':["),'Game-specific background '+id);}console.log('20 game-specific showcase and backdrop mappings verified.');
+
 const same=(a,b)=>JSON.stringify(a)===JSON.stringify(b);
 const isAudio=id=>['ringtone','xylophone','fart-count'].includes(id);
 const numericIds=['spot-difference','count-fish','watermelon-seeds','target','fart-count','sprint'];
