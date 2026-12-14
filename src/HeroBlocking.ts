@@ -54,12 +54,12 @@ export const ARRIVAL_START=1.82,ARRIVAL_END=3.10;
 export function audienceAt(t:number){
  const retreat=ease((t-PORTRAIT_PUSH_START)/(PORTRAIT_PUSH_END-PORTRAIT_PUSH_START));
  const cheer=ease((t-1.42)/.34)*(1-ease((t-3.48)/.78));
- return {opacity:retreat>=1?0:1,shift:retreat*.36,scale:1+retreat*.25,cheer};
+ return {opacity:retreat>=1?0:1,shift:retreat*.46,scale:1+retreat*.25,cheer};
 }
 
 export function audienceRows(W:number,H:number){
  const u=Math.min(W,H);
- return [.043,.054,.067,.084].map((size,i)=>{const scale=u*size,spacing=scale*2.28,count=Math.ceil(W/spacing)+2;return {scale,spacing,count,y:H-u*[.18,.125,.065,.005][i]};});
+ return [.033,.040,.049,.064,.088,.118].map((size,i)=>{const scale=u*size,spacing=scale*2.28,count=Math.ceil(W/spacing)+2;return {scale,spacing,count,y:H-u*[.245,.196,.148,.101,.055,.008][i]};});
 }
 export function entranceAt(t:number){
  const door=ease((t-.38)/2.02),walk=ease((t-ARRIVAL_START)/(ARRIVAL_END-ARRIVAL_START));
@@ -234,10 +234,10 @@ export function gameCueAt(t:number,i:number){
  return {reveal,hit,focus,phase:age<0?'waiting':age<.32?'anticipation':age<.56?'strike':age<.85?'settle':'live'};
 }
 export function propAt(t:number,i:number,W:number,H:number){
- const U=Math.min(W,H),wide=W/H>1.2,c=cameraAt(t,W,H),crown=crownAt(t,W,H);
+ const U=Math.min(W,H),wide=W/H>1.2,c=cameraAt(t,W,H);
  const start=GAME_STARTS[i],cue=gameCueAt(t,i),born=ease((t-start)/.72),orbit=ease((t-12)/1.4),flight=Math.pow(ease((t-17.1-i*.055)/1.65),1.5);
  if(born===0)return {x:c.x,y:c.headY,size:0,born,flight,z:0,opacity:0,roll:0};
- const slot=gameSlotAt(t,i,W,H),phase=t*1.75+i*1.47;
+ const crown=crownAt(t,W,H),slot=gameSlotAt(t,i,W,H),phase=t*1.75+i*1.47;
  // The presenter initiates the action: game travels from the indicated hand toward its zone.
  const launch=palmsAt(start,W,H),origin=i===4?{x:(launch[0].x+launch[1].x)/2,y:(launch[0].y+launch[1].y)/2}:launch[i%2];
  const side=i%2===0?-1:1;
@@ -258,7 +258,7 @@ export function propAt(t:number,i:number,W:number,H:number){
 // Comic game-world panels are screen-space compositions, not enlargements of toys.
 // They occupy five distinct cells around the host. At assembly the panel contracts
 // into its own existing prop path, so SVG and WebGL have one shared transition.
-export function comicPanelAt(t:number,i:number,W:number,H:number){
+export function comicPanelAt(t:number,i:number,W:number,H:number,prop?:ReturnType<typeof propAt>){
  const U=Math.min(W,H),wide=W/H>=.68,age=t-GAME_STARTS[i];
  const xSlots=wide?[.145,.855,.175,.83,.515]:[.225,.78,.24,.78,.51];
  const ySlots=wide?[.235,.295,.765,.695,.125]:[.29,.302,.725,.80,.085];
@@ -266,8 +266,8 @@ export function comicPanelAt(t:number,i:number,W:number,H:number){
  const fullW=Math.min(W*(wide?(i===4?.27:.275):(i===4?.50:.435)),U*(wide?(i===4?.56:.72):.53));
  const fullH=Math.min(H*(i===4?(wide?.177:.13):.263),U*(wide?(i===4?.205:.285):(i===4?.25:.30)));
  const popAge=age-.10,enter=ease(popAge/.32),hit=Math.exp(-Math.pow((popAge-.25)/.13,2));
- const collapse=ease((t-(11.95+i*.055))/1.12),objectMix=ease((collapse-.32)/.62);
- const q=propAt(t,i,W,H),scale=.68+.32*enter+.10*hit*enter+.024*Math.sin(Math.max(0,popAge-.31)*17)*Math.exp(-Math.max(0,popAge-.31)*6)*enter;
+ const collapse=ease((t-(11.95+i*.055))/1.12),objectMix=ease((collapse-.24)/.76);
+ const q=prop??propAt(t,i,W,H),scale=.68+.32*enter+.10*hit*enter+.024*Math.sin(Math.max(0,popAge-.31)*17)*Math.exp(-Math.max(0,popAge-.31)*6)*enter;
  const w=mix(fullW*scale,Math.max(1,q.size),collapse),h=mix(fullH*scale,Math.max(1,q.size),collapse);
  const offset=(i===4?0:(i%2===0?-1:1))*U*.095*(1-enter);
  const roll=([-5.0,4.0,3.5,-4.8,2.0][i]+(i%2===0?-1:1)*6*(1-enter))*(1-collapse);
@@ -278,7 +278,7 @@ export function comicPanelAt(t:number,i:number,W:number,H:number){
  return {x,y,w,h,hw,hh,roll,enter,hit,collapse,objectMix,opacity:enter*(1-objectMix),fullW,fullH};
 }
 export function comicObjectMix(t:number,i:number){
- return ease((ease((t-(11.95+i*.055))/1.12)-.32)/.62);
+ return ease((ease((t-(11.95+i*.055))/1.12)-.24)/.76);
 }
 // Rounded textile centerline: no separate cap or outlined elbow joint.
 export function fabricPath(sx:number,sy:number,ex:number,ey:number,wx:number,wy:number){
@@ -294,8 +294,8 @@ export function gatherAnglesAt(t:number,side:number){
  return {shoulder:-side*shoulder,elbow:-side*elbow};
 }
 
-export function visualPropAt(t:number,i:number,W:number,H:number){
- const q=propAt(t,i,W,H),f=comicPanelAt(t,i,W,H);
+export function visualPropAt(t:number,i:number,W:number,H:number,prop?:ReturnType<typeof propAt>,panel?:ReturnType<typeof comicPanelAt>){
+ const q=prop??propAt(t,i,W,H),f=panel??comicPanelAt(t,i,W,H,q);
  return {...q,x:f.collapse<1?f.x:q.x,y:f.collapse<1?f.y:q.y,size:q.size*(.65+.35*f.objectMix),opacity:q.opacity*f.objectMix};
 }
 
@@ -323,9 +323,9 @@ export function effortActingAt(t:number){
 }
 
 // A curved light stroke grows from the actual hand projection, then retracts from the root.
-export function energyStrokeAt(t:number,i:number,W:number,H:number){
+export function energyStrokeAt(t:number,i:number,W:number,H:number,panel?:ReturnType<typeof comicPanelAt>){
  const age=t-GAME_STARTS[i],u=Math.min(W,H),side=i%2===0?0:1;
- const origin=palmsAt(t,W,H)[side],p=comicPanelAt(t,i,W,H);
+ const origin=palmsAt(t,W,H)[side],p=panel??comicPanelAt(t,i,W,H);
  const grow=ease((age+.22)/.48),tail=Math.min(grow,ease((age+.10)/.48)),alpha=ease((age+.25)/.08)*(1-ease((age-.42)/.25));
  const dx=p.x-origin.x,dy=p.y-origin.y,length=Math.max(1,Math.hypot(dx,dy)),bend=(i%2===0?-1:1)*Math.min(length*.19,u*.10);
  const cx=(origin.x+p.x)/2-dy/length*bend,cy=(origin.y+p.y)/2+dx/length*bend;

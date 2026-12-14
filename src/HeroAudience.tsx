@@ -25,9 +25,9 @@ export const HeroAudience=memo(function HeroAudience(){
   <g id="audience-seat-back"><rect x="-1.04" y="1.06" width="2.08" height=".86" rx=".27" fill="url(#audience-seat)" stroke="#936b77" strokeOpacity=".26" strokeWidth=".045"/></g>
   <g id="audience-hands"><path d="M-.76 .65Q-1.12 .28-1.02-.14M.76 .65Q1.12 .28 1.02-.14" fill="none" stroke="var(--coat,#344966)" strokeWidth=".30" strokeLinecap="round"/><ellipse cx="-1.02" cy="-.25" rx=".15" ry=".19" fill="var(--skin,#c6a48b)"/><ellipse cx="1.02" cy="-.25" rx=".15" ry=".19" fill="var(--skin,#c6a48b)"/></g>
  </defs>
- {rows.map((row,r)=><g key={r} data-audience-row={r} opacity={.80+r*.06}>{Array.from({length:row.count},(_,i)=>{
+ {rows.map((row,r)=><g key={r} data-audience-row={r} opacity={.80+r*.04}>{Array.from({length:row.count},(_,i)=>{
   const id=r*101+i,scale=row.scale*(.90+.21*random(id+7)),x=(i-.55+(r%2)*.38)*row.spacing+(random(id+11)-.5)*row.spacing*.12,y=row.y+(random(id+19)-.5)*row.scale*.13;
-  const cheer=id%4===1||id%7===3;
+  const cheer=r>=2&&(id%4===1||id%7===3);
   return <g key={i} data-audience-person="" transform={'translate('+x+' '+y+') scale('+scale+')'} style={{'--coat':coats[Math.floor(random(id+23)*coats.length)],'--hair':hairs[Math.floor(random(id+29)*hairs.length)],'--skin':skins[Math.floor(random(id+37)*skins.length)]} as React.CSSProperties}>
    <g className={cheer?'hero-audience-react hero-audience-react-'+(id%3):'hero-audience-calm'}><use href="#audience-back"/>{id%5===2&&<ellipse cx=".08" cy="-1.07" rx=".23" ry=".16" fill="var(--hair)" stroke="url(#audience-rim)" strokeWidth=".03"/>}{cheer&&<g className="hero-audience-hands" data-audience-hands=""><use href="#audience-hands"/></g>}</g><use href="#audience-seat-back"/>
   </g>;
