@@ -23,8 +23,8 @@ const keys:Key[]=[
  [2.2,.50,.74,.43,1.18,0,0],[PORTRAIT_PUSH_START,.50,.74,.43,1.27,0,0],
  [PORTRAIT_PUSH_END,.50,1.43,.40,1.55,-.035,-2],[5.3,.50,1.43,.40,1.58,-.025,-2],
  [6.7,.50,.71,.49,1.18,0,0],[9.5,.50,.71,.49,1.18,0,0],
- [11.8,.50,.72,.49,1.19,0,0],[13.25,.47,.74,.49,1.25,.075,2.5],
- [14.6,.50,.75,.49,1.26,0,0],[16.4,.53,.72,.49,1.22,-.075,-2.5],
+ [11.8,.50,.72,.49,1.19,0,0],[13.25,.48,.74,.49,1.25,.055,1.5],
+ [14.6,.50,.75,.49,1.26,0,0],[16.4,.52,.72,.49,1.22,-.055,-1.5],
  [17.55,.50,.77,.49,1.28,0,0],[19.4,.50,.68,.49,1.12,0,0],
  [20.2,.50,.65,.49,1.10,0,0],[24,.50,.65,.49,1.10,0,0]];
 // Each beat has an actual screen event, not only an animation duration.
@@ -36,7 +36,7 @@ export const STORY_BEATS=[
 export function beatAt(t:number){let beat:string=STORY_BEATS[0][1];for(const [at,name] of STORY_BEATS){if(t<at)break;beat=name;}return beat;}
 export function titleAt(t:number){
  const lead=ease((t-TITLE_PRE)/.28),age=t-TITLE_HIT;
- const main=ease(age/.13),scale=age<0?1.24:age<.24?mix(1.24,.97,ease(age/.24)):mix(.97,1,ease((age-.24)/.29));
+ const main=ease(age/.13),scale=age<0?1.16:age<.24?mix(1.16,.985,ease(age/.24)):mix(.985,1,ease((age-.24)/.29));
  return {lead,main,scale,hit:Math.exp(-Math.pow(age/.17,2))};
 }
 function baseCameraAt(t:number,W:number,H:number){
@@ -151,7 +151,7 @@ export function tensionAt(t:number){return ease((t-EFFORT_START)/.45)*(.55+.45*e
 // the upper-body strain; inverse kinematics keeps both ankles fixed.
 export function filmBraceAt(t:number){
  const strength=ease((t-EFFORT_START)/.55)*(.55+.45*ease((t-16)/2.8))*(1-ease((t-18.62)/.38));
- const lowering=strength*(8+.90*Math.sin((t-EFFORT_START)*32)+.20*Math.sin((t-EFFORT_START)*43));
+ const lowering=strength*(8+.90*Math.sin((t-EFFORT_START)*20)+.20*Math.sin((t-EFFORT_START)*27));
  const radians=Math.PI/180,rest=3*radians,dx=-37*Math.sin(rest),dy=37*Math.cos(rest)-lowering;
  const cosine=Math.max(-1,Math.min(1,(dx*dx+dy*dy-20*20-17*17)/(2*20*17)));
  const knee=-Math.acos(cosine),hip=Math.atan2(-dx,dy)-Math.atan2(17*Math.sin(knee),20+17*Math.cos(knee));
@@ -194,28 +194,28 @@ export function filmPoseAt(t:number,W=914,H=411){
   shoulder=mix(shoulder,side*-128,g.lift);elbow=mix(elbow,side*-26,follow.lift);
   // Gathering: shoulders turn toward the center, forearms close inward.
   const gather=gatherAnglesAt(t,side);shoulder=mix(shoulder,gather.shoulder,g.finish);elbow=mix(elbow,gather.elbow,follow.finish);
-  const offset=side===-1?0:.78;shoulder+=side*strain*Math.sin((t-EFFORT_START)*39+offset)*2.7;elbow+=side*strain*Math.sin((t-EFFORT_START)*46+offset-.65)*2.8;return {shoulder,elbow};
+  const offset=side===-1?0:.78;shoulder+=side*strain*Math.sin((t-EFFORT_START)*23+offset)*2.7;elbow+=side*strain*Math.sin((t-EFFORT_START)*29+offset-.65)*2.8;return {shoulder,elbow};
  };
  const l=arm(-1),r=arm(1);
- return {...cue,w:0,y:brace.lowering,brace,lean,head:-lean*.55+10*lookX+2*g.greet+4*g.finish*(1-ease((t-17.25)/.5))+shake*1.20+actingCue.nod*(3+2*lookX),
+ return {...cue,w:0,y:brace.lowering,brace,lean,head:-lean*.55+10*lookX+2*g.greet+4*g.finish*(1-ease((t-17.25)/.5))+shake*.85+actingCue.nod*(3+2*lookX),
  shoulderL:l.shoulder,shoulderR:r.shoulder,elbowL:l.elbow,elbowR:r.elbow,reach:1,
  shoulderXL,shoulderXR,shoulderYL,shoulderYR,upper:22,lower:19,lookX,lookY,strain,breath};
 }
-export function armJointsAt(t:number,side:number,W=914,H=411){
- const p=filmPoseAt(t,W,H),a=(side===-1?p.shoulderL:p.shoulderR)*Math.PI/180,b=(side===-1?p.elbowL:p.elbowR)*Math.PI/180;
+export function armJointsAt(t:number,side:number,W=914,H=411,pose?:ReturnType<typeof filmPoseAt>){
+ const p=pose??filmPoseAt(t,W,H),a=(side===-1?p.shoulderL:p.shoulderR)*Math.PI/180,b=(side===-1?p.elbowL:p.elbowR)*Math.PI/180;
  const sx=side===-1?p.shoulderXL:p.shoulderXR,sy=side===-1?p.shoulderYL:p.shoulderYR;
  const ex=sx-p.upper*Math.sin(a),ey=sy+p.upper*Math.cos(a);
  const wx=ex-p.lower*Math.sin(a+b),wy=ey+p.lower*Math.cos(a+b);
  return {sx,sy,ex,ey,wx,wy,a:a*180/Math.PI,b:b*180/Math.PI};
 }
-export function projectJoint(t:number,x:number,y:number,W:number,H:number){
- const c=cameraAt(t,W,H),p=filmPoseAt(t,W,H),k=c.height/249,rot=c.roll*.35*Math.PI/180,tilt=p.lean*Math.PI/180;
+export function projectJoint(t:number,x:number,y:number,W:number,H:number,pose?:ReturnType<typeof filmPoseAt>,camera?:ReturnType<typeof cameraAt>){
+ const c=camera??cameraAt(t,W,H),p=pose??filmPoseAt(t,W,H),k=c.height/249,rot=c.roll*.35*Math.PI/180,tilt=p.lean*Math.PI/180;
  const tx=80+(x-80)*Math.cos(tilt)-(y-164)*Math.sin(tilt),ty=164+(x-80)*Math.sin(tilt)+(y-164)*Math.cos(tilt);
  const dx=(tx-80)*k,dy=(ty+p.y-100.5)*k;
  return {x:c.x+dx*Math.cos(rot)-dy*Math.sin(rot),y:c.centerY+dx*Math.sin(rot)+dy*Math.cos(rot)};
 }
 export function palmsAt(t:number,W:number,H:number){
- const arm=(side:number)=>{const j=armJointsAt(t,side,W,H),angle=(j.a+j.b)*Math.PI/180;return projectJoint(t,j.wx-9*Math.sin(angle),j.wy+9*Math.cos(angle),W,H);};
+ const pose=filmPoseAt(t,W,H),camera=cameraAt(t,W,H);const arm=(side:number)=>{const j=armJointsAt(t,side,W,H,pose),angle=(j.a+j.b)*Math.PI/180;return projectJoint(t,j.wx-9*Math.sin(angle),j.wy+9*Math.cos(angle),W,H,pose,camera);};
  return [arm(-1),arm(1)] as const;
 }
 export function crownAt(t:number,W:number,H:number){
@@ -225,6 +225,12 @@ export function crownAt(t:number,W:number,H:number){
  const surge=ease((t-14.2)/.65)*(1-ease((t-15.65)/.75));
  const radius=Math.min(W*(.34+.02*surge),U*(1.02+.08*surge),Math.min(c.x,W-c.x)-U*.15);
  return {x:c.x,y,radius,ry:U*.072,palms,coreX:W*.5,coreY:Math.max(U*.18,c.headY-U*.29)};
+}
+// Fixed launch projections are reused until viewport dimensions change.
+let launchCache:{w:number;h:number;points:Map<number,ReturnType<typeof palmsAt>>}|undefined;
+function launchPalmsAt(start:number,W:number,H:number){
+ if(!launchCache||launchCache.w!==W||launchCache.h!==H)launchCache={w:W,h:H,points:new Map()};
+ let result=launchCache.points.get(start);if(!result){result=palmsAt(start,W,H);launchCache.points.set(start,result);}return result;
 }
 // Five persistent game worlds enter from distinct edges, fill the frame, and only
 // converge after the last one has had a full second of screen time.
@@ -239,7 +245,7 @@ export function propAt(t:number,i:number,W:number,H:number){
  if(born===0)return {x:c.x,y:c.headY,size:0,born,flight,z:0,opacity:0,roll:0};
  const crown=crownAt(t,W,H),slot=gameSlotAt(t,i,W,H),phase=t*1.75+i*1.47;
  // The presenter initiates the action: game travels from the indicated hand toward its zone.
- const launch=palmsAt(start,W,H),origin=i===4?{x:(launch[0].x+launch[1].x)/2,y:(launch[0].y+launch[1].y)/2}:launch[i%2];
+ const launch=launchPalmsAt(start,W,H),origin=i===4?{x:(launch[0].x+launch[1].x)/2,y:(launch[0].y+launch[1].y)/2}:launch[i%2];
  const side=i%2===0?-1:1;
  const size0=U*(wide?(i===4?.215:.255):.205),pulse=1+.035*Math.sin(phase);
  // Intro position is clamped by the growing object radius; no clipped labels.
@@ -267,12 +273,12 @@ export function comicPanelAt(t:number,i:number,W:number,H:number,prop?:ReturnTyp
  const fullH=Math.min(H*(i===4?(wide?.177:.13):.263),U*(wide?(i===4?.205:.285):(i===4?.25:.30)));
  const popAge=age-.10,enter=ease(popAge/.32),hit=Math.exp(-Math.pow((popAge-.25)/.13,2));
  const collapse=ease((t-(11.95+i*.055))/1.12),objectMix=ease((collapse-.24)/.76);
- const q=prop??propAt(t,i,W,H),scale=.68+.32*enter+.10*hit*enter+.024*Math.sin(Math.max(0,popAge-.31)*17)*Math.exp(-Math.max(0,popAge-.31)*6)*enter;
+ const q=prop??propAt(t,i,W,H),scale=.68+.32*enter+.075*hit*enter+.016*Math.sin(Math.max(0,popAge-.31)*14)*Math.exp(-Math.max(0,popAge-.31)*6)*enter;
  const w=mix(fullW*scale,Math.max(1,q.size),collapse),h=mix(fullH*scale,Math.max(1,q.size),collapse);
  const offset=(i===4?0:(i%2===0?-1:1))*U*.095*(1-enter);
  const roll=([-5.0,4.0,3.5,-4.8,2.0][i]+(i%2===0?-1:1)*6*(1-enter))*(1-collapse);
  const a=roll*Math.PI/180,hw=(Math.abs(Math.cos(a))*w+Math.abs(Math.sin(a))*h)/2,hh=(Math.abs(Math.sin(a))*w+Math.abs(Math.cos(a))*h)/2;
- const bounce=Math.sin(Math.max(0,popAge)*13+i*.31)*U*.022*Math.exp(-Math.max(0,popAge)*3.6)*(1-collapse);
+ const bounce=Math.sin(Math.max(0,popAge)*11+i*.31)*U*.016*Math.exp(-Math.max(0,popAge)*3.6)*enter*(1-collapse);
  const x=Math.max(hw+U*.008,Math.min(W-hw-U*.008,mix(cx+offset,q.x,collapse)));
  const y=Math.max(hh+U*.008,Math.min(H-hh-U*.008,mix(cy-(i===4?U*.045*(1-enter):0)+bounce,q.y,collapse)));
  return {x,y,w,h,hw,hh,roll,enter,hit,collapse,objectMix,opacity:enter*(1-objectMix),fullW,fullH};
@@ -314,8 +320,8 @@ export function filmHandPath(open:number,side:number){
 // Effort is deliberately exaggerated. Multi-frequency offsets share the planted-foot brace.
 export function effortActingAt(t:number){
  const strength=tensionAt(t),phase=t-EFFORT_START;
- const body=strength*(.72*Math.sin(phase*32)+.28*Math.sin(phase*43+.5));
- const shoulder=strength*Math.sin(phase*39+.45),wrist=strength*Math.sin(phase*46-.65);
+ const body=strength*(.72*Math.sin(phase*20)+.28*Math.sin(phase*27+.5));
+ const shoulder=strength*Math.sin(phase*23+.45),wrist=strength*Math.sin(phase*29-.65);
  const heat=ease((t-EFFORT_START)/(BURST_AT-EFFORT_START-.16));
  const flush=.72*ease((t-EFFORT_START)/.70)*(.36+.64*heat)*(1-ease((t-18.80)/.20));
  const heatFront=mix(249,108,heat);

@@ -16,20 +16,20 @@ export function HeroTheatre({getTime}:{getTime:()=>number}){
  deck.current?.setAttribute('opacity',String(1-ease((t-BURST_AT)/.3)));
  gate.current?.setAttribute('transform','translate('+s.x+' '+s.thresholdY+') scale('+s.gateScale+')');
  gate.current?.setAttribute('opacity',String(s.gateOpacity));
- const angle=e.door*Math.PI*.49,cos=Math.max(.035,Math.cos(angle)),skew=Math.sin(angle)*.16;
+ if(t<4.7){const angle=e.door*Math.PI*.49,cos=Math.max(.035,Math.cos(angle)),skew=Math.sin(angle)*.16;
  left.current?.setAttribute('transform','translate(-121 0) matrix('+cos+' '+skew+' 0 1 0 0)');
  right.current?.setAttribute('transform','translate(121 0) matrix('+(-cos)+' '+skew+' 0 1 0 0)');
  beam.current?.setAttribute('opacity',String(.16+.60*e.door*(1-e.frontLight*.72)));
  const lights=entranceLights.current;lights?.setAttribute('transform','scale('+W+' '+H+')');lights?.setAttribute('opacity',String(.95*(1-ease((t-3.3)/1.2))));
- const aim=spot.current;aim?.setAttribute('transform','translate('+cam.x+' '+cam.footY+') scale('+Math.min(W,H)+')');aim?.setAttribute('opacity',String((.25+.75*e.frontLight)*e.visible*(1-ease((t-3.3)/1.2))));const top=-(cam.footY+H*.08)/Math.min(W,H);ray?.setAttribute('d','M-.028 '+top+'H.028L.24 .012H-.24Z');
+ const aim=spot.current;aim?.setAttribute('transform','translate('+cam.x+' '+cam.footY+') scale('+Math.min(W,H)+')');aim?.setAttribute('opacity',String((.25+.75*e.frontLight)*e.visible*(1-ease((t-3.3)/1.2))));const top=-(cam.footY+H*.08)/Math.min(W,H);ray?.setAttribute('d','M-.028 '+top+'H.028L.24 .012H-.24Z');}else{entranceLights.current?.setAttribute('opacity','0');spot.current?.setAttribute('opacity','0');}
  el.style.setProperty('--stage-glow',String(.45+.25*e.frontLight));raf=requestAnimationFrame(draw);};
  draw();return()=>{observer.disconnect();cancelAnimationFrame(raf);};
  },[getTime]);
  const leaf=()=><><path d="M0 0V-244Q0-326 121-344V0Z" fill="url(#ht-door)" stroke="#e7bf78" strokeWidth="3"/><path d="M13-12V-241Q13-308 108-327V-12Z" fill="none" stroke="#b78349" strokeWidth="2"/><path d="M22-20V-228Q22-292 99-310V-20Z" fill="#442638" stroke="#8e5c3e" strokeWidth="2"/><path d="M34-34V-218Q34-270 87-287V-34Z" fill="url(#ht-inlay)" stroke="#c18c52" strokeWidth="1.4"/><path d="M35-73H86M35-151H86" stroke="#e5b971" strokeOpacity=".54" strokeWidth="2"/><path d="M48-122L61-142 74-122 61-102Z" fill="none" stroke="#e9c384" strokeWidth="2"/><path d="M102-161V-129" stroke="#fff0c5" strokeWidth="5" strokeLinecap="round"/><path d="M0-276V-24" stroke="#6d4b34" strokeWidth="4"/><circle cx="5" cy="-52" r="3" fill="#e5b971"/></>;
  return <svg ref={svg} className="hero-theatre" viewBox="0 0 1 1" aria-hidden="true">
  <defs>
-  <linearGradient id="ht-floor" x1="0" y1="0" x2="0" y2="1"><stop stopColor="#17273d"/><stop offset=".45" stopColor="#101c32"/><stop offset="1" stopColor="#070d1e"/></linearGradient>
-  <linearGradient id="ht-deck" x1="0" y1="0" x2="0" y2="1"><stop stopColor="#34465d"/><stop offset=".48" stopColor="#293b50"/><stop offset="1" stopColor="#17263b"/></linearGradient>
+  <linearGradient id="ht-floor" x1="0" y1="0" x2="0" y2="1"><stop stopColor="#1d2b42"/><stop offset=".45" stopColor="#111d31"/><stop offset="1" stopColor="#080e20"/></linearGradient>
+  <linearGradient id="ht-deck" x1="0" y1="0" x2="0" y2="1"><stop stopColor="#3d4c60"/><stop offset=".48" stopColor="#2b3a50"/><stop offset="1" stopColor="#172338"/></linearGradient>
   <linearGradient id="ht-rim" x1="0" y1="0" x2="0" y2="1"><stop stopColor="#d9ac69"/><stop offset=".3" stopColor="#785139"/><stop offset="1" stopColor="#251b27"/></linearGradient>
   <linearGradient id="ht-gold" x1="0" x2="1" y2=".7"><stop stopColor="#65432d"/><stop offset=".24" stopColor="#d6a65c"/><stop offset=".48" stopColor="#fff1c2"/><stop offset=".68" stopColor="#b27b43"/><stop offset="1" stopColor="#5b382a"/></linearGradient>
   <linearGradient id="ht-door" x1="0" x2="1" y2=".3"><stop stopColor="#2b2232"/><stop offset=".55" stopColor="#693543"/><stop offset="1" stopColor="#3a2635"/></linearGradient>

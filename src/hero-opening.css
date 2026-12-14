@@ -292,8 +292,8 @@
 .hero-energy-strokes{mix-blend-mode:screen}
 .hero-energy-strokes .energy-aura{filter:blur(clamp(3px,1.5vmin,9px))}
 .hero-energy-strokes .energy-color{filter:blur(2.5px)}
-.hero-energy-strokes .energy-core{filter:drop-shadow(0 0 3px #fff9dd) drop-shadow(0 0 7px #fff)}
-.hero-energy-strokes .energy-tip-core{filter:drop-shadow(0 0 5px #fff) drop-shadow(0 0 12px #ffe9a6)}
+.hero-energy-strokes .energy-core{filter:drop-shadow(0 0 3px #fff9dd)}
+.hero-energy-strokes .energy-tip-core{filter:drop-shadow(0 0 5px #ffe9a6)}
 .hero-host-spotlight{mix-blend-mode:screen}
 
 /* Opening-only lighting: behind the host and game objects, not on top of their faces. */
@@ -327,10 +327,10 @@
 /* Rounded foreground audience, moved by the same film clock as the camera. */
 .hero-opening .hero-audience{position:absolute;inset:0;width:100%;height:100%;z-index:14;pointer-events:none;opacity:var(--audience-opacity,1);transform:translate3d(0,var(--audience-shift,0px),0) scale(var(--audience-scale,1));transform-origin:50% 100%;overflow:hidden;contain:layout paint;will-change:transform}
 .hero-opening[data-audience-state="hidden"] .hero-audience{visibility:hidden}
-.hero-audience-react{--bounce:var(--audience-bounce-0,0);transform:translateY(calc(-.17px * var(--bounce))) rotate(calc(var(--bounce)*2deg));transform-box:fill-box;transform-origin:50% 70%}
+.hero-audience-react{--bounce:var(--audience-bounce-0,0);transform:translateY(calc(-3% * var(--bounce))) rotate(calc(var(--bounce)*2deg));transform-box:fill-box;transform-origin:50% 70%}
 .hero-audience-react-1{--bounce:var(--audience-bounce-1,0)}
 .hero-audience-react-2{--bounce:var(--audience-bounce-2,0)}
-.hero-audience-hands{opacity:var(--audience-cheer,0);transform:translateY(calc(.31px * (1 - var(--audience-cheer,0)))) rotate(calc(var(--bounce)*-5deg));transform-box:fill-box;transform-origin:50% 75%}
+.hero-audience-hands{opacity:var(--audience-cheer,0);transform:translateY(calc(12% * (1 - var(--audience-cheer,0)))) rotate(calc(var(--bounce)*-5deg));transform-box:fill-box;transform-origin:50% 75%}
 @media(prefers-reduced-motion:reduce){.hero-audience-react,.hero-audience-hands{transform:none}}
 
 /* These legacy particles are permanently invisible. Keep hidden effects out of the paint pipeline. */
@@ -354,7 +354,7 @@
 .hero-opening .hero-body-core{opacity:calc(var(--body-light,0)*.94);background:radial-gradient(ellipse,#fff9e6 0%,#ffe2a9dc 28%,#ffbf6966 52%,transparent 76%)}
 .hero-opening .hero-body-reflection{opacity:calc(var(--body-light,0)*.60)}
 .hero-opening .hero-fusion-flash{opacity:calc(var(--fusion-flash)*.60);background:radial-gradient(ellipse at 50% var(--core-y,50%),#fffbe7 0%,#ffe0a3 25%,#ffe8c4a0 58%,#ffe8c400 100%)}
-.hero-opening .hero-title-burst{opacity:calc(var(--main-title)*.50);mask-image:none;background:radial-gradient(ellipse,transparent 20%,#101d3460 55%,#050915 94%),repeating-conic-gradient(from 15deg at 50% 50%,transparent 0deg 13deg,#e8bc6c66 13.2deg 14.1deg,transparent 14.4deg 23deg)}
+.hero-opening .hero-title-burst{opacity:calc(var(--main-title)*.50);mask-image:none;background:radial-gradient(ellipse,transparent 23%,#101d3445 58%,#050915 96%),repeating-conic-gradient(from 15deg at 50% 50%,transparent 0deg 13deg, #e8bc6c66 13.2deg 14.1deg,transparent 14.4deg 23deg)}
 .hero-opening .hero-title-burst::after{opacity:calc(var(--film-titleGlow,0)*.50)}
 .hero-opening .hero-atmosphere{z-index:6;mix-blend-mode:normal;opacity:1;filter:none}
 .hero-opening .hero-title-core{box-shadow:none;opacity:calc(var(--charge)*.60*(1 - var(--reveal)))}
@@ -364,3 +364,7 @@
 .hero-opening .hero-film-title .hero-final-stars{z-index:1;opacity:calc(var(--main-title)*.72)}
 .hero-opening .hero-film-title .hero-final-stars i{animation:none;opacity:.72;box-shadow:0 0 6px #ffd47d}
 @media(prefers-reduced-motion:reduce){.hero-opening .hero-film-title .hero-final-stars{opacity:.20}}
+
+/* Keep the signature and title readable while retaining the gold decoration. */
+.hero-opening .hero-film-title .hero-title-lockup{padding-inline:clamp(4px,1.2cqmin,14px);box-sizing:border-box}
+.hero-opening .hero-film-title .hero-title-rule{max-width:88%}

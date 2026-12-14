@@ -290,3 +290,8 @@ assert.ok(openingStyles.includes('var(--body-light,0)*.96')&&openingStyles.inclu
 assert.ok(openingStyles.includes('hero-impact-glow,.hero-opening .hero-speed-lines,.hero-opening .hero-accent{display:none}')&&openingStyles.includes('hero-world,.hero-opening .hero-arena{filter:none}'),'No return of full-screen overlay conflict');
 
 for(const [w,h] of comicSizes)for(let i=0;i<GAME_COUNT;i++)for(let n=0;n<=100;n++){const time=11.7+n*.02,q=propAt(time,i,w,h),panel=comicPanelAt(time,i,w,h,q),v=visualPropAt(time,i,w,h,q,panel);assert.deepEqual(panel,comicPanelAt(time,i,w,h));assert.deepEqual(v,visualPropAt(time,i,w,h));assert.equal(panel.objectMix,comicObjectMix(time,i));assert.deepEqual(energyStrokeAt(time,i,w,h,panel),energyStrokeAt(time,i,w,h));}
+
+// Cinematic polish: identical projected hands with a reused pose/camera, stable title and intact effects.
+for(const [w,h] of comicSizes)for(let n=0;n<=240;n++){const time=n/10,p=filmPoseAt(time,w,h),cam=cameraAt(time,w,h),hands=palmsAt(time,w,h);for(const side of [-1,1]){const j=armJointsAt(time,side,w,h,p),old=armJointsAt(time,side,w,h),angle=(j.a+j.b)*Math.PI/180,x=j.wx-9*Math.sin(angle),y=j.wy+9*Math.cos(angle);assert.deepEqual(j,old);assert.deepEqual(projectJoint(time,x,y,w,h,p,cam),projectJoint(time,x,y,w,h));assert.deepEqual(hands[side===-1?0:1],projectJoint(time,x,y,w,h));}const tt=titleAt(time);assert.ok(tt.scale>=.985&&tt.scale<=1.16);}
+assert.ok(readFileSync('src/HeroOpening.tsx','utf8').includes('t===lastPaint&&viewW===W&&viewH===H'));
+console.log('Cinematic polish regression: shared hand projection, bounded title motion and duplicate-frame guard.');
