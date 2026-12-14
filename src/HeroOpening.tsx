@@ -5,7 +5,7 @@ import {OPENING_MS} from './IntroChoreography';
 import {ComicGamePanel} from './ComicGamePanel';
 import {HeroAtmosphere} from './HeroAtmosphere';
 import type {AtmosphereFrame} from './HeroAtmosphere';
-import {cameraAt,propAt,crownAt,shotAt,beatAt,ease,mix,EDIT_RATE,GAME_ART,GAME_STARTS,titleAt,gameCueAt,gestureAt,burstAt,tensionAt,BURST_AT,entranceAt,theatreAt,comicPanelAt,visualPropAt,energyStrokeAt,openingLightAt,bodyRadianceAt,audienceAt,orbitRingAt,overheadLineAlpha} from './HeroBlocking';
+import {cameraAt,propAt,crownAt,shotAt,beatAt,ease,mix,EDIT_RATE,GAME_ART,GAME_STARTS,titleAt,gameCueAt,gestureAt,burstAt,tensionAt,BURST_AT,entranceAt,theatreAt,comicPanelAt,visualPropAt,energyStrokeAt,openingLightAt,bodyRadianceAt,audienceAt,orbitRingAt,overheadLineAlpha,arenaCameraAt} from './HeroBlocking';
 import type {Shot} from './HeroBlocking';
 import {HeroTheatre} from './HeroTheatre';
 import type {TheatreFrame} from './HeroTheatre';
@@ -27,7 +27,7 @@ function GameArt({index,prefix='hero-object'}:{index:number;prefix?:string}){
  </svg>;
 }
 function Arena(){
- return <svg className="hero-arena" viewBox="0 0 1600 900" preserveAspectRatio="xMidYMid slice" aria-hidden="true">
+ return <svg className="hero-arena" x="-5%" y="-5%" width="110%" height="110%" style={{width:"110%",height:"110%"}} viewBox="0 0 1600 900" preserveAspectRatio="xMidYMid slice" aria-hidden="true">
  <defs><linearGradient id="ha-sky" x2="0" y2="1"><stop stopColor="#070a1d"/><stop offset=".55" stopColor="#193458"/><stop offset="1" stopColor="#0b142c"/></linearGradient><radialGradient id="ha-sun"><stop stopColor="#fff3c2" stopOpacity=".92"/><stop offset=".26" stopColor="#e6a955" stopOpacity=".45"/><stop offset="1" stopColor="#d9a651" stopOpacity="0"/></radialGradient><linearGradient id="ha-stone" x2=".85" y2="1"><stop stopColor="#2a4467"/><stop offset=".42" stopColor="#131f3b"/><stop offset="1" stopColor="#060b1b"/></linearGradient><linearGradient id="ha-gold" x2="0" y2="1"><stop stopColor="#ffe4a0"/><stop offset=".45" stopColor="#a56d37"/><stop offset="1" stopColor="#332845"/></linearGradient></defs>
  <rect width="1600" height="900" fill="url(#ha-sky)"/><circle cx="800" cy="355" r="470" fill="url(#ha-sun)"/>
  {Array.from({length:10},(_,i)=><g key={i} opacity={.2+i*.027}><path d={'M'+(i*180-140)+' 470L'+(i*180-100)+' 250L'+(i*180-57)+' 250L'+(i*180-22)+' 470Z'} fill="#203a60" stroke="#567c9e" strokeWidth="2"/></g>)}
@@ -39,6 +39,7 @@ function Arena(){
 }
 export function HeroOpening({getAudioTime,finish,voiceEnabled,voiceVolume,duckVoice}:{getAudioTime:()=>number|null;finish:()=>void;voiceEnabled:boolean;voiceVolume:number;duckVoice:(on:boolean)=>void}){
  const root=useRef<HTMLDivElement>(null),actor=useRef<HTMLDivElement>(null),world=useRef<HTMLDivElement>(null),props=useRef<(SVGGElement|null)[]>([]),fx=useRef<HTMLDivElement>(null),shadow=useRef<HTMLDivElement>(null),trails=useRef<SVGSVGElement>(null);
+ const arenaSurface=useRef<SVGSVGElement>(null),arenaCamera=useRef<SVGGElement>(null);
  const ringRef=useRef<SVGSVGElement>(null),ringEllipse=useRef<SVGEllipseElement>(null);
  const characterFrame=useRef<CharacterFilmFrame|null>(null);const registerCharacter=useRef((paint:CharacterFilmFrame)=>{characterFrame.current=paint;return()=>{if(characterFrame.current===paint)characterFrame.current=null;};}).current;
  const theatreFrame=useRef<TheatreFrame|null>(null);const registerTheatre=useRef((paint:TheatreFrame)=>{theatreFrame.current=paint;return()=>{if(theatreFrame.current===paint)theatreFrame.current=null;};}).current;
@@ -64,11 +65,11 @@ export function HeroOpening({getAudioTime,finish,voiceEnabled,voiceVolume,duckVo
  // Keep one fixed-size filter chain: animated filter topology causes mobile compositor churn.
  a.style.filter='brightness('+(mix(.26,1.10,entrance.frontLight)+.07*lighting.portrait+.08*bodyLight)+') contrast(1.06) drop-shadow(0 0 7px rgba(255,247,212,'+(.94*bodyLight).toFixed(3)+'))';
  if(shadow.current){const sh=shadow.current;const rot=c.roll*.35*Math.PI/180,footOffset=(214-100.5)/249*actorH,shoeX=c.x-Math.sin(rot)*footOffset,shoeY=c.centerY+Math.cos(rot)*footOffset;sh.style.width=actorH*.25+'px';sh.style.height=actorH*.040+'px';sh.style.transform='translate3d('+shoeX+'px,'+shoeY+'px,0) translate(-50%,-50%)';sh.style.opacity=String(.92*entrance.visible*(1-out)*(1-ease((actorH/U-1)/.4)));}
- w.style.transform='translate3d('+c.pan+'px,'+((c.bg-1)*H*.09)+'px,0) scale('+c.bg+') rotate('+(-c.roll)+'deg)';
+ const arena=arenaCameraAt(c,W,H);arenaCamera.current?.setAttribute('transform',arena.svgTransform);w.style.transform=arena.cssTransform;
  el.style.setProperty('--power',String(ease((t-12)/1.4)*(1-ease((t-17.1)/1.7))*.65*(1-out)));el.style.setProperty('--charge',String(charge*(1-out)));el.style.setProperty('--hit',String(hit));el.style.setProperty('--reveal',String(title.lead));el.style.setProperty('--fusion-flash',String(blast.flash));el.style.setProperty('--fusion-spread',String(blast.spread));el.style.setProperty('--fusion-afterglow',String(blast.afterglow));el.dataset.fusionFlash=blast.flash.toFixed(3);el.dataset.strain=tensionAt(t).toFixed(3);el.style.setProperty('--light',String((.25+amp*.35)*(1-ease((t-3.1)/1.55))));
  el.style.setProperty('--ring-x',crown.x+'px');el.style.setProperty('--ring-y',crown.y+'px');el.style.setProperty('--core-y',crown.coreY+'px');el.dataset.filmTime=t.toFixed(2);if(t>=13.4&&el.dataset.collectionReady!=='true')el.dataset.collectionReady='true';
  const ring=orbitRingAt(t,crown,out),ellipse=ringEllipse.current;if(ellipse){if(ring.opacity>0){ellipse.setAttribute('cx',String(ring.cx));ellipse.setAttribute('cy',String(ring.cy));ellipse.setAttribute('rx',String(ring.rx));ellipse.setAttribute('ry',String(ring.ry));}const alpha=String(ring.opacity);if(ellipse.getAttribute('opacity')!==alpha)ellipse.setAttribute('opacity',alpha);}
- if(viewW!==W||viewH!==H){viewW=W;viewH=H;ringRef.current?.setAttribute('viewBox','0 0 '+W+' '+H);energy?.setAttribute('viewBox','0 0 '+W+' '+H);trails.current?.setAttribute('viewBox','0 0 '+W+' '+H);}
+ if(viewW!==W||viewH!==H){viewW=W;viewH=H;arenaSurface.current?.setAttribute('viewBox','0 0 '+W+' '+H);ringRef.current?.setAttribute('viewBox','0 0 '+W+' '+H);energy?.setAttribute('viewBox','0 0 '+W+' '+H);trails.current?.setAttribute('viewBox','0 0 '+W+' '+H);}
  props.current.forEach((p,i)=>{if(!p||t>=BURST_AT&&p.dataset.propOpacity==='0.000'&&p.dataset.collectionDone==='true')return;const q=propAt(t,i,W,H),panel=t<13.4?comicPanelAt(t,i,W,H,q):undefined,draw=visualPropAt(t,i,W,H,q,panel),cue=gameCueAt(t,i);
  const propBase=120;p.setAttribute('transform','translate('+draw.x+' '+draw.y+') rotate('+draw.roll+') scale('+Math.max(.0001,draw.size/propBase)+')');p.setAttribute('opacity',String(draw.opacity));p.dataset.propCenterY=draw.y.toFixed(2);p.dataset.propRadius=(draw.size/2).toFixed(2);p.dataset.propOpacity=draw.opacity.toFixed(3);p.dataset.propCenterX=draw.x.toFixed(2);p.dataset.gamePhase=cue.phase;if(t>=BURST_AT)p.dataset.collectionDone='true';
  // Trails are drawn from the actual object positions, not decorative unrelated circles.
@@ -80,7 +81,7 @@ export function HeroOpening({getAudioTime,finish,voiceEnabled,voiceVolume,duckVo
  };raf=requestAnimationFrame(render);return()=>{disposed=true;ended=true;resizeObserver.disconnect();cancelAnimationFrame(raf);};
  },[]);
  return <div ref={root} className="hero-opening" data-hero-renderer="svg" data-shot="arrival" aria-hidden="true">
- <div ref={world} className="hero-world"><Arena/><div className="hero-gate-light"/><div className="hero-ground-light"/><div className="hero-floor-activation"/></div>
+ <svg ref={arenaSurface} className="hero-arena-surface" viewBox="0 0 1 1" aria-hidden="true"><g ref={arenaCamera}><Arena/></g></svg><div ref={world} className="hero-world"><div className="hero-gate-light"/><div className="hero-ground-light"/><div className="hero-floor-activation"/></div>
  <HeroTheatre registerFrame={registerTheatre}/>
  <div className="hero-back-glow"/><div className="hero-cinematic-light" aria-hidden="true"><i className="hero-entrance-wash"/><i className="hero-orbit-wash"/><i className="hero-gather-wash"/><i className="hero-afterglow-wash"/></div><svg ref={ringRef} className="hero-rings" viewBox="0 0 1 1" aria-hidden="true"><ellipse ref={ringEllipse} cx="0" cy="0" rx="0" ry="0" fill="none" stroke="#a6b8d28c" strokeWidth="1" vectorEffect="non-scaling-stroke" strokeOpacity=".45" opacity="0"/></svg>
  <HeroAtmosphere registerFrame={registerAtmosphere}/><div className="hero-body-radiance" aria-hidden="true"/><div className="hero-body-core" aria-hidden="true"/><div className="hero-body-reflection" aria-hidden="true"/><div ref={shadow} className="hero-contact-shadow"/><div ref={actor} className="hero-actor"><Character costume="tuxedo" motion="film-host" filmClock={getFilmTime} registerFilmFrame={registerCharacter} cleanFace direction={1}/></div>
@@ -90,7 +91,7 @@ export function HeroOpening({getAudioTime,finish,voiceEnabled,voiceVolume,duckVo
 
 
  <div ref={fx} className="hero-energy"/>
- <div className="hero-speed-lines"/><div className="hero-impact-glow"/><div className="hero-accent"/><div className="hero-title-core"/><HeroAudience/><div className="hero-vignette"/><div className="hero-film-bars"/>
+ <div className="hero-speed-lines"/><div className="hero-impact-glow"/><div className="hero-accent"/><div className="hero-title-core"/><HeroAudience/><div className="hero-vignette"/><div className="hero-film-bars" aria-hidden="true"><i/><i/></div>
  <div className="hero-fusion-flash" aria-hidden="true"/><div className="hero-film-title"><div className="hero-title-backplate"/><div className="hero-title-burst"/><div className="hero-final-stars">{Array.from({length:22},(_,i)=><i key={i} style={{left:(8+seed(i+201)*84)+'%',top:(10+seed(i+301)*80)+'%',animationDelay:(-seed(i+401)*1.7)+'s'}}/>)}</div><div className="hero-title-lockup"><div className="hero-title-rule hero-host-rule"/><p className="hero-host-signature"><span className="hero-host-sticker"><Portrait face="laugh" cleanFace/></span><span className="hero-host-name">박종범의</span></p><h2><span className="hero-title-first">Brain</span><span className="hero-title-second">Survivor</span></h2><div className="hero-title-rule"/><small>2026 FAMILY GAME SHOW</small></div></div>
  </div>;
 }

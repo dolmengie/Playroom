@@ -1,7 +1,7 @@
 import assert from 'node:assert/strict';
 import {readFileSync} from 'node:fs';
 import {stripTypeScriptTypes} from 'node:module';
-const {ease,cameraAt,propAt,conductorAt,crownAt,palmsAt,shotAt,beatAt,filmPoseAt,STORY_BEATS,EDIT_RATE,GAME_COUNT,GAME_STARTS,SUMMON_PREP_START,SUMMON_NEUTRAL_START,titleAt,gameCueAt,hostFaceAt,gestureAt,burstAt,tensionAt,BURST_AT,TITLE_PRE,armJointsAt,gameSlotAt,projectJoint,filmBraceAt,comicPanelAt,comicObjectMix,visualPropAt,fabricPath,gatherAnglesAt,filmHandOpenAt,filmHandPath,filmSleeveAt,effortActingAt,openingLightAt,bodyRadianceAt,energyStrokeAt,electricAt,electricGeometry,ELECTRIC_DURATION,ELECTRIC_STARTS,audienceAt,orbitRingAt,overheadLineAlpha,audienceRows,AUDIENCE_STAGE_OFFSET,PORTRAIT_PUSH_START,PORTRAIT_PUSH_END,entranceAt,theatreAt,arrivalLegsAt,ARRIVAL_START,ARRIVAL_END,breathAt,breathVisualAt,BREATH_START,BREATH_EXHALE,BREATH_END,EFFORT_START}=await import('data:text/javascript;base64,'+Buffer.from(stripTypeScriptTypes(readFileSync('src/HeroBlocking.ts','utf8'))).toString('base64'));
+const {ease,cameraAt,propAt,conductorAt,crownAt,palmsAt,shotAt,beatAt,filmPoseAt,STORY_BEATS,EDIT_RATE,GAME_COUNT,GAME_STARTS,SUMMON_PREP_START,SUMMON_NEUTRAL_START,titleAt,gameCueAt,hostFaceAt,gestureAt,burstAt,tensionAt,BURST_AT,TITLE_PRE,armJointsAt,gameSlotAt,projectJoint,filmBraceAt,comicPanelAt,comicObjectMix,visualPropAt,fabricPath,gatherAnglesAt,filmHandOpenAt,filmHandPath,filmSleeveAt,effortActingAt,openingLightAt,bodyRadianceAt,energyStrokeAt,electricAt,electricGeometry,ELECTRIC_DURATION,ELECTRIC_STARTS,ELECTRIC_ARC_COUNT,audienceAt,orbitRingAt,overheadLineAlpha,arenaCameraAt,audienceRows,AUDIENCE_STAGE_OFFSET,PORTRAIT_PUSH_START,PORTRAIT_PUSH_END,entranceAt,theatreAt,arrivalLegsAt,ARRIVAL_START,ARRIVAL_END,breathAt,breathVisualAt,BREATH_START,BREATH_EXHALE,BREATH_END,EFFORT_START}=await import('data:text/javascript;base64,'+Buffer.from(stripTypeScriptTypes(readFileSync('src/HeroBlocking.ts','utf8'))).toString('base64'));
 for(const [w,h] of [[320,570],[390,740],[914,411],[1440,900]]){
  let prev=null;
  for(let n=0;n<=2400;n++){
@@ -296,7 +296,7 @@ for(const [w,h] of comicSizes)for(let n=0;n<=240;n++){const time=n/10,p=filmPose
 assert.ok(readFileSync('src/HeroOpening.tsx','utf8').includes('t===lastPaint&&viewW===W&&viewH===H'));
 console.log('Cinematic polish regression: shared hand projection, bounded title motion and duplicate-frame guard.');
 
-for(const fps of [15,20,24,25,30,40,50,60,90,120])for(let n=0;n<=24*fps;n++){const time=n/fps,arcs=electricAt(time);assert.equal(arcs.length,ELECTRIC_STARTS.length);assert.ok(arcs.every(x=>x.opacity>=0&&x.opacity<=1&&x.light>=0&&x.light<=1&&Number.isFinite(x.angle)));if(time<15.25||time>=19)assert.ok(arcs.every(x=>x.opacity===0));assert.ok(arcs.filter(x=>x.opacity>.01).length<=2);}
+for(const fps of [15,20,24,25,30,40,50,60,90,120])for(let n=0;n<=24*fps;n++){const time=n/fps,arcs=electricAt(time);assert.equal(arcs.length,ELECTRIC_ARC_COUNT);assert.ok(arcs.every(x=>x.opacity>=0&&x.opacity<=1&&x.light>=0&&x.light<=1&&Number.isFinite(x.angle)));if(time<15.25||time>=19)assert.ok(arcs.every(x=>x.opacity===0));assert.ok(arcs.filter(x=>x.opacity>.01).length<=6);}
 for(const [w,h] of comicSizes)for(let i=0;i<GAME_COUNT;i++){const e=energyStrokeAt(GAME_STARTS[i]+.26,i,w,h);const oldTail=.36/.48,old=e.grow-oldTail*oldTail*(3-2*oldTail);assert.ok(e.grow-e.tail>=old*1.99,'Summon streak has twice the former visible path span at launch');}
 assert.ok(!readFileSync('src/HeroOpening.tsx','utf8').includes('q.z>0&&t>11.5'));
 
@@ -337,7 +337,15 @@ assert.ok(stableOpening.includes('overheadLineAlpha(opacity,ring,points,width)')
 
 // Electrical geometry, density, luminosity and single-frame renderer regression.
 assert.equal(ELECTRIC_STARTS.length,10);assert.ok(ELECTRIC_STARTS.at(-1)+ELECTRIC_DURATION<BURST_AT);const gaps=ELECTRIC_STARTS.slice(1).map((s,i)=>s-ELECTRIC_STARTS[i]);assert.ok(gaps.slice(-3).every(g=>g<gaps[0]*.5));
-const shapes=ELECTRIC_STARTS.map((_,i)=>electricGeometry(i));assert.equal(new Set(shapes.map(s=>s.main)).size,shapes.length);for(const shape of shapes){assert.ok(shape.main.split('L').length>=8&&shape.branches.split('M').length===3);assert.ok(Math.abs(shape.x)<.55&&Math.abs(shape.y)<.4&&shape.width>0&&shape.width<=.0141);assert.deepEqual(shape,electricGeometry(shape.id));}
-assert.ok(electricAt(ELECTRIC_STARTS.at(-1)+.09).at(-1).light>electricAt(ELECTRIC_STARTS[0]+.09)[0].light*2);
+const shapes=Array.from({length:ELECTRIC_ARC_COUNT},(_,i)=>electricGeometry(i));assert.equal(new Set(shapes.map(s=>s.main)).size,shapes.length);for(const shape of shapes){assert.ok(shape.main.split('L').length>=8&&shape.branches.split('M').length===3);assert.ok(Math.abs(shape.x)<.55&&Math.abs(shape.y)<.4&&shape.width>0&&shape.width<=.0141);assert.deepEqual(shape,electricGeometry(shape.id));}
+assert.ok(electricAt(ELECTRIC_STARTS.at(-1)+.09)[ELECTRIC_STARTS.length-1].light>electricAt(ELECTRIC_STARTS[0]+.09)[0].light*2);
 const theatreFilm=readFileSync('src/HeroTheatre.tsx','utf8');assert.ok(!theatreFilm.includes('requestAnimationFrame')&&stableOpening.includes('theatreFrame.current?.(t,W,H)')&&stableOpening.includes('characterFrame.current?.(now,W,H)'));
 assert.ok(rig.includes('registerFilmFrame?.')&&stableOpening.includes('filmTime.current=t;theatreFrame.current'));
+
+// The new vector camera uses exactly the original 110% world origin and translation.
+for(const [w,h] of [[320,570],[390,740],[914,411],[1440,900],[2560,1080]])for(let n=0;n<=24*120;n++){const t=n/120,cam=cameraAt(t,w,h),a=arenaCameraAt(cam,w,h);assert.ok(Math.abs(a.x-w*.5)<1e-9&&Math.abs(a.y-(-h*.05+h*1.1*.53))<1e-9&&Math.abs(a.dy-(cam.bg-1)*h*.09)<1e-9);assert.ok(a.svgTransform.includes('rotate('+(-cam.roll)+')')&&a.cssTransform.includes('scale('+cam.bg+')'));}
+
+assert.equal(ELECTRIC_ARC_COUNT,30);assert.equal(electricAt(ELECTRIC_STARTS[0]+.09).filter(a=>a.opacity>.01).length,1);assert.ok(electricAt(ELECTRIC_STARTS.at(-1)+.09).filter(a=>a.opacity>.01).length>=3);
+for(const shape of shapes){assert.ok(Math.abs(shape.x)<.35&&shape.reach<=.251);const coords=shape.main.match(/-?\d+(?:\.\d+)?/g).map(Number);for(let i=0;i<coords.length;i+=2)assert.ok(Math.abs(coords[i])<.51&&Math.abs(coords[i+1])<.43);}
+
+assert.ok(stableOpening.includes('className="hero-arena-surface"')&&stableOpening.includes('arenaCamera.current?.setAttribute')&&stableStyles.includes('hero-opening .hero-arena-surface{position:absolute;inset:0')&&stableStyles.includes('--matte-height:2.5cqh'));

@@ -382,3 +382,14 @@
 /* Electrical light is intentionally limited to the host, never a screen flash. */
 .hero-opening [data-electric-aura]{pointer-events:none;mix-blend-mode:normal}
 @media(prefers-reduced-motion:reduce){.hero-opening [data-electric-aura]{display:none}}
+
+/* Fixed viewport arena: animate vector coordinates, not the full background texture. */
+.hero-opening .hero-arena-surface{position:absolute;inset:0;width:100%;height:100%;display:block;z-index:0;overflow:hidden;pointer-events:none;filter:none;transform:none;will-change:auto}
+.hero-opening .hero-arena-surface .hero-arena{overflow:hidden}
+
+/* Matte is two opaque filled rectangles, not a border of a transparent full-screen box. */
+.hero-opening .hero-film-bars{border:0;z-index:16;transform:none;filter:none;opacity:1;isolation:isolate;--matte-height:2.5cqh}
+.hero-opening[data-shot="arrival"] .hero-film-bars{border:0;--matte-height:1.5cqh}
+.hero-opening .hero-film-bars>i{position:absolute;display:block;left:0;right:0;height:var(--matte-height);background:#050610;opacity:1;pointer-events:none}
+.hero-opening .hero-film-bars>i:first-child{top:0}
+.hero-opening .hero-film-bars>i:last-child{bottom:0}
