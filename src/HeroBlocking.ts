@@ -82,7 +82,7 @@ export function gameSlotAt(t:number,i:number,W:number,H:number){
  const [sx,sy]=spots[i],phase=t*1.75+i*1.47;
  return {x:sx*W+Math.sin(phase)*U*.027,y:sy*H+Math.cos(phase)*U*.025};
 }
-// Smile during the greeting; keep one relaxed closed-eye expression through launch and orbit.
+// Smile during greeting; the stable closed-eye face gains controlled tension during summoning.
 // Preserve the original effort expression and timing for the climax.
 export function hostFaceAt(t:number){
  if(t<2.65)return 'neutral';
@@ -90,6 +90,19 @@ export function hostFaceAt(t:number){
  if(t<EFFORT_START)return 'calm';
  if(t<BURST_AT)return 'effort';
  return 'surprise';
+}
+// Each summon is a deliberate prepare -> release -> confirm action on the shared clock.
+export function summonActingAt(t:number){
+ const cues=GAME_STARTS.map(start=>{
+  const age=t-start;
+  const prepare=ease((age+.48)/.22)*(1-ease((age+.25)/.25));
+  const release=ease((age+.12)/.23)*(1-ease((age-.30)/.25));
+  const confirm=ease((age-.29)/.17)*(1-ease((age-.48)/.19));
+  return {prepare,release,confirm};
+ });
+ const active=ease((t-(GAME_STARTS[0]-.48))/.23)*(1-ease((t-11.18)/.28));
+ const focus=active*(.63+.27*Math.max(...cues.map(q=>q.prepare+q.release*.55)));
+ return {cues,active,focus,nod:Math.max(...cues.map(q=>q.prepare*.55+q.confirm*.85))*active};
 }
 export function gestureAt(t:number){
  const beat=(start:number,up:number,hold:number,down:number)=>ease((t-start)/up)*(1-ease((t-hold)/down));
@@ -115,7 +128,7 @@ export function filmBraceAt(t:number){
 }
 export function conductorAt(t:number){const g=gestureAt(t);return {lift:g.lift,walk:0,sweep:0};}
 export function filmPoseAt(t:number,W=914,H=411){
- const g=gestureAt(t),cue=conductorAt(t),follow=gestureAt(t-.12),c=cameraAt(t,W,H);
+ const g=gestureAt(t),cue=conductorAt(t),follow=gestureAt(t-.12),c=cameraAt(t,W,H),actingCue=summonActingAt(t);
  const left=Math.max(g.greet,g.presentL,g.lift,g.finish),right=Math.max(g.presentR,g.lift,g.finish);
  let lookX=0,lookY=0;
  for(let i=0;i<GAME_COUNT;i++){
@@ -141,7 +154,10 @@ export function filmPoseAt(t:number,W=914,H=411){
   let shoulder=side===-1?9+55*g.greet:-9,elbow=side===-1?-9+29*follow.greet:9;
   for(let i=0;i<GAME_COUNT;i++)if(i===4||i%2===(side===-1?0:1)){
    const weight=g.aims[i],angle=aimAngle(side,i);
-   shoulder=mix(shoulder,angle-side*-5,weight);elbow=mix(elbow,side*-9,follow.aims[i]);
+   const phase=actingCue.cues[i];
+   // Draw the hand inward before opening it, align at release, then soften the wrist/elbow.
+   shoulder=mix(shoulder,angle+side*5+side*11*phase.prepare,weight);
+   elbow=mix(elbow,side*(-9-31*phase.prepare-10*phase.confirm),follow.aims[i]);
   }
   shoulder=mix(shoulder,side*-128,g.lift);elbow=mix(elbow,side*-26,follow.lift);
   // Gathering: shoulders turn toward the center, forearms close inward.
@@ -149,7 +165,7 @@ export function filmPoseAt(t:number,W=914,H=411){
   const offset=side===-1?0:.78;shoulder+=side*strain*Math.sin((t-EFFORT_START)*39+offset)*2.7;elbow+=side*strain*Math.sin((t-EFFORT_START)*46+offset-.65)*2.8;return {shoulder,elbow};
  };
  const l=arm(-1),r=arm(1);
- return {...cue,w:0,y:brace.lowering,brace,lean,head:-lean*.55+10*lookX+2*g.greet+4*g.finish*(1-ease((t-17.25)/.5))+shake*1.20,
+ return {...cue,w:0,y:brace.lowering,brace,lean,head:-lean*.55+10*lookX+2*g.greet+4*g.finish*(1-ease((t-17.25)/.5))+shake*1.20+actingCue.nod*(3+2*lookX),
  shoulderL:l.shoulder,shoulderR:r.shoulder,elbowL:l.elbow,elbowR:r.elbow,reach:1,
  shoulderXL,shoulderXR,shoulderYL,shoulderYR,upper:22,lower:19,lookX,lookY,strain};
 }
@@ -253,7 +269,10 @@ export function visualPropAt(t:number,i:number,W:number,H:number){
 
 export function filmHandOpenAt(t:number,side:number){
  const g=gestureAt(t),present=side===-1?g.presentL:g.presentR;
- return Math.max(.07,.74*g.greet*(side===-1?1:0),.83*present,.94*g.lift,.72*g.finish*(1-.32*ease((t-17.7)/.95)));
+ const acting=summonActingAt(t);
+ const staged=Math.max(0,...acting.cues.map((q,i)=>(i===4||i%2===(side===-1?0:1))?g.aims[i]*(.20+.70*q.release+.27*q.confirm):0));
+ const hand=mix(.83*present,staged,acting.active);
+ return Math.max(.07,.74*g.greet*(side===-1?1:0),hand,.94*g.lift,.72*g.finish*(1-.32*ease((t-17.7)/.95)));
 }
 export function filmHandPath(open:number,side:number){
  const q=clamp(open),m=(a:number,b:number)=>mix(a,b,q),x=(v:number)=>v*(side===-1?1:-1);
