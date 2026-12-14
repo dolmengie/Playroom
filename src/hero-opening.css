@@ -340,16 +340,16 @@
 .hero-opening .hero-body-core{opacity:calc(var(--body-light,0)*.94);background:radial-gradient(ellipse,#fff9e6 0%,#ffe2a9dc 28%,#ffbf6966 52%,transparent 76%)}
 .hero-opening .hero-body-reflection{opacity:calc(var(--body-light,0)*.60)}
 .hero-opening .hero-fusion-flash{opacity:calc(var(--fusion-flash)*.60);background:radial-gradient(ellipse at 50% var(--core-y,50%),#fffbe7 0%,#ffe0a3 25%,#ffe8c4a0 58%,#ffe8c400 100%)}
-.hero-opening .hero-title-burst{opacity:calc(var(--main-title)*.50);mask-image:none;background:radial-gradient(ellipse,transparent 23%,#101d3445 58%,#050915 96%),repeating-conic-gradient(from 15deg at 50% 50%,transparent 0deg 13deg, #e8bc6c66 13.2deg 14.1deg,transparent 14.4deg 23deg)}
-.hero-opening .hero-title-burst::after{opacity:calc(var(--film-titleGlow,0)*.50)}
+.hero-opening .hero-title-burst{opacity:var(--title-rays,0);mask-image:none;background:radial-gradient(ellipse,transparent 23%,#101d3445 58%,#050915 96%),repeating-conic-gradient(from 15deg at 50% 50%,transparent 0deg 13deg, #e8bc6c66 13.2deg 14.1deg,transparent 14.4deg 23deg)}
+.hero-opening .hero-title-burst::after{opacity:var(--title-sheen,0)}
 .hero-opening .hero-atmosphere{z-index:6;mix-blend-mode:normal;opacity:1;filter:none}
 .hero-opening .hero-title-core{box-shadow:none;opacity:calc(var(--charge)*.60*(1 - var(--reveal)))}
 @media(prefers-reduced-motion:reduce){.hero-opening .hero-fusion-flash{opacity:calc(var(--fusion-flash)*.15)}.hero-opening .hero-body-radiance,.hero-opening .hero-body-core{opacity:calc(var(--body-light,0)*.45)}}
 
 /* Final stars belong inside the title, between the backplate and the text. */
-.hero-opening .hero-film-title .hero-final-stars{z-index:1;opacity:calc(var(--main-title)*.72)}
+.hero-opening .hero-film-title .hero-final-stars{z-index:1;opacity:var(--title-stars,0)}
 .hero-opening .hero-film-title .hero-final-stars i{animation:none;opacity:.72;box-shadow:0 0 6px #ffd47d}
-@media(prefers-reduced-motion:reduce){.hero-opening .hero-film-title .hero-final-stars{opacity:.20}}
+@media(prefers-reduced-motion:reduce){.hero-opening .hero-film-title .hero-final-stars{opacity:calc(var(--title-stars,0)*.277777778)}}
 
 /* Keep the signature and title readable while retaining the gold decoration. */
 .hero-opening .hero-film-title .hero-title-lockup{padding-inline:clamp(4px,1.2cqmin,14px);box-sizing:border-box}
@@ -399,4 +399,4 @@
 .hero-opening .hero-ground-light,.hero-opening .hero-floor-activation{display:none}
 .hero-opening .hero-comic-panel{will-change:auto}
 .hero-opening .hero-comic-panel[data-panel-active="true"]{will-change:transform,opacity}
-.hero-opening:not([data-shot="title"]) .hero-title-lockup h2{will-change:auto}
+.hero-opening .hero-title-lockup h2{will-change:auto}

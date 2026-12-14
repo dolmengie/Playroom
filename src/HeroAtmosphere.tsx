@@ -1,5 +1,5 @@
 import {useEffect,useId,useRef} from 'react';
-import {crownAt,ease,propAt,GAME_COUNT,BURST_AT,burstAt,EFFORT_START,cameraAt,electricAt,orbitRingAt,overheadLineAlpha,electricGeometry,ELECTRIC_ARC_COUNT} from './HeroBlocking';
+import {crownAt,ease,propAt,GAME_COUNT,BURST_AT,burstAt,EFFORT_START,cameraAt,electricAt,orbitRingAt,overheadLineAlpha,titleLightAt,electricGeometry,ELECTRIC_ARC_COUNT} from './HeroBlocking';
 
 const rand=(i:number)=>{const n=Math.sin(i*127.1+71.3)*43758.5453;return n-Math.floor(n);};
 const electricShapes=Array.from({length:ELECTRIC_ARC_COUNT},(_,i)=>electricGeometry(i));
@@ -26,8 +26,8 @@ export function HeroAtmosphere({registerFrame}:{registerFrame:(paint:AtmosphereF
    const actor=cameraAt(t,w,h);electric.current?.setAttribute('transform','translate('+actor.x+' '+actor.centerY+') scale('+actor.height+')');const discharges=electricAt(t);discharges.forEach((arc,i)=>{const item=arcs[i];if(!item)return;const alpha=arc.opacity.toFixed(4),light=arc.opacity>0?Math.min(1,arc.light/arc.opacity*(i>=electricShapes.length/3?.66:1)).toFixed(4):'0.0000';if(item.node.getAttribute('opacity')!==alpha)item.node.setAttribute('opacity',alpha);if(item.light?.getAttribute('opacity')!==light)item.light?.setAttribute('opacity',light);});svg.dataset.electricActive=String(discharges.filter(arc=>arc.opacity>.01).length);
    const burst=burstAt(t),radius=Math.hypot(w,h)*(.03+.7*burst.ring);
    fusion.current?.setAttribute('transform','translate('+x+' '+y+') scale('+Math.max(1,radius)+')');fusion.current?.setAttribute('opacity',String(burst.afterglow*.82));
-   const age=t-20.2,hit=age>=0&&age<1.1?ease(age/1.1):1;
-   title.current?.setAttribute('transform','translate('+w*.5+' '+h*.5+') scale('+Math.max(1,u*(.04+hit*1.36))+')');title.current?.setAttribute('opacity',String(age>=0&&age<1.1?(1-hit)*.48:0));
+   const light=titleLightAt(t);
+   if(light.ringAlpha>0)title.current?.setAttribute('transform','translate('+w*.5+' '+h*.5+') scale('+Math.max(1,u*(.04+light.ringProgress*1.36))+')');title.current?.setAttribute('opacity',String(light.ringAlpha));
   };
   return registerFrame(render);
  },[registerFrame]);

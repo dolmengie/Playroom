@@ -1,7 +1,7 @@
 import assert from 'node:assert/strict';
 import {readFileSync} from 'node:fs';
 import {stripTypeScriptTypes} from 'node:module';
-const {ease,cameraAt,propAt,conductorAt,crownAt,palmsAt,shotAt,beatAt,filmPoseAt,STORY_BEATS,EDIT_RATE,GAME_COUNT,GAME_STARTS,SUMMON_PREP_START,SUMMON_NEUTRAL_START,titleAt,gameCueAt,hostFaceAt,gestureAt,burstAt,tensionAt,BURST_AT,TITLE_PRE,armJointsAt,gameSlotAt,projectJoint,filmBraceAt,comicPanelAt,comicObjectMix,visualPropAt,fabricPath,gatherAnglesAt,filmHandOpenAt,filmHandPath,filmSleeveAt,effortActingAt,openingLightAt,bodyRadianceAt,energyStrokeAt,electricAt,electricGeometry,ELECTRIC_DURATION,ELECTRIC_STARTS,ELECTRIC_ARC_COUNT,audienceAt,orbitRingAt,overheadLineAlpha,arenaCameraAt,audienceCameraAt,audienceRows,AUDIENCE_STAGE_OFFSET,PORTRAIT_PUSH_START,PORTRAIT_PUSH_END,entranceAt,theatreAt,arrivalLegsAt,ARRIVAL_START,ARRIVAL_END,breathAt,breathVisualAt,BREATH_START,BREATH_EXHALE,BREATH_END,EFFORT_START}=await import('data:text/javascript;base64,'+Buffer.from(stripTypeScriptTypes(readFileSync('src/HeroBlocking.ts','utf8'))).toString('base64'));
+const {ease,cameraAt,propAt,conductorAt,crownAt,palmsAt,shotAt,beatAt,filmPoseAt,STORY_BEATS,EDIT_RATE,GAME_COUNT,GAME_STARTS,SUMMON_PREP_START,SUMMON_NEUTRAL_START,titleAt,titleLightAt,gameCueAt,hostFaceAt,gestureAt,burstAt,tensionAt,BURST_AT,TITLE_PRE,armJointsAt,gameSlotAt,projectJoint,filmBraceAt,comicPanelAt,comicObjectMix,visualPropAt,fabricPath,gatherAnglesAt,filmHandOpenAt,filmHandPath,filmSleeveAt,effortActingAt,openingLightAt,bodyRadianceAt,energyStrokeAt,electricAt,electricGeometry,ELECTRIC_DURATION,ELECTRIC_STARTS,ELECTRIC_ARC_COUNT,audienceAt,orbitRingAt,overheadLineAlpha,arenaCameraAt,audienceCameraAt,audienceRows,AUDIENCE_STAGE_OFFSET,PORTRAIT_PUSH_START,PORTRAIT_PUSH_END,entranceAt,theatreAt,arrivalLegsAt,ARRIVAL_START,ARRIVAL_END,breathAt,breathVisualAt,BREATH_START,BREATH_EXHALE,BREATH_END,EFFORT_START}=await import('data:text/javascript;base64,'+Buffer.from(stripTypeScriptTypes(readFileSync('src/HeroBlocking.ts','utf8'))).toString('base64'));
 for(const [w,h] of [[320,570],[390,740],[914,411],[1440,900]]){
  let prev=null;
  for(let n=0;n<=2400;n++){
@@ -355,3 +355,9 @@ assert.ok(Math.abs(1-ease((4.65-3.1)/1.55))<1e-10,'Gate light zero before retire
 
 assert.ok(readFileSync('src/HeroAudience.tsx','utf8').includes('data-audience-camera')&&stableOpening.includes('audienceCameraAt(t,W,H).transform')&&!stableStyles.includes('translate3d(0,var(--audience-shift'));
 assert.ok(stableOpening.includes("w.dataset.lightRetired='true'")&&stableStyles.includes('[data-light-retired="true"]{display:none;will-change:auto}'));
+
+// Decorative title brightness is decoupled from the original text/audio cue.
+for(const fps of [15,20,24,25,30,40,50,60,90,120]){let prev=titleLightAt(18);for(let i=1;i<=6*fps;i++){const q=titleLightAt(18+i/fps);for(const f of ['rays','stars','ringAlpha','ringProgress','sweep','sheen'])assert.ok(Number.isFinite(q[f])&&q[f]>=0&&q[f]<=1);for(const f of ['rays','stars','ringAlpha','sheen'])assert.ok(Math.abs(q[f]-prev[f])<=.24,'Bounded decorative brightness change');prev=q;}}
+assert.equal(titleLightAt(20.2).ringAlpha,0);assert.equal(titleLightAt(20.2).rays,0);assert.equal(titleLightAt(20.31).stars,0);assert.equal(titleLightAt(21.35).ringAlpha,0);assert.ok(titleLightAt(21.3).stars>.719&&titleLightAt(20.82).rays>.499);assert.equal(titleLightAt(24).sheen,0);
+
+assert.ok(stableOpening.includes('titleLightAt(t)')&&stableOpening.includes("'--title-rays'")&&atmosphereFilm.includes('String(light.ringAlpha)')&&stableStyles.includes('opacity:var(--title-rays,0)')&&stableStyles.includes('opacity:var(--title-stars,0)'));

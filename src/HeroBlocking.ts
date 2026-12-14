@@ -39,6 +39,17 @@ export function titleAt(t:number){
  const main=ease(age/.13),scale=age<0?1.16:age<.24?mix(1.16,.985,ease(age/.24)):mix(.985,1,ease((age-.24)/.29));
  return {lead,main,scale,hit:Math.exp(-Math.pow(age/.17,2))};
 }
+// Decorative light has its own continuous envelope; never change title or audio cues.
+export function titleLightAt(t:number){
+ const age=t-TITLE_HIT;
+ const rays=ease(age/.62)*.50;
+ const stars=ease((age-.12)/.88)*.72;
+ const ringProgress=ease(age/1.1);
+ const ringAlpha=.48*ease(age/.20)*(1-ringProgress);
+ const sweep=ease((age-.32)/1.15);
+ const sheen=.50*ease((age-.32)/.26)*(1-ease((age-1.24)/.23));
+ return {rays,stars,ringProgress,ringAlpha,sweep,sheen};
+}
 function baseCameraAt(t:number,W:number,H:number){
  const U=Math.min(W,H),idx=keys.findIndex(k=>k[0]>=t),b=keys[idx<0?keys.length-1:idx],a=keys[Math.max(0,(idx<0?keys.length-1:idx)-1)];
  const q=ease((t-a[0])/Math.max(.001,b[0]-a[0]));
