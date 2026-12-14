@@ -96,7 +96,7 @@
 @container(max-aspect-ratio:6/5){.hero-comic-cut{width:39cqw;height:min(17cqh,29cqw);bottom:5%;}.hero-comic-cut:first-child{left:5%;}.hero-comic-cut:last-child{right:5%;}}
 .hero-rings i:nth-child(2){opacity:calc(.48 + .45*var(--surge));}
 .hero-opening[data-beat="surge"] .hero-speed-lines{opacity:calc(.23 + .28*var(--surge));}
-.hero-opening[data-beat="surge"] .hero-back-glow{filter:brightness(1.5);}
+.hero-opening .hero-back-glow{filter:none}
 .hero-final-stars{position:absolute;inset:0;z-index:21;opacity:var(--finale);pointer-events:none;}
 .hero-final-stars i{position:absolute;width:3px;height:3px;border-radius:50%;background:#ffedb1;box-shadow:0 0 8px #ffd47d;animation:hero-final-twinkle 1.7s ease-in-out infinite;}
 @keyframes hero-final-twinkle{0%,100%{transform:scale(.35);opacity:.2}50%{transform:scale(1.5);opacity:1}}
@@ -377,3 +377,11 @@
 .hero-opening .hero-comic-panel::before{filter:none}
 
 .hero-opening:not([data-hero-renderer="webgl"]) .hero-object-cinema{visibility:hidden}
+
+/* The collection shot uses one renderer. Paint the trail strokes directly instead of filtering a viewport-sized SVG. */
+.hero-opening .hero-trails{filter:none}
+.hero-opening .hero-prop{filter:none}
+.hero-opening .hero-prop svg{visibility:visible}
+.hero-opening .hero-prop::before{content:'';position:absolute;inset:-12%;z-index:-1;background:radial-gradient(ellipse,color-mix(in srgb,var(--game-color) 24%,transparent) 0%,transparent 70%);pointer-events:none}
+.hero-opening .hero-back-glow{opacity:calc(var(--power)*(1 + .35*var(--surge,0)))}
+.hero-opening[data-collection-ready="true"] .hero-comic-layer,.hero-opening[data-collection-ready="true"] .hero-energy-strokes{display:none;will-change:auto}

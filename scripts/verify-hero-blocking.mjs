@@ -309,3 +309,8 @@ const stableOpening=readFileSync('src/HeroOpening.tsx','utf8'),stableStyles=read
 assert.ok(stableOpening.includes('f.w/baseW')&&stableOpening.includes('draw.size/propBase')&&!stableOpening.includes('comic.style.width=f.w'));
 assert.ok(stableOpening.includes('Math.hypot(e.x-e.startX,e.y-e.startY)>.1')&&stableStyles.includes('energy-tip-core{filter:none}'));
 assert.ok(stableStyles.includes('display:none;visibility:hidden;will-change:auto'));
+
+// Collection remains on one renderer, preserves token geometry and paints local trails directly.
+assert.ok(stableOpening.includes('data-hero-renderer="svg"')&&!stableOpening.includes('<HeroObjectCinema'));
+assert.ok(stableStyles.includes('.hero-opening .hero-trails{filter:none}')&&stableOpening.includes('width*3.2'));
+for(const [w,h] of comicSizes)for(let i=0;i<GAME_COUNT;i++){let prev=visualPropAt(13.4,i,w,h);for(let n=1;n<=672;n++){const time=13.4+n/120,p=visualPropAt(time,i,w,h),q=propAt(time,i,w,h);assert.deepEqual(p,q);assert.ok(Number.isFinite(p.x+p.y+p.size+p.opacity)&&p.opacity>=0&&p.opacity<=1);assert.ok(Math.hypot(p.x-prev.x,p.y-prev.y)<Math.min(w,h)*.12,'No large collection position jumps');prev=p;}}

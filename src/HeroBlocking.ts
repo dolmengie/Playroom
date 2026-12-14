@@ -301,7 +301,7 @@ export function gatherAnglesAt(t:number,side:number){
 }
 
 export function visualPropAt(t:number,i:number,W:number,H:number,prop?:ReturnType<typeof propAt>,panel?:ReturnType<typeof comicPanelAt>){
- const q=prop??propAt(t,i,W,H),f=panel??comicPanelAt(t,i,W,H,q);
+ const q=prop??propAt(t,i,W,H);if(t>=13.4)return q;const f=panel??comicPanelAt(t,i,W,H,q);
  return {...q,x:f.collapse<1?f.x:q.x,y:f.collapse<1?f.y:q.y,size:q.size*(.65+.35*f.objectMix),opacity:q.opacity*f.objectMix};
 }
 
