@@ -6,6 +6,7 @@ export const EDIT_RATE=4/3;
 export const GAME_ART=[0,1,2,4,5] as const;
 export const GAME_COUNT=GAME_ART.length;
 export const GAME_STARTS=[6.8,7.75,8.7,9.65,10.6] as const;
+export const SUMMON_PREP_START=GAME_STARTS[0]-.95;
 export const EFFORT_START=15.25,BURST_AT=19,TITLE_PRE=19.48,TITLE_HIT=20.2;
 export const clamp=(x:number)=>Math.max(0,Math.min(1,x));
 export const ease=(x:number)=>{const t=clamp(x);return t*t*(3-2*t);};
@@ -86,7 +87,7 @@ export function gameSlotAt(t:number,i:number,W:number,H:number){
 // Preserve the original effort expression and timing for the climax.
 export function hostFaceAt(t:number){
  if(t<2.65)return 'neutral';
- if(t<GAME_STARTS[0]-.28)return 'smile';
+ if(t<SUMMON_PREP_START)return 'smile';
  if(t<EFFORT_START)return 'calm';
  if(t<BURST_AT)return 'effort';
  return 'surprise';
@@ -100,7 +101,7 @@ export function summonActingAt(t:number){
   const confirm=ease((age-.29)/.17)*(1-ease((age-.48)/.19));
   return {prepare,release,confirm};
  });
- const active=ease((t-(GAME_STARTS[0]-.48))/.23)*(1-ease((t-11.18)/.28));
+ const active=ease((t-SUMMON_PREP_START)/.34)*(1-ease((t-11.18)/.28));
  const focus=active*(.63+.27*Math.max(...cues.map(q=>q.prepare+q.release*.55)));
  return {cues,active,focus,nod:Math.max(...cues.map(q=>q.prepare*.55+q.confirm*.85))*active};
 }
@@ -331,8 +332,8 @@ export function filmSleeveAt(t:number,side:number,W=914,H=411){
 
 // Body light follows the effort beat only; the earlier summons and entrance are unchanged.
 export function bodyRadianceAt(t:number){
- const rise=ease((t-EFFORT_START)/.70);
- const build=.38+.62*ease((t-EFFORT_START-.60)/(BURST_AT-EFFORT_START-1.05));
+ const rise=ease((t-EFFORT_START)/.40);
+ const build=.58+.42*ease((t-EFFORT_START-.35)/(BURST_AT-EFFORT_START-.80));
  const release=1-ease((t-(BURST_AT-.28))/.28);
  return rise*build*release;
 }

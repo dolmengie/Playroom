@@ -315,5 +315,10 @@
 @media(prefers-reduced-motion:reduce){.hero-opening .hero-title-burst::after{display:none}}
 
 /* A soft light pool behind the exerting host; no flames, rays, rings or overlay on the face. */
-.hero-body-radiance{position:absolute;left:var(--body-light-x,50%);top:var(--body-light-y,50%);width:var(--body-light-width,0px);height:var(--body-light-height,0px);transform:translate(-50%,-50%);z-index:4;pointer-events:none;opacity:calc(var(--body-light,0)*.65);background:radial-gradient(ellipse at center,rgba(255,244,205,.70) 0%,rgba(255,218,151,.48) 26%,rgba(255,185,94,.20) 48%,rgba(255,202,129,.05) 66%,transparent 78%);}
+.hero-body-radiance{position:absolute;left:var(--body-light-x,50%);top:var(--body-light-y,50%);width:var(--body-light-width,0px);height:var(--body-light-height,0px);transform:translate(-50%,-50%);z-index:4;pointer-events:none;opacity:calc(var(--body-light,0)*.82);background:radial-gradient(ellipse at center,rgba(255,244,205,.82) 0%,rgba(255,218,151,.58) 26%,rgba(255,185,94,.27) 48%,rgba(255,202,129,.06) 66%,transparent 78%);}
 @media(prefers-reduced-motion:reduce){.hero-body-radiance{opacity:calc(var(--body-light,0)*.45)}}
+
+.hero-body-core{position:absolute;left:var(--body-light-x,50%);top:var(--body-light-y,50%);width:calc(var(--body-light-width,0px)*.80);height:calc(var(--body-light-height,0px)*.86);transform:translate(-50%,-50%);z-index:4;pointer-events:none;opacity:calc(var(--body-light,0)*.80);background:radial-gradient(ellipse at center,#fffbe8e8 0%,#ffe8bca0 30%,#ffc77a50 54%,transparent 76%);}
+.hero-opening .hero-world{filter:saturate(.70) contrast(1.18) brightness(calc(1 - var(--body-light,0)*.10))}
+.hero-body-reflection{position:absolute;left:var(--body-light-x,50%);top:var(--body-light-floor-y,50%);width:calc(var(--body-light-width,0px)*.90);height:calc(var(--body-light-height,0px)*.15);transform:translate(-50%,-50%);z-index:3;pointer-events:none;opacity:calc(var(--body-light,0)*.38);background:radial-gradient(ellipse,#ffe8b6b0 0%,#ffcb7835 40%,transparent 74%)}
+@media(prefers-reduced-motion:reduce){.hero-body-core{opacity:calc(var(--body-light,0)*.60)}.hero-body-reflection{opacity:calc(var(--body-light,0)*.25)}}
