@@ -1,7 +1,7 @@
 import assert from 'node:assert/strict';
 import {readFileSync} from 'node:fs';
 import {stripTypeScriptTypes} from 'node:module';
-const {cameraAt,propAt,conductorAt,crownAt,palmsAt,shotAt,beatAt,filmPoseAt,STORY_BEATS,EDIT_RATE,GAME_COUNT,GAME_STARTS,titleAt,gameCueAt,hostFaceAt,gestureAt,burstAt,tensionAt,BURST_AT,TITLE_PRE,armJointsAt,gameSlotAt,projectJoint,filmBraceAt,comicPanelAt,comicObjectMix,visualPropAt,fabricPath,gatherAnglesAt,filmHandOpenAt,filmHandPath,filmSleeveAt,effortActingAt,energyStrokeAt,entranceAt,theatreAt,arrivalLegsAt,ARRIVAL_START,ARRIVAL_END}=await import('data:text/javascript;base64,'+Buffer.from(stripTypeScriptTypes(readFileSync('src/HeroBlocking.ts','utf8'))).toString('base64'));
+const {cameraAt,propAt,conductorAt,crownAt,palmsAt,shotAt,beatAt,filmPoseAt,STORY_BEATS,EDIT_RATE,GAME_COUNT,GAME_STARTS,titleAt,gameCueAt,hostFaceAt,gestureAt,burstAt,tensionAt,BURST_AT,TITLE_PRE,armJointsAt,gameSlotAt,projectJoint,filmBraceAt,comicPanelAt,comicObjectMix,visualPropAt,fabricPath,gatherAnglesAt,filmHandOpenAt,filmHandPath,filmSleeveAt,effortActingAt,openingLightAt,energyStrokeAt,entranceAt,theatreAt,arrivalLegsAt,ARRIVAL_START,ARRIVAL_END}=await import('data:text/javascript;base64,'+Buffer.from(stripTypeScriptTypes(readFileSync('src/HeroBlocking.ts','utf8'))).toString('base64'));
 for(const [w,h] of [[320,570],[390,740],[914,411],[1440,900]]){
  let prev=null;
  for(let n=0;n<=2400;n++){
@@ -205,7 +205,7 @@ for(const [w,h] of comicSizes){
  }
  for(let n=0;n<=2400;n++){
   const time=n/100,a=effortActingAt(time),p=filmBraceAt(time),pose=filmPoseAt(time,w,h);
-  assert.ok(a.flush>=0&&a.flush<=.78&&Number.isFinite(pose.lean+pose.head));
+  assert.ok(a.flush>=0&&a.flush<=.78&&Number.isFinite(pose.lean+pose.head));assert.ok(a.heatFront>=108&&a.heatFront<=249&&a.heat>=0&&a.heat<=1);
   if(time<15.25||time>=19){assert.equal(a.flush,0);assert.equal(a.strength,0);}
   const hip=p.hipL*Math.PI/180,knee=(p.hipL+p.kneeL)*Math.PI/180;
   assert.ok(Math.abs(20*Math.cos(hip)+17*Math.cos(knee)+p.lowering-37*Math.cos(Math.PI/60))<1e-7,'Feet stay planted while trembling');
@@ -235,3 +235,20 @@ for(const [w,h] of comicSizes){
 }
 assert.ok(rig.includes('data-film-shoulder={k}')&&rig.includes('data-film-sleeve-main={k}'));
 assert.ok(readFileSync('src/App.tsx','utf8').includes("lobbyState==='ready'&&!adminToken?'wink':'neutral'"));
+
+// Regression: the red tint is one feathered, upward-moving gradient, never cheek stickers.
+assert.ok(rig.includes('data-effort-heat-gradient="true"')&&rig.includes("uid+'heat-skin'")&&rig.includes("mixBlendMode:'multiply'")&&!rig.includes("uid+'effort-blush'"));
+for(const fps of [15,20,24,25,30,40,50,60,90,120]){
+ let prior=249,previous=0;
+ for(let n=0;n<=24*fps;n++){
+  const t=n/fps,a=effortActingAt(t),light=openingLightAt(t);
+  assert.ok(Object.values(light).every(v=>Number.isFinite(v)&&v>=0&&v<=1));
+  assert.ok(a.heatFront<=prior+1e-8);prior=a.heatFront;
+  if(t>=15.25&&t<=18.8){assert.ok(a.flush+1e-8>=previous);previous=a.flush;}
+  if(t<15.25||t>=19)assert.equal(a.flush,0);
+ }
+ assert.ok(effortActingAt(16).heatFront>effortActingAt(18.5).heatFront);
+ assert.equal(openingLightAt(0).entrance,0);assert.ok(openingLightAt(2).entrance>.9);assert.ok(openingLightAt(4.6).portrait>.9);
+ assert.ok(openingLightAt(13.4).orbit>.9);assert.ok(openingLightAt(18.4).gather>.9);assert.ok(openingLightAt(19.3).after>.9);assert.ok(openingLightAt(21).titleGlow>.9);
+}
+console.log('Opening lighting and progressive upward facial heat: ten frame rates passed.');

@@ -82,7 +82,7 @@ export function gameSlotAt(t:number,i:number,W:number,H:number){
  const [sx,sy]=spots[i],phase=t*1.75+i*1.47;
  return {x:sx*W+Math.sin(phase)*U*.027,y:sy*H+Math.cos(phase)*U*.025};
 }
-// Smile during the greeting; concentrate during the five-game launch, then relax in orbit.
+// Smile during the greeting; keep one relaxed closed-eye expression through launch and orbit.
 // Preserve the original effort expression and timing for the climax.
 export function hostFaceAt(t:number){
  if(t<2.65)return 'neutral';
@@ -265,8 +265,10 @@ export function effortActingAt(t:number){
  const strength=tensionAt(t),phase=t-EFFORT_START;
  const body=strength*(.72*Math.sin(phase*32)+.28*Math.sin(phase*43+.5));
  const shoulder=strength*Math.sin(phase*39+.45),wrist=strength*Math.sin(phase*46-.65);
- const flush=.78*ease((t-EFFORT_START)/1.25)*(.45+.55*ease((t-16.1)/2.45))*(1-ease((t-18.72)/.28));
- return {strength,body,shoulder,wrist,flush};
+ const heat=ease((t-EFFORT_START)/(BURST_AT-EFFORT_START-.16));
+ const flush=.72*ease((t-EFFORT_START)/.70)*(.36+.64*heat)*(1-ease((t-18.80)/.20));
+ const heatFront=mix(249,108,heat);
+ return {strength,body,shoulder,wrist,flush,heat,heatFront};
 }
 
 // A curved light stroke grows from the actual hand projection, then retracts from the root.
@@ -290,4 +292,16 @@ export function filmSleeveAt(t:number,side:number,W=914,H=411){
  const shoulder='M'+rootX+' '+rootY+' Q'+seamX+' '+(seamY-1.6)+' '+startX+' '+startY;
  const main=fabricPath(startX,startY,j.ex,j.ey,j.wx,j.wy);
  return {rootX,rootY,shoulder,main,joinX:startX,joinY:startY,wx:j.wx,wy:j.wy};
+}
+
+// Lighting is driven by the same film clock as the hand and camera choreography.
+export function openingLightAt(t:number){
+ const entrance=ease((t-.45)/1.35)*(1-ease((t-3.55)/1.1));
+ const portrait=ease((t-3.7)/.65)*(1-ease((t-6.1)/.6));
+ const presentation=Math.max(0,...GAME_STARTS.map(s=>ease((t-s+.16)/.30)*(1-ease((t-s-.22)/.58))));
+ const orbit=ease((t-11.8)/1.1)*(1-ease((t-16.6)/.75));
+ const gather=ease((t-16.4)/1.75)*(1-ease((t-BURST_AT)/.18));
+ const age=t-BURST_AT,after=ease(age/.22)*(1-ease((age-.32)/1.05));
+ const titleGlow=ease((t-TITLE_HIT)/.30)*(1-ease((t-23.3)/.7));
+ return {entrance,portrait,presentation,orbit,gather,after,titleGlow};
 }
