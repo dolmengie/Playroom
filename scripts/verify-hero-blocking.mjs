@@ -283,3 +283,8 @@ const welcomeFilm=readFileSync('src/WelcomeStage.tsx','utf8'),welcomeStyles=read
 assert.ok(welcomeFilm.includes('{!playing&&<StageLights/>}')&&welcomeStyles.includes('.cinema-stage.cinema-playing>.welcome-composition *')&&welcomeStyles.includes('animation:none!important;transition:none!important}'),'Legacy stage lights do not run under the film');
 assert.ok(openingStyles.includes('hero-world,.hero-opening .hero-arena{filter:none}')&&openingStyles.includes('hero-energy-strokes{mix-blend-mode:normal}'),'No backdrop-dependent blending');
 assert.ok(!atmosphereFilm.includes('clearRect(')&&atmosphereFilm.includes('ref={fusion}'),'Climax has no full-screen canvas clear');
+
+// Restore local spectacle without restoring backdrop-dependent compositing.
+assert.ok(atmosphereFilm.includes('length:48')&&atmosphereFilm.includes('ref={stream}')&&atmosphereFilm.includes('burst.afterglow*.82'),'Visible charge particles, convergence streaks and expanding burst');
+assert.ok(openingStyles.includes('var(--body-light,0)*.96')&&openingStyles.includes('var(--main-title)*.50')&&openingStyles.includes('var(--main-title)*.72'),'Body radiance and title decorations restored');
+assert.ok(openingStyles.includes('hero-impact-glow,.hero-opening .hero-speed-lines,.hero-opening .hero-accent{display:none}')&&openingStyles.includes('hero-world,.hero-opening .hero-arena{filter:none}'),'No return of full-screen overlay conflict');

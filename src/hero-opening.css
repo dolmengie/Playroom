@@ -350,11 +350,17 @@
 .hero-opening::after{content:none}
 .hero-opening .hero-gather-wash{opacity:calc(var(--film-gather,0)*.45)}
 .hero-opening .hero-afterglow-wash{opacity:calc(var(--film-after,0)*.32)}
-.hero-opening .hero-body-radiance{opacity:calc(var(--body-light,0)*.88)}
-.hero-opening .hero-body-core{opacity:calc(var(--body-light,0)*.83)}
-.hero-opening .hero-fusion-flash{opacity:calc(var(--fusion-flash)*.42);background:radial-gradient(ellipse at 50% 40%,#fff3d2 0%,#ffd995 30%,#ffe8c4a0 68%,#ffe8c400 100%)}
-.hero-opening .hero-title-burst{opacity:calc(var(--main-title)*.18);mask-image:none;background:radial-gradient(ellipse,#e6bd6a25,transparent 70%)}
-.hero-opening .hero-title-burst::after{opacity:calc(var(--film-titleGlow,0)*.25)}
+.hero-opening .hero-body-radiance{opacity:calc(var(--body-light,0)*.96);background:radial-gradient(ellipse at center,#fff5d7e0 0%,#ffda99b8 26%,#ffb95770 48%,#ffb95722 64%,transparent 79%)}
+.hero-opening .hero-body-core{opacity:calc(var(--body-light,0)*.94);background:radial-gradient(ellipse,#fff9e6 0%,#ffe2a9dc 28%,#ffbf6966 52%,transparent 76%)}
+.hero-opening .hero-body-reflection{opacity:calc(var(--body-light,0)*.60)}
+.hero-opening .hero-fusion-flash{opacity:calc(var(--fusion-flash)*.60);background:radial-gradient(ellipse at 50% var(--core-y,50%),#fffbe7 0%,#ffe0a3 25%,#ffe8c4a0 58%,#ffe8c400 100%)}
+.hero-opening .hero-title-burst{opacity:calc(var(--main-title)*.50);mask-image:none;background:radial-gradient(ellipse,transparent 20%,#101d3460 55%,#050915 94%),repeating-conic-gradient(from 15deg at 50% 50%,transparent 0deg 13deg,#e8bc6c66 13.2deg 14.1deg,transparent 14.4deg 23deg)}
+.hero-opening .hero-title-burst::after{opacity:calc(var(--film-titleGlow,0)*.50)}
 .hero-opening .hero-atmosphere{z-index:6;mix-blend-mode:normal;opacity:1;filter:none}
 .hero-opening .hero-title-core{box-shadow:none;opacity:calc(var(--charge)*.60*(1 - var(--reveal)))}
 @media(prefers-reduced-motion:reduce){.hero-opening .hero-fusion-flash{opacity:calc(var(--fusion-flash)*.15)}.hero-opening .hero-body-radiance,.hero-opening .hero-body-core{opacity:calc(var(--body-light,0)*.45)}}
+
+/* Final stars belong inside the title, between the backplate and the text. */
+.hero-opening .hero-film-title .hero-final-stars{z-index:1;opacity:calc(var(--main-title)*.72)}
+.hero-opening .hero-film-title .hero-final-stars i{animation:none;opacity:.72;box-shadow:0 0 6px #ffd47d}
+@media(prefers-reduced-motion:reduce){.hero-opening .hero-film-title .hero-final-stars{opacity:.20}}
