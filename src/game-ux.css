@@ -410,3 +410,87 @@
  .app.brain-app.family-festival[data-ui-version] .brain-home[data-lobby-mode=admin] .home-create-fields{gap:4px}
  .app.brain-app.family-festival[data-ui-version] .brain-home[data-lobby-mode=admin] .home-create-fields label{gap:2px}
 }
+
+/* Responsive host selection stage: reserve heading/footer space and use the
+   actual remaining height, not a fixed central stack of short tiles. */
+.app.brain-app.family-festival[data-ui-version] .host-game-layout .brain-main:has(.compact-game-menu){
+ gap:clamp(4px,1vmin,10px);padding:clamp(6px,1.6vmin,18px);justify-content:flex-start;
+}
+.app.brain-app.family-festival[data-ui-version] .host-game-layout .compact-game-menu{
+ --menu-gap:clamp(6px,1.8vmin,16px);
+ display:flex;flex:1 1 0;min-height:0;min-width:0;width:100%;max-width:1160px;
+ align-self:center;align-items:stretch;justify-content:flex-start;gap:clamp(6px,1.7vmin,16px);
+ padding:2px;overflow:hidden;container-type:size;
+}
+.app.brain-app.family-festival[data-ui-version] .host-game-layout .compact-game-menu :is(.festival-menu-heading,.brain-category-heading){
+ display:flex;flex-direction:row;align-items:center;justify-content:space-between;
+ text-align:left;max-width:none;width:100%;flex:none;gap:8px;margin:0;padding:4px 3px 9px;
+ border-bottom:1px solid #d5b68280;
+}
+.app.brain-app.family-festival[data-ui-version] .host-game-layout .compact-game-menu .festival-menu-kicker{
+ display:block;font-size:clamp(9px,2.25vmin,13px);line-height:1.15;letter-spacing:.11em;
+}
+.app.brain-app.family-festival[data-ui-version] .host-game-layout .compact-game-menu :is(.brain-section-title,.brain-category-heading h2){
+ font-size:clamp(20px,5.4vmin,36px);line-height:1.13;margin:4px 0 0;
+}
+.app.brain-app.family-festival[data-ui-version] .host-game-layout .compact-game-menu .festival-menu-count{
+ flex:none;white-space:nowrap;font-size:clamp(10px,2.6vmin,15px);color:#87613b;
+}
+.festival-category-title{min-width:0}
+.app.brain-app.family-festival[data-ui-version] .host-game-layout .compact-game-menu .brain-category-heading .back{
+ flex:none;min-height:32px;margin:0;padding:5px 9px;font-size:clamp(11px,2.7vmin,15px);
+}
+.app.brain-app.family-festival[data-ui-version] .host-game-layout .compact-game-menu :is(.brain-category-grid,.brain-game-grid){
+ display:grid;flex:1 1 0;min-height:0;width:100%;max-width:none;gap:var(--menu-gap);
+ grid-template-columns:repeat(4,minmax(0,1fr));grid-template-rows:none;grid-auto-rows:minmax(0,1fr);
+ align-content:stretch;align-items:stretch;justify-content:stretch;overflow:visible;
+}
+.app.brain-app.family-festival[data-ui-version] .host-game-layout .compact-game-menu :is(.brain-category-card,.brain-game-card){
+ grid-column:span 2;min-width:0;min-height:0;width:100%;max-width:none;height:100%;max-height:none;
+ grid-template-columns:clamp(28px,8.4vmin,64px) minmax(0,1fr) 12px;
+ grid-template-rows:auto;align-content:center;gap:clamp(5px,1.5vmin,14px);
+ padding:clamp(6px,2vmin,20px);border-radius:clamp(10px,2.6vmin,20px);
+}
+.app.brain-app.family-festival[data-ui-version] .host-game-layout .compact-game-menu .menu-text strong{
+ font-size:clamp(15px,4.25vmin,28px);line-height:1.15;overflow-wrap:anywhere;
+}
+.app.brain-app.family-festival[data-ui-version] .host-game-layout .compact-game-menu .menu-text small{
+ font-size:clamp(11px,2.9vmin,17px);line-height:1.28;display:block;overflow:visible;
+}
+.app.brain-app.family-festival[data-ui-version] .host-game-layout .compact-game-menu .festival-menu-hint{
+ display:block;font-size:clamp(10px,2.65vmin,15px);color:#87613b;line-height:1.22;
+}
+.app.brain-app.family-festival[data-ui-version] .host-game-layout .compact-game-menu .festival-menu-footer{
+ display:flex;flex:none;align-items:center;justify-content:center;gap:8px;padding:2px 0 3px;
+ font-size:clamp(10px,2.6vmin,14px);color:#947044;text-align:center;line-height:1.25;
+}
+.app.brain-app.family-festival[data-ui-version] .host-game-layout .compact-game-menu .festival-menu-footer span{color:#bd9656}
+@media(orientation:portrait){
+ .app.brain-app.family-festival[data-ui-version] .host-game-layout .compact-game-menu .brain-game-grid:is([data-count="3"],[data-count="5"])>.brain-game-card:last-child{grid-column:2/span 2}
+ .app.brain-app.family-festival[data-ui-version] .host-game-layout .compact-game-menu .brain-game-grid[data-count="2"]{grid-template-columns:minmax(0,1fr)}
+ .app.brain-app.family-festival[data-ui-version] .host-game-layout .compact-game-menu .brain-game-grid[data-count="2"]>.brain-game-card{grid-column:1;grid-template-columns:clamp(48px,16vmin,90px) minmax(0,1fr) 16px}
+}
+@media(orientation:landscape){
+ .app.brain-app.family-festival[data-ui-version] .host-game-layout .compact-game-menu :is(.brain-category-grid,.brain-game-grid){grid-template-columns:repeat(6,minmax(0,1fr))}
+ .app.brain-app.family-festival[data-ui-version] .host-game-layout .compact-game-menu .brain-game-grid[data-count="2"]>.brain-game-card{grid-column:span 3}
+ .app.brain-app.family-festival[data-ui-version] .host-game-layout .compact-game-menu .brain-game-grid[data-count="5"]>.brain-game-card:nth-child(4){grid-column:2/span 2}
+ .app.brain-app.family-festival[data-ui-version] .host-game-layout .compact-game-menu .brain-game-grid[data-count="5"]>.brain-game-card:nth-child(5){grid-column:4/span 2}
+}
+@container (max-width:370px){
+ .app.brain-app.family-festival[data-ui-version] .host-game-layout .compact-game-menu :is(.brain-category-card,.brain-game-card){grid-template-columns:26px minmax(0,1fr);padding:6px;gap:5px}
+ .app.brain-app.family-festival[data-ui-version] .host-game-layout .compact-game-menu .menu-chevron{display:none}
+ .app.brain-app.family-festival[data-ui-version] .host-game-layout .compact-game-menu .festival-menu-heading{flex-wrap:wrap;row-gap:3px}
+}
+@container (max-height:360px){
+ .app.brain-app.family-festival[data-ui-version] .host-game-layout .compact-game-menu :is(.festival-menu-heading,.brain-category-heading){padding:0 2px 5px}
+ .app.brain-app.family-festival[data-ui-version] .host-game-layout .compact-game-menu .festival-menu-kicker{display:none}
+ .app.brain-app.family-festival[data-ui-version] .host-game-layout .compact-game-menu .festival-menu-footer{display:none}
+ .app.brain-app.family-festival[data-ui-version] .host-game-layout .compact-game-menu .festival-menu-hint{display:none}
+ .app.brain-app.family-festival[data-ui-version] .host-game-layout .compact-game-menu .menu-text small{font-size:clamp(10px,2.7vmin,14px)}
+ .app.brain-app.family-festival[data-ui-version] .host-game-layout .compact-game-menu :is(.brain-category-card,.brain-game-card){padding:5px;gap:5px}
+}
+@container (max-height:260px){
+ .app.brain-app.family-festival[data-ui-version] .host-game-layout .compact-game-menu .menu-text strong{font-size:clamp(13px,3.7vmin,19px)}
+ .app.brain-app.family-festival[data-ui-version] .host-game-layout .compact-game-menu .menu-text small{font-size:10px;line-height:1.15}
+ .app.brain-app.family-festival[data-ui-version] .host-game-layout .compact-game-menu .menu-icon{max-width:30px}
+}
