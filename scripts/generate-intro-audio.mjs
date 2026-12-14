@@ -34,9 +34,9 @@ try{
   const hit=best*.05;offset=Math.max(0,hit-accent);assert.ok(offset>90,'Unexpected Pathfinder source length');console.log('Selected Pathfinder finale offset:',offset.toFixed(2),'s; estimated final accent:',(hit-offset).toFixed(2),'s');
  }
  // One continuous original recording, including its preceding phrase. Fade the lead-in only; retain the original finale dynamics.
- const score=decode(music,seconds,offset);place(score,0,.19,0,1.3,.42);
+ const score=decode(music,seconds,offset);place(score,0,.19*.8,0,1.3,.42);
 
- const energy=[];for(let k=0;k<Math.ceil(seconds*20);k++){let q=0,j=0;for(let i=Math.floor(k*rate*.1);i<Math.min(score.length,Math.floor((k+1)*rate*.1));i++){q+=score[i]*score[i];j++;}energy.push(j?Math.sqrt(q/j):0);}const mx=Math.max(.001,...energy);await mkdir('public/audio/bgm',{recursive:true});await writeFile('public/audio/bgm/intro-cues.json',JSON.stringify({track:'Pathfinder',selected,offset,prelude,accent,editRate:4/3,energy:energy.map(x=>Math.min(1,x/mx))}));
+ const energy=[];for(let k=0;k<Math.ceil(seconds*20);k++){let q=0,j=0;for(let i=Math.floor(k*rate*.1);i<Math.min(score.length,Math.floor((k+1)*rate*.1));i++){q+=score[i]*score[i];j++;}energy.push(j?Math.sqrt(q/j):0);}const mx=Math.max(.001,...energy);await mkdir('public/audio/bgm',{recursive:true});await writeFile('public/audio/bgm/intro-cues.json',JSON.stringify({track:'Pathfinder',orchestraGainRatio:.8,selected,offset,prelude,accent,editRate:4/3,energy:energy.map(x=>Math.min(1,x/mx))}));
 
  // Absolute picture times minus the three-second lead-in, using the existing licensed clips.
  const clips=[
@@ -69,5 +69,5 @@ try{
  const {peak,rms}=stats(bus);assert.ok(rms>.035&&peak>.10,'soundtrack inaudible');assert.ok(peak<=.985001,'Mix exceeds headroom');const norm=1;
  const out=Buffer.alloc(44+n*4);out.write('RIFF',0);out.writeUInt32LE(out.length-8,4);out.write('WAVEfmt ',8);out.writeUInt32LE(16,16);out.writeUInt16LE(1,20);out.writeUInt16LE(2,22);out.writeUInt32LE(rate,24);out.writeUInt32LE(rate*4,28);out.writeUInt16LE(4,32);out.writeUInt16LE(16,34);out.write('data',36);out.writeUInt32LE(n*4,40);
  for(let i=0;i<bus.length;i++)out.writeInt16LE(Math.round(Math.max(-1,Math.min(1,bus[i]*norm))*32767),44+i*2);
- await mkdir('public/audio/bgm',{recursive:true});await mkdir('public/audio/bgm/v18',{recursive:true});await writeFile('public/audio/bgm/v18/intro.wav',out);console.log('Licensed orchestral soundtrack:',seconds+'s',out.length+' bytes',clips.length+' distinct SFX + additional source clips, RMS '+rms.toFixed(3));
+ await mkdir('public/audio/bgm',{recursive:true});await mkdir('public/audio/bgm/v19',{recursive:true});await writeFile('public/audio/bgm/v19/intro.wav',out);console.log('Licensed orchestral soundtrack:',seconds+'s',out.length+' bytes',clips.length+' distinct SFX + additional source clips, RMS '+rms.toFixed(3));
 }finally{await rm(dir,{recursive:true,force:true});}
