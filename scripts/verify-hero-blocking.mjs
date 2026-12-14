@@ -64,7 +64,7 @@ playIntroVoice(0,()=>ended++);assert.equal(ended,3);assert.equal(started,2);
 console.log('Recorded announcer asset, timing, playback, cancellation and mute verified.');
 const mixer=readFileSync('scripts/generate-intro-audio.mjs','utf8');const hero=readFileSync('src/HeroOpening.tsx','utf8');assert.ok(mixer.includes('voiceStart=14.61')&&mixer.includes('voiceStats.rms>.025')&&mixer.includes('v19/intro.wav'));assert.ok(!hero.includes('playIntroVoice('),'No duplicate or blocked second playback');
 
-assert.ok(mixer.includes('mixAnnouncer(bus,voice,rate,voiceStart)')&&!mixer.includes('1-.86*duck'),'No orchestra ducking during recorded voice');
+assert.ok(mixer.includes('mixAnnouncer(bus,voice,rate,voiceStart)')&&!mixer.includes('1-.86*duck'),'No orchestra ducking during recorded voice');assert.ok(mixer.includes('place(score,0,.19,0,1.3,.42,.8)')&&mixer.includes('.72/z.peak)*sourceGain'),'Exactly 20% source gain reduction after peak cap');
 
 for(const fps of [15,20,24,25,30,40,50,60,90,120]){
  let prev=hostFaceAt(0),changes=[];
@@ -194,7 +194,7 @@ for(const [w,h] of comicSizes){
    const time=at-.26+n*.015,e=energyStrokeAt(time,i,w,h),p=comicPanelAt(time,i,w,h),origin=palmsAt(time,w,h)[i%2];
    assert.ok(Math.hypot(e.originX-origin.x,e.originY-origin.y)<1e-7,'Energy originates on palm');
    assert.ok(e.alpha>=0&&e.alpha<=1&&e.grow>=previous-1e-8&&e.tail>=0&&e.tail<=1);previous=e.grow;
-   assert.ok(!/NaN|Infinity/.test(e.d));assert.ok(e.tail<=e.grow+1e-9,'Tail never overtakes the light head');if(time>=at+.18&&time<=at+.4)assert.ok(e.tail>0,'Light retracts before reaching final hold');
+   assert.ok(!/NaN|Infinity/.test(e.d));assert.ok(e.tail<=e.grow+1e-9,'Tail never overtakes the light head');if(time>=at+.05&&time<=at+.19)assert.ok(e.tail>0&&e.tail<e.grow,'Light follows the flying head without a fixed connection');if(time>=at+.18&&time<=at+.4)assert.ok(e.tail>0,'Light retracts before reaching final hold');
    assert.ok(p.x-p.hw>=-1&&p.x+p.hw<=w+1&&p.y-p.hh>=-1&&p.y+p.hh<=h+1,'Rotated card in frame');
    if(e.tail<1e-7)assert.ok(Math.hypot(e.startX-origin.x,e.startY-origin.y)<1e-7,'Beam begins at the hand before tail retracts');
    if(e.grow===1)assert.ok(Math.hypot(e.x-p.x,e.y-p.y)<1e-7,'Beam arrives at panel');
