@@ -16,7 +16,7 @@ export function HeroAtmosphere({getTime}:{getTime:()=>number}){
   const render=()=>{
    const t=getTime();if(t<EFFORT_START||t>=21.35){if(visible){svg.style.visibility='hidden';visible=false;}raf=requestAnimationFrame(render);return;}
    if(!visible){svg.style.visibility='visible';visible=true;}
-   const u=Math.min(w,h),p=crownAt(t,w,h),x=p.coreX,y=p.coreY;
+   const u=Math.min(w,h),p=crownAt(t,w,h,false),x=p.coreX,y=p.coreY;
    const focus=ease((t-EFFORT_START)/.45)*(1-ease((t-BURST_AT)/.18)),gather=ease((t-17.1)/1.8)*(1-ease((t-BURST_AT)/.18)),r=u*(.018+.055*gather);
    core.current?.setAttribute('transform','translate('+x+' '+y+') scale('+Math.max(.001,r)+')');core.current?.setAttribute('opacity',String(focus));
    paths?.forEach((path,i)=>{const q=propAt(t,i,w,h),dx=x-q.x,dy=y-q.y;path.setAttribute('d','M'+q.x+' '+q.y+' C'+(q.x+dx*.30-dy*.16)+' '+(q.y+dy*.30+dx*.16)+' '+(x-dx*.20-dy*.06)+' '+(y-dy*.20+dx*.06)+' '+x+' '+y);path.setAttribute('opacity',String(focus*ease((t-16.9)/1.1)*.55*q.opacity*ease(Math.hypot(dx,dy)/Math.max(1,u*.12))));path.setAttribute('stroke-width',String(Math.max(1,u*.0032)));});

@@ -303,3 +303,9 @@ assert.ok(!readFileSync('src/HeroOpening.tsx','utf8').includes('q.z>0&&t>11.5'))
 const {makeIntroEffects}=await import('./intro-local-effects.mjs');for(const rate of [8000,16000,32000,48000]){const fx=makeIntroEffects(rate,EDIT_RATE,ELECTRIC_STARTS);let peak=0,charge=0,crowd=0;for(let i=0;i<fx.length;i++){const time=i/(rate*2),film=time*EDIT_RATE;peak=Math.max(peak,Math.abs(fx[i]));assert.ok(Number.isFinite(fx[i]));if(film<1.42||film>=19||(film>=4.26&&film<15.25))assert.equal(fx[i],0);if(film>16&&film<18.7)charge+=fx[i]*fx[i];if(film>1.8&&film<3.4)crowd+=fx[i]*fx[i];}assert.ok(peak<.4&&charge>1&&crowd>1);}
 
 assert.ok(readFileSync('src/HeroAtmosphere.tsx','utf8').includes('data-electric-aura')&&readFileSync('src/HeroAtmosphere.tsx','utf8').includes("scale(.39 .55)"),'Electrical arcs follow the host, not the background');
+
+// Compositor regression: fixed layout boxes, transformed presentation sizes and safe stroke endpoints.
+const stableOpening=readFileSync('src/HeroOpening.tsx','utf8'),stableStyles=readFileSync('src/hero-opening.css','utf8');
+assert.ok(stableOpening.includes('f.w/baseW')&&stableOpening.includes('draw.size/propBase')&&!stableOpening.includes('comic.style.width=f.w'));
+assert.ok(stableOpening.includes('Math.hypot(e.x-e.startX,e.y-e.startY)>.1')&&stableStyles.includes('energy-tip-core{filter:none}'));
+assert.ok(stableStyles.includes('display:none;visibility:hidden;will-change:auto'));

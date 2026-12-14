@@ -218,8 +218,8 @@ export function palmsAt(t:number,W:number,H:number){
  const pose=filmPoseAt(t,W,H),camera=cameraAt(t,W,H);const arm=(side:number)=>{const j=armJointsAt(t,side,W,H,pose),angle=(j.a+j.b)*Math.PI/180;return projectJoint(t,j.wx-9*Math.sin(angle),j.wy+9*Math.cos(angle),W,H,pose,camera);};
  return [arm(-1),arm(1)] as const;
 }
-export function crownAt(t:number,W:number,H:number){
- const U=Math.min(W,H),c=cameraAt(t,W,H),palms=palmsAt(t,W,H);
+export function crownAt(t:number,W:number,H:number,includePalms=true){
+ const U=Math.min(W,H),c=cameraAt(t,W,H),palms=includePalms?palmsAt(t,W,H):null;
  // The orbit is a stage graphic, not attached to the moving hands.
  const y=Math.max(U*.19,c.headY-U*.33);
  const surge=ease((t-14.2)/.65)*(1-ease((t-15.65)/.75));
@@ -243,7 +243,7 @@ export function propAt(t:number,i:number,W:number,H:number){
  const U=Math.min(W,H),wide=W/H>1.2,c=cameraAt(t,W,H);
  const start=GAME_STARTS[i],cue=gameCueAt(t,i),born=ease((t-start)/.72),orbit=ease((t-12)/1.4),flight=Math.pow(ease((t-17.1-i*.055)/1.65),1.5);
  if(born===0)return {x:c.x,y:c.headY,size:0,born,flight,z:0,opacity:0,roll:0};
- const crown=crownAt(t,W,H),slot=gameSlotAt(t,i,W,H),phase=t*1.75+i*1.47;
+ const crown=crownAt(t,W,H,false),slot=gameSlotAt(t,i,W,H),phase=t*1.75+i*1.47;
  // The presenter initiates the action: game travels from the indicated hand toward its zone.
  const launch=launchPalmsAt(start,W,H),origin=i===4?{x:(launch[0].x+launch[1].x)/2,y:(launch[0].y+launch[1].y)/2}:launch[i%2];
  const side=i%2===0?-1:1;

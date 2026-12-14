@@ -326,7 +326,7 @@
 
 /* Rounded foreground audience, moved by the same film clock as the camera. */
 .hero-opening .hero-audience{position:absolute;inset:0;width:100%;height:100%;z-index:14;pointer-events:none;opacity:var(--audience-opacity,1);transform:translate3d(0,var(--audience-shift,0px),0) scale(var(--audience-scale,1));transform-origin:50% 100%;overflow:hidden;contain:layout paint;will-change:transform}
-.hero-opening[data-audience-state="hidden"] .hero-audience{visibility:hidden}
+.hero-opening[data-audience-state="hidden"] .hero-audience{display:none;visibility:hidden;will-change:auto}
 .hero-audience-react{--bounce:var(--audience-bounce-0,0);transform:translateY(calc(-9% * var(--bounce))) rotate(calc(var(--bounce)*4deg));transform-box:fill-box;transform-origin:50% 70%}
 .hero-audience-react-1{--bounce:var(--audience-bounce-1,0)}
 .hero-audience-react-2{--bounce:var(--audience-bounce-2,0)}
@@ -368,3 +368,12 @@
 /* Keep the signature and title readable while retaining the gold decoration. */
 .hero-opening .hero-film-title .hero-title-lockup{padding-inline:clamp(4px,1.2cqmin,14px);box-sizing:border-box}
 .hero-opening .hero-film-title .hero-title-rule{max-width:88%}
+
+/* Long summon strokes are painted directly: no large animated SVG filter surfaces. */
+.hero-opening .hero-energy-strokes .energy-aura,.hero-opening .hero-energy-strokes .energy-color,.hero-opening .hero-energy-strokes .energy-core,.hero-opening .hero-energy-strokes .energy-tip-core{filter:none}
+.hero-opening .hero-energy-strokes .energy-aura{opacity:.18}
+.hero-opening .hero-energy-strokes .energy-color{opacity:.60}
+.hero-opening .hero-energy-strokes .energy-core{opacity:1}
+.hero-opening .hero-comic-panel::before{filter:none}
+
+.hero-opening:not([data-hero-renderer="webgl"]) .hero-object-cinema{visibility:hidden}
