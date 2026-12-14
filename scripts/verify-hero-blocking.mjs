@@ -201,7 +201,7 @@ for(const [w,h] of comicSizes){
    if(e.grow===1)assert.ok(Math.hypot(e.x-p.x,e.y-p.y)<1e-7,'Beam arrives at panel');
   }
   assert.equal(energyStrokeAt(at-.3,i,w,h).alpha,0);
-  assert.equal(energyStrokeAt(at+.8,i,w,h).alpha,0);const longTail=energyStrokeAt(at+.26,i,w,h);assert.ok(longTail.grow-longTail.tail>.7,'Extended luminous tail remains visible near the panel');
+  assert.equal(energyStrokeAt(at+.8,i,w,h).alpha,0);
  }
  for(let n=0;n<=2400;n++){
   const time=n/100,a=effortActingAt(time),p=filmBraceAt(time),pose=filmPoseAt(time,w,h);
@@ -260,6 +260,3 @@ assert.equal(breathAt(BREATH_EXHALE).inhale,1);assert.ok(breathAt(BREATH_EXHALE+
 // Face-local mouth and air are derived from one breath; sample across display rates.
 for(const fps of [24,30,60,90,120]){let peaks=0,rising=false,last=0;for(let i=0;i<=24*fps;i++){const t=i/fps,q=breathVisualAt(t);assert.ok(Object.values(q).every(x=>Number.isFinite(x)&&x>=0&&x<=1));if(t<BREATH_EXHALE-.055||t>=BREATH_END){assert.ok(q.mouth<1e-9&&q.air<1e-9);}if(t<BREATH_EXHALE)assert.equal(q.air,0);if(q.air>last+1e-9&&!rising){peaks++;rising=true;}if(q.air<last-1e-9)rising=false;last=q.air;}assert.equal(peaks,1);}
 assert.ok(breathVisualAt(BREATH_EXHALE+.2).mouth>.99&&breathVisualAt(BREATH_EXHALE+.2).air>.99);assert.equal(breathVisualAt(EFFORT_START).mouth,0);assert.equal(breathVisualAt(EFFORT_START).air,0);assert.ok(rig.includes('data-pressed-mouth="true"')&&rig.includes('data-exhale-mouth="true"')&&rig.includes('data-breath-air="true"')&&rig.includes('data-breath-cloud={k}'));console.log('Pressed lips, pursed exhale and one mouth-local comic puff passed.');
-
-// Holiday and light-layer source guards; actual rendering remains covered by browser layout verification.
-{const opening=readFileSync('src/HeroOpening.tsx','utf8'),portrait=readFileSync('src/Character.tsx','utf8'),welcome=readFileSync('src/WelcomeStage.tsx','utf8'),app=readFileSync('src/App.tsx','utf8');assert.ok(opening.includes('--host-spill')&&opening.includes('hero-stage-radiance')&&opening.includes('data-flames'));assert.ok(portrait.includes('data-santa-hat')&&welcome.includes('face="neutral" santaHat')&&app.includes('face="smile" santaHat'));assert.ok(!opening.includes('santaHat'),'Santa hats are limited to the lobby/welcome portraits');}

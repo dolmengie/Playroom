@@ -37,7 +37,7 @@ export function WelcomeStage({enter,audioReady,audioEnabled,restartSound,stopSou
   <div className="welcome-frame" aria-hidden="true"><i/><i/><i/><i/></div>
   <header className="welcome-kicker"><span/><Sparkles size={15}/> 2026 FAMILY YEAR-END SPECIAL <span/></header>
   <div className="welcome-composition">
-   <div className="welcome-medallion" aria-hidden="true"><div className="medallion-back"/><div className="medallion-rim"/><div className="welcome-portrait"><Portrait face="neutral" santaHat/></div><span className="welcome-medal-star">✦</span></div>
+   <div className="welcome-medallion" aria-hidden="true"><div className="medallion-back"/><div className="medallion-rim"/><div className="welcome-portrait"><Portrait face="neutral"/></div><span className="welcome-medal-star">✦</span></div>
    <div className="welcome-logo-wrap"><div className="welcome-logo-slot" ref={anchor}><div className="welcome-logo" role="group" aria-label="박종범의 Brain Survivor"><span className="welcome-host">박종범의</span><h1 ref={heading}>Brain<span> Survivor</span></h1><div className="welcome-logo-shine" aria-hidden="true"/></div></div>
    <div className="welcome-ribbon"><span/> Brain Survivor <span/></div><p className="welcome-tagline">오늘의 주인공은 우리 가족!</p></div>
   </div>
