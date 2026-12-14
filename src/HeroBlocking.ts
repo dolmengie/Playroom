@@ -17,10 +17,11 @@ export const shotAt=(t:number):Shot=>t<4?'arrival':t<7?'portrait':t<12?'summon':
 type Key=[number,number,number,number,number,number,number];
 // t, horizontal anchor, actor height / short side, head center / viewport H, arena zoom, horizontal parallax / short side, roll.
 // A camera moves toward a planted host, rather than simulating forward movement with cycling legs.
+export const PORTRAIT_PUSH_START=3.10,PORTRAIT_PUSH_END=4.65;
 const keys:Key[]=[
  [0,.50,.74,.43,1.03,.025,0],[1.0,.50,.74,.43,1.08,.018,0],
- [2.2,.50,.74,.43,1.18,0,0],[3.8,.50,.74,.43,1.27,0,0],
- [4.65,.50,1.43,.40,1.55,-.035,-2],[5.3,.50,1.43,.40,1.58,-.025,-2],
+ [2.2,.50,.74,.43,1.18,0,0],[PORTRAIT_PUSH_START,.50,.74,.43,1.27,0,0],
+ [PORTRAIT_PUSH_END,.50,1.43,.40,1.55,-.035,-2],[5.3,.50,1.43,.40,1.58,-.025,-2],
  [6.7,.50,.71,.49,1.18,0,0],[9.5,.50,.71,.49,1.18,0,0],
  [11.8,.50,.72,.49,1.19,0,0],[13.25,.47,.74,.49,1.25,.075,2.5],
  [14.6,.50,.75,.49,1.26,0,0],[16.4,.53,.72,.49,1.22,-.075,-2.5],
@@ -51,9 +52,9 @@ function baseCameraAt(t:number,W:number,H:number){
 export const ARRIVAL_START=1.82,ARRIVAL_END=3.10;
 // Foreground audience is visible before the entrance, then clears as the camera finds the host.
 export function audienceAt(t:number){
- const retreat=ease((t-1.90)/2.60),fade=ease((t-3.62)/.88);
+ const retreat=ease((t-PORTRAIT_PUSH_START)/(PORTRAIT_PUSH_END-PORTRAIT_PUSH_START));
  const cheer=ease((t-1.42)/.34)*(1-ease((t-3.48)/.78));
- return {opacity:1-fade,shift:retreat*.34,cheer};
+ return {opacity:retreat>=1?0:1,shift:retreat*.36,scale:1+retreat*.25,cheer};
 }
 
 export function audienceRows(W:number,H:number){

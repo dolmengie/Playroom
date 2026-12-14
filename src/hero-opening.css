@@ -5,7 +5,7 @@
 .hero-gate-light{position:absolute;inset:0;background:conic-gradient(from -18deg at 50% 38%,#ffe9b500 0deg,#ffe9b550 18deg,#ffe9b500 36deg,#ffe9b500 180deg,#8bcfff35 194deg,#8bcfff00 207deg);opacity:var(--light);mix-blend-mode:screen;}
 .hero-ground-light{position:absolute;width:60%;height:17%;left:20%;top:68%;border-radius:50%;background:radial-gradient(ellipse,#dfbd7550,transparent 65%);transform:perspective(300px) rotateX(44deg);}
 .hero-back-glow{position:absolute;inset:0;z-index:1;opacity:var(--power);background:radial-gradient(ellipse at 50% 43%,#e9cb8d44,transparent 42%),radial-gradient(ellipse at 50% 74%,#82caff37,transparent 56%);}
-.hero-actor{position:absolute;top:0;left:0;z-index:5;will-change:transform,filter;transform-origin:center;display:grid;place-items:center;}
+.hero-actor{position:absolute;top:0;left:0;z-index:5;will-change:transform;transform-origin:center;display:grid;place-items:center;}
 .hero-actor>.jb-character{display:block;width:100%;height:100%;max-width:none;max-height:none;overflow:visible;}
 .hero-actor .jb-hand-conductor{display:none}.hero-actor .jb-character[data-conducting="true"] .jb-hand-relaxed{display:none}.hero-actor .jb-character[data-conducting="true"] .jb-hand-conductor{display:inline}
 .hero-prop{position:absolute;top:0;left:0;display:grid;place-items:center;transform-origin:center;opacity:0;will-change:transform,opacity;filter:drop-shadow(0 3px 2px #030719aa) drop-shadow(0 0 10px #f8d58b88);}
@@ -110,7 +110,7 @@
 .hero-arena{filter:drop-shadow(0 0 9px #273d6455);}
 .hero-atmosphere,.hero-object-cinema{position:absolute;inset:0;width:100%;height:100%;display:block;pointer-events:none;}
 .hero-atmosphere{z-index:6;mix-blend-mode:screen;}
-.hero-opening[data-shot="title"] .hero-atmosphere{z-index:24;opacity:.72;}
+.hero-opening[data-shot="title"] .hero-atmosphere{opacity:.72;}
 .hero-object-cinema{z-index:8;}
 .hero-opening[data-hero-renderer="webgl"] .hero-prop svg{visibility:hidden;}
 .hero-prop span{background:#101a2de0;border:0;font-weight:800;letter-spacing:.035em;padding:.14em .25em;}
@@ -217,7 +217,7 @@
 
 /* V18: one expanding full-frame gold-white exposure, then a smooth fade to the existing banner. */
 .hero-opening{--fusion-flash:0;--fusion-spread:0;--fusion-afterglow:0}
-.hero-fusion-flash{position:absolute;inset:0;z-index:60;pointer-events:none;opacity:var(--fusion-flash);background:radial-gradient(ellipse at 50% var(--core-y),#fff 0%,#fffdf0 38%,#fff3cf 100%);clip-path:circle(calc(150% * var(--fusion-spread)) at 50% var(--core-y));}
+.hero-fusion-flash{position:absolute;inset:0;z-index:60;pointer-events:none;opacity:calc(var(--fusion-flash)*.60);background:radial-gradient(ellipse at 50% var(--core-y),#fff7df 0%,#ffdf9b 38%,#ffeac7 100%);}
 .hero-opening[data-beat="burst"] .hero-title-core{opacity:0}
 @media(prefers-reduced-motion:reduce){.hero-fusion-flash{opacity:calc(var(--fusion-flash)*.25);clip-path:none}}
 
@@ -315,16 +315,17 @@
 @media(prefers-reduced-motion:reduce){.hero-opening .hero-title-burst::after{display:none}}
 
 /* A soft light pool behind the exerting host; no flames, rays, rings or overlay on the face. */
-.hero-body-radiance{position:absolute;left:var(--body-light-x,50%);top:var(--body-light-y,50%);width:var(--body-light-width,0px);height:var(--body-light-height,0px);transform:translate(-50%,-50%);z-index:4;pointer-events:none;opacity:calc(var(--body-light,0)*.82);background:radial-gradient(ellipse at center,rgba(255,244,205,.82) 0%,rgba(255,218,151,.58) 26%,rgba(255,185,94,.27) 48%,rgba(255,202,129,.06) 66%,transparent 78%);}
+.hero-body-radiance{position:absolute;left:var(--body-light-x,50%);top:var(--body-light-y,50%);width:var(--body-light-width,0px);height:var(--body-light-height,0px);transform:translate(-50%,-50%);z-index:4;pointer-events:none;opacity:calc(var(--body-light,0)*.82);background:radial-gradient(ellipse at center,rgba(255,244,205,.82) 0%,rgba(255,218,151,.58) 26%,rgba(255,185,94,.34) 48%,rgba(255,202,129,.06) 66%,transparent 78%);}
 @media(prefers-reduced-motion:reduce){.hero-body-radiance{opacity:calc(var(--body-light,0)*.45)}}
 
 .hero-body-core{position:absolute;left:var(--body-light-x,50%);top:var(--body-light-y,50%);width:calc(var(--body-light-width,0px)*.80);height:calc(var(--body-light-height,0px)*.86);transform:translate(-50%,-50%);z-index:4;pointer-events:none;opacity:calc(var(--body-light,0)*.80);background:radial-gradient(ellipse at center,#fffbe8e8 0%,#ffe8bca0 30%,#ffc77a50 54%,transparent 76%);}
-.hero-opening .hero-world{filter:saturate(.70) contrast(1.18) brightness(calc(1 - var(--body-light,0)*.10))}
+.hero-opening .hero-world{filter:saturate(.70) contrast(1.18)}
+.hero-opening::after{content:'';position:absolute;inset:0;z-index:2;background:#050914;opacity:calc(var(--body-light,0)*.08);pointer-events:none}
 .hero-body-reflection{position:absolute;left:var(--body-light-x,50%);top:var(--body-light-floor-y,50%);width:calc(var(--body-light-width,0px)*.90);height:calc(var(--body-light-height,0px)*.15);transform:translate(-50%,-50%);z-index:3;pointer-events:none;opacity:calc(var(--body-light,0)*.38);background:radial-gradient(ellipse,#ffe8b6b0 0%,#ffcb7835 40%,transparent 74%)}
 @media(prefers-reduced-motion:reduce){.hero-body-core{opacity:calc(var(--body-light,0)*.60)}.hero-body-reflection{opacity:calc(var(--body-light,0)*.25)}}
 
 /* Rounded foreground audience, moved by the same film clock as the camera. */
-.hero-opening .hero-audience{position:absolute;inset:0;width:100%;height:100%;z-index:14;pointer-events:none;opacity:var(--audience-opacity,1);transform:translate3d(0,var(--audience-shift,0px),0);overflow:hidden;contain:layout paint;will-change:transform,opacity}
+.hero-opening .hero-audience{position:absolute;inset:0;width:100%;height:100%;z-index:14;pointer-events:none;opacity:var(--audience-opacity,1);transform:translate3d(0,var(--audience-shift,0px),0) scale(var(--audience-scale,1));transform-origin:50% 100%;overflow:hidden;contain:layout paint;will-change:transform}
 .hero-opening[data-audience-state="hidden"] .hero-audience{visibility:hidden}
 .hero-audience-react{--bounce:var(--audience-bounce-0,0);transform:translateY(calc(-.17px * var(--bounce))) rotate(calc(var(--bounce)*2deg));transform-box:fill-box;transform-origin:50% 70%}
 .hero-audience-react-1{--bounce:var(--audience-bounce-1,0)}
@@ -336,3 +337,8 @@
 .hero-opening .hero-energy{display:none}
 .hero-opening:not([data-shot="title"]) .hero-final-stars i{animation-play-state:paused}
 @media(pointer:coarse){.hero-opening .hero-energy-strokes .energy-aura{filter:blur(clamp(2px,1vmin,5px))}}
+
+/* Preserve a single soft exposure. Title lighting remains behind the lettering, not a second screen flash. */
+.hero-opening .hero-accent{opacity:calc(var(--hit)*.13)}
+.hero-opening[data-shot="impact"] .hero-speed-lines{opacity:calc(var(--charge)*.16)}
+.hero-opening .hero-atmosphere{mix-blend-mode:normal}
