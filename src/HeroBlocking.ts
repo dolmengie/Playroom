@@ -329,6 +329,14 @@ export function filmSleeveAt(t:number,side:number,W=914,H=411){
  return {rootX,rootY,shoulder,main,joinX:startX,joinY:startY,wx:j.wx,wy:j.wy};
 }
 
+// Body light follows the effort beat only; the earlier summons and entrance are unchanged.
+export function bodyRadianceAt(t:number){
+ const rise=ease((t-EFFORT_START)/.70);
+ const build=.38+.62*ease((t-EFFORT_START-.60)/(BURST_AT-EFFORT_START-1.05));
+ const release=1-ease((t-(BURST_AT-.28))/.28);
+ return rise*build*release;
+}
+
 // Lighting is driven by the same film clock as the hand and camera choreography.
 export function openingLightAt(t:number){
  const entrance=ease((t-.45)/1.35)*(1-ease((t-3.55)/1.1));
