@@ -49,10 +49,12 @@ export function gameSlotAt(t:number,i:number,W:number,H:number){
  const [sx,sy]=spots[i],phase=t*1.75+i*1.47;
  return {x:sx*W+Math.sin(phase)*U*.027,y:sy*H+Math.cos(phase)*U*.025};
 }
-// Keep expressions stable through the portrait and orbit.
+// Smile during presentation, then relax as the objects enter orbit.
+// Preserve the original effort expression and timing for the climax.
 export function hostFaceAt(t:number){
  if(t<2.65)return 'neutral';
- if(t<EFFORT_START)return 'smile';
+ if(t<12)return 'smile';
+ if(t<EFFORT_START)return 'neutral';
  if(t<BURST_AT)return 'effort';
  return 'smile';
 }
