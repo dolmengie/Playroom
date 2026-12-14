@@ -3,7 +3,7 @@ const titles=['떡 먹은 종범이','없는 카드 찾기','시계 문제','과
 const instructions=['누가 떡을 먹었을까?','사라진 카드 한 장은?','지금 몇 시 몇 분?','과녁 점수의 합은?','같은 멜로디를 찾아라!'];
 const tags=['관찰력','기억력','추리력','순발력','청각'];
 export function ComicGamePanel({index}:{index:number}){
- return <><div className="comic-halftone" aria-hidden="true"/><div className="comic-speedburst" aria-hidden="true"/><div className="comic-heading"><span className="comic-index">{String(index+1).padStart(2,'0')}</span><span className="comic-tag">{tags[index]}</span><strong>{titles[index]}</strong></div>
+ return <><div className="comic-halftone" aria-hidden="true"/><div className="comic-speedburst" aria-hidden="true"/><span className="comic-impact-word" aria-hidden="true">{['팟!','슉!','번쩍!','쾅!','짜잔!'][index]}</span><div className="comic-heading"><span className="comic-index">{String(index+1).padStart(2,'0')}</span><span className="comic-tag">{tags[index]}</span><strong>{titles[index]}</strong></div>
  <div className="comic-example">
  {index===0?<div className="comic-rice-scene">{[0,1,2].map(i=><div key={i}><Portrait face={i===1?'smile':'neutral'}/><b>{i===1?'?':i+1}</b></div>)}</div>:
  index===1?<svg viewBox="0 0 132 48" aria-hidden="true">{[0,1,2].map(i=><g key={i} transform={'translate('+(10+i*40)+' 3)'}><rect width="32" height="42" rx="4" fill={i===1?'#14223b':'#fff5df'} stroke={i===1?'#eed18b':'#dcae72'} strokeWidth="1.5" strokeDasharray={i===1?'3 2':undefined}/><text x="16" y="28" fontSize="19" textAnchor="middle" fill={i===1?'#ffe59f':'#a84152'} fontWeight="900">{['A','?','K'][i]}</text></g>)}</svg>:

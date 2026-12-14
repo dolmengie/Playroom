@@ -1,7 +1,7 @@
 import assert from 'node:assert/strict';
 import {readFileSync} from 'node:fs';
 import {stripTypeScriptTypes} from 'node:module';
-const {cameraAt,propAt,conductorAt,crownAt,palmsAt,shotAt,beatAt,filmPoseAt,STORY_BEATS,EDIT_RATE,GAME_COUNT,GAME_STARTS,titleAt,gameCueAt,hostFaceAt,gestureAt,burstAt,tensionAt,BURST_AT,TITLE_PRE,armJointsAt,gameSlotAt,projectJoint,filmBraceAt,comicPanelAt,comicObjectMix,visualPropAt,fabricPath,gatherAnglesAt,filmHandOpenAt,filmHandPath,entranceAt,theatreAt,arrivalLegsAt,ARRIVAL_START,ARRIVAL_END}=await import('data:text/javascript;base64,'+Buffer.from(stripTypeScriptTypes(readFileSync('src/HeroBlocking.ts','utf8'))).toString('base64'));
+const {cameraAt,propAt,conductorAt,crownAt,palmsAt,shotAt,beatAt,filmPoseAt,STORY_BEATS,EDIT_RATE,GAME_COUNT,GAME_STARTS,titleAt,gameCueAt,hostFaceAt,gestureAt,burstAt,tensionAt,BURST_AT,TITLE_PRE,armJointsAt,gameSlotAt,projectJoint,filmBraceAt,comicPanelAt,comicObjectMix,visualPropAt,fabricPath,gatherAnglesAt,filmHandOpenAt,filmHandPath,effortActingAt,energyStrokeAt,entranceAt,theatreAt,arrivalLegsAt,ARRIVAL_START,ARRIVAL_END}=await import('data:text/javascript;base64,'+Buffer.from(stripTypeScriptTypes(readFileSync('src/HeroBlocking.ts','utf8'))).toString('base64'));
 for(const [w,h] of [[320,570],[390,740],[914,411],[1440,900]]){
  let prev=null;
  for(let n=0;n<=2400;n++){
@@ -177,3 +177,39 @@ for(let pass=0;pass<10;pass++){
 }
 const panelSrc=readFileSync('src/ComicGamePanel.tsx','utf8');assert.ok(panelSrc.includes('instructions')&&panelSrc.includes('comic-example'));
 assert.ok(rig.includes('strain-features')&&rig.includes('fabricPath(j.sx'));
+
+// Summoning and effort regression: 10 viewports, distinct comic silhouettes,
+// rotated bounding boxes, actual hand origin, beam head/tail and foot IK.
+for(const [w,h] of comicSizes){
+ for(let n=0;n<=15;n++){
+  const time=11.45+n*.03,host=cameraAt(time,w,h),panels=Array.from({length:5},(_,i)=>comicPanelAt(time,i,w,h));
+  for(let i=0;i<5;i++){const p=panels[i];if(p.opacity<.9)continue;
+   assert.ok(Math.abs(p.x-host.x)>=p.hw+host.height*.25-1||Math.abs(p.y-host.headY)>=p.hh+host.height*.225-1,'Rotated comic avoids face');
+   for(let j=i+1;j<5;j++){const q=panels[j];if(q.opacity>.9)assert.ok(Math.abs(p.x-q.x)>=p.hw+q.hw-1||Math.abs(p.y-q.y)>=p.hh+q.hh-1,'Rotated comics do not overlap');}
+  }
+ }
+ for(let i=0;i<5;i++){
+  const at=GAME_STARTS[i];let previous=0;
+  for(let n=0;n<=70;n++){
+   const time=at-.26+n*.015,e=energyStrokeAt(time,i,w,h),p=comicPanelAt(time,i,w,h),origin=palmsAt(time,w,h)[i%2];
+   assert.ok(Math.hypot(e.originX-origin.x,e.originY-origin.y)<1e-7,'Energy originates on palm');
+   assert.ok(e.alpha>=0&&e.alpha<=1&&e.grow>=previous-1e-8&&e.tail>=0&&e.tail<=1);previous=e.grow;
+   assert.ok(!/NaN|Infinity/.test(e.d));
+   assert.ok(p.x-p.hw>=-1&&p.x+p.hw<=w+1&&p.y-p.hh>=-1&&p.y+p.hh<=h+1,'Rotated card in frame');
+   if(e.tail<1e-7)assert.ok(Math.hypot(e.startX-origin.x,e.startY-origin.y)<1e-7,'Beam begins at the hand before tail retracts');
+   if(e.grow===1)assert.ok(Math.hypot(e.x-p.x,e.y-p.y)<1e-7,'Beam arrives at panel');
+  }
+  assert.equal(energyStrokeAt(at-.3,i,w,h).alpha,0);
+  assert.equal(energyStrokeAt(at+.8,i,w,h).alpha,0);
+ }
+ for(let n=0;n<=2400;n++){
+  const time=n/100,a=effortActingAt(time),p=filmBraceAt(time),pose=filmPoseAt(time,w,h);
+  assert.ok(a.flush>=0&&a.flush<=.78&&Number.isFinite(pose.lean+pose.head));
+  if(time<15.25||time>=19){assert.equal(a.flush,0);assert.equal(a.strength,0);}
+  const hip=p.hipL*Math.PI/180,knee=(p.hipL+p.kneeL)*Math.PI/180;
+  assert.ok(Math.abs(20*Math.cos(hip)+17*Math.cos(knee)+p.lowering-37*Math.cos(Math.PI/60))<1e-7,'Feet stay planted while trembling');
+ }
+ assert.ok(effortActingAt(18.5).flush>effortActingAt(16).flush,'Progressive flush');
+ const swings=Array.from({length:60},(_,n)=>filmPoseAt(18+n/100,w,h).shoulderL);
+ assert.ok(Math.max(...swings)-Math.min(...swings)>4,'Visible effort tremor');
+}

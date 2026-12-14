@@ -107,7 +107,7 @@ export function tensionAt(t:number){return ease((t-EFFORT_START)/.45)*(.55+.45*e
 // the upper-body strain; inverse kinematics keeps both ankles fixed.
 export function filmBraceAt(t:number){
  const strength=ease((t-EFFORT_START)/.55)*(.55+.45*ease((t-16)/2.8))*(1-ease((t-18.62)/.38));
- const lowering=strength*(8+.20*Math.sin(t*13));
+ const lowering=strength*(8+.90*Math.sin((t-EFFORT_START)*32)+.20*Math.sin((t-EFFORT_START)*43));
  const radians=Math.PI/180,rest=3*radians,dx=-37*Math.sin(rest),dy=37*Math.cos(rest)-lowering;
  const cosine=Math.max(-1,Math.min(1,(dx*dx+dy*dy-20*20-17*17)/(2*20*17)));
  const knee=-Math.acos(cosine),hip=Math.atan2(-dx,dy)-Math.atan2(17*Math.sin(knee),20+17*Math.cos(knee));
@@ -125,8 +125,8 @@ export function filmPoseAt(t:number,W=914,H=411){
  const orbitLook=ease((t-11.45)/.5)*(1-ease((t-16.5)/.45));
  lookX+=Math.sin((t-12)*1.12)*.32*orbitLook;lookY-=.85*orbitLook+.9*g.finish;
  lookX=Math.max(-1,Math.min(1,lookX));lookY=Math.max(-1,Math.min(1,lookY));
- const brace=filmBraceAt(t),strain=tensionAt(t),shake=Math.sin(t*13)*strain,lean=4*lookX*(1-g.lift)*(1-g.finish)-2*g.greet+.52*shake-.85*g.finish;
- const shoulderXL=54-2.5*left,shoulderXR=106+2.5*right,shoulderYL=132-4*left+shake*.65,shoulderYR=132-4*right-shake*.65;
+ const brace=filmBraceAt(t),strain=tensionAt(t),acting=effortActingAt(t),shake=acting.body,lean=4*lookX*(1-g.lift)*(1-g.finish)-2*g.greet+1.75*shake-.85*g.finish;
+ const shoulderXL=54-2.5*left,shoulderXR=106+2.5*right,shoulderYL=132-4*left+acting.shoulder*1.45,shoulderYR=132-4*right-acting.shoulder*1.25;
  const aimAngle=(side:number,i:number)=>{
   const slot=gameSlotAt(t,i,W,H),k=c.height/249,rot=(c.roll*.35+lean)*Math.PI/180;
   const sx=side===-1?shoulderXL:shoulderXR,sy=side===-1?shoulderYL:shoulderYR,tilt=lean*Math.PI/180;
@@ -146,10 +146,10 @@ export function filmPoseAt(t:number,W=914,H=411){
   shoulder=mix(shoulder,side*-128,g.lift);elbow=mix(elbow,side*-26,follow.lift);
   // Gathering: shoulders turn toward the center, forearms close inward.
   const gather=gatherAnglesAt(t,side);shoulder=mix(shoulder,gather.shoulder,g.finish);elbow=mix(elbow,gather.elbow,follow.finish);
-  const tremor=strain*Math.sin(t*13);shoulder+=side*tremor*.32;elbow+=side*Math.sin(t*13-.65)*strain*.48;return {shoulder,elbow};
+  const offset=side===-1?0:.78;shoulder+=side*strain*Math.sin((t-EFFORT_START)*39+offset)*2.7;elbow+=side*strain*Math.sin((t-EFFORT_START)*46+offset-.65)*2.8;return {shoulder,elbow};
  };
  const l=arm(-1),r=arm(1);
- return {...cue,w:0,y:brace.lowering,brace,lean,head:-lean*.55+10*lookX+2*g.greet+4*g.finish*(1-ease((t-17.25)/.5))+shake*.40,
+ return {...cue,w:0,y:brace.lowering,brace,lean,head:-lean*.55+10*lookX+2*g.greet+4*g.finish*(1-ease((t-17.25)/.5))+shake*1.20,
  shoulderL:l.shoulder,shoulderR:r.shoulder,elbowL:l.elbow,elbowR:r.elbow,reach:1,
  shoulderXL,shoulderXR,shoulderYL,shoulderYR,upper:22,lower:19,lookX,lookY,strain};
 }
@@ -212,19 +212,22 @@ export function propAt(t:number,i:number,W:number,H:number){
 // into its own existing prop path, so SVG and WebGL have one shared transition.
 export function comicPanelAt(t:number,i:number,W:number,H:number){
  const U=Math.min(W,H),wide=W/H>=.68,age=t-GAME_STARTS[i];
- const xSlots=wide?[.155,.845,.155,.845,.5]:[.235,.765,.235,.765,.5];
- const ySlots=wide?[.255,.255,.735,.735,.135]:[.28,.28,.745,.745,.092];
+ const xSlots=wide?[.145,.855,.175,.83,.515]:[.225,.78,.24,.78,.51];
+ const ySlots=wide?[.235,.295,.765,.695,.125]:[.29,.302,.725,.80,.085];
  const cx=xSlots[i]*W,cy=ySlots[i]*H;
  const fullW=Math.min(W*(wide?(i===4?.27:.275):(i===4?.50:.435)),U*(wide?(i===4?.56:.72):.53));
  const fullH=Math.min(H*(i===4?(wide?.177:.13):.263),U*(wide?(i===4?.205:.285):(i===4?.25:.30)));
- const enter=ease(age/.36),hit=Math.exp(-Math.pow((age-.29)/.13,2));
+ const popAge=age-.10,enter=ease(popAge/.32),hit=Math.exp(-Math.pow((popAge-.25)/.13,2));
  const collapse=ease((t-(11.95+i*.055))/1.12),objectMix=ease((collapse-.32)/.62);
- const q=propAt(t,i,W,H),scale=.88+.12*enter+.033*hit*enter;
+ const q=propAt(t,i,W,H),scale=.68+.32*enter+.10*hit*enter+.024*Math.sin(Math.max(0,popAge-.31)*17)*Math.exp(-Math.max(0,popAge-.31)*6)*enter;
  const w=mix(fullW*scale,Math.max(1,q.size),collapse),h=mix(fullH*scale,Math.max(1,q.size),collapse);
  const offset=(i===4?0:(i%2===0?-1:1))*U*.095*(1-enter);
- const x=Math.max(w/2+U*.008,Math.min(W-w/2-U*.008,mix(cx+offset,q.x,collapse)));
- const y=Math.max(h/2+U*.008,Math.min(H-h/2-U*.008,mix(cy-(i===4?U*.045*(1-enter):0),q.y,collapse)));
- return {x,y,w,h,enter,hit,collapse,objectMix,opacity:enter*(1-objectMix),fullW,fullH};
+ const roll=([-5.0,4.0,3.5,-4.8,2.0][i]+(i%2===0?-1:1)*6*(1-enter))*(1-collapse);
+ const a=roll*Math.PI/180,hw=(Math.abs(Math.cos(a))*w+Math.abs(Math.sin(a))*h)/2,hh=(Math.abs(Math.sin(a))*w+Math.abs(Math.cos(a))*h)/2;
+ const bounce=Math.sin(Math.max(0,popAge)*13+i*.31)*U*.022*Math.exp(-Math.max(0,popAge)*3.6)*(1-collapse);
+ const x=Math.max(hw+U*.008,Math.min(W-hw-U*.008,mix(cx+offset,q.x,collapse)));
+ const y=Math.max(hh+U*.008,Math.min(H-hh-U*.008,mix(cy-(i===4?U*.045*(1-enter):0)+bounce,q.y,collapse)));
+ return {x,y,w,h,hw,hh,roll,enter,hit,collapse,objectMix,opacity:enter*(1-objectMix),fullW,fullH};
 }
 export function comicObjectMix(t:number,i:number){
  return ease((ease((t-(11.95+i*.055))/1.12)-.32)/.62);
@@ -250,9 +253,31 @@ export function visualPropAt(t:number,i:number,W:number,H:number){
 
 export function filmHandOpenAt(t:number,side:number){
  const g=gestureAt(t),present=side===-1?g.presentL:g.presentR;
- return Math.max(.07,.74*g.greet*(side===-1?1:0),.83*present,.94*g.lift,.72*g.finish);
+ return Math.max(.07,.74*g.greet*(side===-1?1:0),.83*present,.94*g.lift,.72*g.finish*(1-.32*ease((t-17.7)/.95)));
 }
 export function filmHandPath(open:number,side:number){
  const q=clamp(open),m=(a:number,b:number)=>mix(a,b,q),x=(v:number)=>v*(side===-1?1:-1);
  return 'M'+x(-4.4)+' -2 Q'+x(-6.2)+' '+m(0,1)+' '+x(m(-5.8,-8))+' '+m(4,5)+' Q'+x(m(-7,-11))+' '+m(7,6)+' '+x(m(-4.8,-6.3))+' '+m(8,8)+' L'+x(m(-4.4,-5))+' '+m(10,13)+' Q'+x(m(-2.3,-4.8))+' '+m(13,16)+' '+x(m(-1.3,-2.4))+' '+m(11,13)+' L'+x(m(.3,-.8))+' '+m(11,15)+' Q'+x(m(2,1))+' '+m(13,17)+' '+x(m(2.9,3))+' '+m(10,13)+' L'+x(m(4.1,5.5))+' '+m(10,12)+' Q'+x(m(6.4,7.6))+' '+m(7,10)+' '+x(m(5.8,7.1))+' '+m(4,4)+' Q'+x(5.4)+' 0 '+x(4.4)+' -2Z';
+}
+
+// Effort is deliberately exaggerated. Multi-frequency offsets share the planted-foot brace.
+export function effortActingAt(t:number){
+ const strength=tensionAt(t),phase=t-EFFORT_START;
+ const body=strength*(.72*Math.sin(phase*32)+.28*Math.sin(phase*43+.5));
+ const shoulder=strength*Math.sin(phase*39+.45),wrist=strength*Math.sin(phase*46-.65);
+ const flush=.78*ease((t-EFFORT_START)/1.25)*(.45+.55*ease((t-16.1)/2.45))*(1-ease((t-18.72)/.28));
+ return {strength,body,shoulder,wrist,flush};
+}
+
+// A curved light stroke grows from the actual hand projection, then retracts from the root.
+export function energyStrokeAt(t:number,i:number,W:number,H:number){
+ const age=t-GAME_STARTS[i],u=Math.min(W,H),side=i%2===0?0:1;
+ const origin=palmsAt(t,W,H)[side],p=comicPanelAt(t,i,W,H);
+ const grow=ease((age+.22)/.34),tail=ease((age-.26)/.42),alpha=ease((age+.25)/.10)*(1-ease((age-.50)/.24));
+ const dx=p.x-origin.x,dy=p.y-origin.y,length=Math.max(1,Math.hypot(dx,dy)),bend=(i%2===0?-1:1)*Math.min(length*.19,u*.10);
+ const cx=(origin.x+p.x)/2-dy/length*bend,cy=(origin.y+p.y)/2+dx/length*bend;
+ const point=(v:number)=>({x:(1-v)*(1-v)*origin.x+2*(1-v)*v*cx+v*v*p.x,y:(1-v)*(1-v)*origin.y+2*(1-v)*v*cy+v*v*p.y});
+ const end=point(grow),start=point(Math.min(tail,grow)),steps=12;
+ const d=Array.from({length:steps+1},(_,k)=>{const v=point(mix(Math.min(tail,grow),grow,k/steps));return (k?'L':'M')+v.x.toFixed(2)+' '+v.y.toFixed(2);}).join(' ');
+ return {d,x:end.x,y:end.y,startX:start.x,startY:start.y,originX:origin.x,originY:origin.y,alpha,grow,tail,tip:alpha*(1-ease((age-.28)/.38)),width:u*.015};
 }
