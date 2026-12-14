@@ -379,7 +379,10 @@ export class RoomDurableObject {
       const design=getDesignedRound(room.gameId,room.roundIndex,room.gameSeed),spec=directAnswer(room.gameId,design);
       if(spec&&design){const input=data.sequence;if(typeof input!=='string'||!/^\d+$/.test(input)||input.length>spec.length||(!spec.numeric&&input.length!==spec.length)||(spec.unique&&new Set(input).size!==input.length)||[...input].some(n=>Number(n)<spec.min||Number(n)>spec.max)){rejectAnswer('입력한 답변을 확인해주세요.');return;}const expected=spec.numeric?String(parseInt(design.solution,10)):design.solution.replaceAll('-','');choice=(spec.numeric?String(Number(input)):input)===expected?c.answer:-1;}
       else if(!Number.isInteger(choice)||choice<0||choice>=c.options.length){rejectAnswer('유효한 답변을 선택해주세요.');return;}
-      room.gameAnswers[p.teamId]=choice;await this.save(room);this.broadcast(room);
+      room.gameAnswers[p.teamId]=choice;
+      const entered=room.participants.filter(p=>room.teamNames.includes(p.teamName));
+      if(entered.length>0&&entered.every(p=>room.gameAnswers[p.teamId]!==undefined)){this.reveal(room);await this.state.storage.deleteAlarm();}
+      await this.save(room);this.broadcast(room);
     }
   }
 }
