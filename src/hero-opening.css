@@ -385,3 +385,7 @@
 .hero-opening .hero-prop::before{content:'';position:absolute;inset:-12%;z-index:-1;background:radial-gradient(ellipse,color-mix(in srgb,var(--game-color) 24%,transparent) 0%,transparent 70%);pointer-events:none}
 .hero-opening .hero-back-glow{opacity:calc(var(--power)*(1 + .35*var(--surge,0)))}
 .hero-opening[data-collection-ready="true"] .hero-comic-layer,.hero-opening[data-collection-ready="true"] .hero-energy-strokes{display:none;will-change:auto}
+
+/* One persistent paint surface for the five game tokens and their trails. */
+.hero-opening .hero-trails{z-index:8;display:block;will-change:auto;mix-blend-mode:normal}
+.hero-opening .hero-token svg{overflow:visible;display:block}
