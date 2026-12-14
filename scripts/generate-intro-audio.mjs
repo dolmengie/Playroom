@@ -17,7 +17,7 @@ const alternate='https://upload.wikimedia.org/wikipedia/commons/1/11/Scott_Buckl
 async function fetchFile(url,name){let last;for(let i=0;i<3;i++){try{const r=await fetch(url,{signal:AbortSignal.timeout(18000),headers:{'User-Agent':'PlayroomAudio/1.0 (licensed game soundtrack; https://github.com/dolmengie/Playroom)'}});if(!r.ok)throw Error('HTTP '+r.status);const b=Buffer.from(await r.arrayBuffer());if(b.length<100||/text\/html/i.test(r.headers.get('content-type')||''))throw Error('Not audio');const path=join(dir,name);await writeFile(path,b);return path;}catch(e){last=e;}}throw Error(url+': '+last);}
 function decode(path,max,offset=0){const args=['-v','error','-nostdin','-ss',String(offset),'-i',path,'-t',String(max),'-vn','-ac','2','-ar',String(rate),'-f','f32le','pipe:1'];const b=execFileSync(ffmpeg,args,{maxBuffer:16*1024*1024});assert.ok(b.length>=rate*.05*8,'empty audio '+path);return new Float32Array(b.buffer,b.byteOffset,Math.floor(b.length/4));}
 function stats(a){let peak=0,sum=0;for(const v of a){assert.ok(Number.isFinite(v));peak=Math.max(peak,Math.abs(v));sum+=v*v;}return {peak,rms:Math.sqrt(sum/a.length)};}
-function place(a,start,target,pan=0,fadeIn=.006,fadeOut=.06){const z=stats(a);assert.ok(z.peak>.001,'silent source');const gain=Math.min(target/Math.max(z.rms,.0001),.72/z.peak),frames=Math.floor(a.length/2),offset=Math.round(start*rate);for(let i=0;i<frames&&offset+i<n;i++){const t=i/rate,tail=(frames-i)/rate,env=Math.min(1,t/fadeIn,tail/fadeOut);bus[(offset+i)*2]+=a[i*2]*gain*env*Math.sqrt(1-pan);bus[(offset+i)*2+1]+=a[i*2+1]*gain*env*Math.sqrt(1+pan);}return z;}
+function place(a,start,target,pan=0,fadeIn=.006,fadeOut=.06,sourceGain=1){const z=stats(a);assert.ok(z.peak>.001,'silent source');const gain=Math.min(target/Math.max(z.rms,.0001),.72/z.peak)*sourceGain,frames=Math.floor(a.length/2),offset=Math.round(start*rate);for(let i=0;i<frames&&offset+i<n;i++){const t=i/rate,tail=(frames-i)/rate,env=Math.min(1,t/fadeIn,tail/fadeOut);bus[(offset+i)*2]+=a[i*2]*gain*env*Math.sqrt(1-pan);bus[(offset+i)*2+1]+=a[i*2+1]*gain*env*Math.sqrt(1+pan);}return z;}
 try{
  // Actual Pathfinder recording; both sources carry the same CC BY 4.0 composition/recording.
  const supplied='assets/audio/pathfinder.mp3';
@@ -34,7 +34,7 @@ try{
   const hit=best*.05;offset=Math.max(0,hit-accent);assert.ok(offset>90,'Unexpected Pathfinder source length');console.log('Selected Pathfinder finale offset:',offset.toFixed(2),'s; estimated final accent:',(hit-offset).toFixed(2),'s');
  }
  // One continuous original recording, including its preceding phrase. Fade the lead-in only; retain the original finale dynamics.
- const score=decode(music,seconds,offset);place(score,0,.19*.8,0,1.3,.42);
+ const score=decode(music,seconds,offset);place(score,0,.19,0,1.3,.42,.8);
 
  const energy=[];for(let k=0;k<Math.ceil(seconds*20);k++){let q=0,j=0;for(let i=Math.floor(k*rate*.1);i<Math.min(score.length,Math.floor((k+1)*rate*.1));i++){q+=score[i]*score[i];j++;}energy.push(j?Math.sqrt(q/j):0);}const mx=Math.max(.001,...energy);await mkdir('public/audio/bgm',{recursive:true});await writeFile('public/audio/bgm/intro-cues.json',JSON.stringify({track:'Pathfinder',orchestraGainRatio:.8,selected,offset,prelude,accent,editRate:4/3,energy:energy.map(x=>Math.min(1,x/mx))}));
 
