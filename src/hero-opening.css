@@ -234,3 +234,34 @@
 /* Prevent CSS transforms/opacity from overriding the new SVG hinged leaves. */
 .hero-theatre .hero-theatre-gate,.hero-theatre .theatre-leaf{pointer-events:none}
 .hero-opening[data-shot="arrival"] .hero-film-bars{border-top-width:1.5cqh;border-bottom-width:1.5cqh}
+
+/* Comic-style game introduction: readable mini game worlds, then physical props. */
+.hero-comic-layer{position:absolute;inset:0;z-index:10;pointer-events:none;overflow:hidden}
+.hero-comic-panel{position:absolute;left:0;top:0;opacity:0;box-sizing:border-box;display:flex;flex-direction:column;justify-content:center;gap:.20em;padding:.45em .55em;font-size:var(--comic-font,13px);color:#fff4d7;line-height:1.12;isolation:isolate;overflow:hidden;background:linear-gradient(125deg,#14233a 0%,#253a55 55%,#101b30 100%);border:1.5px solid var(--game-color);border-radius:5px;box-shadow:0 4px 12px #030713c0,inset 0 0 0 2px #0a152b;clip-path:polygon(0 0,calc(100% - .55em) 0,100% .55em,100% 100%,.55em 100%,0 calc(100% - .55em));will-change:transform,opacity;}
+.comic-halftone{position:absolute;inset:0;z-index:-2;background:radial-gradient(circle at center,var(--game-color) 1px,transparent 1.5px);background-size:7px 7px;opacity:.10;mask-image:linear-gradient(130deg,#000,transparent 70%)}
+.comic-speedburst{position:absolute;inset:-25%;z-index:-1;background:repeating-conic-gradient(from 7deg at 50% 50%,transparent 0deg 17deg,var(--game-color) 18deg 19deg,transparent 21deg 30deg);opacity:calc(.13 + .18*var(--comic-hit,0));mask-image:radial-gradient(ellipse,transparent 20%,#000 75%)}
+.comic-heading{display:grid;grid-template-columns:auto 1fr;align-items:center;gap:.10em .3em;min-width:0}
+.comic-index{color:#172337;background:var(--game-color);border-radius:2px;padding:.12em .24em;font-size:.72em;font-weight:950;line-height:1}
+.comic-tag{color:var(--game-color);font-size:.66em;font-weight:850;letter-spacing:.08em}
+.comic-heading strong{grid-column:1/-1;font-size:1em;line-height:1.13;font-weight:1000;letter-spacing:-.045em;text-shadow:0 2px #081424;overflow-wrap:anywhere}
+.comic-example{display:flex;align-items:center;justify-content:space-between;gap:.32em;min-height:0;min-width:0}
+.comic-example>svg,.comic-rice-scene{width:48%;height:1.9em;min-width:0;flex:0 0 48%;display:block;overflow:hidden}
+.comic-example p{margin:0;min-width:0;font-size:.73em;font-weight:800;color:#fff4d7;line-height:1.22;overflow-wrap:anywhere}
+.comic-rice-scene{display:flex;align-items:center;gap:.08em}
+.comic-rice-scene>div{flex:1;min-width:0;position:relative;height:100%;display:grid;place-items:center}
+.comic-rice-scene .jb-portrait{width:100%;height:100%;object-fit:contain}
+.comic-rice-scene b{position:absolute;bottom:0;right:0;background:#17283d;color:#ffdf91;font-size:.6em;line-height:1;padding:.1em}
+.hero-comic-panel>.comic-heading,.hero-comic-panel>.comic-example{opacity:calc(1 - var(--comic-collapse,0));transform:translateY(calc((1 - var(--comic-enter,0))*.3em))}
+.hero-opening .hero-prop .hero-game-caption{display:none!important}
+.hero-opening .hero-actor .jb-film-arm [data-film-sleeve] path{stroke-linejoin:round;stroke-linecap:round}
+.hero-opening .hero-actor .jb-film-arm [data-film-sleeve]{filter:none}
+@container(min-aspect-ratio:6/5){.comic-heading strong{font-size:1.07em}.comic-example p{font-size:.78em}}
+@media(prefers-reduced-motion:reduce){.hero-comic-panel{will-change:auto}}
+
+.hero-comic-panel{box-shadow:0 4px 12px #030713c0,inset 0 0 0 2px #0a152b,0 0 calc(14px * var(--comic-hit,0)) var(--game-color)}
+.hero-comic-panel>.comic-heading,.hero-comic-panel>.comic-example{opacity:calc(var(--comic-enter,0)*(1 - var(--comic-collapse,0)));transform:translateY(calc((1 - var(--comic-enter,0))*.65em))}
+
+.hero-comic-panel{padding:.38em .48em;gap:.23em}
+.comic-heading strong{font-weight:950;letter-spacing:-.035em}
+.comic-example p{font-size:.78em;text-wrap:balance}
+@container(max-aspect-ratio:6/5){.comic-example{gap:.25em}.comic-example>svg,.comic-rice-scene{flex-basis:42%;width:42%}.comic-example p{font-size:.77em}}

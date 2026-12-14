@@ -2,8 +2,9 @@ import {useEffect,useRef,useState} from 'react';
 import {Character,Portrait} from './Character';
 import {OPENING_MS} from './IntroChoreography';
 import {HeroObjectCinema} from './HeroObjectCinema';
+import {ComicGamePanel} from './ComicGamePanel';
 import {HeroAtmosphere} from './HeroAtmosphere';
-import {cameraAt,propAt,crownAt,shotAt,beatAt,ease,mix,EDIT_RATE,GAME_ART,titleAt,gameCueAt,gestureAt,burstAt,tensionAt,BURST_AT,entranceAt,theatreAt} from './HeroBlocking';
+import {cameraAt,propAt,crownAt,shotAt,beatAt,ease,mix,EDIT_RATE,GAME_ART,titleAt,gameCueAt,gestureAt,burstAt,tensionAt,BURST_AT,entranceAt,theatreAt,comicPanelAt,visualPropAt} from './HeroBlocking';
 import type {Shot} from './HeroBlocking';
 import {HeroTheatre} from './HeroTheatre';
 import './hero-opening.css';
@@ -38,7 +39,7 @@ function Arena(){
 }
 export function HeroOpening({getAudioTime,finish,voiceEnabled,voiceVolume,duckVoice}:{getAudioTime:()=>number|null;finish:()=>void;voiceEnabled:boolean;voiceVolume:number;duckVoice:(on:boolean)=>void}){
  const root=useRef<HTMLDivElement>(null),actor=useRef<HTMLDivElement>(null),world=useRef<HTMLDivElement>(null),props=useRef<(HTMLDivElement|null)[]>([]),fx=useRef<HTMLDivElement>(null),shadow=useRef<HTMLDivElement>(null),trails=useRef<SVGSVGElement>(null);
- const filmTime=useRef(0);const getFilmTime=useRef(()=>filmTime.current).current;
+ const comicRefs=useRef<(HTMLDivElement|null)[]>([]);const filmTime=useRef(0);const getFilmTime=useRef(()=>filmTime.current).current;
  const callbacks=useRef({getAudioTime,finish,voiceEnabled,voiceVolume,duckVoice});callbacks.current={getAudioTime,finish,voiceEnabled,voiceVolume,duckVoice};
  const [shot,setShot]=useState<Shot>('arrival');
  useEffect(()=>{const el=root.current,a=actor.current,w=world.current,e=fx.current;if(!el||!a||!w||!e)return;
@@ -58,10 +59,11 @@ export function HeroOpening({getAudioTime,finish,voiceEnabled,voiceVolume,duckVo
  el.style.setProperty('--power',String(ease((t-12)/1.4)*(1-ease((t-17.1)/1.7))*.65*(1-out)));el.style.setProperty('--charge',String(charge*(1-out)));el.style.setProperty('--hit',String(hit));el.style.setProperty('--reveal',String(title.lead));el.style.setProperty('--fusion-flash',String(blast.flash));el.style.setProperty('--fusion-spread',String(blast.spread));el.style.setProperty('--fusion-afterglow',String(blast.afterglow));el.dataset.fusionFlash=blast.flash.toFixed(3);el.dataset.strain=tensionAt(t).toFixed(3);el.style.setProperty('--light',String(.25+amp*.35));el.style.setProperty('--ring-turn',(t*24)+'deg');
  el.style.setProperty('--ring-x',crown.x+'px');el.style.setProperty('--ring-y',crown.y+'px');el.style.setProperty('--ring-width',(crown.radius*2)+'px');el.style.setProperty('--ring-height',(crown.ry*2)+'px');el.style.setProperty('--core-y',crown.coreY+'px');el.style.setProperty('--orbit-on',String(ease((t-12)/1.4)*(1-ease((t-17.1)/1.85))));el.dataset.filmTime=t.toFixed(2);
  const paths=trails.current?.querySelectorAll<SVGPathElement>('.hero-object-trail');if(trails.current){trails.current.setAttribute('viewBox','0 0 '+W+' '+H);}
- props.current.forEach((p,i)=>{if(!p)return;const q=propAt(t,i,W,H),old=propAt(Math.max(0,t-.22),i,W,H),cue=gameCueAt(t,i);
- p.style.width=q.size+'px';p.style.height=q.size+'px';p.style.transform='translate3d('+q.x+'px,'+q.y+'px,0) translate(-50%,-50%) rotate('+q.roll+'deg)';p.style.opacity=String(q.opacity);p.style.zIndex=q.z>0&&t>11.5?'8':'3';p.dataset.propCenterY=q.y.toFixed(2);p.dataset.propRadius=(q.size/2).toFixed(2);p.dataset.propOpacity=q.opacity.toFixed(3);p.dataset.propCenterX=q.x.toFixed(2);p.style.setProperty('--intro-label',String((1-ease((t-12)/.6))*q.born));p.style.setProperty('--plate',String((1-ease((t-12)/1.4))*q.born));p.style.setProperty('--game-motion',String(1-ease((t-12)/1.4)));p.style.setProperty('--game-impact',String(cue.hit));p.style.setProperty('--game-attention',String(g.aims[i]));p.style.setProperty('--game-focus',String(cue.focus));p.style.setProperty('--game-reveal',String(cue.reveal));p.dataset.gamePhase=cue.phase;
+ props.current.forEach((p,i)=>{if(!p)return;const q=propAt(t,i,W,H),draw=visualPropAt(t,i,W,H),old=visualPropAt(Math.max(0,t-.22),i,W,H),cue=gameCueAt(t,i);
+ p.style.width=draw.size+'px';p.style.height=draw.size+'px';p.style.transform='translate3d('+draw.x+'px,'+draw.y+'px,0) translate(-50%,-50%) rotate('+draw.roll+'deg)';p.style.opacity=String(draw.opacity);p.style.zIndex=q.z>0&&t>11.5?'8':'3';p.dataset.propCenterY=draw.y.toFixed(2);p.dataset.propRadius=(draw.size/2).toFixed(2);p.dataset.propOpacity=draw.opacity.toFixed(3);p.dataset.propCenterX=draw.x.toFixed(2);p.style.setProperty('--intro-label','0');p.style.setProperty('--plate',String((1-ease((t-12)/1.4))*q.born));p.style.setProperty('--game-motion',String(1-ease((t-12)/1.4)));p.style.setProperty('--game-impact',String(cue.hit));p.style.setProperty('--game-attention',String(g.aims[i]));p.style.setProperty('--game-focus',String(cue.focus));p.style.setProperty('--game-reveal',String(cue.reveal));p.dataset.gamePhase=cue.phase;
  // Trails are drawn from the actual object positions, not decorative unrelated circles.
- const line=paths?.[i];if(line){line.setAttribute('d','M'+old.x+' '+old.y+' Q'+((old.x+q.x)/2)+' '+((old.y+q.y)/2-8)+' '+q.x+' '+q.y);line.setAttribute('opacity',String(q.opacity*(.55*cue.hit+.24*ease((t-12)/.9)*(1-ease((t-17.1)/.7))+.6*ease((t-17.1)/.4))*(1-ease((t-18.5)/.7))));}});
+ const comic=comicRefs.current[i];if(comic){const f=comicPanelAt(t,i,W,H);comic.style.width=f.w+'px';comic.style.height=f.h+'px';comic.style.transform='translate3d('+f.x+'px,'+f.y+'px,0) translate(-50%,-50%)';comic.style.opacity=String(f.opacity);comic.style.setProperty('--comic-enter',String(f.enter));comic.style.setProperty('--comic-hit',String(f.hit*f.enter));comic.style.setProperty('--comic-collapse',String(f.collapse));comic.style.setProperty('--comic-font',Math.max(9,Math.min(f.fullW*.093,f.fullH*.166,25))+'px');comic.dataset.panelOpacity=f.opacity.toFixed(3);comic.dataset.panelCollapse=f.collapse.toFixed(3);}
+ const line=paths?.[i];if(line){line.setAttribute('d','M'+old.x+' '+old.y+' Q'+((old.x+draw.x)/2)+' '+((old.y+draw.y)/2-8)+' '+draw.x+' '+draw.y);line.setAttribute('opacity',String(draw.opacity*(.55*cue.hit+.24*ease((t-12)/.9)*(1-ease((t-17.1)/.7))+.6*ease((t-17.1)/.4))*(1-ease((t-18.5)/.7))));}});
  e.style.opacity='0';raf=requestAnimationFrame(render);
  };raf=requestAnimationFrame(render);return()=>{disposed=true;ended=true;cancelAnimationFrame(raf);};
  },[]);
@@ -71,6 +73,7 @@ export function HeroOpening({getAudioTime,finish,voiceEnabled,voiceVolume,duckVo
  <div className="hero-back-glow"/><div className="hero-rings"><i/><i/><i/></div>
  <HeroAtmosphere getTime={getFilmTime}/><div ref={shadow} className="hero-contact-shadow"/><div ref={actor} className="hero-actor"><Character costume="tuxedo" motion="film-host" filmClock={getFilmTime} cleanFace direction={1}/></div>
  <svg ref={trails} className="hero-trails" aria-hidden="true">{names.map((n,i)=><path className="hero-object-trail" key={n} fill="none" stroke={gameColors[i]} strokeWidth="3" strokeLinecap="round" opacity="0"/>)}</svg>
+ <div className="hero-comic-layer">{names.map((n,i)=><div className="hero-comic-panel" data-comic-index={i} key={n} style={{'--game-color':gameColors[i]} as React.CSSProperties} ref={node=>{comicRefs.current[i]=node;}}><ComicGamePanel index={i}/></div>)}</div>
  <HeroObjectCinema getTime={getFilmTime}/>{names.map((n,i)=><div className="hero-prop" data-game-index={i} key={n} style={{'--game-color':gameColors[i]} as React.CSSProperties} ref={node=>{props.current[i]=node;}}><div className="hero-game-halo"/><div className="hero-game-impact"/><GameArt index={GAME_ART[i]}/><span className="hero-game-caption" title={n}><em>{gameTags[i]}</em><b>{shortNames[i]}</b><small>{challenges[i]}</small></span></div>)}
 
  <div ref={fx} className="hero-energy">{Array.from({length:34},(_,i)=><i key={i} style={{left:(seed(i+3)*100)+'%',top:(seed(i+99)*100)+'%',animationDelay:(-seed(i+15)*3)+'s',animationDuration:(1.1+seed(i+45)*2)+'s'}}/>)}</div>

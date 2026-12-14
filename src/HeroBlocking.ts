@@ -107,7 +107,7 @@ export function tensionAt(t:number){return ease((t-EFFORT_START)/.45)*(.55+.45*e
 // the upper-body strain; inverse kinematics keeps both ankles fixed.
 export function filmBraceAt(t:number){
  const strength=ease((t-EFFORT_START)/.55)*(.55+.45*ease((t-16)/2.8))*(1-ease((t-18.62)/.38));
- const lowering=strength*(8+.32*Math.sin(t*32));
+ const lowering=strength*(8+.20*Math.sin(t*13));
  const radians=Math.PI/180,rest=3*radians,dx=-37*Math.sin(rest),dy=37*Math.cos(rest)-lowering;
  const cosine=Math.max(-1,Math.min(1,(dx*dx+dy*dy-20*20-17*17)/(2*20*17)));
  const knee=-Math.acos(cosine),hip=Math.atan2(-dx,dy)-Math.atan2(17*Math.sin(knee),20+17*Math.cos(knee));
@@ -125,7 +125,7 @@ export function filmPoseAt(t:number,W=914,H=411){
  const orbitLook=ease((t-11.45)/.5)*(1-ease((t-16.5)/.45));
  lookX+=Math.sin((t-12)*1.12)*.32*orbitLook;lookY-=.85*orbitLook+.9*g.finish;
  lookX=Math.max(-1,Math.min(1,lookX));lookY=Math.max(-1,Math.min(1,lookY));
- const brace=filmBraceAt(t),strain=tensionAt(t),shake=Math.sin(t*39)*strain,lean=4*lookX*(1-g.lift)*(1-g.finish)-2*g.greet+1.25*shake;
+ const brace=filmBraceAt(t),strain=tensionAt(t),shake=Math.sin(t*13)*strain,lean=4*lookX*(1-g.lift)*(1-g.finish)-2*g.greet+.52*shake-.85*g.finish;
  const shoulderXL=54-2.5*left,shoulderXR=106+2.5*right,shoulderYL=132-4*left+shake*.65,shoulderYR=132-4*right-shake*.65;
  const aimAngle=(side:number,i:number)=>{
   const slot=gameSlotAt(t,i,W,H),k=c.height/249,rot=(c.roll*.35+lean)*Math.PI/180;
@@ -145,11 +145,11 @@ export function filmPoseAt(t:number,W=914,H=411){
   }
   shoulder=mix(shoulder,side*-128,g.lift);elbow=mix(elbow,side*-26,follow.lift);
   // Gathering: shoulders turn toward the center, forearms close inward.
-  const raise=ease((t-16.95)/.55),close=ease((t-17.5)/.55);shoulder=mix(shoulder,side*-(20+110*raise+31*close),g.finish);elbow=mix(elbow,side*(104*(1-raise)-14*raise-19*close),follow.finish);
-  shoulder+=side*shake*1.6;elbow+=side*Math.sin(t*39-.8)*strain*2.3;return {shoulder,elbow};
+  const gather=gatherAnglesAt(t,side);shoulder=mix(shoulder,gather.shoulder,g.finish);elbow=mix(elbow,gather.elbow,follow.finish);
+  const tremor=strain*Math.sin(t*13);shoulder+=side*tremor*.32;elbow+=side*Math.sin(t*13-.65)*strain*.48;return {shoulder,elbow};
  };
  const l=arm(-1),r=arm(1);
- return {...cue,w:0,y:brace.lowering,brace,lean,head:-lean*.55+10*lookX+2*g.greet+4*g.finish*(1-ease((t-17.25)/.5))+shake*.8,
+ return {...cue,w:0,y:brace.lowering,brace,lean,head:-lean*.55+10*lookX+2*g.greet+4*g.finish*(1-ease((t-17.25)/.5))+shake*.40,
  shoulderL:l.shoulder,shoulderR:r.shoulder,elbowL:l.elbow,elbowR:r.elbow,reach:1,
  shoulderXL,shoulderXR,shoulderYL,shoulderYR,upper:22,lower:19,lookX,lookY,strain};
 }
@@ -205,4 +205,54 @@ export function propAt(t:number,i:number,W:number,H:number){
  const x=Math.max(pad,Math.min(W-pad,mix(mix(bx,orbitX,orbit),crown.coreX,flight)));
  const y=Math.max(pad,Math.min(H-pad,mix(mix(by,orbitY,orbit),crown.coreY,flight)));
  return {x,y,size,born,flight,z,opacity:born*(1-ease((flight-.85)/.15)),roll:side*5*Math.sin(phase)*(1-orbit)+Math.cos(theta)*13*orbit};
+}
+
+// Comic game-world panels are screen-space compositions, not enlargements of toys.
+// They occupy five distinct cells around the host. At assembly the panel contracts
+// into its own existing prop path, so SVG and WebGL have one shared transition.
+export function comicPanelAt(t:number,i:number,W:number,H:number){
+ const U=Math.min(W,H),wide=W/H>=1.2,age=t-GAME_STARTS[i];
+ const xSlots=wide?[.155,.845,.155,.845,.5]:[.235,.765,.235,.765,.5];
+ const ySlots=wide?[.255,.255,.735,.735,.135]:[.28,.28,.745,.745,.092];
+ const cx=xSlots[i]*W,cy=ySlots[i]*H;
+ const fullW=Math.min(W*(wide?(i===4?.27:.275):(i===4?.50:.435)),U*(wide?(i===4?.56:.72):.53));
+ const fullH=Math.min(H*(i===4?(wide?.177:.13):.263),U*(wide?(i===4?.205:.285):(i===4?.25:.30)));
+ const enter=ease(age/.36),hit=Math.exp(-Math.pow((age-.29)/.13,2));
+ const collapse=ease((t-(11.95+i*.055))/1.12),objectMix=ease((collapse-.32)/.62);
+ const q=propAt(t,i,W,H),scale=.88+.12*enter+.033*hit*enter;
+ const w=mix(fullW*scale,Math.max(1,q.size),collapse),h=mix(fullH*scale,Math.max(1,q.size),collapse);
+ const offset=(i===4?0:(i%2===0?-1:1))*U*.095*(1-enter);
+ const x=Math.max(w/2+U*.008,Math.min(W-w/2-U*.008,mix(cx+offset,q.x,collapse)));
+ const y=Math.max(h/2+U*.008,Math.min(H-h/2-U*.008,mix(cy-(i===4?U*.045*(1-enter):0),q.y,collapse)));
+ return {x,y,w,h,enter,hit,collapse,objectMix,opacity:enter*(1-objectMix),fullW,fullH};
+}
+export function comicObjectMix(t:number,i:number){
+ return ease((ease((t-(11.95+i*.055))/1.12)-.32)/.62);
+}
+// Rounded textile centerline: no separate cap or outlined elbow joint.
+export function fabricPath(sx:number,sy:number,ex:number,ey:number,wx:number,wy:number){
+ const beforeX=mix(sx,ex,.78),beforeY=mix(sy,ey,.78),afterX=mix(ex,wx,.22),afterY=mix(ey,wy,.22);
+ return 'M'+sx+' '+sy+' L'+beforeX+' '+beforeY+' Q'+ex+' '+ey+' '+afterX+' '+afterY+' L'+wx+' '+wy;
+}
+// Arms lead with shoulders, then elbows, then wrists; no high-frequency joint shaking.
+export function gatherAnglesAt(t:number,side:number){
+ const local=t-(side===1?.065:0),blend=(start:number,end:number)=>ease((local-start)/(end-start));
+ const prepare=blend(15.35,16.18),rise=blend(16.87,17.66),close=blend(17.66,18.58);
+ const shoulder=mix(mix(mix(9,43,prepare),111,rise),151,close);
+ const elbow=mix(mix(mix(-9,80,prepare),57,rise),49,close);
+ return {shoulder:-side*shoulder,elbow:-side*elbow};
+}
+
+export function visualPropAt(t:number,i:number,W:number,H:number){
+ const q=propAt(t,i,W,H),f=comicPanelAt(t,i,W,H);
+ return {...q,x:f.collapse<1?f.x:q.x,y:f.collapse<1?f.y:q.y,size:q.size*(.65+.35*f.objectMix),opacity:q.opacity*f.objectMix};
+}
+
+export function filmHandOpenAt(t:number,side:number){
+ const g=gestureAt(t),present=side===-1?g.presentL:g.presentR;
+ return Math.max(.07,.74*g.greet*(side===-1?1:0),.83*present,.94*g.lift,.72*g.finish);
+}
+export function filmHandPath(open:number,side:number){
+ const q=clamp(open),m=(a:number,b:number)=>mix(a,b,q),x=(v:number)=>v*(side===-1?1:-1);
+ return 'M'+x(-4.4)+' -2 Q'+x(-6.2)+' '+m(0,1)+' '+x(m(-5.8,-8))+' '+m(4,5)+' Q'+x(m(-7,-11))+' '+m(7,6)+' '+x(m(-4.8,-6.3))+' '+m(8,8)+' L'+x(m(-4.4,-5))+' '+m(10,13)+' Q'+x(m(-2.3,-4.8))+' '+m(13,16)+' '+x(m(-1.3,-2.4))+' '+m(11,13)+' L'+x(m(.3,-.8))+' '+m(11,15)+' Q'+x(m(2,1))+' '+m(13,17)+' '+x(m(2.9,3))+' '+m(10,13)+' L'+x(m(4.1,5.5))+' '+m(10,12)+' Q'+x(m(6.4,7.6))+' '+m(7,10)+' '+x(m(5.8,7.1))+' '+m(4,4)+' Q'+x(5.4)+' 0 '+x(4.4)+' -2Z';
 }

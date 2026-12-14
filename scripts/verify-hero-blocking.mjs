@@ -1,7 +1,7 @@
 import assert from 'node:assert/strict';
 import {readFileSync} from 'node:fs';
 import {stripTypeScriptTypes} from 'node:module';
-const {cameraAt,propAt,conductorAt,crownAt,palmsAt,shotAt,beatAt,filmPoseAt,STORY_BEATS,EDIT_RATE,GAME_COUNT,GAME_STARTS,titleAt,gameCueAt,hostFaceAt,gestureAt,burstAt,tensionAt,BURST_AT,TITLE_PRE,armJointsAt,gameSlotAt,projectJoint,filmBraceAt,entranceAt,theatreAt,arrivalLegsAt,ARRIVAL_START,ARRIVAL_END}=await import('data:text/javascript;base64,'+Buffer.from(stripTypeScriptTypes(readFileSync('src/HeroBlocking.ts','utf8'))).toString('base64'));
+const {cameraAt,propAt,conductorAt,crownAt,palmsAt,shotAt,beatAt,filmPoseAt,STORY_BEATS,EDIT_RATE,GAME_COUNT,GAME_STARTS,titleAt,gameCueAt,hostFaceAt,gestureAt,burstAt,tensionAt,BURST_AT,TITLE_PRE,armJointsAt,gameSlotAt,projectJoint,filmBraceAt,comicPanelAt,comicObjectMix,visualPropAt,fabricPath,gatherAnglesAt,filmHandOpenAt,filmHandPath,entranceAt,theatreAt,arrivalLegsAt,ARRIVAL_START,ARRIVAL_END}=await import('data:text/javascript;base64,'+Buffer.from(stripTypeScriptTypes(readFileSync('src/HeroBlocking.ts','utf8'))).toString('base64'));
 for(const [w,h] of [[320,570],[390,740],[914,411],[1440,900]]){
  let prev=null;
  for(let n=0;n<=2400;n++){
@@ -148,3 +148,32 @@ for(let pass=0;pass<20;pass++){
 }
 assert.ok(!readFileSync('src/HeroTheatre.tsx','utf8').includes('className="hero-door '),'No inherited sliding-door CSS');
 assert.ok(!readFileSync('src/HeroTheatre.tsx','utf8').includes('className="hero-doorway '),'No inherited fade-out gate CSS');
+
+// Post-change numerical review: ten viewports, ten criteria, sampled frame by frame.
+const comicSizes=[[320,570],[360,640],[390,740],[384,780],[914,411],[1440,900],[1920,1080],[768,1024],[1024,768],[2560,1080]];
+for(let pass=0;pass<10;pass++){
+ const [w,h]=comicSizes[pass];let previous=Array.from({length:5},()=>0);
+ for(let n=0;n<=Math.round(24*30);n++){
+  const time=n/30;
+  for(let i=0;i<5;i++){
+   const f=comicPanelAt(time,i,w,h),mix= comicObjectMix(time,i);
+   assert.ok(f.x-f.w/2>=-1&&f.x+f.w/2<=w+1); // 1 horizontal
+   assert.ok(f.y-f.h/2>=-1&&f.y+f.h/2<=h+1); // 2 vertical
+   assert.ok(f.opacity>=0&&f.opacity<=1&&mix>=0&&mix<=1); // 3 visibility
+   assert.ok(mix+1e-8>=previous[i]);previous[i]=mix; // 4 monotonic collapse
+   if(time<GAME_STARTS[i])assert.equal(f.opacity,0); // 5 no premature card
+   if(time>=13.4)assert.equal(mix,1); // 6 physical prop complete
+  }
+  for(const side of [-1,1]){
+   const j=armJointsAt(time,side,w,h),g=gatherAnglesAt(time,side);
+   assert.ok(Math.abs(Math.hypot(j.ex-j.sx,j.ey-j.sy)-22)<1e-7); // 7 upper arm
+   assert.ok(Math.abs(Math.hypot(j.wx-j.ex,j.wy-j.ey)-19)<1e-7); // 8 forearm
+   assert.ok(!/NaN|Infinity/.test(fabricPath(j.sx,j.sy,j.ex,j.ey,j.wx,j.wy))); // 9 fabric path
+   assert.ok(Number.isFinite(g.shoulder+g.elbow)&&! /NaN|Infinity/.test(filmHandPath(filmHandOpenAt(time,side),side))); // 10 gesture and hand
+  }
+ }
+ const panels=Array.from({length:5},(_,i)=>comicPanelAt(11.7,i,w,h));for(let i=0;i<5;i++){const f=panels[i];assert.ok(f.opacity>.98&&f.fullW>0&&f.fullH>0);for(let j=i+1;j<5;j++){const g=panels[j];assert.ok(Math.abs(f.x-g.x)>=(f.w+g.w)/2-1||Math.abs(f.y-g.y)>=(f.h+g.h)/2-1,'Comic panel overlap');}for(let n=0;n<=100;n++){const time=11.9+n*.016,v=visualPropAt(time,i,w,h),q=comicPanelAt(time,i,w,h);if(q.collapse<1)assert.ok(Math.hypot(v.x-q.x,v.y-q.y)<1e-7,'Token stays inside transforming panel');}}
+ console.log('Comic and rig review '+(pass+1)+'/10 '+w+'x'+h);
+}
+const panelSrc=readFileSync('src/ComicGamePanel.tsx','utf8');assert.ok(panelSrc.includes('instructions')&&panelSrc.includes('comic-example'));
+assert.ok(rig.includes('strain-features')&&rig.includes('fabricPath(j.sx'));
