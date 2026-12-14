@@ -1,7 +1,7 @@
 import assert from 'node:assert/strict';
 import {readFileSync} from 'node:fs';
 import {stripTypeScriptTypes} from 'node:module';
-const {cameraAt,propAt,conductorAt,crownAt,palmsAt,shotAt,beatAt,filmPoseAt,STORY_BEATS,EDIT_RATE,GAME_COUNT,GAME_STARTS,SUMMON_PREP_START,SUMMON_NEUTRAL_START,titleAt,gameCueAt,hostFaceAt,gestureAt,burstAt,tensionAt,BURST_AT,TITLE_PRE,armJointsAt,gameSlotAt,projectJoint,filmBraceAt,comicPanelAt,comicObjectMix,visualPropAt,fabricPath,gatherAnglesAt,filmHandOpenAt,filmHandPath,filmSleeveAt,effortActingAt,openingLightAt,bodyRadianceAt,energyStrokeAt,entranceAt,theatreAt,arrivalLegsAt,ARRIVAL_START,ARRIVAL_END,breathAt,breathVisualAt,BREATH_START,BREATH_EXHALE,BREATH_END,EFFORT_START}=await import('data:text/javascript;base64,'+Buffer.from(stripTypeScriptTypes(readFileSync('src/HeroBlocking.ts','utf8'))).toString('base64'));
+const {cameraAt,propAt,conductorAt,crownAt,palmsAt,shotAt,beatAt,filmPoseAt,STORY_BEATS,EDIT_RATE,GAME_COUNT,GAME_STARTS,SUMMON_PREP_START,SUMMON_NEUTRAL_START,titleAt,gameCueAt,hostFaceAt,gestureAt,burstAt,tensionAt,BURST_AT,TITLE_PRE,armJointsAt,gameSlotAt,projectJoint,filmBraceAt,comicPanelAt,comicObjectMix,visualPropAt,fabricPath,gatherAnglesAt,filmHandOpenAt,filmHandPath,filmSleeveAt,effortActingAt,openingLightAt,bodyRadianceAt,energyStrokeAt,audienceAt,audienceRows,entranceAt,theatreAt,arrivalLegsAt,ARRIVAL_START,ARRIVAL_END,breathAt,breathVisualAt,BREATH_START,BREATH_EXHALE,BREATH_END,EFFORT_START}=await import('data:text/javascript;base64,'+Buffer.from(stripTypeScriptTypes(readFileSync('src/HeroBlocking.ts','utf8'))).toString('base64'));
 for(const [w,h] of [[320,570],[390,740],[914,411],[1440,900]]){
  let prev=null;
  for(let n=0;n<=2400;n++){
@@ -269,3 +269,7 @@ console.log('Body radiance checked at 10 film sampling rates: smooth buildup, bo
 assert.ok(GAME_STARTS[0]-SUMMON_PREP_START>=.9,'A deliberate closed-eye preparation precedes the first summon');assert.equal(hostFaceAt(SUMMON_NEUTRAL_START-.001),'smile');assert.equal(hostFaceAt(SUMMON_NEUTRAL_START),'neutral');assert.equal(hostFaceAt(SUMMON_PREP_START-.001),'neutral');assert.ok(Math.abs((SUMMON_PREP_START-SUMMON_NEUTRAL_START)/EDIT_RATE-1)<1e-9,'Neutral pose holds for one real playback second');assert.equal(hostFaceAt(SUMMON_PREP_START),'calm');assert.ok(bodyRadianceAt(16)>.60,'Body radiance is clearly established early in effort');
 
 console.log('Greeting, neutral one-second pause and early eye closure verified without shifting the existing summon or effort cues.');
+
+// The audience is foreground only and never changes the established entrance cues.
+for(const [w,h] of [[320,570],[360,640],[390,740],[384,780],[914,411],[1440,900],[1920,1080],[768,1024],[1024,768],[2560,1080]]){const rows=audienceRows(w,h);assert.equal(rows.length,4);for(let i=0;i<rows.length;i++){const row=rows[i];assert.ok(row.count*row.spacing>=w&&row.count<=65);assert.ok(row.y-row.scale*1.15>=h*.70);if(i)assert.ok(row.scale>rows[i-1].scale&&row.y>rows[i-1].y);}for(let n=0;n<=2400;n++){const time=n/100,a=audienceAt(time);assert.ok(a.opacity>=0&&a.opacity<=1&&a.shift>=0&&a.shift<=.12+1e-9);if(time<=.8)assert.equal(a.opacity,1);if(time>=2.11)assert.equal(a.opacity,0);}}
+console.log('Audience foreground: 10 viewport sizes, four perspective rows, bounded visibility and clean entrance handoff.');

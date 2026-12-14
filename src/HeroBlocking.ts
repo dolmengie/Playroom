@@ -49,6 +49,16 @@ function baseCameraAt(t:number,W:number,H:number){
  return {x,headY,centerY,height,bg:get(4),pan:get(5)*U,roll:get(6),footY};
 }
 export const ARRIVAL_START=1.82,ARRIVAL_END=3.10;
+// Foreground audience is visible before the entrance, then clears as the camera finds the host.
+export function audienceAt(t:number){
+ const retreat=ease((t-.95)/1.15);
+ return {opacity:1-retreat,shift:retreat*.12};
+}
+
+export function audienceRows(W:number,H:number){
+ const u=Math.min(W,H);
+ return [.035,.047,.062,.085].map((size,i)=>{const scale=u*size,spacing=scale*2.05,count=Math.ceil(W/spacing)+2;return {scale,spacing,count,y:H-u*[.24,.17,.09,.015][i]};});
+}
 export function entranceAt(t:number){
  const door=ease((t-.38)/2.02),walk=ease((t-ARRIVAL_START)/(ARRIVAL_END-ARRIVAL_START));
  const visible=ease((t-1.03)/.58),frontLight=ease((t-1.60)/1.25);

@@ -322,3 +322,10 @@
 .hero-opening .hero-world{filter:saturate(.70) contrast(1.18) brightness(calc(1 - var(--body-light,0)*.10))}
 .hero-body-reflection{position:absolute;left:var(--body-light-x,50%);top:var(--body-light-floor-y,50%);width:calc(var(--body-light-width,0px)*.90);height:calc(var(--body-light-height,0px)*.15);transform:translate(-50%,-50%);z-index:3;pointer-events:none;opacity:calc(var(--body-light,0)*.38);background:radial-gradient(ellipse,#ffe8b6b0 0%,#ffcb7835 40%,transparent 74%)}
 @media(prefers-reduced-motion:reduce){.hero-body-core{opacity:calc(var(--body-light,0)*.60)}.hero-body-reflection{opacity:calc(var(--body-light,0)*.25)}}
+
+/* Opening foreground: audience faces the stage, then slips out of the camera's view. */
+.hero-opening .hero-audience{position:absolute;inset:0;width:100%;height:100%;z-index:14;pointer-events:none;opacity:var(--audience-opacity,1);transform:translateY(var(--audience-shift,0px));overflow:hidden;contain:layout paint;}
+.hero-opening[data-shot]:not([data-shot="arrival"]) .hero-audience{visibility:hidden}
+.hero-audience-waiting{transform-box:fill-box;transform-origin:50% 85%;animation:audience-anticipation 2.8s ease-in-out infinite alternate}
+@keyframes audience-anticipation{from{rotate:-1.4deg}to{rotate:1.4deg}}
+@media(prefers-reduced-motion:reduce){.hero-audience-waiting{animation:none}}
