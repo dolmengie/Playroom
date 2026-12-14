@@ -49,15 +49,10 @@ export function gameSlotAt(t:number,i:number,W:number,H:number){
  const [sx,sy]=spots[i],phase=t*1.75+i*1.47;
  return {x:sx*W+Math.sin(phase)*U*.027,y:sy*H+Math.cos(phase)*U*.025};
 }
+// Keep expressions stable through the portrait and orbit.
 export function hostFaceAt(t:number){
  if(t<2.65)return 'neutral';
- if(t<4.3)return 'smile';
- if(t<6.45)return 'neutral';
- if(t<8.35)return 'smile';
- if(t<10.3)return 'neutral';
- if(t<11.55)return 'surprise';
- if(t<13.95)return 'smile';
- if(t<EFFORT_START)return 'neutral';
+ if(t<EFFORT_START)return 'smile';
  if(t<BURST_AT)return 'effort';
  return 'smile';
 }

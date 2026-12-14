@@ -3,7 +3,7 @@ import {Character,Portrait} from './Character';
 import {OPENING_MS} from './IntroChoreography';
 import {HeroObjectCinema} from './HeroObjectCinema';
 import {HeroAtmosphere} from './HeroAtmosphere';
-import {cameraAt,propAt,crownAt,shotAt,beatAt,ease,mix,EDIT_RATE,GAME_ART,titleAt,gameCueAt,hostFaceAt,gestureAt,burstAt,tensionAt,BURST_AT} from './HeroBlocking';
+import {cameraAt,propAt,crownAt,shotAt,beatAt,ease,mix,EDIT_RATE,GAME_ART,titleAt,gameCueAt,gestureAt,burstAt,tensionAt,BURST_AT} from './HeroBlocking';
 import type {Shot} from './HeroBlocking';
 import './hero-opening.css';
 
@@ -39,14 +39,14 @@ export function HeroOpening({getAudioTime,finish,voiceEnabled,voiceVolume,duckVo
  const root=useRef<HTMLDivElement>(null),actor=useRef<HTMLDivElement>(null),world=useRef<HTMLDivElement>(null),props=useRef<(HTMLDivElement|null)[]>([]),fx=useRef<HTMLDivElement>(null),shadow=useRef<HTMLDivElement>(null),trails=useRef<SVGSVGElement>(null);
  const filmTime=useRef(0);const getFilmTime=useRef(()=>filmTime.current).current;
  const callbacks=useRef({getAudioTime,finish,voiceEnabled,voiceVolume,duckVoice});callbacks.current={getAudioTime,finish,voiceEnabled,voiceVolume,duckVoice};
- const [shot,setShot]=useState<Shot>('arrival');const [face,setFace]=useState(hostFaceAt(0));
+ const [shot,setShot]=useState<Shot>('arrival');
  useEffect(()=>{const el=root.current,a=actor.current,w=world.current,e=fx.current;if(!el||!a||!w||!e)return;
  // Voice is already mixed into the soundtrack at the title cue.
- let raf=0,ended=false,prev:Shot='arrival',prevFace=hostFaceAt(0),last=0;const start=performance.now(),duration=OPENING_MS/1000;
+ let raf=0,ended=false,prev:Shot='arrival',last=0;const start=performance.now(),duration=OPENING_MS/1000;
  let envelope:number[]=[];let disposed=false;void fetch('/audio/bgm/intro-cues.json').then(r=>r.ok?r.json():null).then(v=>{if(!disposed&&Array.isArray(v?.energy))envelope=v.energy;}).catch(()=>{});
  const render=(now:number)=>{if(ended)return;const wall=(now-start)/1000,media=callbacks.current.getAudioTime();const actual=Math.max(last,Math.min(duration,media===null?wall:media));last=actual;const t=actual*EDIT_RATE;filmTime.current=t;
  if(actual>=duration-.035||wall>30){ended=true;callbacks.current.finish();return;}
- const s=shotAt(t);if(s!==prev){prev=s;setShot(s);}const nextFace=hostFaceAt(t);if(nextFace!==prevFace){prevFace=nextFace;setFace(nextFace);}
+ const s=shotAt(t);if(s!==prev){prev=s;setShot(s);}
  const W=el.clientWidth,H=el.clientHeight,U=Math.min(W,H);if(W<2||H<2){raf=requestAnimationFrame(render);return;}
  const amp=envelope[Math.floor(actual*20)]??.45,c=cameraAt(t,W,H),crown=crownAt(t,W,H),title=titleAt(t),blast=burstAt(t),out=Math.max(title.lead,ease((t-BURST_AT)/.20)),charge=ease((t-15.25)/3.65),hit=title.hit;
  const actorH=c.height,g=gestureAt(t);el.dataset.beat=beatAt(t);el.dataset.hostGesture=g.finish>.35?(t<17.1?'focus':'gather'):g.lift>.35?'lift':g.aims.some(x=>x>.35)?'present':'rest';el.style.setProperty('--door',String(ease((t-.2)/1.4)));el.style.setProperty('--surge',String(ease((t-14.2)/.45)*(1-ease((t-15.75)/.65))));el.style.setProperty('--finale',String(ease((t-21.65)/.5)*(1-ease((t-23.7)/.3))));const dt=t-20.2;el.style.setProperty('--logo-scale',String(title.scale));el.style.setProperty('--host-title',String(title.lead));el.style.setProperty('--main-title',String(title.main));el.style.setProperty('--logo-sweep',String(ease((dt-.32)/1.15)));
@@ -68,7 +68,7 @@ export function HeroOpening({getAudioTime,finish,voiceEnabled,voiceVolume,duckVo
  <div ref={world} className="hero-world"><Arena/><div className="hero-gate-light"/><div className="hero-ground-light"/><div className="hero-floor-activation"/></div>
  <div className="hero-doorway"><div className="hero-door left"><i/><b/></div><div className="hero-door right"><i/><b/></div><div className="hero-door-flare"/></div>
  <div className="hero-back-glow"/><div className="hero-rings"><i/><i/><i/></div>
- <HeroAtmosphere getTime={getFilmTime}/><div ref={shadow} className="hero-contact-shadow"/><div ref={actor} className="hero-actor"><Character face={face} costume="tuxedo" motion="film-host" filmClock={getFilmTime} cleanFace direction={1}/></div>
+ <HeroAtmosphere getTime={getFilmTime}/><div ref={shadow} className="hero-contact-shadow"/><div ref={actor} className="hero-actor"><Character costume="tuxedo" motion="film-host" filmClock={getFilmTime} cleanFace direction={1}/></div>
  <svg ref={trails} className="hero-trails" aria-hidden="true">{names.map((n,i)=><path className="hero-object-trail" key={n} fill="none" stroke={gameColors[i]} strokeWidth="3" strokeLinecap="round" opacity="0"/>)}</svg>
  <HeroObjectCinema getTime={getFilmTime}/>{names.map((n,i)=><div className="hero-prop" data-game-index={i} key={n} style={{'--game-color':gameColors[i]} as React.CSSProperties} ref={node=>{props.current[i]=node;}}><div className="hero-game-halo"/><div className="hero-game-impact"/><GameArt index={GAME_ART[i]}/><span className="hero-game-caption" title={n}><em>{gameTags[i]}</em><b>{shortNames[i]}</b><small>{challenges[i]}</small></span></div>)}
 

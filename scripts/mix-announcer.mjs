@@ -1,6 +1,6 @@
 // Preserve the original backing mix at its original gain; only the voice
 // may be limited when the combined signal runs out of digital headroom.
-export const ANNOUNCER_GAP=.3,ANNOUNCER_BOOST=2.7;
+export const ANNOUNCER_GAP=.3,ANNOUNCER_BOOST=3.24;
 // The source's measured quiet interval separates the Korean name and English title.
 // Replace that interval (rather than adding to it) with exactly 300 ms.
 export function paceAnnouncer(voice,rate){

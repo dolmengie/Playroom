@@ -17,7 +17,7 @@ assert.equal(24/EDIT_RATE,18);assert.equal(STORY_BEATS.length,18);for(let i=0;i<
 assert.equal(shotAt(20.2),'title');assert.equal(conductorAt(20.2).lift,0);
 console.log('Hero blocking: 4 viewport sizes, 24s sampled at 100Hz, continuous camera, safe prop bounds, synchronized conducting and overhead orbit clearance.');
 
-assert.equal(hostFaceAt(0),'neutral');assert.equal(hostFaceAt(3),'smile');assert.equal(hostFaceAt(8),'smile');assert.equal(hostFaceAt(10.8),'surprise');assert.equal(hostFaceAt(12.5),'smile');assert.equal(hostFaceAt(14),'neutral');assert.equal(hostFaceAt(19),'smile');assert.equal(hostFaceAt(16.5),'effort');assert.equal(hostFaceAt(18.5),'effort');
+assert.equal(hostFaceAt(0),'neutral');assert.equal(hostFaceAt(3),'smile');assert.equal(hostFaceAt(8),'smile');assert.equal(hostFaceAt(10.8),'smile');assert.equal(hostFaceAt(12.5),'smile');assert.equal(hostFaceAt(14),'smile');assert.equal(hostFaceAt(19),'smile');assert.equal(hostFaceAt(16.5),'effort');assert.equal(hostFaceAt(18.5),'effort');
 for(let n=0;n<=2400;n++){const t=n/100,p=filmPoseAt(t);assert.equal(p.reach,1,'arm length remains anatomical');if([0,1,2,4,5,15,20,23].some(v=>Math.abs(t-v)<.005)){assert.equal(p.shoulderL,9);assert.equal(p.shoulderR,-9);assert.equal(p.shoulderL+p.elbowL,0);assert.equal(p.shoulderR+p.elbowR,0);}}
 assert.ok(gestureAt(12.5).lift>.99);assert.equal(gestureAt(15).lift,0);
 console.log('Natural arm rest, short presentation and assembly gestures passed.');
@@ -62,6 +62,19 @@ let cancel=playIntroVoice(.8,()=>ended++);assert.equal(started,1);source.onended
 cancel=playIntroVoice(.8,()=>ended++);cancel();cancel();assert.equal(stopped,1);assert.equal(ended,2);
 playIntroVoice(0,()=>ended++);assert.equal(ended,3);assert.equal(started,2);
 console.log('Recorded announcer asset, timing, playback, cancellation and mute verified.');
-const mixer=readFileSync('scripts/generate-intro-audio.mjs','utf8');const hero=readFileSync('src/HeroOpening.tsx','utf8');assert.ok(mixer.includes('voiceStart=14.61')&&mixer.includes('voiceStats.rms>.025')&&mixer.includes('v17/intro.wav'));assert.ok(!hero.includes('playIntroVoice('),'No duplicate or blocked second playback');
+const mixer=readFileSync('scripts/generate-intro-audio.mjs','utf8');const hero=readFileSync('src/HeroOpening.tsx','utf8');assert.ok(mixer.includes('voiceStart=14.61')&&mixer.includes('voiceStats.rms>.025')&&mixer.includes('v18/intro.wav'));assert.ok(!hero.includes('playIntroVoice('),'No duplicate or blocked second playback');
 
 assert.ok(mixer.includes('mixAnnouncer(bus,voice,rate,voiceStart)')&&!mixer.includes('1-.86*duck'),'No orchestra ducking during recorded voice');
+
+for(const fps of [15,20,24,25,30,40,50,60,90,120]){
+ let prev=hostFaceAt(0),changes=[];
+ for(let i=1;i<=24*fps;i++){const t=i/fps,next=hostFaceAt(t);if(next!==prev){changes.push([t,next]);prev=next;}}
+ assert.deepEqual(changes.map(x=>x[1]),['smile','effort','smile']);
+ for(let i=0;i<3;i++)assert.ok(changes[i][0]-[2.65,15.25,19][i]>=-1e-9&&changes[i][0]-[2.65,15.25,19][i]<=1/fps+1e-9);
+ for(let t=4;t<7;t+=.01)assert.equal(hostFaceAt(t),'smile','Portrait stays stable');
+ console.log('Face continuity review '+fps+' fps: three intentional cues, no intermediate expressions');
+}
+const rig=readFileSync('src/Character.tsx','utf8');
+assert.ok(rig.includes("visibility=\"hidden\" style={{transition:'none'}}")&&rig.includes("layer.dataset.feature===visible")&&rig.includes("data-smile-composite=\"continuous\"")&&!rig.includes('opacity 90ms'));
+assert.ok(!hero.includes('setFace('),'Face follows rig clock without separate React render');
+assert.ok(readFileSync('src/WelcomeStage.tsx','utf8').includes('primeFilmFaces()'));
