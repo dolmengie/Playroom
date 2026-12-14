@@ -211,7 +211,7 @@ export function propAt(t:number,i:number,W:number,H:number){
 // They occupy five distinct cells around the host. At assembly the panel contracts
 // into its own existing prop path, so SVG and WebGL have one shared transition.
 export function comicPanelAt(t:number,i:number,W:number,H:number){
- const U=Math.min(W,H),wide=W/H>=1.2,age=t-GAME_STARTS[i];
+ const U=Math.min(W,H),wide=W/H>=.68,age=t-GAME_STARTS[i];
  const xSlots=wide?[.155,.845,.155,.845,.5]:[.235,.765,.235,.765,.5];
  const ySlots=wide?[.255,.255,.735,.735,.135]:[.28,.28,.745,.745,.092];
  const cx=xSlots[i]*W,cy=ySlots[i]*H;

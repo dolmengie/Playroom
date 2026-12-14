@@ -172,7 +172,7 @@ for(let pass=0;pass<10;pass++){
    assert.ok(Number.isFinite(g.shoulder+g.elbow)&&! /NaN|Infinity/.test(filmHandPath(filmHandOpenAt(time,side),side))); // 10 gesture and hand
   }
  }
- const panels=Array.from({length:5},(_,i)=>comicPanelAt(11.7,i,w,h));for(let i=0;i<5;i++){const f=panels[i];assert.ok(f.opacity>.98&&f.fullW>0&&f.fullH>0);for(let j=i+1;j<5;j++){const g=panels[j];assert.ok(Math.abs(f.x-g.x)>=(f.w+g.w)/2-1||Math.abs(f.y-g.y)>=(f.h+g.h)/2-1,'Comic panel overlap');}for(let n=0;n<=100;n++){const time=11.9+n*.016,v=visualPropAt(time,i,w,h),q=comicPanelAt(time,i,w,h);if(q.collapse<1)assert.ok(Math.hypot(v.x-q.x,v.y-q.y)<1e-7,'Token stays inside transforming panel');}}
+ const panels=Array.from({length:5},(_,i)=>comicPanelAt(11.7,i,w,h));const host=cameraAt(11.7,w,h);for(const p of panels)assert.ok(Math.abs(p.x-host.x)>=(p.w+host.height*.50)/2-1||Math.abs(p.y-host.headY)>=(p.h+host.height*.45)/2-1,'Comic panels keep the face clear');for(let i=0;i<5;i++){const f=panels[i];assert.ok(f.opacity>.98&&f.fullW>0&&f.fullH>0);for(let j=i+1;j<5;j++){const g=panels[j];assert.ok(Math.abs(f.x-g.x)>=(f.w+g.w)/2-1||Math.abs(f.y-g.y)>=(f.h+g.h)/2-1,'Comic panel overlap');}for(let n=0;n<=100;n++){const time=11.9+n*.016,v=visualPropAt(time,i,w,h),q=comicPanelAt(time,i,w,h);if(q.collapse<1)assert.ok(Math.hypot(v.x-q.x,v.y-q.y)<1e-7,'Token stays inside transforming panel');}}
  console.log('Comic and rig review '+(pass+1)+'/10 '+w+'x'+h);
 }
 const panelSrc=readFileSync('src/ComicGamePanel.tsx','utf8');assert.ok(panelSrc.includes('instructions')&&panelSrc.includes('comic-example'));
