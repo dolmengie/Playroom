@@ -7,7 +7,7 @@ const places:Record<string,[string,string,string,string]> = {
 'night-visitor':['night','달빛 마당','#303b63','#53677b'],
 'balloon-pop':['festival','축제 광장','#f8e2ee','#dfc6dc'],
 'count-fish':['aquarium','수족관','#c4e8ed','#82b7c7'],
-'ringtone':['living','거실','#f3e7d7','#c8b2a0'],
+'ringtone':['phone','전화벨 청음 스튜디오','#e9e5f5','#c3cbe1'],
 'number-combo':['control','암호 연구실','#d8e6f6','#b0bbd2'],
 'clock':['classroom','교실','#f0eddf','#c0cbb2'],
 'watermelon-seeds':['picnic','잔디 피크닉','#d9efdf','#a5c28b'],
@@ -31,6 +31,7 @@ export function GameBackdrop({id}:{id:string}){
  <path d="M0 211H960" stroke="#fff" strokeWidth="4"/>
  {['gallery','classroom','control','range','quiz'].includes(type)&&<><rect x="42" y="38" width="220" height="121" rx="9" fill="#f8fbff" stroke="#899db7" strokeWidth="5"/><rect x="698" y="38" width="220" height="121" rx="9" fill="#f8fbff" stroke="#899db7" strokeWidth="5"/><path d="M50 145H254M706 145H910" stroke="#bbc9d7" strokeWidth="6"/></>}
  {type==='table'&&<><path d="M55 195H905L950 285H10Z" fill="#fcf4dd" stroke="#b4a88d" strokeWidth="5"/><path d="M70 215H890" stroke="#c9c0ad" strokeWidth="4"/></>}
+ {type==='phone'&&<><rect x="330" y="22" width="300" height="172" rx="20" fill="#d8e4f3" stroke="#9ba9c4" strokeWidth="3"/><g fill="none" stroke="#9ba9c4" strokeWidth="3" opacity=".65">{[0,1,2,3,4].map(i=><rect key={i} x={350+i*55} y="44" width="34" height="130" rx="12"/>)}</g><path d="M0 211H960" stroke="#f7f5ff" strokeWidth="4"/></>}
  {type==='living'&&<><rect x="55" y="40" width="190" height="123" rx="8" fill="#c1dce8" stroke="#fff" strokeWidth="8"/><path d="M150 40V163M55 101H245" stroke="#fff" strokeWidth="5"/><rect x="710" y="127" width="200" height="78" rx="22" fill="#b49a90"/></>}
  {type==='aquarium'&&<><path d="M0 38Q120 55 240 38T480 38T720 38T960 38" stroke="#fff" strokeWidth="7" fill="none"/><g fill="#70ad9f"><path d="M44 228Q18 168 50 105Q76 166 44 228M96 228Q105 168 132 135Q142 194 96 228M880 230Q842 157 874 112Q911 166 880 230"/></g><path d="M0 250Q150 232 300 250T600 250T960 250" stroke="#e2dfb4" strokeWidth="15" fill="none"/></>}
  {['music','comedy','theater','dance'].includes(type)&&<><path d="M0 0H155Q100 125 25 206H0ZM960 0H805Q860 125 935 206H960Z" fill={type==='dance'?'#897ec5':'#b378a5'}/><path d="M180 0 340 211H80ZM780 0 880 211H620Z" fill="#fff" opacity=".45"/><path d="M0 250H960M0 280H960" stroke="#fff" strokeWidth="3"/></>}
