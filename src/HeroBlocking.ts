@@ -7,6 +7,8 @@ export const GAME_ART=[0,1,2,4,5] as const;
 export const GAME_COUNT=GAME_ART.length;
 export const GAME_STARTS=[6.8,7.75,8.7,9.65,10.6] as const;
 export const SUMMON_PREP_START=GAME_STARTS[0]-.95;
+// One real playback second of a neutral face before closing the eyes.
+export const SUMMON_NEUTRAL_START=SUMMON_PREP_START-EDIT_RATE;
 export const EFFORT_START=15.25,BURST_AT=19,TITLE_PRE=19.48,TITLE_HIT=20.2;
 export const clamp=(x:number)=>Math.max(0,Math.min(1,x));
 export const ease=(x:number)=>{const t=clamp(x);return t*t*(3-2*t);};
@@ -83,11 +85,12 @@ export function gameSlotAt(t:number,i:number,W:number,H:number){
  const [sx,sy]=spots[i],phase=t*1.75+i*1.47;
  return {x:sx*W+Math.sin(phase)*U*.027,y:sy*H+Math.cos(phase)*U*.025};
 }
-// Smile during greeting; the stable closed-eye face gains controlled tension during summoning.
+// Greeting smile -> neutral anticipation -> closed-eye focus, all on the same film clock.
 // Preserve the original effort expression and timing for the climax.
 export function hostFaceAt(t:number){
  if(t<2.65)return 'neutral';
- if(t<SUMMON_PREP_START)return 'smile';
+ if(t<SUMMON_NEUTRAL_START)return 'smile';
+ if(t<SUMMON_PREP_START)return 'neutral';
  if(t<EFFORT_START)return 'calm';
  if(t<BURST_AT)return 'effort';
  return 'surprise';

@@ -1,7 +1,7 @@
 import assert from 'node:assert/strict';
 import {readFileSync} from 'node:fs';
 import {stripTypeScriptTypes} from 'node:module';
-const {cameraAt,propAt,conductorAt,crownAt,palmsAt,shotAt,beatAt,filmPoseAt,STORY_BEATS,EDIT_RATE,GAME_COUNT,GAME_STARTS,SUMMON_PREP_START,titleAt,gameCueAt,hostFaceAt,gestureAt,burstAt,tensionAt,BURST_AT,TITLE_PRE,armJointsAt,gameSlotAt,projectJoint,filmBraceAt,comicPanelAt,comicObjectMix,visualPropAt,fabricPath,gatherAnglesAt,filmHandOpenAt,filmHandPath,filmSleeveAt,effortActingAt,openingLightAt,bodyRadianceAt,energyStrokeAt,entranceAt,theatreAt,arrivalLegsAt,ARRIVAL_START,ARRIVAL_END,breathAt,breathVisualAt,BREATH_START,BREATH_EXHALE,BREATH_END,EFFORT_START}=await import('data:text/javascript;base64,'+Buffer.from(stripTypeScriptTypes(readFileSync('src/HeroBlocking.ts','utf8'))).toString('base64'));
+const {cameraAt,propAt,conductorAt,crownAt,palmsAt,shotAt,beatAt,filmPoseAt,STORY_BEATS,EDIT_RATE,GAME_COUNT,GAME_STARTS,SUMMON_PREP_START,SUMMON_NEUTRAL_START,titleAt,gameCueAt,hostFaceAt,gestureAt,burstAt,tensionAt,BURST_AT,TITLE_PRE,armJointsAt,gameSlotAt,projectJoint,filmBraceAt,comicPanelAt,comicObjectMix,visualPropAt,fabricPath,gatherAnglesAt,filmHandOpenAt,filmHandPath,filmSleeveAt,effortActingAt,openingLightAt,bodyRadianceAt,energyStrokeAt,entranceAt,theatreAt,arrivalLegsAt,ARRIVAL_START,ARRIVAL_END,breathAt,breathVisualAt,BREATH_START,BREATH_EXHALE,BREATH_END,EFFORT_START}=await import('data:text/javascript;base64,'+Buffer.from(stripTypeScriptTypes(readFileSync('src/HeroBlocking.ts','utf8'))).toString('base64'));
 for(const [w,h] of [[320,570],[390,740],[914,411],[1440,900]]){
  let prev=null;
  for(let n=0;n<=2400;n++){
@@ -69,12 +69,13 @@ assert.ok(mixer.includes('mixAnnouncer(bus,voice,rate,voiceStart)')&&!mixer.incl
 for(const fps of [15,20,24,25,30,40,50,60,90,120]){
  let prev=hostFaceAt(0),changes=[];
  for(let i=1;i<=24*fps;i++){const t=i/fps,next=hostFaceAt(t);if(next!==prev){changes.push([t,next]);prev=next;}}
- assert.deepEqual(changes.map(x=>x[1]),['smile','calm','effort','surprise']);
- for(let i=0;i<4;i++)assert.ok(changes[i][0]-[2.65,SUMMON_PREP_START,15.25,19][i]>=-1e-9&&changes[i][0]-[2.65,SUMMON_PREP_START,15.25,19][i]<=1/fps+1e-9);
+ assert.deepEqual(changes.map(x=>x[1]),['smile','neutral','calm','effort','surprise']);
+ assert.ok(Math.abs((changes[2][0]-changes[1][0])/EDIT_RATE-1)<=1/(fps*EDIT_RATE)+1e-9,'Neutral hold lasts one playback second within one sample');
+ const expectedTimes=[2.65,SUMMON_NEUTRAL_START,SUMMON_PREP_START,15.25,19];for(let i=0;i<expectedTimes.length;i++)assert.ok(changes[i][0]-expectedTimes[i]>=-1e-9&&changes[i][0]-expectedTimes[i]<=1/fps+1e-9);
  for(let i=Math.ceil(12*fps);i<15.25*fps;i++)assert.equal(hostFaceAt(i/fps),'calm','Closed eyes remain relaxed during initial collection');
  for(let i=Math.ceil(15.25*fps);i<19*fps;i++)assert.equal(hostFaceAt(i/fps),'effort','Original effort preserved');
- for(let t=4;t<SUMMON_PREP_START;t+=.01)assert.equal(hostFaceAt(t),'smile','Portrait stays stable');for(let t=GAME_STARTS[0];t<11.9;t+=.01)assert.equal(hostFaceAt(t),'calm','Relaxed closed eyes during launch');
- console.log('Face continuity review '+fps+' fps: four intentional cues, no intermediate expressions');
+ for(let t=4;t<SUMMON_NEUTRAL_START;t+=.01)assert.equal(hostFaceAt(t),'smile','Greeting portrait stays stable');for(let t=SUMMON_NEUTRAL_START;t<SUMMON_PREP_START;t+=.01)assert.equal(hostFaceAt(t),'neutral','Neutral anticipation stays stable before eye closure');for(let t=GAME_STARTS[0];t<11.9;t+=.01)assert.equal(hostFaceAt(t),'calm','Relaxed closed eyes during launch');
+ console.log('Face continuity review '+fps+' fps: five intentional cues, stable neutral preparation');
 }
 const rig=readFileSync('src/Character.tsx','utf8');
 assert.ok(rig.includes('data-calm-composite="continuous"')&&rig.includes('data-calm-lids="relaxed"')&&rig.includes("desired==='calm'?'smile'")&&rig.includes('translate(0 341) scale(1 -1)'),'Calm uses original closed eyelids and independent mouth layers');
@@ -265,4 +266,6 @@ assert.ok(breathVisualAt(BREATH_EXHALE+.2).mouth>.99&&breathVisualAt(BREATH_EXHA
 for(const fps of [15,20,24,25,30,40,50,60,90,120]){let previous=0;for(let n=0;n<=24*fps;n++){const time=n/fps,light=bodyRadianceAt(time);assert.ok(Number.isFinite(light)&&light>=0&&light<=1);if(time<=EFFORT_START||time>=BURST_AT)assert.equal(light,0);if(time>=EFFORT_START&&time<=18.55)assert.ok(light>=previous-1e-8);previous=light;}assert.ok(bodyRadianceAt(16)<bodyRadianceAt(17.5)&&bodyRadianceAt(17.5)<bodyRadianceAt(18.55));assert.ok(bodyRadianceAt(18.55)>.95);assert.equal(bodyRadianceAt(BURST_AT),0);}
 console.log('Body radiance checked at 10 film sampling rates: smooth buildup, bounded intensity and clean fusion handoff.');
 
-assert.ok(GAME_STARTS[0]-SUMMON_PREP_START>=.9,'A deliberate closed-eye preparation precedes the first summon');assert.equal(hostFaceAt(SUMMON_PREP_START-.001),'smile');assert.equal(hostFaceAt(SUMMON_PREP_START),'calm');assert.ok(bodyRadianceAt(16)>.60,'Body radiance is clearly established early in effort');
+assert.ok(GAME_STARTS[0]-SUMMON_PREP_START>=.9,'A deliberate closed-eye preparation precedes the first summon');assert.equal(hostFaceAt(SUMMON_NEUTRAL_START-.001),'smile');assert.equal(hostFaceAt(SUMMON_NEUTRAL_START),'neutral');assert.equal(hostFaceAt(SUMMON_PREP_START-.001),'neutral');assert.ok(Math.abs((SUMMON_PREP_START-SUMMON_NEUTRAL_START)/EDIT_RATE-1)<1e-9,'Neutral pose holds for one real playback second');assert.equal(hostFaceAt(SUMMON_PREP_START),'calm');assert.ok(bodyRadianceAt(16)>.60,'Body radiance is clearly established early in effort');
+
+console.log('Greeting, neutral one-second pause and early eye closure verified without shifting the existing summon or effort cues.');
