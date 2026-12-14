@@ -4,9 +4,9 @@ const rand=(i:number)=>{const n=Math.sin(i*127.1+71.3)*43758.5453;return n-Math.
 const dust=Array.from({length:82},(_,i)=>({x:rand(i+2),y:rand(i+114),z:.2+rand(i+211)*.8,p:rand(i+310)*Math.PI*2}));
 export function HeroAtmosphere({getTime}:{getTime:()=>number}){
  const ref=useRef<HTMLCanvasElement>(null);
- useEffect(()=>{const canvas=ref.current,root=canvas?.parentElement,ctx=canvas?.getContext('2d');if(!canvas||!root||!ctx)return;let w=1,h=1,d=1,raf=0;
+ useEffect(()=>{const canvas=ref.current,root=canvas?.parentElement,ctx=canvas?.getContext('2d');if(!canvas||!root||!ctx)return;let w=1,h=1,d=1,raf=0,painted=false;
  const resize=()=>{w=Math.max(1,root.clientWidth);h=Math.max(1,root.clientHeight);d=Math.min(1.35,devicePixelRatio||1,Math.sqrt(900000/(w*h)));canvas.width=Math.round(w*d);canvas.height=Math.round(h*d);};resize();const ro=new ResizeObserver(resize);ro.observe(root);
- const render=()=>{const t=getTime(),u=Math.min(w,h),c=crownAt(t,w,h),cx=c.coreX,cy=c.coreY;ctx.setTransform(d,0,0,d,0,0);ctx.clearRect(0,0,w,h);ctx.globalCompositeOperation='screen';
+ const render=()=>{const t=getTime(),activeFrame=t>=EFFORT_START&&t<21.35;if(!activeFrame){if(painted){ctx.setTransform(d,0,0,d,0,0);ctx.clearRect(0,0,w,h);painted=false;}raf=requestAnimationFrame(render);return;}painted=true;const u=Math.min(w,h),c=crownAt(t,w,h),cx=c.coreX,cy=c.coreY;ctx.setTransform(d,0,0,d,0,0);ctx.clearRect(0,0,w,h);ctx.globalCompositeOperation='screen';
  const focus=ease((t-EFFORT_START)/.45)*(1-ease((t-BURST_AT)/.18)),active=ease((t-17.1)/1.8)*(1-ease((t-BURST_AT)/.18)),burst=active;
  function glow(x:number,y:number,r:number,opacity:number,color:string){if(opacity<.005)return;const g=ctx!.createRadialGradient(x,y,0,x,y,r);g.addColorStop(0,'rgba('+color+','+opacity+')');g.addColorStop(.26,'rgba('+color+','+opacity*.3+')');g.addColorStop(1,'rgba('+color+',0)');ctx!.fillStyle=g;ctx!.fillRect(x-r,y-r,r*2,r*2);}
  glow(cx,cy,u*.40,active*.30,'255,188,87');
