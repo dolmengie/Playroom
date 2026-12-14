@@ -25,7 +25,7 @@ const pattern=(r:number,kind:string):RoundDesign=>{
  [[262,330,392],[262,392,330],[330,262,392],[392,330,262]],
  [[294,349,440,262],[294,440,349,262],[349,294,262,440],[262,349,440,294]],
  [[330,262,392,294,440],[330,392,262,294,440],[330,262,294,392,440],[440,262,392,294,330]]
- ];const refs=patterns[r],answer=[2,0,3][r];const labels=['1번','2번','3번','4번'];return {...make(r,kind==='ringtone'?'문제 벨소리와 같은 번호는?':'문제 실로폰 연주와 같은 번호는?',kind==='ringtone'?'서로 다른 실제 전화벨 4개를 듣고, 마지막 벨소리와 같은 번호를 고르세요.':'실로폰 4개 멜로디의 음 높이와 순서를 듣고, 마지막 연주와 같은 번호를 고르세요.',[24,26,28][r],labels[answer],labels.filter((_,i)=>i!==answer),{references:refs,audio:refs[answer]}),options:labels,answer};};
+ ];const refs=patterns[r],answer=[2,0,3][r];const labels=['1번','2번','3번','4번'];return {...make(r,kind==='ringtone'?'문제 벨소리와 같은 번호는?':'문제 실로폰 연주와 같은 번호는?',kind==='ringtone'?'서로 다른 실제 전화벨 4개를 듣고, 마지막 벨소리와 같은 번호를 고르세요.':'실로폰 4개 멜로디의 음 높이와 순서를 듣고, 마지막 연주와 같은 번호를 고르세요.',(kind==='ringtone'?16:[15,18,20][r]),labels[answer],labels.filter((_,i)=>i!==answer),{references:refs,audio:refs[answer]}),options:labels,answer};};
 function logic(r:number,night:boolean):RoundDesign{
  const names=night?['A 손님','B 손님','C 손님','D 손님']:['A 캐릭터','B 캐릭터','C 캐릭터','D 캐릭터'];
  const rows=[['빨강','별','우산'],['파랑','달','우산'],['빨강','달','가방'],['파랑','별','가방']];
