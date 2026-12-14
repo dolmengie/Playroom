@@ -290,7 +290,7 @@
 
 /* Light is additive, with a luminous tip and a soft disappearing tail. */
 .hero-energy-strokes{mix-blend-mode:screen}
-.hero-energy-strokes .energy-aura{filter:blur(8px)}
+.hero-energy-strokes .energy-aura{filter:blur(clamp(3px,1.5vmin,9px))}
 .hero-energy-strokes .energy-color{filter:blur(2.5px)}
 .hero-energy-strokes .energy-core{filter:drop-shadow(0 0 3px #fff9dd) drop-shadow(0 0 7px #fff)}
 .hero-energy-strokes .energy-tip-core{filter:drop-shadow(0 0 5px #fff) drop-shadow(0 0 12px #ffe9a6)}
