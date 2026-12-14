@@ -310,13 +310,13 @@ export function effortActingAt(t:number){
 export function energyStrokeAt(t:number,i:number,W:number,H:number){
  const age=t-GAME_STARTS[i],u=Math.min(W,H),side=i%2===0?0:1;
  const origin=palmsAt(t,W,H)[side],p=comicPanelAt(t,i,W,H);
- const grow=ease((age+.22)/.48),tail=Math.min(grow,ease((age+.10)/.48)),alpha=ease((age+.25)/.08)*(1-ease((age-.42)/.25));
+ const grow=ease((age+.22)/.48),tail=Math.min(grow,ease((age-.16)/.61)),alpha=ease((age+.25)/.12)*(1-ease((age-.42)/.30));
  const dx=p.x-origin.x,dy=p.y-origin.y,length=Math.max(1,Math.hypot(dx,dy)),bend=(i%2===0?-1:1)*Math.min(length*.19,u*.10);
  const cx=(origin.x+p.x)/2-dy/length*bend,cy=(origin.y+p.y)/2+dx/length*bend;
  const point=(v:number)=>({x:(1-v)*(1-v)*origin.x+2*(1-v)*v*cx+v*v*p.x,y:(1-v)*(1-v)*origin.y+2*(1-v)*v*cy+v*v*p.y});
  const end=point(grow),start=point(Math.min(tail,grow)),steps=12;
  const d=Array.from({length:steps+1},(_,k)=>{const v=point(mix(Math.min(tail,grow),grow,k/steps));return (k?'L':'M')+v.x.toFixed(2)+' '+v.y.toFixed(2);}).join(' ');
- return {d,x:end.x,y:end.y,startX:start.x,startY:start.y,originX:origin.x,originY:origin.y,alpha,grow,tail,tip:1-ease((age-.30)/.30),width:u*.009};
+ return {d,x:end.x,y:end.y,startX:start.x,startY:start.y,originX:origin.x,originY:origin.y,alpha,grow,tail,tip:1-ease((age-.30)/.38),width:u*.009};
 }
 
 // Shared cloth gradient, tucked-in attachment, no outlined shoulder ball.
