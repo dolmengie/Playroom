@@ -56,13 +56,13 @@ let audit=0;for(let pass=0;pass<10;pass++){for(let k=0;k<50;k++){const seed=(Mat
 const {resultPlan,resultAt,resultKind,resultLocalStart,resultEffect}=await import(await load('src/resultTimeline.ts'));
 let resultChecks=0;
 for(let pass=0;pass<10;pass++)for(let teams=1;teams<=12;teams++)for(let mask=0;mask<2**Math.min(teams,5);mask++){
- const kinds=Array.from({length:teams},(_,i)=>resultKind((i+pass)%7!==0,!!(mask&(1<<(i%5))))),wrong=kinds.includes('wrong'),correct=kinds.includes('correct'),plan=resultPlan(wrong,correct),total=2000+(wrong?2000:0)+(correct?3000:0);
+ const kinds=Array.from({length:teams},(_,i)=>resultKind((i+pass)%7!==0,!!(mask&(1<<(i%5))))),wrong=kinds.includes('wrong'),correct=kinds.includes('correct'),plan=resultPlan(wrong,correct),total=3000+(wrong?2000:0)+(correct?3000:0);
  // 10 review dimensions: order, exact boundaries, no overlaps, group deduplication,
  // absent exclusion, no early O/X, no mixed-team FX, completion, stable clock, reconnect.
  assert.equal(plan[0].stage,'suspense');assert.equal(plan[1].stage,'impact');
  assert.equal(plan.at(-1).end,total);assert.ok(plan.every((s,i)=>!i||s.start===plan[i-1].end));
  assert.equal(plan.filter(s=>s.stage==='wrong').length,+wrong);assert.equal(plan.filter(s=>s.stage==='win').length,+correct);
- assert.ok(resultAt(999,wrong,correct).marks===false&&resultAt(1000,wrong,correct).marks===true);
+ assert.ok(resultAt(1999,wrong,correct).marks===false&&resultAt(2000,wrong,correct).marks===true);
  for(const s of plan){assert.equal(resultAt(s.start,wrong,correct).stage,s.stage);assert.equal(resultAt(s.end-1,wrong,correct).stage,s.stage);for(const k of kinds){assert.equal(resultEffect(k,s.stage),k==='correct'&&s.stage==='win'?'win':k==='wrong'&&['wrong','win'].includes(s.stage)?'wrong':'none');}assert.equal(resultEffect('absent',s.stage),'none');}
  assert.equal(resultAt(total,wrong,correct).stage,'done');assert.equal(resultAt(total,wrong,correct).active,false);
  const local=resultLocalStart(1000,1100,8000,'scope'+pass,null);assert.equal(local.local,7900);assert.strictEqual(resultLocalStart(1000,1200,8100,'scope'+pass,local),local);
