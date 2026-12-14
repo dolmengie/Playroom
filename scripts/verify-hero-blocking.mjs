@@ -277,3 +277,9 @@ console.log('Audience foreground: 10 viewport sizes, four perspective rows, boun
 assert.ok(audienceAt(2.4).cheer>.95&&audienceAt(3.1).opacity===1,'Audience cheers while the host walks');assert.ok(audienceAt(4).opacity===1&&audienceAt(PORTRAIT_PUSH_END).opacity===0,'Audience remains opaque until it exits the shot');
 for(const [w,h] of [[320,570],[914,411],[1440,900],[2560,1080]]){const u=Math.min(w,h);for(let n=0;n<=100;n++){const time=PORTRAIT_PUSH_START+(PORTRAIT_PUSH_END-PORTRAIT_PUSH_START)*n/100,a=audienceAt(time),cam=cameraAt(time,w,h);assert.ok(Math.abs((cam.height/u-.74)/(1.43-.74)-(a.scale-1)/.25)<1e-8,'Audience and camera share zoom progress');}const a=audienceAt(PORTRAIT_PUSH_END);assert.ok(h-(.18+.043*1.45)*u*a.scale+a.shift*u>h,'All audience heads leave the viewport before hiding');}
 let peaks=0,above=false;for(let n=1500;n<=2200;n++){const value=burstAt(n/100).flash;if(value>.5&&!above)peaks++;above=value>.5;}assert.equal(peaks,1,'Only one fusion exposure');
+
+// The climax is one film, never the legacy welcome animation or a clearing transparent canvas.
+const welcomeFilm=readFileSync('src/WelcomeStage.tsx','utf8'),welcomeStyles=readFileSync('src/welcome-cinematic.css','utf8'),openingStyles=readFileSync('src/hero-opening.css','utf8'),atmosphereFilm=readFileSync('src/HeroAtmosphere.tsx','utf8');
+assert.ok(welcomeFilm.includes('{!playing&&<StageLights/>}')&&welcomeStyles.includes('.cinema-stage.cinema-playing>.welcome-composition *')&&welcomeStyles.includes('animation:none!important;transition:none!important}'),'Legacy stage lights do not run under the film');
+assert.ok(openingStyles.includes('hero-world,.hero-opening .hero-arena{filter:none}')&&openingStyles.includes('hero-energy-strokes{mix-blend-mode:normal}'),'No backdrop-dependent blending');
+assert.ok(!atmosphereFilm.includes('clearRect(')&&atmosphereFilm.includes('ref={fusion}'),'Climax has no full-screen canvas clear');

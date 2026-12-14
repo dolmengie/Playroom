@@ -226,3 +226,7 @@
 @keyframes prelude-floor{0%{opacity:0}100%{opacity:1}}
 @keyframes prelude-flare{0%{opacity:0}70%{opacity:.28}100%{opacity:.7}}
 @media(prefers-reduced-motion:reduce){.cinema-prelude-scene{display:none!important}}
+
+/* The new film owns the entire screen; the legacy welcome intro must never animate underneath it. */
+.cinema-stage.cinema-playing>.welcome-frame,.cinema-stage.cinema-playing>.welcome-kicker,.cinema-stage.cinema-playing>.welcome-composition,.cinema-stage.cinema-playing>.welcome-action{visibility:hidden;pointer-events:none}
+.cinema-stage.cinema-playing>.welcome-frame,.cinema-stage.cinema-playing>.welcome-frame *,.cinema-stage.cinema-playing>.welcome-kicker,.cinema-stage.cinema-playing>.welcome-kicker *,.cinema-stage.cinema-playing>.welcome-composition,.cinema-stage.cinema-playing>.welcome-composition *,.cinema-stage.cinema-playing>.welcome-action,.cinema-stage.cinema-playing>.welcome-action *{animation:none!important;transition:none!important}

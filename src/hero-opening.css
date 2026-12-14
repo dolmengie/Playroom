@@ -342,3 +342,19 @@
 .hero-opening .hero-accent{opacity:calc(var(--hit)*.13)}
 .hero-opening[data-shot="impact"] .hero-speed-lines{opacity:calc(var(--charge)*.16)}
 .hero-opening .hero-atmosphere{mix-blend-mode:normal}
+
+/* A stable, opaque stage; never use the background as a blend-mode input. */
+.hero-opening .hero-world,.hero-opening .hero-arena{filter:none}
+.hero-opening .hero-gate-light,.hero-opening .hero-floor-activation,.hero-opening .hero-host-spotlight,.hero-opening .hero-cinematic-light,.hero-opening .hero-impact-glow,.hero-opening .hero-energy-strokes{mix-blend-mode:normal}
+.hero-opening .hero-impact-glow,.hero-opening .hero-speed-lines,.hero-opening .hero-accent{display:none}
+.hero-opening::after{content:none}
+.hero-opening .hero-gather-wash{opacity:calc(var(--film-gather,0)*.45)}
+.hero-opening .hero-afterglow-wash{opacity:calc(var(--film-after,0)*.32)}
+.hero-opening .hero-body-radiance{opacity:calc(var(--body-light,0)*.88)}
+.hero-opening .hero-body-core{opacity:calc(var(--body-light,0)*.83)}
+.hero-opening .hero-fusion-flash{opacity:calc(var(--fusion-flash)*.42);background:radial-gradient(ellipse at 50% 40%,#fff3d2 0%,#ffd995 30%,#ffe8c4a0 68%,#ffe8c400 100%)}
+.hero-opening .hero-title-burst{opacity:calc(var(--main-title)*.18);mask-image:none;background:radial-gradient(ellipse,#e6bd6a25,transparent 70%)}
+.hero-opening .hero-title-burst::after{opacity:calc(var(--film-titleGlow,0)*.25)}
+.hero-opening .hero-atmosphere{z-index:6;mix-blend-mode:normal;opacity:1;filter:none}
+.hero-opening .hero-title-core{box-shadow:none;opacity:calc(var(--charge)*.60*(1 - var(--reveal)))}
+@media(prefers-reduced-motion:reduce){.hero-opening .hero-fusion-flash{opacity:calc(var(--fusion-flash)*.15)}.hero-opening .hero-body-radiance,.hero-opening .hero-body-core{opacity:calc(var(--body-light,0)*.45)}}

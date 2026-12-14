@@ -33,7 +33,7 @@ export function WelcomeStage({enter,audioReady,audioEnabled,restartSound,stopSou
  const skip=()=>{stopSound();enter();};
  const startOpening=()=>{if(!ready)return;if(reduced()){enter();return;}primeFilmFaces();restartSound();setPhase('waiting');setPlayId(n=>n+1);};
  return <section ref={stage} className={'welcome-stage cinema-stage'+(playing?' cinema-playing':' cinema-ready')} data-intro-phase={phase} aria-label="Brain Survivor 시작 화면">
-  <StageLights/>
+  {!playing&&<StageLights/>}
   <div className="welcome-frame" aria-hidden="true"><i/><i/><i/><i/></div>
   <header className="welcome-kicker"><span/><Sparkles size={15}/> 2026 FAMILY YEAR-END SPECIAL <span/></header>
   <div className="welcome-composition">
