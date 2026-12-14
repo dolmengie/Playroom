@@ -1,7 +1,7 @@
 import assert from 'node:assert/strict';
 import {readFileSync} from 'node:fs';
 import {stripTypeScriptTypes} from 'node:module';
-const {cameraAt,propAt,conductorAt,crownAt,palmsAt,shotAt,beatAt,filmPoseAt,STORY_BEATS,EDIT_RATE,GAME_COUNT,GAME_STARTS,titleAt,gameCueAt,hostFaceAt,gestureAt,burstAt,tensionAt,BURST_AT,TITLE_PRE,armJointsAt,gameSlotAt,projectJoint}=await import('data:text/javascript;base64,'+Buffer.from(stripTypeScriptTypes(readFileSync('src/HeroBlocking.ts','utf8'))).toString('base64'));
+const {cameraAt,propAt,conductorAt,crownAt,palmsAt,shotAt,beatAt,filmPoseAt,STORY_BEATS,EDIT_RATE,GAME_COUNT,GAME_STARTS,titleAt,gameCueAt,hostFaceAt,gestureAt,burstAt,tensionAt,BURST_AT,TITLE_PRE,armJointsAt,gameSlotAt,projectJoint,filmBraceAt}=await import('data:text/javascript;base64,'+Buffer.from(stripTypeScriptTypes(readFileSync('src/HeroBlocking.ts','utf8'))).toString('base64'));
 for(const [w,h] of [[320,570],[390,740],[914,411],[1440,900]]){
  let prev=null;
  for(let n=0;n<=2400;n++){
@@ -80,3 +80,25 @@ const rig=readFileSync('src/Character.tsx','utf8');
 assert.ok(rig.includes("visibility=\"hidden\" style={{transition:'none'}}")&&rig.includes("layer.dataset.feature===visible")&&rig.includes("data-smile-composite=\"continuous\"")&&!rig.includes('opacity 90ms'));
 assert.ok(!hero.includes('setFace('),'Face follows rig clock without separate React render');
 assert.ok(readFileSync('src/WelcomeStage.tsx','utf8').includes('primeFilmFaces()'));
+
+for(const fps of [15,20,24,25,30,40,50,60,90,120]){
+ let prev=0;
+ for(let i=0;i<=24*fps;i++){
+  const t=i/fps,b=filmBraceAt(t),pose=filmPoseAt(t),rad=Math.PI/180;
+  assert.ok(Number.isFinite(b.hipL+b.kneeL+b.lowering));
+  assert.ok(b.lowering>=0&&b.lowering<9);
+  assert.ok(Math.abs(b.lowering-prev)<4,'Controlled squat, no position jump');prev=b.lowering;
+  assert.equal(pose.y,b.lowering);
+  if(t<=15.25||t>=19)assert.ok(b.lowering<1e-9);
+  for(const side of [-1,1]){
+   const a=(side===-1?b.hipL:b.hipR)*rad,k=(side===-1?b.kneeL:b.kneeR)*rad;
+   const kneeX=-20*Math.sin(a),footX=kneeX-17*Math.sin(a+k),footY=b.lowering+20*Math.cos(a)+17*Math.cos(a+k);
+   assert.ok(Math.abs(footX-side*37*Math.sin(3*rad))<1e-7,'Planted foot x');
+   assert.ok(Math.abs(footY-37*Math.cos(3*rad))<1e-7,'Planted foot y');
+   if(b.lowering>3)assert.ok(side*kneeX>side*footX+5,'Knees bend outward');
+  }
+ }
+ assert.ok(filmBraceAt(18.4).lowering>6);
+ assert.equal(hostFaceAt(18.4),'effort');
+ console.log('Braced stance review '+fps+' fps: feet planted, knees outward, smooth release');
+}

@@ -70,6 +70,16 @@ export function gestureAt(t:number){
 // Single burst, not a repeating strobe; the flash dissipates over the first title reveal.
 export function burstAt(t:number){const age=t-BURST_AT,spread=ease(age/.19),flash=spread*(1-ease((age-.36)/.66));return {spread,flash,ring:ease(age/.72),afterglow:ease(age/.12)*(1-ease((age-.25)/1.1))};}
 export function tensionAt(t:number){return ease((t-EFFORT_START)/.45)*(.55+.45*ease((t-16)/2.8))*(1-ease((t-18.84)/.16));}
+// Outward-knee brace with planted shoes. The legs release more gently than
+// the upper-body strain; inverse kinematics keeps both ankles fixed.
+export function filmBraceAt(t:number){
+ const strength=ease((t-EFFORT_START)/.55)*(.55+.45*ease((t-16)/2.8))*(1-ease((t-18.62)/.38));
+ const lowering=strength*(8+.32*Math.sin(t*32));
+ const radians=Math.PI/180,rest=3*radians,dx=-37*Math.sin(rest),dy=37*Math.cos(rest)-lowering;
+ const cosine=Math.max(-1,Math.min(1,(dx*dx+dy*dy-20*20-17*17)/(2*20*17)));
+ const knee=-Math.acos(cosine),hip=Math.atan2(-dx,dy)-Math.atan2(17*Math.sin(knee),20+17*Math.cos(knee));
+ return {strength,lowering,hipL:lowering===0?3:hip/radians,kneeL:lowering===0?0:knee/radians,hipR:lowering===0?-3:-hip/radians,kneeR:lowering===0?0:-knee/radians};
+}
 export function conductorAt(t:number){const g=gestureAt(t);return {lift:g.lift,walk:0,sweep:0};}
 export function filmPoseAt(t:number,W=914,H=411){
  const g=gestureAt(t),cue=conductorAt(t),follow=gestureAt(t-.12),c=cameraAt(t,W,H);
@@ -82,13 +92,13 @@ export function filmPoseAt(t:number,W=914,H=411){
  const orbitLook=ease((t-11.45)/.5)*(1-ease((t-16.5)/.45));
  lookX+=Math.sin((t-12)*1.12)*.32*orbitLook;lookY-=.85*orbitLook+.9*g.finish;
  lookX=Math.max(-1,Math.min(1,lookX));lookY=Math.max(-1,Math.min(1,lookY));
- const strain=tensionAt(t),shake=Math.sin(t*39)*strain,lean=4*lookX*(1-g.lift)*(1-g.finish)-2*g.greet+1.25*shake;
+ const brace=filmBraceAt(t),strain=tensionAt(t),shake=Math.sin(t*39)*strain,lean=4*lookX*(1-g.lift)*(1-g.finish)-2*g.greet+1.25*shake;
  const shoulderXL=54-2.5*left,shoulderXR=106+2.5*right,shoulderYL=132-4*left+shake*.65,shoulderYR=132-4*right-shake*.65;
  const aimAngle=(side:number,i:number)=>{
   const slot=gameSlotAt(t,i,W,H),k=c.height/249,rot=(c.roll*.35+lean)*Math.PI/180;
   const sx=side===-1?shoulderXL:shoulderXR,sy=side===-1?shoulderYL:shoulderYR,tilt=lean*Math.PI/180;
   const tx=80+(sx-80)*Math.cos(tilt)-(sy-164)*Math.sin(tilt),ty=164+(sx-80)*Math.sin(tilt)+(sy-164)*Math.cos(tilt),r=c.roll*.35*Math.PI/180;
-  const x=c.x+((tx-80)*Math.cos(r)-(ty-100.5)*Math.sin(r))*k,y=c.centerY+((tx-80)*Math.sin(r)+(ty-100.5)*Math.cos(r))*k;
+  const x=c.x+((tx-80)*Math.cos(r)-(ty+brace.lowering-100.5)*Math.sin(r))*k,y=c.centerY+((tx-80)*Math.sin(r)+(ty+brace.lowering-100.5)*Math.cos(r))*k;
   const dx=slot.x-x,dy=slot.y-y,lx=dx*Math.cos(rot)+dy*Math.sin(rot),ly=-dx*Math.sin(rot)+dy*Math.cos(rot);
   let angle=Math.atan2(-lx,ly)*180/Math.PI;
   if(i===4)angle=side===-1?Math.min(166,Math.max(115,angle<0?angle+360:angle)):Math.max(-166,Math.min(-115,angle>0?angle-360:angle));
@@ -106,7 +116,7 @@ export function filmPoseAt(t:number,W=914,H=411){
   shoulder+=side*shake*1.6;elbow+=side*Math.sin(t*39-.8)*strain*2.3;return {shoulder,elbow};
  };
  const l=arm(-1),r=arm(1);
- return {...cue,w:0,y:0,lean,head:-lean*.55+10*lookX+2*g.greet+4*g.finish*(1-ease((t-17.25)/.5))+shake*.8,
+ return {...cue,w:0,y:brace.lowering,brace,lean,head:-lean*.55+10*lookX+2*g.greet+4*g.finish*(1-ease((t-17.25)/.5))+shake*.8,
  shoulderL:l.shoulder,shoulderR:r.shoulder,elbowL:l.elbow,elbowR:r.elbow,reach:1,
  shoulderXL,shoulderXR,shoulderYL,shoulderYR,upper:22,lower:19,lookX,lookY,strain};
 }
@@ -120,7 +130,7 @@ export function armJointsAt(t:number,side:number,W=914,H=411){
 export function projectJoint(t:number,x:number,y:number,W:number,H:number){
  const c=cameraAt(t,W,H),p=filmPoseAt(t,W,H),k=c.height/249,rot=c.roll*.35*Math.PI/180,tilt=p.lean*Math.PI/180;
  const tx=80+(x-80)*Math.cos(tilt)-(y-164)*Math.sin(tilt),ty=164+(x-80)*Math.sin(tilt)+(y-164)*Math.cos(tilt);
- const dx=(tx-80)*k,dy=(ty-100.5)*k;
+ const dx=(tx-80)*k,dy=(ty+p.y-100.5)*k;
  return {x:c.x+dx*Math.cos(rot)-dy*Math.sin(rot),y:c.centerY+dx*Math.sin(rot)+dy*Math.cos(rot)};
 }
 export function palmsAt(t:number,W:number,H:number){
