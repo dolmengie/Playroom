@@ -1,5 +1,5 @@
 /* Scoped 2.5D anime opening. Existing lobby and games are not styled here. */
-.hero-opening{position:absolute;inset:0;z-index:30;overflow:hidden;isolation:isolate;pointer-events:none;background:#080d21;container-type:size;--power:0;--charge:0;--reveal:0;--light:.5;--ring-turn:0deg;}
+.hero-opening{position:absolute;inset:0;z-index:30;overflow:hidden;isolation:isolate;pointer-events:none;background:#080d21;container-type:size;--power:0;--charge:0;--reveal:0;--light:.5;}
 .hero-world{position:absolute;inset:-5%;transform-origin:50% 53%;will-change:transform;z-index:0;}
 .hero-arena{width:100%;height:100%;display:block;}
 .hero-gate-light{position:absolute;inset:0;background:conic-gradient(from -18deg at 50% 38%,#ffe9b500 0deg,#ffe9b550 18deg,#ffe9b500 36deg,#ffe9b500 180deg,#8bcfff35 194deg,#8bcfff00 207deg);opacity:var(--light);mix-blend-mode:screen;}
@@ -12,10 +12,6 @@
 .hero-prop svg{width:100%;height:100%;overflow:visible;display:block;}
 .hero-prop span{position:absolute;bottom:-8%;white-space:nowrap;border-radius:2px;background:#111d37e6;border:1px solid #d6b77b;color:#fff3d2;font-size:clamp(8px,2.3cqmin,15px);font-weight:850;padding:.15em .42em;letter-spacing:.02em;box-shadow:0 2px 7px #050b1f;}
 .hero-opening[data-shot="orbit"] .hero-prop span,.hero-opening[data-shot="impact"] .hero-prop span{opacity:0;}
-.hero-rings{position:absolute;left:50%;top:44%;width:min(80cqw,150cqh);height:54cqmin;transform:translate(-50%,-50%) rotate(-9deg);z-index:2;opacity:var(--power);}
-.hero-rings i{position:absolute;inset:9%;border:2px solid #fce0a7;border-radius:50%;box-shadow:0 0 12px #f6ba4baa,inset 0 0 9px #f6ba4b70;transform:rotate(var(--ring-turn)) rotateX(55deg);}
-.hero-rings i:nth-child(2){inset:0;border-color:#79d1ff;transform:rotate(calc(var(--ring-turn)*-1)) rotateX(53deg);box-shadow:0 0 10px #70d6ff88;}
-.hero-rings i:nth-child(3){inset:15%;border:1px dashed #fff5ca;transform:rotate(calc(var(--ring-turn)*.65)) rotateY(44deg);}
 .hero-energy{position:absolute;inset:0;z-index:12;pointer-events:none;}
 .hero-energy i{position:absolute;width:clamp(2px,.8cqmin,6px);height:clamp(2px,.8cqmin,6px);background:#fff1b6;box-shadow:0 0 10px #ffc66a;border-radius:1px;animation:hero-ember 2s linear infinite;}
 @keyframes hero-ember{0%{transform:translate(0,5cqh) rotate(0) scale(.35);opacity:0}30%{opacity:1}100%{transform:translate(4cqw,-13cqh) rotate(150deg) scale(.85);opacity:0}}
@@ -38,8 +34,6 @@
 /* Review pass: one continuous camera, physically anchored props, and an integrated title reveal. */
 .hero-opening{--hit:0;--ring-x:50%;--ring-y:58%}
 .hero-contact-shadow{position:absolute;left:0;top:0;z-index:4;border-radius:50%;background:radial-gradient(ellipse,#030616cf,transparent 70%);pointer-events:none}
-.hero-rings{left:var(--ring-x);top:var(--ring-y);width:min(78cqw,180cqh);height:46cqh;transform:translate(-50%,-50%) rotate(-5deg);}
-.hero-rings i{border-width:1px;opacity:.58;}
 .hero-trails{position:absolute;inset:0;width:100%;height:100%;z-index:4;overflow:hidden;pointer-events:none;filter:drop-shadow(0 0 5px #f9cf8e);}
 .hero-prop{filter:drop-shadow(0 3px 3px #030719b0) drop-shadow(0 0 6px #f8d58b55);}
 .hero-prop span{background:#0b1529d9;border:0;border-bottom:1px solid #c8a76a;border-radius:0;box-shadow:none;font-size:clamp(8px,2.2cqmin,14px);font-weight:750;padding:.15em .3em;}
@@ -55,11 +49,7 @@
 .hero-film-bars{border-top-width:1.9cqh;border-bottom-width:1.9cqh}
 
 /* Overhead crown: luminous geometry follows the projected hand-driven plane. */
-.hero-opening{--ring-width:65cqw;--ring-height:14cqmin;--core-y:25%;--orbit-on:0;}
-.hero-rings{width:var(--ring-width);height:var(--ring-height);transform:translate(-50%,-50%);opacity:calc(var(--power)*var(--orbit-on));}
-.hero-rings i{inset:0;border:1.5px solid #ffe8b7;transform:rotate(-4deg);opacity:.68;box-shadow:0 0 9px #f2cc87aa;}
-.hero-rings i:nth-child(2){inset:-14% -2%;transform:rotate(5deg);border-color:#89d8ff;opacity:.48;}
-.hero-rings i:nth-child(3){inset:14% 8%;transform:rotate(-6deg);border:1px dashed #fff4be;opacity:.4;}
+.hero-opening{--core-y:25%;}
 .hero-trails{z-index:7;filter:drop-shadow(0 0 4px #ffd78e) drop-shadow(0 0 8px #75caff88);}
 .hero-palm-link{stroke-dasharray:7 3;animation:hero-ray-flow .7s linear infinite;}
 @keyframes hero-ray-flow{to{stroke-dashoffset:-20}}
@@ -94,7 +84,6 @@
 .hero-comic-cut .hero-action-mallet{transform-origin:77px 95px;animation:hero-mallet-strike .35s ease-in-out 2;}
 @keyframes hero-mallet-strike{0%,100%{transform:rotate(0)}50%{transform:rotate(-42deg)}}
 @container(max-aspect-ratio:6/5){.hero-comic-cut{width:39cqw;height:min(17cqh,29cqw);bottom:5%;}.hero-comic-cut:first-child{left:5%;}.hero-comic-cut:last-child{right:5%;}}
-.hero-rings i:nth-child(2){opacity:calc(.48 + .45*var(--surge));}
 .hero-opening[data-beat="surge"] .hero-speed-lines{opacity:calc(.23 + .28*var(--surge));}
 .hero-opening .hero-back-glow{filter:none}
 .hero-final-stars{position:absolute;inset:0;z-index:21;opacity:var(--finale);pointer-events:none;}
@@ -115,7 +104,6 @@
 .hero-opening[data-hero-renderer="webgl"] .hero-prop svg{visibility:hidden;}
 .hero-prop span{background:#101a2de0;border:0;font-weight:800;letter-spacing:.035em;padding:.14em .25em;}
 .hero-opening[data-shot="orbit"] .hero-prop span,.hero-opening[data-shot="impact"] .hero-prop span{visibility:hidden;}
-.hero-rings i{opacity:.42;box-shadow:0 0 13px #f2cc8780;}
 .hero-comic-cut{bottom:5%;height:33cqh;width:min(29cqw,44cqh);background:radial-gradient(ellipse at 48% 45%,#48607eaa,#101b31f0 72%);border:0;border-top:2px solid #e9c98c;border-bottom:2px solid #e9c98c;box-shadow:none;clip-path:polygon(10% 0,100% 0,90% 100%,0 100%);}
 .hero-comic-cut:first-child{left:2%;transform:rotate(-5deg);}
 .hero-comic-cut:last-child{right:2%;transform:rotate(5deg);}
@@ -191,8 +179,6 @@
 
 /* V9: stage-host body language, not a magician. Effects belong to the objects. */
 .hero-opening .hero-energy,.hero-opening .hero-palm-burst,.hero-opening .hero-palm-link{display:none;}
-.hero-opening .hero-rings i:nth-child(2),.hero-opening .hero-rings i:nth-child(3){display:none;}
-.hero-opening .hero-rings i:first-child{border:1px solid #a6b8d28c;box-shadow:none;opacity:.45;transform:none;}
 .hero-opening .hero-speed-lines,.hero-opening[data-shot="orbit"] .hero-speed-lines,.hero-opening[data-beat="surge"] .hero-speed-lines{opacity:0;}
 .hero-opening[data-shot="impact"] .hero-speed-lines{opacity:calc(var(--charge)*.4);}
 .hero-opening .hero-back-glow{background:radial-gradient(ellipse at var(--ring-x) var(--ring-y),#a8d6ff22,transparent 38%);}
@@ -389,3 +375,6 @@
 /* One persistent paint surface for the five game tokens and their trails. */
 .hero-opening .hero-trails{z-index:8;display:block;will-change:auto;mix-blend-mode:normal}
 .hero-opening .hero-token svg{overflow:visible;display:block}
+
+/* Same overhead ring, fixed viewport surface; no animated CSS border or box transform. */
+.hero-opening .hero-rings{position:absolute;inset:0;width:100%;height:100%;display:block;z-index:2;pointer-events:none;overflow:hidden;shape-rendering:geometricPrecision}

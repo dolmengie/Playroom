@@ -1,7 +1,7 @@
 import assert from 'node:assert/strict';
 import {readFileSync} from 'node:fs';
 import {stripTypeScriptTypes} from 'node:module';
-const {cameraAt,propAt,conductorAt,crownAt,palmsAt,shotAt,beatAt,filmPoseAt,STORY_BEATS,EDIT_RATE,GAME_COUNT,GAME_STARTS,SUMMON_PREP_START,SUMMON_NEUTRAL_START,titleAt,gameCueAt,hostFaceAt,gestureAt,burstAt,tensionAt,BURST_AT,TITLE_PRE,armJointsAt,gameSlotAt,projectJoint,filmBraceAt,comicPanelAt,comicObjectMix,visualPropAt,fabricPath,gatherAnglesAt,filmHandOpenAt,filmHandPath,filmSleeveAt,effortActingAt,openingLightAt,bodyRadianceAt,energyStrokeAt,electricAt,ELECTRIC_STARTS,audienceAt,audienceRows,PORTRAIT_PUSH_START,PORTRAIT_PUSH_END,entranceAt,theatreAt,arrivalLegsAt,ARRIVAL_START,ARRIVAL_END,breathAt,breathVisualAt,BREATH_START,BREATH_EXHALE,BREATH_END,EFFORT_START}=await import('data:text/javascript;base64,'+Buffer.from(stripTypeScriptTypes(readFileSync('src/HeroBlocking.ts','utf8'))).toString('base64'));
+const {ease,cameraAt,propAt,conductorAt,crownAt,palmsAt,shotAt,beatAt,filmPoseAt,STORY_BEATS,EDIT_RATE,GAME_COUNT,GAME_STARTS,SUMMON_PREP_START,SUMMON_NEUTRAL_START,titleAt,gameCueAt,hostFaceAt,gestureAt,burstAt,tensionAt,BURST_AT,TITLE_PRE,armJointsAt,gameSlotAt,projectJoint,filmBraceAt,comicPanelAt,comicObjectMix,visualPropAt,fabricPath,gatherAnglesAt,filmHandOpenAt,filmHandPath,filmSleeveAt,effortActingAt,openingLightAt,bodyRadianceAt,energyStrokeAt,electricAt,ELECTRIC_STARTS,audienceAt,orbitRingAt,audienceRows,PORTRAIT_PUSH_START,PORTRAIT_PUSH_END,entranceAt,theatreAt,arrivalLegsAt,ARRIVAL_START,ARRIVAL_END,breathAt,breathVisualAt,BREATH_START,BREATH_EXHALE,BREATH_END,EFFORT_START}=await import('data:text/javascript;base64,'+Buffer.from(stripTypeScriptTypes(readFileSync('src/HeroBlocking.ts','utf8'))).toString('base64'));
 for(const [w,h] of [[320,570],[390,740],[914,411],[1440,900]]){
  let prev=null;
  for(let n=0;n<=2400;n++){
@@ -319,3 +319,7 @@ for(const [w,h] of comicSizes)for(let i=0;i<GAME_COUNT;i++){let prev=visualPropA
 assert.ok(stableOpening.includes('className="hero-token"')&&!stableOpening.includes('className="hero-prop"')&&stableOpening.includes("p.setAttribute('transform'")&&stableOpening.includes("p.setAttribute('opacity'"));
 assert.ok(stableOpening.includes("p.dataset.collectionDone='true'")&&stableOpening.includes('t<13.4&&beam&&cached'));
 assert.ok(atmosphereFilm.includes('t===lastT&&w===lastW&&h===lastH')&&atmosphereFilm.includes('if(gather>0)dots?.forEach'));
+
+// Preserve the previous overhead ring geometry and timing exactly (CSS border centerline).
+for(const [w,h] of [[320,570],[390,740],[914,411],[1440,900]])for(let n=0;n<=24*120;n++){const t=n/120,c=crownAt(t,w,h,false),out=Math.max(titleAt(t).lead,ease((t-BURST_AT-.12)/.30)),r=orbitRingAt(t,c,out),legacy=ease((t-12)/1.4)*(1-ease((t-17.1)/1.7))*.65*(1-out)*ease((t-12)/1.4)*(1-ease((t-17.1)/1.85));assert.equal(r.cx,c.x);assert.equal(r.cy,c.y);assert.ok(Math.abs(r.rx-(c.radius-.5))<1e-9&&Math.abs(r.ry-(c.ry-.5))<1e-9);assert.ok(Math.abs(r.opacity-legacy)<1e-12);assert.ok(Number.isFinite(r.cx+r.cy+r.rx+r.ry+r.opacity)&&r.opacity>=0&&r.opacity<=1);}
+assert.ok(stableOpening.includes('className="hero-rings"')&&stableOpening.includes('stroke="#a6b8d28c"')&&stableStyles.includes('shape-rendering:geometricPrecision'));

@@ -261,6 +261,9 @@ export function propAt(t:number,i:number,W:number,H:number){
  return {x,y,size,born,flight,z,opacity:born*(1-ease((flight-.85)/.15)),roll:side*5*Math.sin(phase)*(1-orbit)+Math.cos(theta)*13*orbit};
 }
 
+// Match the original CSS 1px border centerline and its unchanged opacity envelope.
+export function orbitRingAt(t:number,crown:{x:number;y:number;radius:number;ry:number},out:number){const rise=ease((t-12)/1.4),power=rise*(1-ease((t-17.1)/1.7))*.65*(1-out),orbit=rise*(1-ease((t-17.1)/1.85));return {cx:crown.x,cy:crown.y,rx:Math.max(0,crown.radius-.5),ry:Math.max(0,crown.ry-.5),opacity:power*orbit};}
+
 // Comic game-world panels are screen-space compositions, not enlargements of toys.
 // They occupy five distinct cells around the host. At assembly the panel contracts
 // into its own existing prop path, so SVG and WebGL have one shared transition.
