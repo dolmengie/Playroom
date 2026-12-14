@@ -4,3 +4,18 @@ const {getDesignedRound}=await load('src/roundDesign.ts');const {renderRound,ren
 for(const id of RINGTONE_IDS){const b=readFileSync('public/audio/ringtones/'+id+'.f32');const sample=new Float32Array(b.buffer.slice(b.byteOffset,b.byteOffset+b.byteLength));installRingtoneSample(id,sample);assert.ok(sample.some(v=>Math.abs(v)>.2));}
 for(let i=1;i<8;i++){const a=renderTone('ringtone',i),b=renderTone('ringtone',i+1);assert.ok(a.some((x,k)=>Math.abs(x-b[k])>.05),'Distinct real ringtone samples');}
 let tested=0;for(const id of ['ringtone','xylophone','fart-count'])for(let r=0;r<3;r++){const d=getDesignedRound(id,r),{pcm,plan}=renderRound(id,d.audio,d.references);assert.ok(plan.duration+1<d.seconds,id+' playback duration');assert.ok(pcm.every(Number.isFinite));assert.ok(pcm.every(v=>Math.abs(v)<=1));for(const step of plan.steps){for(const hz of step.tones){if(!hz)continue;const tone=renderTone(id,hz);const rms=Math.sqrt(tone.reduce((a,b)=>a+b*b,0)/tone.length);assert.ok(rms>(id==='ringtone'?.035:.12),id+' audible signal');}const offset=Math.round(step.start*AUDIO_RATE);assert.ok(pcm.subarray(offset,offset+Math.round(step.tones.length*step.interval*AUDIO_RATE)).some(v=>Math.abs(v)>.2));}if(d.references){assert.equal(plan.steps.length,5);assert.deepEqual(plan.steps[4].tones,plan.steps[d.answer].tones);assert.equal(plan.steps[4].label,'문제 음원');}tested++;}console.log('PCM audio verified for '+tested+' rounds: duration, amplitude, reference equality and question signal.');
+
+// Test the actual confirmation audio generator independently of the browser and quiz samples.
+const showSound=readFileSync('src/ShowSound.ts','utf8');
+const resultCode=showSound.slice(showSound.indexOf('const cueNotes:'),showSound.indexOf('const resultWaveUrls'));
+const {cueNotes,renderResultWave}=await import('data:text/javascript;base64,'+Buffer.from(stripTypeScriptTypes(resultCode+'\nexport {cueNotes,renderResultWave};')).toString('base64'));
+for(const [name,limit,gain] of [['resultDrum',2,.55],['resultImpact',1,.66],['resultWrong',2,.48],['resultWin',3,.19]]){
+ const bytes=renderResultWave(cueNotes[name],name!=='resultImpact',gain),view=new DataView(bytes.buffer);
+ assert.equal(Buffer.from(bytes.subarray(0,4)).toString(),'RIFF');assert.equal(Buffer.from(bytes.subarray(8,12)).toString(),'WAVE');
+ assert.equal(view.getUint32(4,true),bytes.length-8);assert.equal(view.getUint32(40,true),bytes.length-44);
+ assert.equal(view.getUint16(20,true),1);assert.equal(view.getUint16(22,true),1);assert.equal(view.getUint16(34,true),16);
+ const samples=(bytes.length-44)/2;assert.ok(samples/view.getUint32(24,true)<=limit);
+ let peak=0,sum=0;for(let i=44;i<bytes.length;i+=2){const v=view.getInt16(i,true)/32767;peak=Math.max(peak,Math.abs(v));sum+=v*v;}
+ assert.ok(peak>.1&&peak<=.921&&Math.sqrt(sum/samples)>.025,name+' audible, bounded PCM');
+}
+console.log('Four result confirmation cues: valid PCM WAV, audible signal, bounded peaks and stage-aligned durations.');

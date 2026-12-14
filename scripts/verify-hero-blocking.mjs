@@ -286,7 +286,7 @@ assert.ok(!atmosphereFilm.includes('clearRect(')&&atmosphereFilm.includes('ref={
 
 // Restore local spectacle without restoring backdrop-dependent compositing.
 assert.ok(atmosphereFilm.includes('length:48')&&atmosphereFilm.includes('ref={stream}')&&atmosphereFilm.includes('burst.afterglow*.82'),'Visible charge particles, convergence streaks and expanding burst');
-assert.ok(openingStyles.includes('var(--body-light,0)*.96')&&openingStyles.includes('var(--main-title)*.50')&&openingStyles.includes('var(--main-title)*.72'),'Body radiance and title decorations restored');
+assert.ok(openingStyles.includes('var(--body-light,0)*.96')&&openingStyles.includes('opacity:var(--title-rays,0)')&&openingStyles.includes('opacity:var(--title-stars,0)'),'Body radiance and title decorations restored');
 assert.ok(openingStyles.includes('hero-impact-glow,.hero-opening .hero-speed-lines,.hero-opening .hero-accent{display:none}')&&openingStyles.includes('hero-world,.hero-opening .hero-arena{filter:none}'),'No return of full-screen overlay conflict');
 
 for(const [w,h] of comicSizes)for(let i=0;i<GAME_COUNT;i++)for(let n=0;n<=100;n++){const time=11.7+n*.02,q=propAt(time,i,w,h),panel=comicPanelAt(time,i,w,h,q),v=visualPropAt(time,i,w,h,q,panel);assert.deepEqual(panel,comicPanelAt(time,i,w,h));assert.deepEqual(v,visualPropAt(time,i,w,h));assert.equal(panel.objectMix,comicObjectMix(time,i));assert.deepEqual(energyStrokeAt(time,i,w,h,panel),energyStrokeAt(time,i,w,h));}
