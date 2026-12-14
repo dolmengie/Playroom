@@ -57,9 +57,11 @@ export function audienceAt(t:number){
  return {opacity:retreat>=1?0:1,shift:retreat*.56,scale:1+retreat*.25,cheer};
 }
 
+// Move all nine rows toward the host by 8% of the short viewport side.
+export const AUDIENCE_STAGE_OFFSET=.08;
 export function audienceRows(W:number,H:number){
  const u=Math.min(W,H);
- return [.029,.034,.040,.047,.055,.065,.079,.103,.135].map((size,i)=>{const scale=u*size,spacing=scale*2.28,count=Math.ceil(W/spacing)+2;return {scale,spacing,count,y:H-u*[.294,.258,.221,.184,.147,.110,.073,.034,-.005][i]};});
+ return [.029,.034,.040,.047,.055,.065,.079,.103,.135].map((size,i)=>{const scale=u*size,spacing=scale*2.28,count=Math.ceil(W/spacing)+2;return {scale,spacing,count,y:H-u*([.294,.258,.221,.184,.147,.110,.073,.034,-.005][i]+AUDIENCE_STAGE_OFFSET)};});
 }
 export function entranceAt(t:number){
  const door=ease((t-.38)/2.02),walk=ease((t-ARRIVAL_START)/(ARRIVAL_END-ARRIVAL_START));
