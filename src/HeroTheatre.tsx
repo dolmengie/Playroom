@@ -21,7 +21,7 @@ export function HeroTheatre({getTime}:{getTime:()=>number}){
  right.current?.setAttribute('transform','translate(121 0) matrix('+(-cos)+' '+skew+' 0 1 0 0)');
  beam.current?.setAttribute('opacity',String(.16+.60*e.door*(1-e.frontLight*.72)));
  const lights=entranceLights.current;lights?.setAttribute('transform','scale('+W+' '+H+')');lights?.setAttribute('opacity',String(.95*(1-ease((t-3.3)/1.2))));
- const aim=spot.current;aim?.setAttribute('transform','translate('+cam.x+' '+cam.footY+') scale('+Math.min(W,H)+')');aim?.setAttribute('opacity',String((.25+.75*e.frontLight)*e.visible*(1-ease((t-3.3)/1.2))));
+ const aim=spot.current;aim?.setAttribute('transform','translate('+cam.x+' '+cam.footY+') scale('+Math.min(W,H)+')');aim?.setAttribute('opacity',String((.25+.75*e.frontLight)*e.visible*(1-ease((t-3.3)/1.2))));const ray=aim?.querySelector('path');const top=-(cam.footY+H*.08)/Math.min(W,H);ray?.setAttribute('d','M-.028 '+top+'H.028L.24 .012H-.24Z');
  el.style.setProperty('--stage-glow',String(.45+.25*e.frontLight));raf=requestAnimationFrame(draw);};
  draw();return()=>cancelAnimationFrame(raf);
  },[getTime]);
