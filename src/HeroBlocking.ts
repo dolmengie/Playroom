@@ -122,6 +122,14 @@ export function breathAt(t:number){
  const exhale=ease((t-BREATH_EXHALE)/.27)*(1-ease((t-(BREATH_EXHALE+.27))/(BREATH_END-BREATH_EXHALE-.27)));
  return {inhale,exhale,shoulder:-2.1*inhale+.85*exhale,headY:-3.2*inhale+4.2*exhale};
 }
+// Mouth and comic air share the same exhale clock; no autonomous CSS loop.
+export function breathVisualAt(t:number){
+ const age=t-BREATH_EXHALE,duration=BREATH_END-BREATH_EXHALE;
+ const mouth=ease((age+.055)/.16)*(1-ease((age-.43)/.27));
+ const travel=ease(age/duration);
+ const air=ease(age/.11)*(1-ease((age-.40)/.30));
+ return {mouth,travel,air};
+}
 export function tensionAt(t:number){return ease((t-EFFORT_START)/.45)*(.55+.45*ease((t-16)/2.8))*(1-ease((t-18.84)/.16));}
 // Outward-knee brace with planted shoes. The legs release more gently than
 // the upper-body strain; inverse kinematics keeps both ankles fixed.

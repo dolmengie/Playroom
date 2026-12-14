@@ -1,7 +1,7 @@
 import assert from 'node:assert/strict';
 import {readFileSync} from 'node:fs';
 import {stripTypeScriptTypes} from 'node:module';
-const {cameraAt,propAt,conductorAt,crownAt,palmsAt,shotAt,beatAt,filmPoseAt,STORY_BEATS,EDIT_RATE,GAME_COUNT,GAME_STARTS,titleAt,gameCueAt,hostFaceAt,gestureAt,burstAt,tensionAt,BURST_AT,TITLE_PRE,armJointsAt,gameSlotAt,projectJoint,filmBraceAt,comicPanelAt,comicObjectMix,visualPropAt,fabricPath,gatherAnglesAt,filmHandOpenAt,filmHandPath,filmSleeveAt,effortActingAt,openingLightAt,energyStrokeAt,entranceAt,theatreAt,arrivalLegsAt,ARRIVAL_START,ARRIVAL_END,breathAt,BREATH_START,BREATH_EXHALE,BREATH_END,EFFORT_START}=await import('data:text/javascript;base64,'+Buffer.from(stripTypeScriptTypes(readFileSync('src/HeroBlocking.ts','utf8'))).toString('base64'));
+const {cameraAt,propAt,conductorAt,crownAt,palmsAt,shotAt,beatAt,filmPoseAt,STORY_BEATS,EDIT_RATE,GAME_COUNT,GAME_STARTS,titleAt,gameCueAt,hostFaceAt,gestureAt,burstAt,tensionAt,BURST_AT,TITLE_PRE,armJointsAt,gameSlotAt,projectJoint,filmBraceAt,comicPanelAt,comicObjectMix,visualPropAt,fabricPath,gatherAnglesAt,filmHandOpenAt,filmHandPath,filmSleeveAt,effortActingAt,openingLightAt,energyStrokeAt,entranceAt,theatreAt,arrivalLegsAt,ARRIVAL_START,ARRIVAL_END,breathAt,breathVisualAt,BREATH_START,BREATH_EXHALE,BREATH_END,EFFORT_START}=await import('data:text/javascript;base64,'+Buffer.from(stripTypeScriptTypes(readFileSync('src/HeroBlocking.ts','utf8'))).toString('base64'));
 for(const [w,h] of [[320,570],[390,740],[914,411],[1440,900]]){
  let prev=null;
  for(let n=0;n<=2400;n++){
@@ -77,7 +77,7 @@ for(const fps of [15,20,24,25,30,40,50,60,90,120]){
  console.log('Face continuity review '+fps+' fps: four intentional cues, no intermediate expressions');
 }
 const rig=readFileSync('src/Character.tsx','utf8');
-assert.ok(rig.includes('data-calm-composite="continuous"')&&rig.includes('data-calm-lids="relaxed"')&&rig.includes("desired==='calm'?'smile'")&&rig.includes('translate(0 341) scale(1 -1)'),'Calm uses only original smile eyelids and unchanged neutral mouth');
+assert.ok(rig.includes('data-calm-composite="continuous"')&&rig.includes('data-calm-lids="relaxed"')&&rig.includes("desired==='calm'?'smile'")&&rig.includes('translate(0 341) scale(1 -1)'),'Calm uses original closed eyelids and independent mouth layers');
 assert.ok(rig.includes("visibility=\"hidden\" style={{transition:'none'}}")&&rig.includes("layer.dataset.feature===visible")&&rig.includes("data-smile-composite=\"continuous\"")&&!rig.includes('opacity 90ms'));
 assert.ok(!hero.includes('setFace('),'Face follows rig clock without separate React render');
 assert.ok(readFileSync('src/WelcomeStage.tsx','utf8').includes('primeFilmFaces()'));
@@ -256,3 +256,7 @@ console.log('Opening lighting and progressive upward facial heat: ten frame rate
 // One breath, before effort, bounded continuous movement and original leg/face timing.
 for(const fps of [24,30,60,120]){let last=0,peaks=0,rising=false;for(let n=0;n<=24*fps;n++){const t=n/fps,q=breathAt(t);assert.ok(q.inhale>=0&&q.inhale<=1&&q.exhale>=0&&q.exhale<=1);assert.ok(Math.abs(q.shoulder)<=2.1+1e-8&&Math.abs(q.headY)<=4.2+1e-8);if(t<BREATH_START||t>=BREATH_END)assert.deepEqual(q,{inhale:0,exhale:0,shoulder:0,headY:0});if(q.exhale>last+1e-8&&!rising){rising=true;peaks++;}if(q.exhale<last-1e-8)rising=false;last=q.exhale;if(t>=BREATH_START&&t<BREATH_END){assert.equal(hostFaceAt(t),'calm');assert.equal(filmBraceAt(t).lowering,0);assert.equal(effortActingAt(t).flush,0);}}assert.equal(peaks,1);}
 assert.equal(breathAt(BREATH_EXHALE).inhale,1);assert.ok(breathAt(BREATH_EXHALE+.27).exhale>.99);assert.ok(BREATH_END<EFFORT_START);assert.equal(hostFaceAt(EFFORT_START),'effort');console.log('Single pre-effort breath: face continuity, shoulder motion and unchanged effort timing passed.');
+
+// Face-local mouth and air are derived from one breath; sample across display rates.
+for(const fps of [24,30,60,90,120]){let peaks=0,rising=false,last=0;for(let i=0;i<=24*fps;i++){const t=i/fps,q=breathVisualAt(t);assert.ok(Object.values(q).every(x=>Number.isFinite(x)&&x>=0&&x<=1));if(t<BREATH_EXHALE-.055||t>=BREATH_END){assert.ok(q.mouth<1e-9&&q.air<1e-9);}if(t<BREATH_EXHALE)assert.equal(q.air,0);if(q.air>last+1e-9&&!rising){peaks++;rising=true;}if(q.air<last-1e-9)rising=false;last=q.air;}assert.equal(peaks,1);}
+assert.ok(breathVisualAt(BREATH_EXHALE+.2).mouth>.99&&breathVisualAt(BREATH_EXHALE+.2).air>.99);assert.equal(breathVisualAt(EFFORT_START).mouth,0);assert.equal(breathVisualAt(EFFORT_START).air,0);assert.ok(rig.includes('data-pressed-mouth="true"')&&rig.includes('data-exhale-mouth="true"')&&rig.includes('data-breath-air="true"')&&rig.includes('data-breath-cloud={k}'));console.log('Pressed lips, pursed exhale and one mouth-local comic puff passed.');
