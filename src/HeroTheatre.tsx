@@ -4,7 +4,7 @@ import {cameraAt,theatreAt,entranceAt,ease,BURST_AT} from './HeroBlocking';
 // Screen-space stage and its proscenium share the host's camera and shoe plane.
 // SVG leaf geometry rotates around fixed side hinges instead of sliding off screen.
 export function HeroTheatre({getTime}:{getTime:()=>number}){
- const svg=useRef<SVGSVGElement>(null),floor=useRef<SVGPathElement>(null),rays=useRef<SVGGElement>(null),deck=useRef<SVGGElement>(null),gate=useRef<SVGGElement>(null),left=useRef<SVGGElement>(null),right=useRef<SVGGElement>(null),beam=useRef<SVGGElement>(null);
+ const svg=useRef<SVGSVGElement>(null),floor=useRef<SVGPathElement>(null),rays=useRef<SVGGElement>(null),deck=useRef<SVGGElement>(null),gate=useRef<SVGGElement>(null),left=useRef<SVGGElement>(null),right=useRef<SVGGElement>(null),beam=useRef<SVGGElement>(null),entranceLights=useRef<SVGGElement>(null),spot=useRef<SVGGElement>(null);
  useEffect(()=>{const el=svg.current,root=el?.parentElement;if(!el||!root)return;let raf=0;
  const draw=()=>{const W=root.clientWidth,H=root.clientHeight;if(W<2||H<2){raf=requestAnimationFrame(draw);return;}
  const t=getTime(),s=theatreAt(t,W,H),cam=cameraAt(t,W,H),e=entranceAt(t);
@@ -20,6 +20,8 @@ export function HeroTheatre({getTime}:{getTime:()=>number}){
  left.current?.setAttribute('transform','translate(-121 0) matrix('+cos+' '+skew+' 0 1 0 0)');
  right.current?.setAttribute('transform','translate(121 0) matrix('+(-cos)+' '+skew+' 0 1 0 0)');
  beam.current?.setAttribute('opacity',String(.16+.60*e.door*(1-e.frontLight*.72)));
+ const lights=entranceLights.current;lights?.setAttribute('transform','scale('+W+' '+H+')');lights?.setAttribute('opacity',String(.95*(1-ease((t-3.3)/1.2))));
+ const aim=spot.current;aim?.setAttribute('transform','translate('+cam.x+' '+cam.footY+') scale('+Math.min(W,H)+')');aim?.setAttribute('opacity',String((.25+.75*e.frontLight)*e.visible*(1-ease((t-3.3)/1.2))));
  el.style.setProperty('--stage-glow',String(.45+.25*e.frontLight));raf=requestAnimationFrame(draw);};
  draw();return()=>cancelAnimationFrame(raf);
  },[getTime]);
@@ -35,8 +37,23 @@ export function HeroTheatre({getTime}:{getTime:()=>number}){
   <radialGradient id="ht-tunnel"><stop stopColor="#fff4c9"/><stop offset=".27" stopColor="#e0b875"/><stop offset=".64" stopColor="#6e4e42"/><stop offset="1" stopColor="#1a2035"/></radialGradient>
   <radialGradient id="ht-pool"><stop stopColor="#ffe5af" stopOpacity=".48"/><stop offset=".62" stopColor="#e4b66c" stopOpacity=".12"/><stop offset="1" stopColor="#e4b66c" stopOpacity="0"/></radialGradient>
   <linearGradient id="ht-beam" x1="0" y1="0" x2="0" y2="1"><stop stopColor="#fff3c0" stopOpacity=".9"/><stop offset="1" stopColor="#f3c77e" stopOpacity="0"/></linearGradient>
+  <linearGradient id="ht-spot-ray" x1="0" y1="0" x2="0" y2="1"><stop stopColor="#fff7db" stopOpacity=".10"/><stop offset=".42" stopColor="#ffe7ae" stopOpacity=".32"/><stop offset="1" stopColor="#fff4d0" stopOpacity=".10"/></linearGradient>
+  <radialGradient id="ht-lamp"><stop stopColor="#fff"/><stop offset=".15" stopColor="#fff4cf"/><stop offset=".38" stopColor="#ffcc79" stopOpacity=".6"/><stop offset="1" stopColor="#ffcc79" stopOpacity="0"/></radialGradient>
+  <linearGradient id="ht-curtain" x1="0" y1="0" x2="1" y2="0"><stop stopColor="#271528"/><stop offset=".48" stopColor="#732c46"/><stop offset=".73" stopColor="#441b35"/><stop offset="1" stopColor="#180f25"/></linearGradient>
  </defs>
  <path ref={floor} fill="url(#ht-floor)"/><g ref={rays} fill="none" stroke="#7994ad" strokeWidth=".75" opacity=".17">{Array.from({length:14},(_,i)=><path key={i}/>)}</g>
+ <g ref={entranceLights} className="hero-entrance-decor" opacity="0">
+ {[-1,1].map(side=><g key={side} transform={side===-1?'translate(1 0) scale(-1 1)':undefined}>
+ <path d="M0 0H.32Q.23 .1 .14 .16L.1 .68H0Z" fill="url(#ht-curtain)" stroke="#b88750" strokeWidth=".002"/>
+ {Array.from({length:6},(_,i)=><path key={i} d={'M'+(.012+i*.035)+' 0 Q'+(.04+i*.019)+' .22 '+(.015+i*.013)+' .56'} fill="none" stroke="#e0a968" strokeOpacity=".21" strokeWidth=".002"/>)}
+ <path d="M0 .13Q.17 .1 .27 .015" fill="none" stroke="#e2bc7d" strokeWidth=".005"/>
+ <path d="M.035 .13L.27 .68L.48 .67Z" fill="#74c9ff" opacity=".13"/>
+ <path d="M.115 .08L.29 .67L.46 .67Z" fill="#ffdc96" opacity=".13"/>
+ {Array.from({length:7},(_,i)=><g key={i}><ellipse cx={.038+i*.023} cy={.14-i*.012} rx=".025" ry=".021" fill="url(#ht-lamp)"/><ellipse cx={.038+i*.023} cy={.14-i*.012} rx=".003" ry=".002" fill="#fff6ce"/></g>)}
+ <path d="M.025 .57H.105V.76H.025Z" fill="#192339" stroke="#ac885d" strokeWidth=".002"/>
+ {Array.from({length:5},(_,i)=><ellipse key={i} cx=".065" cy={.59+i*.032} rx=".023" ry=".019" fill="url(#ht-lamp)"/>)}
+ </g>)}
+ </g>
  <g ref={deck} className="hero-stage-deck">
   <path d="M-94-47H94L193 27H-193Z" fill="url(#ht-deck)" stroke="#b89058" strokeWidth="1.6"/>
   <path d="M-87-46L-161 24M87-46L161 24" fill="none" stroke="#e0bd83" opacity=".7" strokeWidth="1.5"/>
@@ -61,5 +78,6 @@ export function HeroTheatre({getTime}:{getTime:()=>number}){
   <path d="M-16-371L0-384 16-371 0-358Z" fill="#f3d196" stroke="#fff1c6" strokeWidth="1.6"/>
   <path d="M-144 0H144" stroke="#f4d398" strokeWidth="3"/>
  </g>
+ <g ref={spot} className="hero-host-spotlight" opacity="0"><path d="M-.028-1.4H.028L.24 .012H-.24Z" fill="url(#ht-spot-ray)"/><ellipse rx=".24" ry=".045" fill="url(#ht-pool)"/><ellipse rx=".12" ry=".022" fill="url(#ht-lamp)" opacity=".62"/><ellipse cy="-1.05" rx=".13" ry=".13" fill="url(#ht-lamp)" opacity=".48"/></g>
  </svg>;
 }
