@@ -17,7 +17,7 @@ assert.equal(24/EDIT_RATE,18);assert.equal(STORY_BEATS.length,18);for(let i=0;i<
 assert.equal(shotAt(20.2),'title');assert.equal(conductorAt(20.2).lift,0);
 console.log('Hero blocking: 4 viewport sizes, 24s sampled at 100Hz, continuous camera, safe prop bounds, synchronized conducting and overhead orbit clearance.');
 
-assert.equal(hostFaceAt(0),'neutral');assert.equal(hostFaceAt(3),'smile');assert.equal(hostFaceAt(8),'thinking');assert.equal(hostFaceAt(10.8),'thinking');assert.equal(hostFaceAt(12.5),'neutral');assert.equal(hostFaceAt(14),'neutral');assert.equal(hostFaceAt(19),'surprise');assert.equal(hostFaceAt(16.5),'effort');assert.equal(hostFaceAt(18.5),'effort');
+assert.equal(hostFaceAt(0),'neutral');assert.equal(hostFaceAt(3),'smile');assert.equal(hostFaceAt(8),'calm');assert.equal(hostFaceAt(10.8),'calm');assert.equal(hostFaceAt(12.5),'calm');assert.equal(hostFaceAt(14),'calm');assert.equal(hostFaceAt(19),'surprise');assert.equal(hostFaceAt(16.5),'effort');assert.equal(hostFaceAt(18.5),'effort');
 for(let n=0;n<=2400;n++){const t=n/100,p=filmPoseAt(t);assert.equal(p.reach,1,'arm length remains anatomical');if([0,1,2,4,5,15,20,23].some(v=>Math.abs(t-v)<.005)){assert.equal(p.shoulderL,9);assert.equal(p.shoulderR,-9);assert.equal(p.shoulderL+p.elbowL,0);assert.equal(p.shoulderR+p.elbowR,0);}}
 assert.ok(gestureAt(12.5).lift>.99);assert.equal(gestureAt(15).lift,0);
 console.log('Natural arm rest, short presentation and assembly gestures passed.');
@@ -69,14 +69,15 @@ assert.ok(mixer.includes('mixAnnouncer(bus,voice,rate,voiceStart)')&&!mixer.incl
 for(const fps of [15,20,24,25,30,40,50,60,90,120]){
  let prev=hostFaceAt(0),changes=[];
  for(let i=1;i<=24*fps;i++){const t=i/fps,next=hostFaceAt(t);if(next!==prev){changes.push([t,next]);prev=next;}}
- assert.deepEqual(changes.map(x=>x[1]),['smile','thinking','neutral','effort','surprise']);
- for(let i=0;i<5;i++)assert.ok(changes[i][0]-[2.65,GAME_STARTS[0]-.28,12,15.25,19][i]>=-1e-9&&changes[i][0]-[2.65,GAME_STARTS[0]-.28,12,15.25,19][i]<=1/fps+1e-9);
- for(let i=Math.ceil(12*fps);i<15.25*fps;i++)assert.equal(hostFaceAt(i/fps),'neutral','Relaxed during initial collection');
+ assert.deepEqual(changes.map(x=>x[1]),['smile','calm','effort','surprise']);
+ for(let i=0;i<4;i++)assert.ok(changes[i][0]-[2.65,GAME_STARTS[0]-.28,15.25,19][i]>=-1e-9&&changes[i][0]-[2.65,GAME_STARTS[0]-.28,15.25,19][i]<=1/fps+1e-9);
+ for(let i=Math.ceil(12*fps);i<15.25*fps;i++)assert.equal(hostFaceAt(i/fps),'calm','Closed eyes remain relaxed during initial collection');
  for(let i=Math.ceil(15.25*fps);i<19*fps;i++)assert.equal(hostFaceAt(i/fps),'effort','Original effort preserved');
- for(let t=4;t<GAME_STARTS[0]-.28;t+=.01)assert.equal(hostFaceAt(t),'smile','Portrait stays stable');for(let t=GAME_STARTS[0];t<11.9;t+=.01)assert.equal(hostFaceAt(t),'thinking','Concentrated during launch');
- console.log('Face continuity review '+fps+' fps: five intentional cues, no intermediate expressions');
+ for(let t=4;t<GAME_STARTS[0]-.28;t+=.01)assert.equal(hostFaceAt(t),'smile','Portrait stays stable');for(let t=GAME_STARTS[0];t<11.9;t+=.01)assert.equal(hostFaceAt(t),'calm','Relaxed closed eyes during launch');
+ console.log('Face continuity review '+fps+' fps: four intentional cues, no intermediate expressions');
 }
 const rig=readFileSync('src/Character.tsx','utf8');
+assert.ok(rig.includes('data-calm-composite="continuous"')&&rig.includes('data-calm-lids="relaxed"')&&rig.includes("desired==='calm'?'smile'")&&rig.includes('translate(0 341) scale(1 -1)'),'Calm uses only original smile eyelids and unchanged neutral mouth');
 assert.ok(rig.includes("visibility=\"hidden\" style={{transition:'none'}}")&&rig.includes("layer.dataset.feature===visible")&&rig.includes("data-smile-composite=\"continuous\"")&&!rig.includes('opacity 90ms'));
 assert.ok(!hero.includes('setFace('),'Face follows rig clock without separate React render');
 assert.ok(readFileSync('src/WelcomeStage.tsx','utf8').includes('primeFilmFaces()'));

@@ -87,8 +87,7 @@ export function gameSlotAt(t:number,i:number,W:number,H:number){
 export function hostFaceAt(t:number){
  if(t<2.65)return 'neutral';
  if(t<GAME_STARTS[0]-.28)return 'smile';
- if(t<12)return 'thinking';
- if(t<EFFORT_START)return 'neutral';
+ if(t<EFFORT_START)return 'calm';
  if(t<BURST_AT)return 'effort';
  return 'surprise';
 }
