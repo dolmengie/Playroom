@@ -1,7 +1,7 @@
 import assert from 'node:assert/strict';
 import {readFileSync} from 'node:fs';
 import {stripTypeScriptTypes} from 'node:module';
-const {ease,cameraAt,propAt,conductorAt,crownAt,palmsAt,shotAt,beatAt,filmPoseAt,STORY_BEATS,EDIT_RATE,GAME_COUNT,GAME_STARTS,SUMMON_PREP_START,SUMMON_NEUTRAL_START,titleAt,gameCueAt,hostFaceAt,gestureAt,burstAt,tensionAt,BURST_AT,TITLE_PRE,armJointsAt,gameSlotAt,projectJoint,filmBraceAt,comicPanelAt,comicObjectMix,visualPropAt,fabricPath,gatherAnglesAt,filmHandOpenAt,filmHandPath,filmSleeveAt,effortActingAt,openingLightAt,bodyRadianceAt,energyStrokeAt,electricAt,electricGeometry,ELECTRIC_DURATION,ELECTRIC_STARTS,ELECTRIC_ARC_COUNT,audienceAt,orbitRingAt,overheadLineAlpha,arenaCameraAt,audienceRows,AUDIENCE_STAGE_OFFSET,PORTRAIT_PUSH_START,PORTRAIT_PUSH_END,entranceAt,theatreAt,arrivalLegsAt,ARRIVAL_START,ARRIVAL_END,breathAt,breathVisualAt,BREATH_START,BREATH_EXHALE,BREATH_END,EFFORT_START}=await import('data:text/javascript;base64,'+Buffer.from(stripTypeScriptTypes(readFileSync('src/HeroBlocking.ts','utf8'))).toString('base64'));
+const {ease,cameraAt,propAt,conductorAt,crownAt,palmsAt,shotAt,beatAt,filmPoseAt,STORY_BEATS,EDIT_RATE,GAME_COUNT,GAME_STARTS,SUMMON_PREP_START,SUMMON_NEUTRAL_START,titleAt,gameCueAt,hostFaceAt,gestureAt,burstAt,tensionAt,BURST_AT,TITLE_PRE,armJointsAt,gameSlotAt,projectJoint,filmBraceAt,comicPanelAt,comicObjectMix,visualPropAt,fabricPath,gatherAnglesAt,filmHandOpenAt,filmHandPath,filmSleeveAt,effortActingAt,openingLightAt,bodyRadianceAt,energyStrokeAt,electricAt,electricGeometry,ELECTRIC_DURATION,ELECTRIC_STARTS,ELECTRIC_ARC_COUNT,audienceAt,orbitRingAt,overheadLineAlpha,arenaCameraAt,audienceCameraAt,audienceRows,AUDIENCE_STAGE_OFFSET,PORTRAIT_PUSH_START,PORTRAIT_PUSH_END,entranceAt,theatreAt,arrivalLegsAt,ARRIVAL_START,ARRIVAL_END,breathAt,breathVisualAt,BREATH_START,BREATH_EXHALE,BREATH_END,EFFORT_START}=await import('data:text/javascript;base64,'+Buffer.from(stripTypeScriptTypes(readFileSync('src/HeroBlocking.ts','utf8'))).toString('base64'));
 for(const [w,h] of [[320,570],[390,740],[914,411],[1440,900]]){
  let prev=null;
  for(let n=0;n<=2400;n++){
@@ -349,3 +349,9 @@ assert.equal(ELECTRIC_ARC_COUNT,30);assert.equal(electricAt(ELECTRIC_STARTS[0]+.
 for(const shape of shapes){assert.ok(Math.abs(shape.x)<.35&&shape.reach<=.251);const coords=shape.main.match(/-?\d+(?:\.\d+)?/g).map(Number);for(let i=0;i<coords.length;i+=2)assert.ok(Math.abs(coords[i])<.51&&Math.abs(coords[i+1])<.43);}
 
 assert.ok(stableOpening.includes('className="hero-arena-surface"')&&stableOpening.includes('arenaCamera.current?.setAttribute')&&stableStyles.includes('hero-opening .hero-arena-surface{position:absolute;inset:0')&&stableStyles.includes('--matte-height:2.5cqh'));
+
+for(const [w,h] of [[320,570],[390,740],[914,411],[1440,900],[2560,1080]])for(let n=0;n<=24*120;n++){const t=n/120,a=audienceAt(t),g=audienceCameraAt(t,w,h);assert.ok(Math.abs(g.shift-a.shift*Math.min(w,h))<1e-10&&g.scale===a.scale);assert.equal(g.transform,'translate(0 '+g.shift+') translate('+(w/2)+' '+h+') scale('+a.scale+') translate('+(-w/2)+' '+(-h)+')');}
+assert.ok(Math.abs(1-ease((4.65-3.1)/1.55))<1e-10,'Gate light zero before retirement');
+
+assert.ok(readFileSync('src/HeroAudience.tsx','utf8').includes('data-audience-camera')&&stableOpening.includes('audienceCameraAt(t,W,H).transform')&&!stableStyles.includes('translate3d(0,var(--audience-shift'));
+assert.ok(stableOpening.includes("w.dataset.lightRetired='true'")&&stableStyles.includes('[data-light-retired="true"]{display:none;will-change:auto}'));

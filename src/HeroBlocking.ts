@@ -65,6 +65,8 @@ export function audienceRows(W:number,H:number){
  const u=Math.min(W,H);
  return [.029,.034,.040,.047,.055,.065,.079,.103,.135].map((size,i)=>{const scale=u*size,spacing=scale*2.28,count=Math.ceil(W/spacing)+2;return {scale,spacing,count,y:H-u*([.294,.258,.221,.184,.147,.110,.073,.034,-.005][i]+AUDIENCE_STAGE_OFFSET)};});
 }
+// Equivalent to former CSS bottom-center transform.
+export function audienceCameraAt(t:number,W:number,H:number){const a=audienceAt(t),shift=a.shift*Math.min(W,H);return {transform:'translate(0 '+shift+') translate('+(W/2)+' '+H+') scale('+a.scale+') translate('+(-W/2)+' '+(-H)+')',shift,scale:a.scale};}
 export function entranceAt(t:number){
  const door=ease((t-.38)/2.02),walk=ease((t-ARRIVAL_START)/(ARRIVAL_END-ARRIVAL_START));
  const visible=ease((t-1.03)/.58),frontLight=ease((t-1.60)/1.25);
