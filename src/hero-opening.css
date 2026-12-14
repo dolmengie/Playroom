@@ -73,14 +73,6 @@
 
 /* Storyboard V4: intentional stage reveal, game action cut-ins and a second orchestral peak. */
 .hero-opening{--door:0;--comic-opacity:0;--surge:0;--finale:0;}
-.hero-doorway{position:absolute;inset:0;z-index:10;overflow:hidden;opacity:calc(1 - var(--door));pointer-events:none;}
-.hero-door{position:absolute;top:-3%;bottom:-3%;width:42%;background:linear-gradient(90deg,#080d1d,#253854 78%,#111b31);border:2px solid #b48c56;box-shadow:inset 0 0 35px #030611,0 0 16px #ffcf7550;}
-.hero-door.left{left:0;transform:translateX(calc(var(--door)*-105%));}
-.hero-door.right{right:0;transform:translateX(calc(var(--door)*105%));background:linear-gradient(270deg,#080d1d,#253854 78%,#111b31);}
-.hero-door i{position:absolute;inset:8% 7%;border:2px solid #8b7359;clip-path:polygon(0 8%,50% 0,100% 8%,100% 92%,50% 100%,0 92%);background:linear-gradient(135deg,#17233a,#0d1628 55%,#314763);box-shadow:inset 0 0 16px #050915;}
-.hero-door b{position:absolute;top:43%;height:14%;width:6%;background:linear-gradient(#ffecb0,#91663a);border-radius:4px;right:4%;}
-.hero-door.right b{left:4%;right:auto;}
-.hero-door-flare{position:absolute;inset:0;opacity:calc(var(--door)*(1 - var(--door))*1.8);background:radial-gradient(ellipse at 50% 52%,#ffe4a672,transparent 44%);mix-blend-mode:screen;}
 .hero-floor-activation{position:absolute;inset:0;background:radial-gradient(ellipse at 50% 76%,#a1dfff30,transparent 35%);opacity:var(--door);mix-blend-mode:screen;}
 .hero-comic-pair{position:absolute;inset:0;z-index:12;opacity:var(--comic-opacity);pointer-events:none;}
 .hero-comic-cut{position:absolute;bottom:7%;width:min(25cqw,37cqh);height:26cqh;overflow:hidden;background:linear-gradient(145deg,#263b5e,#111c33);border:2px solid #f4d08a;box-shadow:0 4px 12px #040817b0;isolation:isolate;display:flex;align-items:center;justify-content:center;clip-path:polygon(5% 0,100% 0,95% 100%,0 100%);}
@@ -116,7 +108,6 @@
 .hero-opening{--logo-scale:1.55;--logo-sweep:0;background:#070b17;}
 .hero-world{filter:saturate(.70) contrast(1.18);}
 .hero-arena{filter:drop-shadow(0 0 9px #273d6455);}
-.hero-door{width:51%;box-shadow:inset 0 0 55px #030611,0 0 26px #ffcf7577;}
 .hero-atmosphere,.hero-object-cinema{position:absolute;inset:0;width:100%;height:100%;display:block;pointer-events:none;}
 .hero-atmosphere{z-index:6;mix-blend-mode:screen;}
 .hero-opening[data-shot="title"] .hero-atmosphere{z-index:24;opacity:.72;}
@@ -229,3 +220,13 @@
 .hero-fusion-flash{position:absolute;inset:0;z-index:60;pointer-events:none;opacity:var(--fusion-flash);background:radial-gradient(ellipse at 50% var(--core-y),#fff 0%,#fffdf0 38%,#fff3cf 100%);clip-path:circle(calc(150% * var(--fusion-spread)) at 50% var(--core-y));}
 .hero-opening[data-beat="burst"] .hero-title-core{opacity:0}
 @media(prefers-reduced-motion:reduce){.hero-fusion-flash{opacity:calc(var(--fusion-flash)*.25);clip-path:none}}
+
+/* Shared, physically grounded theatre reveal. Existing finale/props and title effects stay intact. */
+.hero-theatre{position:absolute;inset:0;width:100%;height:100%;z-index:1;pointer-events:none;overflow:hidden}
+.hero-theatre-gate{pointer-events:none}
+.hero-theatre .theatre-leaf{transform-origin:0 0}
+.hero-opening .hero-actor>.jb-character>.jb-character-ground-shadow{opacity:0!important}
+.hero-opening .hero-contact-shadow{background:radial-gradient(ellipse,#02050df2 0,#030616b8 30%,#03061600 73%);}
+.hero-opening .hero-actor{opacity:0}
+.hero-opening .hero-ground-light,.hero-opening .hero-floor-activation{opacity:0}
+.hero-opening[data-shot=arrival] .hero-gate-light{opacity:.12}

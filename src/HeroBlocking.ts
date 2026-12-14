@@ -35,13 +35,44 @@ export function titleAt(t:number){
  const main=ease(age/.13),scale=age<0?1.24:age<.24?mix(1.24,.97,ease(age/.24)):mix(.97,1,ease((age-.24)/.29));
  return {lead,main,scale,hit:Math.exp(-Math.pow(age/.17,2))};
 }
-export function cameraAt(t:number,W:number,H:number){
+function baseCameraAt(t:number,W:number,H:number){
  const U=Math.min(W,H),idx=keys.findIndex(k=>k[0]>=t),b=keys[idx<0?keys.length-1:idx],a=keys[Math.max(0,(idx<0?keys.length-1:idx)-1)];
  const q=ease((t-a[0])/Math.max(.001,b[0]-a[0]));
  const get=(i:1|2|3|4|5|6)=>mix(a[i],b[i],q);
  // The face is at about 35% of the character SVG. Keep its screen center stable through the push-in.
  const height=get(2)*U,x=get(1)*W,headY=get(3)*H,centerY=headY+.15*height;
- return {x,headY,centerY,height,bg:get(4),pan:get(5)*U,roll:get(6),footY:headY+.55*height};
+ // The actual SVG shoe sole is at y=214, not the nominal bottom of the box.
+ const footY=centerY+(214-100.5)/249*height;
+ return {x,headY,centerY,height,bg:get(4),pan:get(5)*U,roll:get(6),footY};
+}
+export const ARRIVAL_START=1.82,ARRIVAL_END=3.10;
+export function entranceAt(t:number){
+ const door=ease((t-.38)/1.78),walk=ease((t-ARRIVAL_START)/(ARRIVAL_END-ARRIVAL_START));
+ const visible=ease((t-.95)/.58),frontLight=ease((t-1.48)/1.25);
+ return {door,walk,visible,frontLight,gateOpacity:1-ease((t-3.85)/.85),scale:mix(.81,1,walk),depth:mix(.15,0,walk)};
+}
+export function cameraAt(t:number,W:number,H:number){
+ const c=baseCameraAt(t,W,H);if(t>=ARRIVAL_END)return c;
+ const e=entranceAt(t),height=c.height*e.scale,footY=c.footY-c.height*e.depth,centerY=footY-(214-100.5)/249*height;
+ return {...c,height,centerY,headY:centerY-.15*height,footY};
+}
+// One coherent stage plane: fixed threshold during the walk, then follows the same camera as the host.
+export function theatreAt(t:number,W:number,H:number){
+ const c=baseCameraAt(t,W,H),e=entranceAt(t),u=Math.min(W,H),size=c.height;
+ const thresholdY=c.footY-size*.15;
+ return {x:c.x,y:c.footY,size,thresholdY,gateScale:size*.99/380,gateOpacity:e.gateOpacity,door:e.door,walk:e.walk,
+  horizon:Math.min(H,Math.max(0,thresholdY-size*.075)),floorRadius:Math.max(u*.31,size*.72)};
+}
+// Front-facing entrance steps. One shoe stays at the sole plane during each swing;
+// the later outward-knee effort rig is untouched.
+export function arrivalLegsAt(t:number){
+ const rest=Math.PI/60,leg=(side:number,start:number)=>{
+  const p=clamp((t-start)/.54),lift=Math.sin(Math.PI*p)*5.2,dx=side*37*Math.sin(rest)+side*Math.sin(Math.PI*p)*1.9,dy=37*Math.cos(rest)-lift;
+  if(p<=0||p>=1)return {hip:-side*3,knee:0,lift:0};
+  const cos=Math.max(-1,Math.min(1,(dx*dx+dy*dy-20*20-17*17)/(2*20*17))),knee=side*Math.acos(cos),hip=Math.atan2(-dx,dy)-Math.atan2(17*Math.sin(knee),20+17*Math.cos(knee));
+  return {hip:hip*180/Math.PI,knee:knee*180/Math.PI,lift};
+ };
+ return {left:leg(-1,ARRIVAL_START),right:leg(1,ARRIVAL_START+.59)};
 }
 // Shared game targets: the presenter, props and camera use the same screen coordinates.
 export function gameSlotAt(t:number,i:number,W:number,H:number){

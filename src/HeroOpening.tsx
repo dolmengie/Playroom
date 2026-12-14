@@ -3,8 +3,9 @@ import {Character,Portrait} from './Character';
 import {OPENING_MS} from './IntroChoreography';
 import {HeroObjectCinema} from './HeroObjectCinema';
 import {HeroAtmosphere} from './HeroAtmosphere';
-import {cameraAt,propAt,crownAt,shotAt,beatAt,ease,mix,EDIT_RATE,GAME_ART,titleAt,gameCueAt,gestureAt,burstAt,tensionAt,BURST_AT} from './HeroBlocking';
+import {cameraAt,propAt,crownAt,shotAt,beatAt,ease,mix,EDIT_RATE,GAME_ART,titleAt,gameCueAt,gestureAt,burstAt,tensionAt,BURST_AT,entranceAt,theatreAt,ARRIVAL_START} from './HeroBlocking';
 import type {Shot} from './HeroBlocking';
+import {HeroTheatre} from './HeroTheatre';
 import './hero-opening.css';
 
 const names=['떡 먹은 종범이','없는 카드 찾기','시계 문제','과녁 문제','실로폰 음 맞히기'];
@@ -32,7 +33,7 @@ function Arena(){
  <path d="M0 580V238L210 130L390 215V580M1600 580V238L1390 130L1210 215V580" fill="#101d35" stroke="#54748e" strokeWidth="3"/>
  {[-1,1].map(s=><g key={s} transform={s===1?'translate(1600 0) scale(-1 1)':undefined}><path d="M0 152L215 62L395 171V210L215 120L0 205Z" fill="url(#ha-gold)" stroke="#f5cd83" strokeWidth="2"/>{[24,150,276].map((x,i)=><g key={x}><path d={'M'+x+' '+(184-i%2*22)+'L'+(x+52)+' '+(165+i*12)+'V590H'+x+'Z'} fill="url(#ha-stone)" stroke="#6b839d" strokeWidth="2"/><path d={'M'+(x+6)+' 214V549'} stroke="#d0a96e" strokeWidth="3" opacity=".7"/></g>)}</g>)}
  <path d="M410 540V265Q800 -105 1190 265V540" fill="none" stroke="#0a1228" strokeWidth="60"/><path d="M410 540V265Q800 -105 1190 265V540" fill="none" stroke="url(#ha-gold)" strokeWidth="9"/><path d="M450 540V280Q800 -52 1150 280V540" fill="none" stroke="#7398b5" strokeWidth="3" opacity=".7"/>
- <path d="M0 580L800 490L1600 580V900H0Z" fill="#111d35" stroke="#577d9a" strokeWidth="2"/>{Array.from({length:17},(_,i)=><path key={i} d={'M800 490L'+(i*140-320)+' 900'} stroke="#49617e" opacity=".6" strokeWidth="2"/>)}{[600,643,704,790,895].map(y=><path key={y} d={'M0 '+y+'H1600'} stroke="#5d7794" opacity=".45" strokeWidth="2"/>)}<ellipse cx="800" cy="690" rx="340" ry="100" fill="#0c172c" stroke="#a87b46" strokeWidth="5"/><ellipse cx="800" cy="681" rx="313" ry="79" fill="#182c46" stroke="#e6be77" strokeWidth="3"/><ellipse cx="800" cy="681" rx="266" ry="62" fill="none" stroke="#5a9db8" strokeWidth="2" strokeDasharray="22 9"/>
+ <path d="M0 580L800 490L1600 580V900H0Z" fill="#111d35"/>
  </svg>;
 }
 export function HeroOpening({getAudioTime,finish,voiceEnabled,voiceVolume,duckVoice}:{getAudioTime:()=>number|null;finish:()=>void;voiceEnabled:boolean;voiceVolume:number;duckVoice:(on:boolean)=>void}){
@@ -49,10 +50,10 @@ export function HeroOpening({getAudioTime,finish,voiceEnabled,voiceVolume,duckVo
  const s=shotAt(t);if(s!==prev){prev=s;setShot(s);}
  const W=el.clientWidth,H=el.clientHeight,U=Math.min(W,H);if(W<2||H<2){raf=requestAnimationFrame(render);return;}
  const amp=envelope[Math.floor(actual*20)]??.45,c=cameraAt(t,W,H),crown=crownAt(t,W,H),title=titleAt(t),blast=burstAt(t),out=Math.max(title.lead,ease((t-BURST_AT)/.20)),charge=ease((t-15.25)/3.65),hit=title.hit;
- const actorH=c.height,g=gestureAt(t);el.dataset.beat=beatAt(t);el.dataset.hostGesture=g.finish>.35?(t<17.1?'focus':'gather'):g.lift>.35?'lift':g.aims.some(x=>x>.35)?'present':'rest';el.style.setProperty('--door',String(ease((t-.2)/1.4)));el.style.setProperty('--surge',String(ease((t-14.2)/.45)*(1-ease((t-15.75)/.65))));el.style.setProperty('--finale',String(ease((t-21.65)/.5)*(1-ease((t-23.7)/.3))));const dt=t-20.2;el.style.setProperty('--logo-scale',String(title.scale));el.style.setProperty('--host-title',String(title.lead));el.style.setProperty('--main-title',String(title.main));el.style.setProperty('--logo-sweep',String(ease((dt-.32)/1.15)));
- a.style.width=actorH*184/249+'px';a.style.height=actorH+'px';a.style.transform='translate3d('+c.x+'px,'+c.centerY+'px,0) translate(-50%,-50%) rotate('+c.roll*.35+'deg)';a.style.opacity=String(1-out);
- a.style.filter='brightness('+(mix(.32,1.01,ease((t-.25)/1.3))+.16*ease((t-17.1)/1.6)*(1-out))+') contrast(1.09) saturate(.88) drop-shadow(-2px 0 1px #e7c17d88) drop-shadow(3px 0 3px #76bdff66) drop-shadow(0 7px 7px #05081ccc)';
- if(shadow.current){const sh=shadow.current;sh.style.width=actorH*.39+'px';sh.style.height=actorH*.072+'px';sh.style.transform='translate3d('+c.x+'px,'+c.footY+'px,0) translate(-50%,-50%)';sh.style.opacity=String(.72*(1-out)*(1-ease((actorH/U-1)/.4)));}
+ const actorH=c.height,g=gestureAt(t),entrance=entranceAt(t);el.dataset.beat=beatAt(t);el.dataset.hostGesture=g.finish>.35?(t<17.1?'focus':'gather'):g.lift>.35?'lift':g.aims.some(x=>x>.35)?'present':'rest';el.style.setProperty('--door',String(entrance.door));el.dataset.entranceWalk=entrance.walk.toFixed(3);el.dataset.entranceLight=entrance.frontLight.toFixed(3);el.style.setProperty('--surge',String(ease((t-14.2)/.45)*(1-ease((t-15.75)/.65))));el.style.setProperty('--finale',String(ease((t-21.65)/.5)*(1-ease((t-23.7)/.3))));const dt=t-20.2;el.style.setProperty('--logo-scale',String(title.scale));el.style.setProperty('--host-title',String(title.lead));el.style.setProperty('--main-title',String(title.main));el.style.setProperty('--logo-sweep',String(ease((dt-.32)/1.15)));
+ a.style.width=actorH*184/249+'px';a.style.height=actorH+'px';a.style.transform='translate3d('+c.x+'px,'+c.centerY+'px,0) translate(-50%,-50%) rotate('+c.roll*.35+'deg)';a.style.opacity=String((1-out)*entrance.visible);const aperture=theatreAt(t,W,H).gateScale*242*(1-Math.max(.035,Math.cos(entrance.door*Math.PI*.49)));const occlusion=Math.max(0,(actorH*184/249-aperture)/2);a.style.clipPath=t<ARRIVAL_START?'inset(0 '+occlusion+'px 0 '+occlusion+'px)':'none';
+ a.style.filter='brightness('+(mix(.26,1.01,entrance.frontLight)+.16*ease((t-17.1)/1.6)*(1-out))+') contrast(1.09) saturate(.88) drop-shadow(-2px 0 1px #e7c17d88) drop-shadow(3px 0 3px #76bdff66) drop-shadow(0 2px 2px #05081c66)';
+ if(shadow.current){const sh=shadow.current;sh.style.width=actorH*.29+'px';sh.style.height=actorH*.055+'px';sh.style.transform='translate3d('+c.x+'px,'+c.footY+'px,0) translate(-50%,-50%)';sh.style.opacity=String(.92*entrance.visible*(1-out)*(1-ease((actorH/U-1)/.4)));}
  w.style.transform='translate3d('+c.pan+'px,'+((c.bg-1)*H*.09)+'px,0) scale('+c.bg+') rotate('+(-c.roll)+'deg)';
  el.style.setProperty('--power',String(ease((t-12)/1.4)*(1-ease((t-17.1)/1.7))*.65*(1-out)));el.style.setProperty('--charge',String(charge*(1-out)));el.style.setProperty('--hit',String(hit));el.style.setProperty('--reveal',String(title.lead));el.style.setProperty('--fusion-flash',String(blast.flash));el.style.setProperty('--fusion-spread',String(blast.spread));el.style.setProperty('--fusion-afterglow',String(blast.afterglow));el.dataset.fusionFlash=blast.flash.toFixed(3);el.dataset.strain=tensionAt(t).toFixed(3);el.style.setProperty('--light',String(.25+amp*.35));el.style.setProperty('--ring-turn',(t*24)+'deg');
  el.style.setProperty('--ring-x',crown.x+'px');el.style.setProperty('--ring-y',crown.y+'px');el.style.setProperty('--ring-width',(crown.radius*2)+'px');el.style.setProperty('--ring-height',(crown.ry*2)+'px');el.style.setProperty('--core-y',crown.coreY+'px');el.style.setProperty('--orbit-on',String(ease((t-12)/1.4)*(1-ease((t-17.1)/1.85))));el.dataset.filmTime=t.toFixed(2);
@@ -66,7 +67,7 @@ export function HeroOpening({getAudioTime,finish,voiceEnabled,voiceVolume,duckVo
  },[]);
  return <div ref={root} className="hero-opening" data-shot={shot} aria-hidden="true">
  <div ref={world} className="hero-world"><Arena/><div className="hero-gate-light"/><div className="hero-ground-light"/><div className="hero-floor-activation"/></div>
- <div className="hero-doorway"><div className="hero-door left"><i/><b/></div><div className="hero-door right"><i/><b/></div><div className="hero-door-flare"/></div>
+ <HeroTheatre getTime={getFilmTime}/>
  <div className="hero-back-glow"/><div className="hero-rings"><i/><i/><i/></div>
  <HeroAtmosphere getTime={getFilmTime}/><div ref={shadow} className="hero-contact-shadow"/><div ref={actor} className="hero-actor"><Character costume="tuxedo" motion="film-host" filmClock={getFilmTime} cleanFace direction={1}/></div>
  <svg ref={trails} className="hero-trails" aria-hidden="true">{names.map((n,i)=><path className="hero-object-trail" key={n} fill="none" stroke={gameColors[i]} strokeWidth="3" strokeLinecap="round" opacity="0"/>)}</svg>

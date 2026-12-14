@@ -1,7 +1,7 @@
 import assert from 'node:assert/strict';
 import {readFileSync} from 'node:fs';
 import {stripTypeScriptTypes} from 'node:module';
-const {cameraAt,propAt,conductorAt,crownAt,palmsAt,shotAt,beatAt,filmPoseAt,STORY_BEATS,EDIT_RATE,GAME_COUNT,GAME_STARTS,titleAt,gameCueAt,hostFaceAt,gestureAt,burstAt,tensionAt,BURST_AT,TITLE_PRE,armJointsAt,gameSlotAt,projectJoint,filmBraceAt}=await import('data:text/javascript;base64,'+Buffer.from(stripTypeScriptTypes(readFileSync('src/HeroBlocking.ts','utf8'))).toString('base64'));
+const {cameraAt,propAt,conductorAt,crownAt,palmsAt,shotAt,beatAt,filmPoseAt,STORY_BEATS,EDIT_RATE,GAME_COUNT,GAME_STARTS,titleAt,gameCueAt,hostFaceAt,gestureAt,burstAt,tensionAt,BURST_AT,TITLE_PRE,armJointsAt,gameSlotAt,projectJoint,filmBraceAt,entranceAt,theatreAt,arrivalLegsAt,ARRIVAL_START,ARRIVAL_END}=await import('data:text/javascript;base64,'+Buffer.from(stripTypeScriptTypes(readFileSync('src/HeroBlocking.ts','utf8'))).toString('base64'));
 for(const [w,h] of [[320,570],[390,740],[914,411],[1440,900]]){
  let prev=null;
  for(let n=0;n<=2400;n++){
@@ -102,3 +102,25 @@ for(const fps of [15,20,24,25,30,40,50,60,90,120]){
  assert.equal(hostFaceAt(18.4),'effort');
  console.log('Braced stance review '+fps+' fps: feet planted, knees outward, smooth release');
 }
+
+// Theatre entrance: gate stays shut for anticipation, swings smoothly, the host walks on the same floor plane.
+for(const [w,h] of [[320,570],[360,640],[390,740],[914,411],[1440,900]])for(const fps of [15,20,24,25,30,40,50,60,90,120]){
+ let last=0;
+ for(let i=0;i<=4*fps;i++){
+  const time=i/fps,e=entranceAt(time),stage=theatreAt(time,w,h),cam=cameraAt(time,w,h),legs=arrivalLegsAt(time);
+  assert.ok(e.door>=last-1e-9&&e.door<=1,'Door opens monotonically');last=e.door;
+  assert.ok(Math.abs(cam.footY-(cam.centerY+(214-100.5)/249*cam.height))<1e-7,'Sole is projected from the actual SVG geometry');
+  assert.ok(cam.footY<=stage.y+1e-7&&cam.footY>=stage.thresholdY-1e-7,'Walk remains on threshold-to-stage plane');
+  assert.ok(legs.left.lift<1e-7||legs.right.lift<1e-7,'At least one shoe planted');
+  assert.ok(Number.isFinite(legs.left.hip+legs.right.hip+legs.left.knee+legs.right.knee));
+  assert.ok(stage.thresholdY>0&&stage.thresholdY<h&&stage.gateScale>0);
+  if(time<.38){assert.equal(e.door,0);assert.equal(e.visible,0);}
+  if(time>=ARRIVAL_END){assert.equal(e.walk,1);assert.equal(e.door,1);assert.equal(legs.left.lift,0);assert.equal(legs.right.lift,0);}
+ }
+}
+assert.ok(entranceAt(1.2).door>.1&&entranceAt(1.2).door<.6);
+assert.equal(entranceAt(4.7).gateOpacity,0);
+assert.ok(readFileSync('src/HeroTheatre.tsx','utf8').includes('matrix('),'Hinged leaves, not sliding panels');
+console.log('Theatre arrival: 5 viewports x 10 frame rates, sole projection, grounded steps, hinged opening and fixed soundtrack timing.');
+
+assert.ok(readFileSync('src/HeroOpening.tsx','utf8').includes('a.style.clipPath=t<ARRIVAL_START'),'Host stays inside the opening until crossing the threshold');
