@@ -54,12 +54,12 @@ export const ARRIVAL_START=1.82,ARRIVAL_END=3.10;
 export function audienceAt(t:number){
  const retreat=ease((t-PORTRAIT_PUSH_START)/(PORTRAIT_PUSH_END-PORTRAIT_PUSH_START));
  const cheer=ease((t-1.42)/.34)*(1-ease((t-3.48)/.78));
- return {opacity:retreat>=1?0:1,shift:retreat*.46,scale:1+retreat*.25,cheer};
+ return {opacity:retreat>=1?0:1,shift:retreat*.56,scale:1+retreat*.25,cheer};
 }
 
 export function audienceRows(W:number,H:number){
  const u=Math.min(W,H);
- return [.033,.040,.049,.064,.088,.118].map((size,i)=>{const scale=u*size,spacing=scale*2.28,count=Math.ceil(W/spacing)+2;return {scale,spacing,count,y:H-u*[.245,.196,.148,.101,.055,.008][i]};});
+ return [.029,.034,.040,.047,.055,.065,.079,.103,.135].map((size,i)=>{const scale=u*size,spacing=scale*2.28,count=Math.ceil(W/spacing)+2;return {scale,spacing,count,y:H-u*[.294,.258,.221,.184,.147,.110,.073,.034,-.005][i]};});
 }
 export function entranceAt(t:number){
  const door=ease((t-.38)/2.02),walk=ease((t-ARRIVAL_START)/(ARRIVAL_END-ARRIVAL_START));
@@ -332,7 +332,7 @@ export function effortActingAt(t:number){
 export function energyStrokeAt(t:number,i:number,W:number,H:number,panel?:ReturnType<typeof comicPanelAt>){
  const age=t-GAME_STARTS[i],u=Math.min(W,H),side=i%2===0?0:1;
  const origin=palmsAt(t,W,H)[side],p=panel??comicPanelAt(t,i,W,H);
- const grow=ease((age+.22)/.48),tail=Math.min(grow,ease((age+.10)/.48)),alpha=ease((age+.25)/.08)*(1-ease((age-.42)/.25));
+ const grow=ease((age+.22)/.48),baseTail=Math.min(grow,ease((age+.10)/.48)),tail=baseTail>0?Math.max(Math.min(baseTail,grow*.025),2*baseTail-grow):0,alpha=ease((age+.25)/.08)*(1-ease((age-.42)/.25));
  const dx=p.x-origin.x,dy=p.y-origin.y,length=Math.max(1,Math.hypot(dx,dy)),bend=(i%2===0?-1:1)*Math.min(length*.19,u*.10);
  const cx=(origin.x+p.x)/2-dy/length*bend,cy=(origin.y+p.y)/2+dx/length*bend;
  const point=(v:number)=>({x:(1-v)*(1-v)*origin.x+2*(1-v)*v*cx+v*v*p.x,y:(1-v)*(1-v)*origin.y+2*(1-v)*v*cy+v*v*p.y});
@@ -369,4 +369,11 @@ export function openingLightAt(t:number){
  const age=t-BURST_AT,after=ease(age/.22)*(1-ease((age-.32)/1.05));
  const titleGlow=ease((t-TITLE_HIT)/.30)*(1-ease((t-23.3)/.7));
  return {entrance,portrait,presentation,orbit,gather,after,titleGlow};
+}
+
+// Short, local electric arcs. The background never participates in the pulse.
+export const ELECTRIC_STARTS=[15.64,16.18,16.72,17.18,17.64,18.08,18.50] as const;
+export const ELECTRIC_DURATION=.25;
+export function electricAt(t:number){
+ return ELECTRIC_STARTS.map((start,i)=>{const age=t-start,p=ease(age/.055)*(1-ease((age-.095)/.155));return {id:i,opacity:p*(.48+.44*ease((t-15.5)/2.8)),angle:(i*137.5)%360};});
 }

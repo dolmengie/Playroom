@@ -303,7 +303,7 @@
 .hero-orbit-wash{opacity:calc(.35 * var(--film-presentation,0) + .75 * var(--film-orbit,0));background:radial-gradient(ellipse at var(--ring-x,50%) var(--ring-y,30%),#8cd8ff65 0, #4a9ee526 23%,transparent 48%)}
 .hero-gather-wash{opacity:var(--film-gather,0);background:radial-gradient(ellipse at 50% var(--core-y,50%),#ffe7b575 0,#ffb85b30 18%,#618fff18 38%,transparent 63%)}
 .hero-afterglow-wash{opacity:var(--film-after,0);background:radial-gradient(ellipse at 50% var(--core-y,50%),#fff1c57a 0,#e3ac6940 22%,transparent 64%)}
-.hero-opening .hero-prop{filter:drop-shadow(0 3px 3px #030719b0) drop-shadow(0 0 calc(3px + 5px * var(--film-orbit,0)) color-mix(in srgb,var(--game-color,#f8d58b) 55%,transparent))}
+.hero-opening .hero-prop{filter:drop-shadow(0 3px 3px #030719b0) drop-shadow(0 0 5px color-mix(in srgb,var(--game-color,#f8d58b) 55%,transparent))}
 .hero-opening .hero-title-backplate{box-shadow:inset 0 0 12cqmin #050a185c}
 .hero-opening .hero-film-title .hero-title-rule:not(.hero-host-rule){box-shadow:0 0 calc(6px + 10px * var(--film-titleGlow,0)) #ffd98d85}
 @media(prefers-reduced-motion:reduce){.hero-opening .hero-cinematic-light{display:none}}
@@ -327,10 +327,10 @@
 /* Rounded foreground audience, moved by the same film clock as the camera. */
 .hero-opening .hero-audience{position:absolute;inset:0;width:100%;height:100%;z-index:14;pointer-events:none;opacity:var(--audience-opacity,1);transform:translate3d(0,var(--audience-shift,0px),0) scale(var(--audience-scale,1));transform-origin:50% 100%;overflow:hidden;contain:layout paint;will-change:transform}
 .hero-opening[data-audience-state="hidden"] .hero-audience{visibility:hidden}
-.hero-audience-react{--bounce:var(--audience-bounce-0,0);transform:translateY(calc(-3% * var(--bounce))) rotate(calc(var(--bounce)*2deg));transform-box:fill-box;transform-origin:50% 70%}
+.hero-audience-react{--bounce:var(--audience-bounce-0,0);transform:translateY(calc(-9% * var(--bounce))) rotate(calc(var(--bounce)*4deg));transform-box:fill-box;transform-origin:50% 70%}
 .hero-audience-react-1{--bounce:var(--audience-bounce-1,0)}
 .hero-audience-react-2{--bounce:var(--audience-bounce-2,0)}
-.hero-audience-hands{opacity:var(--audience-cheer,0);transform:translateY(calc(12% * (1 - var(--audience-cheer,0)))) rotate(calc(var(--bounce)*-5deg));transform-box:fill-box;transform-origin:50% 75%}
+.hero-audience-hands{opacity:var(--audience-cheer,0);transform:translateY(calc(12% * (1 - var(--audience-cheer,0)))) rotate(calc(var(--bounce)*-12deg));transform-box:fill-box;transform-origin:50% 75%}
 @media(prefers-reduced-motion:reduce){.hero-audience-react,.hero-audience-hands{transform:none}}
 
 /* These legacy particles are permanently invisible. Keep hidden effects out of the paint pipeline. */

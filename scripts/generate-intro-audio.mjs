@@ -5,9 +5,11 @@ import {execFileSync} from 'node:child_process';
 import assert from 'node:assert/strict';
 import {mixAnnouncer,paceAnnouncer,ANNOUNCER_GAP} from './mix-announcer.mjs';
 import {createRequire} from 'node:module';
+import {stripTypeScriptTypes} from 'node:module';
+import {makeIntroEffects} from './intro-local-effects.mjs';
 const require=createRequire(import.meta.url);
 let ffmpeg='ffmpeg';try{execFileSync(ffmpeg,['-version'],{stdio:'ignore'});}catch{ffmpeg=require('@ffmpeg-installer/ffmpeg').path;}
-// Existing licensed recordings only: trim, normalize, pan and mix; no MIDI or oscillators.
+// Existing licensed music recordings: trim, normalize, pan and mix. Original local sound effects are mixed separately.
 const prelude=3,accent=15.15,rate=32000,seconds=18,n=Math.round(rate*seconds),bus=new Float32Array(n*2);
 const dir=await mkdtemp(join(tmpdir(),'playroom-orchestra-'));
 const mirror='https://raw.githubusercontent.com/Mcamento8/open-game-sfx-index/34bbe8b525b5ceff3804915ea745532af11f6055/audio/';
@@ -57,6 +59,10 @@ try{
  {url:oga+'applause_fireworks.mp3',fallback:mirror+'sci-fi-sounds/explosionCrunch_004.ogg',name:'firework.mp3',at:17.21,duration:1.8,gain:.07,pan:.15},
  {url:mirror+'sci-fi-sounds/spaceEngineSmall_001.ogg',fallback:mirror+'sci-fi-sounds/spaceEngineSmall_002.ogg',name:'flight.ogg',at:15.8,duration:1.1,gain:.075,pan:.3}];
  await Promise.all(extras.map(async e=>{let path;try{path=await fetchFile(e.url,e.name);place(decode(path,e.duration),(e.at+prelude)*.75,e.gain,e.pan,.10,.15);console.log('Published SFX',e.name);}catch(err){path=await fetchFile(e.fallback,e.name+'-fallback.ogg');place(decode(path,e.duration),(e.at+prelude)*.75,e.gain,e.pan,.04,.08);console.warn('Source fallback',e.name,String(err));}}));
+ // Mix original local SFX into the already unlocked soundtrack; no parallel media playback.
+ const timing=await import('data:text/javascript;base64,'+Buffer.from(stripTypeScriptTypes(await readFile('src/HeroBlocking.ts','utf8'))).toString('base64'));
+ const local=makeIntroEffects(rate,timing.EDIT_RATE,timing.ELECTRIC_STARTS);assert.ok(stats(local).rms>.01&&stats(local).peak<.4,'Local SFX audible and bounded');for(let i=0;i<bus.length;i++)bus[i]+=local[i];
+ console.log('Local crowd, charge and synchronized electric SFX:',stats(local));
  // Embed the selected real recording in the same media file as the music.
  // This avoids mobile autoplay restrictions on a second AudioContext/media element.
  const voiceStart=14.61,voicePath='public/audio/brain-survival-announcer.mp3';
