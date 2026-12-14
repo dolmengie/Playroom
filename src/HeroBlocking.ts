@@ -54,11 +54,11 @@ export const ARRIVAL_START=1.82,ARRIVAL_END=3.10;
 export function audienceAt(t:number){
  const retreat=ease((t-PORTRAIT_PUSH_START)/(PORTRAIT_PUSH_END-PORTRAIT_PUSH_START));
  const cheer=ease((t-1.42)/.34)*(1-ease((t-3.48)/.78));
- return {opacity:retreat>=1?0:1,shift:retreat*.56,scale:1+retreat*.25,cheer};
+ return {opacity:retreat>=1?0:1,shift:retreat*(.46+AUDIENCE_STAGE_OFFSET*1.25),scale:1+retreat*.25,cheer};
 }
 
-// Move all nine rows toward the host by 8% of the short viewport side.
-export const AUDIENCE_STAGE_OFFSET=.08;
+// Two successive 8% short-side advances toward the stage.
+export const AUDIENCE_STAGE_OFFSET=.16;
 export function audienceRows(W:number,H:number){
  const u=Math.min(W,H);
  return [.029,.034,.040,.047,.055,.065,.079,.103,.135].map((size,i)=>{const scale=u*size,spacing=scale*2.28,count=Math.ceil(W/spacing)+2;return {scale,spacing,count,y:H-u*([.294,.258,.221,.184,.147,.110,.073,.034,-.005][i]+AUDIENCE_STAGE_OFFSET)};});
@@ -265,6 +265,21 @@ export function propAt(t:number,i:number,W:number,H:number){
 
 // Match the original CSS 1px border centerline and its unchanged opacity envelope.
 export function orbitRingAt(t:number,crown:{x:number;y:number;radius:number;ry:number},out:number){const rise=ease((t-12)/1.4),power=rise*(1-ease((t-17.1)/1.7))*.65*(1-out),orbit=rise*(1-ease((t-17.1)/1.85));return {cx:crown.x,cy:crown.y,rx:Math.max(0,crown.radius-.5),ry:Math.max(0,crown.ry-.5),opacity:power*orbit};}
+
+// Keep the original path geometry and timing. Compensate only the excess alpha when a
+// bright stroke crosses the upper half of the already-visible thin orbit ring.
+export function overheadLineAlpha(alpha:number,ring:ReturnType<typeof orbitRingAt>,points:ReadonlyArray<{x:number;y:number}>,width:number){
+ if(alpha<=0||ring.opacity<=0||ring.rx<=0||ring.ry<=0||points.length<2)return alpha;
+ let overlap=0;const band=Math.max(1,width*1.6+1);
+ for(let i=0;i<=32;i++){const s=i/32,k=1-s;let x:number,y:number;
+  if(points.length===3){x=k*k*points[0].x+2*k*s*points[1].x+s*s*points[2].x;y=k*k*points[0].y+2*k*s*points[1].y+s*s*points[2].y;}
+  else if(points.length===4){x=k*k*k*points[0].x+3*k*k*s*points[1].x+3*k*s*s*points[2].x+s*s*s*points[3].x;y=k*k*k*points[0].y+3*k*k*s*points[1].y+3*k*s*s*points[2].y+s*s*s*points[3].y;}
+  else{x=mix(points[0].x,points[1].x,s);y=mix(points[0].y,points[1].y,s);}
+  const dx=(x-ring.cx)/ring.rx,dy=(y-ring.cy)/ring.ry,r=Math.hypot(dx,dy),distance=Math.abs(r-1)*Math.min(ring.rx,ring.ry);
+  overlap=Math.max(overlap,(1-ease(distance/band))*ease(-dy/.25));
+ }
+ return alpha*(1-ring.opacity*(140/255)*.45*overlap);
+}
 
 // Comic game-world panels are screen-space compositions, not enlargements of toys.
 // They occupy five distinct cells around the host. At assembly the panel contracts
