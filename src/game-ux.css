@@ -794,3 +794,17 @@
 @keyframes count-proof-tally-in{from{opacity:.65;color:#267f4d}to{opacity:1;color:inherit}}
 .app.brain-app.family-festival[data-ui-version] .count-proof-counter>strong{animation:count-proof-tally-in .18s ease-out}
 @media(prefers-reduced-motion:reduce){.app.brain-app.family-festival[data-ui-version] .count-proof-counter>strong{animation:none}}
+
+/* Camera permission recovery deliberately leaves native fullscreen so browser
+   site permissions remain reachable. Keep the dialog usable on short screens. */
+.app.brain-app.family-festival[data-ui-version] .camera-recovery-backdrop{z-index:14200}
+.app.brain-app.family-festival[data-ui-version] .camera-recovery-dialog{width:min(100%,460px);padding:clamp(12px,3vmin,24px);max-height:100%;overflow:auto;overscroll-behavior:contain}
+.app.brain-app.family-festival[data-ui-version] .camera-recovery-heading{display:flex;align-items:center;gap:10px;color:#99502b;margin-bottom:10px}
+.app.brain-app.family-festival[data-ui-version] .camera-recovery-heading svg{flex:0 0 auto}
+.app.brain-app.family-festival[data-ui-version] .camera-recovery-heading h2{margin:0;font-size:clamp(15px,3.9vmin,21px);line-height:1.35;color:#563c29}
+.app.brain-app.family-festival[data-ui-version] #camera-recovery-help{font-size:clamp(13px,3.4vmin,16px);line-height:1.5;color:#344738}
+.app.brain-app.family-festival[data-ui-version] #camera-recovery-help p{margin:0 0 8px}
+.app.brain-app.family-festival[data-ui-version] #camera-recovery-help ol{padding-inline-start:21px;margin:0 0 14px}
+.app.brain-app.family-festival[data-ui-version] #camera-recovery-help li+li{margin-top:5px}
+.app.brain-app.family-festival[data-ui-version] .camera-recovery-dialog .game-confirm-actions button{min-height:38px;white-space:nowrap}
+.app.brain-app.family-festival[data-ui-version] .join-actions .join-cancel{white-space:normal;line-height:1.15}
