@@ -18,7 +18,7 @@ import {resultAt,resultKind,resultLocalStart,resultEffect,resultCueFor} from './
 import {ResultEffects} from './ResultEffects';
 import {holidayProfile} from './holidayDesign';
 import {tutorials} from './tutorialExamples';
-import {localDeadline} from './sessionTiming';
+import {localDeadline,adjustedServerTime} from './sessionTiming';
 import type {Deadline} from './sessionTiming';
 import {useGameFullscreen} from './useGameFullscreen';
 import { musicFor, useShowSound } from './ShowSound';
@@ -123,19 +123,22 @@ const [publicRooms,setPublicRooms]=useState<PublicRoom[]>([]);const [roomsReady,
   return()=>{cancelled=true;};
  },[]);
 
- useEffect(()=>{if(!session)return;deadlineRef.current=null;let disposed=false;let retryTimer:number|undefined;let retryCount=0;
-  const connect=()=>{if(disposed)return;const protocol=location.protocol==='https:'?'wss:':'ws:';const ws=new WebSocket(`${protocol}//${location.host}/api/rooms/${session.code}/ws?token=${encodeURIComponent(session.token)}`);socketRef.current=ws;
-   ws.onopen=()=>{if(disposed){ws.close();return;}retryCount=0;setConnected(true);setError('');};
-   ws.onclose=()=>{if(disposed||socketRef.current!==ws)return;socketRef.current=null;setConnected(false);setAnswerPending(false);retryTimer=window.setTimeout(connect,Math.min(15000,1800*2**Math.min(3,retryCount++))+Math.floor(Math.random()*300));};
+ useEffect(()=>{if(!session)return;deadlineRef.current=null;let disposed=false;let retryTimer:number|undefined;let retryCount=0;let heartbeat:number|undefined;
+  const connect=()=>{if(disposed)return;let sentAt:number|null=null,lastPong=0;const samples:number[]=[];const protocol=location.protocol==='https:'?'wss:':'ws:';const ws=new WebSocket(`${protocol}//${location.host}/api/rooms/${session.code}/ws?token=${encodeURIComponent(session.token)}`);socketRef.current=ws;
+   ws.onopen=()=>{if(disposed){ws.close();return;}retryCount=0;setConnected(true);setError('');
+    const ping=()=>{if(ws.readyState!==WebSocket.OPEN||document.hidden)return;const now=performance.now();if(lastPong&&now-lastPong>24000){ws.close();return;}if(sentAt!==null&&now-sentAt<6000)return;sentAt=now;ws.send(JSON.stringify({type:'PING'}));};
+    ping();heartbeat=window.setInterval(ping,5000);};
+   ws.onclose=()=>{if(disposed||socketRef.current!==ws)return;if(heartbeat!==undefined)window.clearInterval(heartbeat);heartbeat=undefined;socketRef.current=null;setConnected(false);setAnswerPending(false);retryTimer=window.setTimeout(connect,Math.min(15000,1800*2**Math.min(3,retryCount++))+Math.floor(Math.random()*300));};
    ws.onerror=()=>{if(!disposed&&socketRef.current===ws)setConnected(false);ws.close();};
    ws.onmessage=async e=>{try{const m=JSON.parse(e.data);
     if(disposed||socketRef.current!==ws)return;
-    if(m.type==='STATE'){const incoming:PublicRoom=m.room;const scope=[incoming.code,incoming.roundToken,incoming.gameId,incoming.roundIndex,incoming.gamePhase].join(':');const clock=localDeadline(scope,incoming.endsAt,incoming.serverNow,Date.now(),deadlineRef.current);deadlineRef.current=clock;if(incoming.gamePhase==='TEAM_CONFIRMED')resultClock.current=resultLocalStart(incoming.confirmedAt,incoming.serverNow,Date.now(),scope,resultClock.current);else resultClock.current=null;setRoom({...incoming,endsAt:clock?.local??null,resultLocalAt:resultClock.current?.local});if(incoming.gamePhase!=='ANSWERING'||(incoming.answeredTeamIds?.includes((session.role==='host'?incoming.participants.find(p=>p.isHost)?.teamId:session.teamId)??'')))setAnswerPending(false);}
+    if(m.type==='PONG'){if(sentAt!==null){const now=performance.now(),rtt=now-sentAt;if(rtt>=0&&rtt<=4000){samples.push(rtt);if(samples.length>8)samples.shift();}sentAt=null;lastPong=now;}return;}
+    if(m.type==='STATE'){const incoming:PublicRoom=m.room;const serverTime=adjustedServerTime(incoming.serverNow,samples);const scope=[incoming.code,incoming.roundToken,incoming.gameId,incoming.roundIndex,incoming.gamePhase].join(':');const clock=localDeadline(scope,incoming.endsAt,serverTime,Date.now(),deadlineRef.current);deadlineRef.current=clock;if(incoming.gamePhase==='TEAM_CONFIRMED')resultClock.current=resultLocalStart(incoming.confirmedAt,serverTime,Date.now(),scope,resultClock.current);else resultClock.current=null;setRoom({...incoming,endsAt:clock?.local??null,resultLocalAt:resultClock.current?.local});if(incoming.gamePhase!=='ANSWERING'||(incoming.answeredTeamIds?.includes((session.role==='host'?incoming.participants.find(p=>p.isHost)?.teamId:session.teamId)??'')))setAnswerPending(false);}
     else if(m.type==='ERROR'){if(m.command==='GAME_ANSWER')setAnswerPending(false);setError(m.message||'게임 명령을 처리하지 못했습니다.');}
     else if(m.type==='SIGNAL')cameraRef.current.onSignal(m.signal,m.fromId);
     else if(m.type==='CAMERA_FRAME'&&m.fromId)cameraRef.current.onFrame(m.fromId,m.frame);
    }catch{setError('서버 응답을 처리하지 못했습니다.');}};
-  };connect();return()=>{disposed=true;if(retryTimer!==undefined)window.clearTimeout(retryTimer);socketRef.current?.close();socketRef.current=null;setConnected(false);};
+  };connect();return()=>{disposed=true;if(retryTimer!==undefined)window.clearTimeout(retryTimer);if(heartbeat!==undefined)window.clearInterval(heartbeat);socketRef.current?.close();socketRef.current=null;setConnected(false);};
  },[session]);
  useEffect(()=>{setSelected(null);setSequence('');setAnswerPending(false);},[room?.code,room?.gameId,room?.roundIndex,room?.gamePhase,room?.roundToken]);
  useEffect(()=>{setSelectedCategory(null);},[room?.code]);
@@ -167,7 +170,8 @@ const [publicRooms,setPublicRooms]=useState<PublicRoom[]>([]);const [roomsReady,
  if(!soundOn||quizLevel===0||!ctx||ctx.state!=='running'){setAudioLabel(isHost?'소리를 재생하려면 다시 듣기를 누르세요':'소리를 켠 뒤 관리자에게 다시 듣기를 요청하세요');return;}
  const remaining=((room.endsAt||0)-Date.now())/1000;const duration=audioPlan(id,notes,refs).duration;
  if(remaining<duration+.35){setAudioLabel(isHost?'전체 음원을 들으려면 다시 듣기를 누르세요':'관리자에게 다시 듣기를 요청하세요');return;}
- if(epoch===audioEpoch.current)stopAudio.current=playRoundAudio(ctx,id,notes,quizLevel/100,refs,setAudioLabel);
+ const playPrepared=()=>{if(epoch!==audioEpoch.current||document.hidden)return;const left=((room.endsAt||0)-Date.now())/1000;if(left<duration+.15){setAudioLabel('전체 음원을 들으려면 관리자에게 다시 듣기를 요청하세요');return;}stopAudio.current=playRoundAudio(ctx,id,notes,quizLevel/100,refs,setAudioLabel);};
+ if(id==='ringtone')void ensureRingtones().then(playPrepared).catch(()=>{if(epoch===audioEpoch.current)setAudioLabel('벨소리 로딩 실패 · 다시 듣기를 요청하세요');});else playPrepared();
  return()=>{audioEpoch.current++;stopAudio.current?.();stopAudio.current=null;};
  },[seesGame,room?.code,room?.gameId,room?.gamePhase,room?.roundIndex,room?.status,room?.endsAt,quizKey,soundOn,quizLevel,audioUnlockRevision]);
  useEffect(()=>()=>{stopAudio.current?.();void audioContext.current?.close().catch(()=>{});audioContext.current=null;},[]);

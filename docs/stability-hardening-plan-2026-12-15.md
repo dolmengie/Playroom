@@ -24,3 +24,16 @@ Review gates: requirements, code evidence, security, concurrency, compatibility,
 - Extended the login lock window from the fifth reservation, and added a per-socket message quota (180 messages per 10 seconds), separate from camera rate limits.
 - Added SQLite-backed automated coverage of the D1 login SQL, five wrong attempts, IP isolation, expiry, and success reset. This is not a live D1 or device test.
 - Remaining blockers: real-device and actual deployment verification, access-gated roster privacy, host-approved lost-token recovery, audio readiness, sync calibration, rendering performance, and independent multi-reviewer assessment.
+
+## Third review — reduced scope (10 perspectives per area)
+Reviewed the following targeted criteria; statuses are evidence limits, not a claim of independent reviewers.
+- Scoring: first/repeat game, deduplication, round scope, reset, end, cumulative score, concurrent answer, late answer, restart, legacy state. Replay regression added in first patch; CI pending.
+- Sync: server authority, latency, jitter, missing sample, invalid sample, max correction, reconnect, phase stability, result timing, background. Added PING/PONG, bounded delay estimate, stable anchors and 10 sample tests. Asymmetric delay and device tests remain.
+- Recovery: token, wrong token, reload, reconnect, duplicate socket, leave, camera cleanup, denied permission, tab loss, room expiry. Previous fixes plus heartbeat; lost-token transfer remains.
+- Audio: local files, remote fallback, cache, load timeout, retry, stage scope, mute, background, BFCache, cross-device. Added bounded fetch, reuse cached samples, guarded ringtone startup, pageshow recovery. Cross-device readiness and actual mixing remain.
+- Camera: permissions, stream ownership, frame size, throttling, queue, fallback, stale frames, closed room, reconnect, NAT. Existing stale-frame expiration confirmed; added closed-room signal guard. Real network tests remain.
+- Answers: deadline, phase, role, current token, missing token, old token, duplicate, concurrent, numeric bounds, legacy. Tests extended in first patch; legacy tokenless states intentionally allowed.
+- Fairness: seed, option order, answer index, distribution, unique choices, consistent scene, direct input, audio equality, rounds, accessibility. Existing seeded shuffle confirmed; added 60,000-question answer-position distribution check. Audio parity remains.
+- Room lifecycle: create, collision, failure, expiry, leave, join, resume, close, DB state, existing socket. First patch partial; no scheduled expiry without requests yet.
+- Rendering: layout, clipping, layering, opacity, animation, transitions, reduced motion, frame rate, memory, device. Existing CI coverage identified; real-device measurement not completed, no aesthetic changes.
+- Security: credential attempt quota, expiry, session token, duplicate connection, replay, no-store, request length, request frequency, public roster, admin transfer. Existing changes reviewed; public roster/access gate still open.

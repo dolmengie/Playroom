@@ -387,6 +387,7 @@ export class RoomDurableObject {
       const payload=JSON.stringify({type:'CAMERA_FRAME',fromId:a.participantId,frame});if(room.mode==='game'){for(const peer of this.sockets){if(peer!==socket&&peer.readyState===WebSocket.OPEN&&((peer as WebSocket & {bufferedAmount?:number}).bufferedAmount??0)<180000){try{peer.send(payload);}catch{}}}}else if(host&&((host as WebSocket & {bufferedAmount?:number}).bufferedAmount??0)<180000)host.send(payload);return;
     }
     if(data.type==='SIGNAL'){
+      if(room.status==='ENDED'||!data.signal||typeof data.signal!=='object')return;
       const a=socket.deserializeAttachment() as {participantId?:string}|null;
       if(role==='player'){
         const host=[...this.sockets].find(s=>{try{return (s.deserializeAttachment() as any)?.role==='host'&&s.readyState===WebSocket.OPEN;}catch{return false;}});

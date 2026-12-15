@@ -101,3 +101,15 @@ for(const [wrong,correct] of [[false,false],[true,false],[false,true],[true,true
 console.log('Team reveal and confirmed result cue routing verified for all result groups and late stage entry.');
 
 for(let pass=0;pass<10;pass++){for(let seed=0;seed<50;seed++)for(let r=0;r<3;r++){const d=getDesignedRound('balloon-pop',r,pass*50+seed),events=balloonEvents(d.marks[0],d.numbers,d.seconds);assert.equal(events.length,d.marks[0]);assert.equal(new Set(events.map(e=>e.n)).size,events.length);assert.deepEqual(events.filter(e=>e.kind==='pop').map(e=>e.n),d.numbers);assert.equal(events.filter(e=>e.kind==='fly').length,1);assert.ok(events.every((e,i)=>e.at>=0&&e.at<d.seconds-1&&(i===0||e.at>events[i-1].at)));assert.ok(new Set(events.slice(1).map((e,i)=>(e.at-events[i].at).toFixed(3))).size>1);assert.equal(directAnswer('balloon-pop',d).length,d.numbers.length);}}console.log('Balloon: 10 passes, 1500 seeded rounds; irregular events, flight exclusion and answer length verified.');
+
+/* Seeded options fairness, not a guarantee of perfectly uniform random samples. */
+{
+ let checks=0;
+ for(const {id} of BRAIN_GAMES)for(let round=0;round<3;round++){
+   const bins=Array(getChallenge(id,round,0).options.length).fill(0);
+   for(let i=0;i<1000;i++){const seed=(Math.imul(i+1,2654435761))>>>0,c=getChallenge(id,round,seed);bins[c.answer]++;checks++;}
+   const expected=1000/bins.length;
+   assert.ok(bins.every(n=>n>=expected*.55&&n<=expected*1.45),id+' '+round+' answer distribution: '+bins.join(','));
+ }
+ console.log('Seeded answer distribution: '+checks+' questions across all 60 game/round combinations.');
+}

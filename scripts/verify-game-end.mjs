@@ -164,3 +164,18 @@ console.log('Admin closure: 4 room statuses, repeated close, closed-room join an
  assert.equal((await login('incorrect')).status,401);
  db.close();console.log('SQLite-backed login limit, IP isolation, successful reset and expiry passed.');
 }
+
+/* Network timing: ten sample patterns, outlier rejection and immutable anchors. */
+{
+ const {oneWayDelay,adjustedServerTime}=await import(load('src/sessionTiming.ts'));
+ for(let n=1;n<=10;n++){
+   const delay=n*20, samples=[delay*2,delay*2+40,NaN,-1,4500];
+   assert.equal(oneWayDelay(samples),delay);
+   assert.equal(adjustedServerTime(10000,samples),10000+delay);
+   const clock=localDeadline('network',20000,adjustedServerTime(10000,samples),100000+delay,null);
+   assert.equal(clock.local,110000);
+   assert.strictEqual(localDeadline('network',20000,10100,100100,clock),clock);
+ }
+ assert.equal(oneWayDelay([]),0);assert.equal(oneWayDelay([2000]),500);assert.equal(adjustedServerTime(undefined,[20]),undefined);
+ console.log('10 timing sample patterns: delay estimate and stable deadline passed.');
+}
