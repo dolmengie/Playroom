@@ -69,11 +69,11 @@ export function useRoomCamera(options:Options){
  useEffect(()=>{if((options.role!=='player'&&!options.shared)||!options.reveal||!options.connected||!options.hostConnected||!options.stream||!options.shared&&playerStatus==='live'&&hostVideo)return;
   const video=relayVideo.current;if(!video)return;let active=true,frameId=0,lastSent=0;
   const canvas=document.createElement('canvas'),ctx=canvas.getContext('2d');const initialTime=video.currentTime;void video.play().catch(()=>{});
-  const tick=()=>{const o=latest.current;if(!active||!o.reveal||!o.connected||!o.hostConnected||document.hidden||!ctx||video.readyState<2||!video.videoWidth||video.currentTime===initialTime||!o.stream?.getVideoTracks().some(t=>t.enabled&&t.readyState==='live')||Date.now()-lastSent<180)return;
+  const tick=()=>{const o=latest.current;if(!active||!o.reveal||!o.connected||!o.hostConnected||document.hidden||!ctx||video.readyState<2||!video.videoWidth||video.currentTime===initialTime||!o.stream?.getVideoTracks().some(t=>t.enabled&&t.readyState==='live')||Date.now()-lastSent<(o.shared?520:180))return;
    const ratio=Math.min(1,320/video.videoWidth,240/video.videoHeight);canvas.width=Math.max(1,Math.round(video.videoWidth*ratio));canvas.height=Math.max(1,Math.round(video.videoHeight*ratio));ctx.drawImage(video,0,0,canvas.width,canvas.height);const frame=canvas.toDataURL('image/jpeg',.55);if(frame.length<85000){latest.current.sendFrame(frame);lastSent=Date.now();}};
   const next=()=>{if(!active)return;tick();if(typeof video.requestVideoFrameCallback==='function')frameId=video.requestVideoFrameCallback(next);};
   if(typeof video.requestVideoFrameCallback==='function')frameId=video.requestVideoFrameCallback(next);
-  video.addEventListener('loadeddata',tick);video.addEventListener('timeupdate',tick);const timer=setInterval(tick,180);
+  video.addEventListener('loadeddata',tick);video.addEventListener('timeupdate',tick);const timer=setInterval(tick,options.shared?520:180);
   return()=>{active=false;clearInterval(timer);if(frameId&&typeof video.cancelVideoFrameCallback==='function')video.cancelVideoFrameCallback(frameId);video.removeEventListener('loadeddata',tick);video.removeEventListener('timeupdate',tick);};
  },[options.role,options.shared,options.reveal,options.connected,options.hostConnected,options.stream,playerStatus,hostVideo]);
  useEffect(()=>{if(!options.reveal||!options.connected)setHostVideo(false);},[options.reveal,options.connected]);
