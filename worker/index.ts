@@ -376,7 +376,7 @@ export class RoomDurableObject {
   }
   private async applyMessage(socket:WebSocket,role:string,data:any){
     const room=await this.getState();if(!room)return;
-    if(data.type==='PING'){socket.send(JSON.stringify({type:'PONG',at:Date.now()}));return;}
+    if(data.type==='PING'){socket.send(JSON.stringify({type:'PONG',at:Date.now(),nonce:Number.isSafeInteger(data.nonce)?data.nonce:undefined}));return;}
     if(data.type==='CAMERA_FRAME'){
       if((role!=='player'&&!(role==='host'&&room.mode==='game'))||room.status==='ENDED'||!['TEAM_REVEAL','TEAM_CONFIRMED'].includes(room.gamePhase)||!room.hostConnected)return;
       const a=socket.deserializeAttachment() as {participantId?:string}|null;

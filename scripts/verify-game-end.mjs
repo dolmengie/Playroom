@@ -179,3 +179,14 @@ console.log('Admin closure: 4 room statuses, repeated close, closed-room join an
  assert.equal(oneWayDelay([]),0);assert.equal(oneWayDelay([2000]),500);assert.equal(adjustedServerTime(undefined,[20]),undefined);
  console.log('10 timing sample patterns: delay estimate and stable deadline passed.');
 }
+
+/* Heartbeat must echo only a valid nonce; old clients still get PONG. */
+{
+ const state={code:'123456',title:'heartbeat',hostToken:'host',status:'LOBBY',participants:[],teamNames:['A','B'],memberRoster:[],gameId:null,gamePhase:'WAITING',roundIndex:0,gameAnswers:{},scoredRounds:[]};
+ const room=new RoomDurableObject({storage:{get:async()=>structuredClone(state)}});
+ const messages=[],socket={send:m=>messages.push(JSON.parse(m))};
+ for(let i=0;i<10;i++){await room.handleMessage(socket,'player',{type:'PING',nonce:i});assert.equal(messages.at(-1).type,'PONG');assert.equal(messages.at(-1).nonce,i);}
+ await room.handleMessage(socket,'player',{type:'PING'});assert.equal(messages.at(-1).nonce,undefined);
+ await room.handleMessage(socket,'player',{type:'PING',nonce:'invalid'});assert.equal(messages.at(-1).nonce,undefined);
+ console.log('Heartbeat nonce isolation: 10 valid values and legacy/invalid requests.');
+}

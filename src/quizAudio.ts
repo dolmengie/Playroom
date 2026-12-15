@@ -5,7 +5,7 @@ export const RINGTONE_IDS=[1,2,3,4,5,6,7,8] as const;
 const ringtoneBank=new Map<number,Float32Array>();
 let ringtoneLoading:Promise<void>|undefined;
 export function installRingtoneSample(id:number,pcm:Float32Array){if(pcm.length!==AUDIO_RATE*2||!pcm.every(Number.isFinite))throw Error('Invalid ringtone '+id);ringtoneBank.set(id,pcm);}
-export function ensureRingtones(){if(RINGTONE_IDS.every(id=>ringtoneBank.has(id)))return Promise.resolve();if(!ringtoneLoading)ringtoneLoading=Promise.all(RINGTONE_IDS.filter(id=>!ringtoneBank.has(id)).map(async id=>{const r=await fetch('/audio/ringtones/'+id+'.f32',{signal:AbortSignal.timeout(8000)});if(!r.ok)throw Error('벨소리 파일을 불러오지 못했습니다');const raw=await r.arrayBuffer();if(raw.byteLength!==AUDIO_RATE*2*4)throw Error('잘못된 전화벨 파일 '+id);installRingtoneSample(id,new Float32Array(raw));})).then(()=>{}).finally(()=>{ringtoneLoading=undefined;});return ringtoneLoading;}
+export function ensureRingtones(){if(RINGTONE_IDS.every(id=>ringtoneBank.has(id)))return Promise.resolve();if(!ringtoneLoading)ringtoneLoading=Promise.all(RINGTONE_IDS.filter(id=>!ringtoneBank.has(id)).map(async id=>{const controller=new AbortController(),timer=setTimeout(()=>controller.abort(),8000);try{const r=await fetch('/audio/ringtones/'+id+'.f32',{signal:controller.signal});if(!r.ok)throw Error('벨소리 파일을 불러오지 못했습니다');const raw=await r.arrayBuffer();if(raw.byteLength!==AUDIO_RATE*2*4)throw Error('잘못된 전화벨 파일 '+id);installRingtoneSample(id,new Float32Array(raw));}finally{clearTimeout(timer);}})).then(()=>{}).finally(()=>{ringtoneLoading=undefined;});return ringtoneLoading;}
 
 export function audioPlan(id:string,notes:number[],references:number[][]=[]){
  const interval=id==='fart-count'?.66:id==='ringtone'?2.1:.5;

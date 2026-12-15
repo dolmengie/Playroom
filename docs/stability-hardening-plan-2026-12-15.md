@@ -37,3 +37,10 @@ Reviewed the following targeted criteria; statuses are evidence limits, not a cl
 - Room lifecycle: create, collision, failure, expiry, leave, join, resume, close, DB state, existing socket. First patch partial; no scheduled expiry without requests yet.
 - Rendering: layout, clipping, layering, opacity, animation, transitions, reduced motion, frame rate, memory, device. Existing CI coverage identified; real-device measurement not completed, no aesthetic changes.
 - Security: credential attempt quota, expiry, session token, duplicate connection, replay, no-store, request length, request frequency, public roster, admin transfer. Existing changes reviewed; public roster/access gate still open.
+
+## Fourth targeted review
+- A delayed PONG could be associated with a later ping. Added monotonically increasing nonce echo and a 10-value server regression.
+- A pending ringtone load could finish after the page was hidden. Invalidate audio epoch before cancelling playback.
+- AbortSignal.timeout is not universal on older mobile browsers. Use AbortController plus an explicit timer and finally cleanup instead.
+- Rendering inspection: active HeroOpening uses one shared RAF with cached dimensions, hidden-layer suppression, and cancellation on unmount. HeroObjectCinema is not mounted in this stable path. No rendering changes without frame-time evidence.
+- No independent reviewers, browser/device acceptance or final CI pass claimed. Do not deploy solely on this review.
