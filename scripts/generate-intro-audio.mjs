@@ -64,13 +64,15 @@ try{
  const local=makeIntroEffects(rate,timing.EDIT_RATE,timing.ELECTRIC_STARTS);assert.ok(stats(local).rms>.01&&stats(local).peak<.4,'Local SFX audible and bounded');
  // Public-domain crowd recordings. Their availability never gates the local fallback.
  const crowdSources=[
-  ['https://upload.wikimedia.org/wikipedia/commons/3/32/Sound_Effects_-_Applause_after_a_concert.ogg','concert-applause.ogg',8],
-  ['https://upload.wikimedia.org/wikipedia/commons/0/0f/Ohhh_ahhh.ogg','crowd-reaction.ogg',4.5]];
+  ['https://upload.wikimedia.org/wikipedia/commons/a/a8/Clapping_hurray.ogg','clapping-hurray.ogg',12],
+  ['https://upload.wikimedia.org/wikipedia/commons/3/32/Sound_Effects_-_Applause_after_a_concert.ogg','concert-applause.ogg',8]];
  const recordings=(await Promise.all(crowdSources.map(async ([url,name,limit])=>{try{
   const path=join(dir,name),res=await fetch(url,{signal:AbortSignal.timeout(8000),headers:{'User-Agent':'PlayroomAudio/1.0 (public domain audio)'}});
   if(!res.ok)throw Error('HTTP '+res.status);await writeFile(path,Buffer.from(await res.arrayBuffer()));
   const audio=decode(path,limit),length=Math.round(2.3*rate)*2;let start=0,best=-1;
   for(let i=0;i+length<=audio.length;i+=Math.round(.25*rate)*2){const rms=stats(audio.subarray(i,i+length)).rms;if(rms>best){best=rms;start=i;}}
+  // Preserve the explicitly documented enthusiastic 'yeah' at the end of Clapping hurray.
+  if(name==='clapping-hurray.ogg')start=Math.max(0,audio.length-length);
   const clip=audio.subarray(start,Math.min(audio.length,start+length));if(stats(clip).rms<.005)throw Error('Silent crowd recording');return clip;
  }catch(e){console.warn('Crowd recording unavailable; local crowd retained:',name,String(e));return null;}}))).filter(Boolean);
  const crowdMix=mixIntroCrowd(bus,local,rate,timing.EDIT_RATE,recordings);
@@ -88,5 +90,5 @@ try{
  const {peak,rms}=stats(bus);assert.ok(rms>.035&&peak>.10,'soundtrack inaudible');assert.ok(peak<=.985001,'Mix exceeds headroom');const norm=1;
  const out=Buffer.alloc(44+n*4);out.write('RIFF',0);out.writeUInt32LE(out.length-8,4);out.write('WAVEfmt ',8);out.writeUInt32LE(16,16);out.writeUInt16LE(1,20);out.writeUInt16LE(2,22);out.writeUInt32LE(rate,24);out.writeUInt32LE(rate*4,28);out.writeUInt16LE(4,32);out.writeUInt16LE(16,34);out.write('data',36);out.writeUInt32LE(n*4,40);
  for(let i=0;i<bus.length;i++)out.writeInt16LE(Math.round(Math.max(-1,Math.min(1,bus[i]*norm))*32767),44+i*2);
- await mkdir('public/audio/bgm',{recursive:true});await mkdir('public/audio/bgm/v20',{recursive:true});await writeFile('public/audio/bgm/v20/intro.wav',out);console.log('Licensed orchestral soundtrack:',seconds+'s',out.length+' bytes',clips.length+' distinct SFX + additional source clips, RMS '+rms.toFixed(3));
+ await mkdir('public/audio/bgm',{recursive:true});await mkdir('public/audio/bgm/v21',{recursive:true});await writeFile('public/audio/bgm/v21/intro.wav',out);console.log('Licensed orchestral soundtrack:',seconds+'s',out.length+' bytes',clips.length+' distinct SFX + additional source clips, RMS '+rms.toFixed(3));
 }finally{await rm(dir,{recursive:true,force:true});}
