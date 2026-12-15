@@ -10,7 +10,7 @@ const headers={'User-Agent':'Playroom licensed sound preservation (https://githu
 const get=async(url)=>{const r=await fetch(url,{headers,signal:AbortSignal.timeout(25000)});if(!r.ok)throw Error('HTTP '+r.status+' '+url);return r;};
 const dir='assets/audio/result';await mkdir(dir,{recursive:true});let pcm,url,original;
 const direct='https://albedoarlee2.ca/wp-content/uploads/2025/11/drum-roll-please-6921.mp3';
-const candidates=[direct];
+const candidates=['https://cdn.freesound.org/previews/201/201211_78957-hq.mp3','https://cdn.freesound.org/data/previews/201/201211_78957-hq.mp3','https://freesound.org/data/previews/201/201211_78957-hq.mp3','https://raw.githubusercontent.com/uh-oh-man/soundpad-web/a2ab8a3fc719920fe06f391b6879c94b1f967c26/web/public/demo/drum-roll.mp3',direct];
 for(const page of [source,'https://pixabay.com/sound-effects/musical-drum-roll-please-6921/']){try{
  const html=(await(await get(page)).text()).replaceAll('&amp;','&').replaceAll('\\/','/');
  for(const m of html.matchAll(/https:\/\/(?:cdn\.freesound\.org|freesound\.org)\/data\/previews\/201\/201211[^"'\s<>\\]+\.(?:mp3|ogg)/gi))candidates.unshift(m[0]);
