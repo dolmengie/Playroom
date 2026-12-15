@@ -5,9 +5,14 @@
   "source": "https://freesound.org/people/Scheffler/sounds/201211/",
   "alternateSource": "https://pixabay.com/sound-effects/musical-drum-roll-please-6921/",
   "url": "https://cdn.freesound.org/previews/201/201211_78957-hq.mp3",
-  "clipStart": 0,
-  "duration": 12.345,
+  "clipStart": 2.35,
+  "duration": 7.65,
   "sourceSha256": "054cdfa4c1a43237c1773097dec2d487cdb9680e08ed009ae020ff74f547731a",
-  "sha256": "109374908057015073ba81db9e771a78fa122ea134a4246647f3a6e225418fd3",
-  "complete": true
+  "sha256": "bbe9c1e79196b4d58c41602d8d49edabf5f1b39ec6666ff8c4557d31398d87e1",
+  "complete": false,
+  "untrimmedSha256": "109374908057015073ba81db9e771a78fa122ea134a4246647f3a6e225418fd3",
+  "untrimmedDuration": 12.345,
+  "clipEnd": 10,
+  "audibleSectionPreserved": true,
+  "trimPolicy": "Preserve 2.35–10.00s; remove leading silence and tail below roughly -65 dBFS RMS; retain all intervening samples and natural cymbal decay."
 }

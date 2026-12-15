@@ -1,5 +1,5 @@
 // Shared, deterministic result timeline. Empty seats do not trigger a failure cue.
-export const RESULT_DRUM_MS=12550;
+export const RESULT_DRUM_MS=7855;
 export type ResultKind='correct'|'wrong'|'absent';
 export type ResultStage='suspense'|'impact'|'wrong'|'win'|'done';
 export type ResultSegment={stage:Exclude<ResultStage,'done'>;start:number;end:number};

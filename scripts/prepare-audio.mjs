@@ -47,7 +47,7 @@ console.log('All nine pinned original BGM tracks: SHA-256 and audible decode ver
 
 // The selected announcement effect is pinned, not downloaded during builds.
 const drumRoot='assets/audio/result',drumMeta=JSON.parse(await readFile(drumRoot+'/manifest.json','utf8')),drumBytes=await readFile(drumRoot+'/result-drum.wav'),drumSource=await readFile(drumRoot+'/scheffler-201211-source.mp3');
-assert.ok(drumMeta.complete&&drumMeta.clipStart===0&&drumMeta.duration===12.345);
+assert.ok(drumMeta.audibleSectionPreserved&&drumMeta.clipStart===2.35&&drumMeta.clipEnd===10&&drumMeta.duration===7.65);
 assert.equal(createHash('sha256').update(drumSource).digest('hex'),drumMeta.sourceSha256);assert.equal(createHash('sha256').update(drumBytes).digest('hex'),drumMeta.sha256);
 await mkdir('public/audio/result',{recursive:true});await writeFile('public/audio/result/result-drum.wav',drumBytes);await writeFile('public/audio/result/manifest.json',JSON.stringify(drumMeta,null,2));
-console.log('Full selected drum recording: 12.345 seconds, SHA-256 verified.');
+console.log('Selected audible drum recording: 7.65 seconds, SHA-256 verified.');
