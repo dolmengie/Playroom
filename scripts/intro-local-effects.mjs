@@ -13,7 +13,7 @@ export function makeIntroEffects(rate,editRate,electricStarts){
   let claps=0;for(let j=0;j<6;j++){const v=time*(3.7+j*.39)+j*.173+.065*Math.sin(time*(1.7+j*.12)+j);const a=v-Math.floor(v);claps+=Math.exp(-a*35)*Math.min(1,a*400);}
   const clap=.25*claps*(noise-.45*low);
   // Only broadband handclaps in the fallback: no sustained synthetic voice/boo.
-  const cheer=crowd*.36*Math.tanh((.12*low+clap*3.9)*2.1);
+  const cheer=crowd*.36*Math.tanh(clap*3.9*2.1);
   const charge=ease((t-15.25)/.55)*(1-ease((t-18.76)/.24)),rise=ease((t-15.25)/3.5),age=Math.max(0,time-15.25/editRate);
   const phase=2*Math.PI*(63*age+18*age*age);
   const hum=charge*(.048*Math.sin(phase)+.025*Math.sin(phase*2.02)+.042*low)*(.55+.45*rise);
@@ -24,23 +24,21 @@ export function makeIntroEffects(rate,editRate,electricStarts){
 }
 
 // Crowd is mixed into the same PCM as the orchestra; never depend on a second media player.
-export function mixIntroCrowd(bus,local,rate,editRate,recordings=[]){
+export function mixIntroCrowd(bus,local,rate,editRate){
  const begin=1.42/editRate,end=4.26/editRate,first=Math.ceil(begin*rate),last=Math.min(bus.length/2,Math.ceil(end*rate));
  const ease=x=>{x=Math.max(0,Math.min(1,x));return x*x*(3-2*x);};
- const tracks=recordings.filter(x=>x?.length>rate*.2).map(x=>{let sum=0;for(const v of x)sum+=v*v;return {x,gain:Math.min(8,.14/Math.max(.001,Math.sqrt(sum/x.length)))};});
  let added=0,backing=0,peak=0,count=0,originalPeak=0;for(let i=0;i<bus.length;i++)originalPeak=Math.max(originalPeak,Math.abs(bus[i]+local[i]));
  // Bound this new opening-only layer so the existing announcer limiter cannot be driven by it.
  const ceiling=Math.min(.93,Math.max(.70,originalPeak));
  for(let f=0;f<bus.length/2;f++){
   const i=f*2;
   if(f<first||f>=last){bus[i]+=local[i];bus[i+1]+=local[i+1];continue;}
-  const t=f/rate*editRate,env=ease((t-1.42)/.34)*(1-ease((t-3.48)/.78)),off=f-first;
+  const t=f/rate*editRate,env=ease((t-1.42)/.34)*(1-ease((t-3.48)/.78));
   for(let ch=0;ch<2;ch++){
-   const idx=i+ch,base=bus[idx]*(1-.48*env);let real=0;
-   for(const {x,gain} of tracks){const k=off*2+ch;if(k<x.length)real+=x[k]*gain;}
-   const foreground=(tracks.length?.32:1)*local[idx]+env*real*1.15,output=Math.max(-ceiling,Math.min(ceiling,base+foreground));
+   const idx=i+ch,base=bus[idx]*(1-.48*env);
+   const foreground=local[idx],output=Math.max(-ceiling,Math.min(ceiling,base+foreground));
    const delta=output-base;added+=delta*delta;backing+=base*base;peak=Math.max(peak,Math.abs(output));count++;bus[idx]=output;
   }
  }
- return {start:begin,end,recordings:tracks.length,addedRms:Math.sqrt(added/Math.max(1,count)),backingRms:Math.sqrt(backing/Math.max(1,count)),peak};
+ return {start:begin,end,recordings:0,addedRms:Math.sqrt(added/Math.max(1,count)),backingRms:Math.sqrt(backing/Math.max(1,count)),peak};
 }
