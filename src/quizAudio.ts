@@ -2,6 +2,7 @@
 // upper harmonics much better than a quiet low-frequency oscillator.
 export const AUDIO_RATE=24000;
 export const QUIZ_AUDIO_START_DELAY=.10;
+export const FART_TONE_DURATION=.43;
 export const RINGTONE_IDS=[1,2,3,4,5,6,7,8] as const;
 const ringtoneBank=new Map<number,Float32Array>();
 let ringtoneLoading:Promise<void>|undefined;
@@ -17,7 +18,7 @@ export function audioPlan(id:string,notes:number[],references:number[][]=[]){
 }
 export function renderTone(id:string,hz:number,rate=AUDIO_RATE){
  if(id==='ringtone'){const sample=ringtoneBank.get(hz);if(!sample)throw Error('Ringtone sample not loaded: '+hz);if(rate===AUDIO_RATE)return sample;return Float32Array.from({length:rate*2},(_,i)=>sample[Math.min(sample.length-1,Math.floor(i*AUDIO_RATE/rate))]);}
- const dur=id==='fart-count'?.43:.38;
+ const dur=id==='fart-count'?FART_TONE_DURATION:.38;
  const n=Math.round(rate*dur),out=new Float32Array(n);if(!hz)return out;
  const f=id==='fart-count'?hz*2.8:hz;
  for(let i=0;i<n;i++){const t=i/rate,attack=Math.min(1,t/.014),release=Math.min(1,(dur-t)/.045),envelope=attack*release;

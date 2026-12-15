@@ -789,3 +789,8 @@
 .app.brain-app.family-festival[data-ui-version] .host-screening .answer-evidence.count-proof-counter{background:#e3f1e5!important;color:#194c38!important;border-color:#91b99e;justify-content:center!important;gap:clamp(8px,3vmin,24px)}
 .app.brain-app.family-festival[data-ui-version] .host-screening .answer-evidence.count-proof-counter>span{color:#254e3a!important;flex:0 1 auto!important;text-align:center;font-weight:800}
 .app.brain-app.family-festival[data-ui-version] .host-screening .answer-evidence.count-proof-counter>strong{color:#145039!important;flex:0 0 auto!important;text-align:center;min-width:3ch}
+/* Each check/total update is discrete and briefly emphasized without moving
+   the answer panel. Reduced-motion users retain the same persistent marks. */
+@keyframes count-proof-tally-in{from{opacity:.65;color:#267f4d}to{opacity:1;color:inherit}}
+.app.brain-app.family-festival[data-ui-version] .count-proof-counter>strong{animation:count-proof-tally-in .18s ease-out}
+@media(prefers-reduced-motion:reduce){.app.brain-app.family-festival[data-ui-version] .count-proof-counter>strong{animation:none}}
