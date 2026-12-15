@@ -4,7 +4,7 @@ import {TRACKS,holidayProfile,holidayFile,type MotionCue} from './holidayDesign'
 export {TRACKS} from './holidayDesign';
 type Track=keyof typeof TRACKS|'intro';
 type Cue=MotionCue|'teamReveal'|'resultDrum'|'resultImpact'|'resultWrong'|'resultWin'|'countdown'|'countdownLast'|'click'|'start'|'answer'|'tick'|'reveal'|'correct'|'finish'|'toss'|'eat'|'swap'|'submit'|'pop';
-const INTRO_TRACK_URL='/audio/bgm/v19/intro.wav';
+const INTRO_TRACK_URL='/audio/bgm/v20/intro.wav';
 const ROOT='https://incompetech.com/music/royalty-free/mp3-royaltyfree/';
 const LOBBY_MIRROR='https://commons.wikimedia.org/wiki/Special:FilePath/We_Wish_you_a_Merry_Christmas_%28ISRC_USUAN1100369%29.mp3';
 export const remoteTrack=(k:keyof typeof TRACKS)=>k==='holidayTree'?'https://commons.wikimedia.org/wiki/Special:FilePath/Oh%2C_Christmas_Tree_%28ISRC_USUAN1100366%29.mp3':ROOT+encodeURIComponent(holidayFile(k))+'.mp3';
