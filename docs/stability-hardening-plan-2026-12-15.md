@@ -44,3 +44,13 @@ Reviewed the following targeted criteria; statuses are evidence limits, not a cl
 - AbortSignal.timeout is not universal on older mobile browsers. Use AbortController plus an explicit timer and finally cleanup instead.
 - Rendering inspection: active HeroOpening uses one shared RAF with cached dimensions, hidden-layer suppression, and cancellation on unmount. HeroObjectCinema is not mounted in this stable path. No rendering changes without frame-time evidence.
 - No independent reviewers, browser/device acceptance or final CI pass claimed. Do not deploy solely on this review.
+
+## Targeted reviews 5–10 (reduced scope)
+- 5: expiry alarm maintained even in lobby, pause and reveal; close sockets after terminal state; legacy rooms retain existing behavior. Added expiry tests.
+- 6: detect missing initial heartbeat; terminal room event stops retry, removes stored token, stops camera, keeps ended screen. Existing UI no longer shows reconnect warning for ended rooms.
+- 7: retain departed team score/answer, restore only identical member set, rotate token, prevent mid-answer roster change, reset archived scores too.
+- 8: invalid JSON shape normalized, string-only names, prototype key guard, unsupported API JSON error, one unavailable room no longer fails list. Public roster remains needed by existing picker; not claimed private.
+- 9: relay payload scoped to round, ignore unknown participant frames, preserve legacy/test frames with no token. WebRTC/TURN and real device measurements remain.
+- 10: cancel unused opening cue fetch on unmount and fallback when ResizeObserver unavailable; preserve animation choreography. No visual/frame-rate claims.
+
+These are six focused static review/change passes, not six full independent 100-perspective audits. Added regression scenarios for new logic; CI and real-device results remain separate. No claims of zero defects or live deployment.
