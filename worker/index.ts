@@ -209,6 +209,11 @@ export class RoomDurableObject {
       gameResults:['REVEALED','TEAM_REVEAL','TEAM_CONFIRMED'].includes(room.gamePhase)?room.participants.map(p=>({id:p.id,teamId:p.teamId,name:p.teamName,members:p.members,choice:room.gameAnswers[p.teamId]??null,correct:room.gameAnswers[p.teamId]===c?.answer})):undefined};
   }
   async fetch(request:Request):Promise<Response>{
+    const path=new URL(request.url).pathname;
+    if(request.method==='POST'&&['/create','/join','/leave','/admin-resume'].includes(path))return this.enqueueCommand(()=>this.applyFetch(request));
+    return this.applyFetch(request);
+  }
+  private async applyFetch(request:Request):Promise<Response>{
     const url=new URL(request.url);
     if(url.pathname==='/summary'&&request.method==='GET'){const room=await this.getState();if(!room)return json({error:'게임방이 없습니다.'},404);return json({room:{...this.publicState(room,false),hostConnected:this.hasLiveHost(),game:null}});}
     if(url.pathname==='/create'&&request.method==='POST'){
@@ -274,7 +279,7 @@ export class RoomDurableObject {
     if(url.pathname==='/admin-resume'&&request.method==='POST'){
       const room=await this.getState();if(!room||room.status==='ENDED')return json({error:'종료된 게임방입니다.'},404);
       if(this.hasLiveHost())return json({error:'다른 기기에서 사회자가 진행 중입니다.'},409);
-      return json({code:room.code,hostToken:room.hostToken});
+      return json({code:room.code,hostToken:room.hostToken,mode:room.mode??'recreation'});
     }
     if(url.pathname==='/admin-end'&&request.method==='POST'){
       await this.enqueueCommand(()=>this.endRoom());return json({ok:true});
@@ -333,7 +338,7 @@ export class RoomDurableObject {
     if(data.type==='CAMERA_FRAME'){
       if((role!=='player'&&!(role==='host'&&room.mode==='game'))||room.status==='ENDED'||!['TEAM_REVEAL','TEAM_CONFIRMED'].includes(room.gamePhase)||!room.hostConnected)return;
       const a=socket.deserializeAttachment() as {participantId?:string}|null;
-      if(!a?.participantId||!room.participants.some(p=>p.id===a.participantId))return;
+      if(!a?.participantId||!room.participants.some(p=>p.id===a.participantId&&(role==='host'?p.isHost:!p.isHost)))return;
       const frame=data.frame;if(typeof frame!=='string'||frame.length>85000||!/^data:image\/jpeg;base64,[A-Za-z0-9+/=]+$/.test(frame))return;
       const now=Date.now();if(now-(this.cameraFrameAt.get(socket)||0)<(room.mode==='game'?500:300))return;this.cameraFrameAt.set(socket,now);
       const host=[...this.sockets].find(s=>{try{return (s.deserializeAttachment() as any)?.role==='host'&&s.readyState===WebSocket.OPEN;}catch{return false;}});
