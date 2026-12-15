@@ -13,7 +13,7 @@ for(const seed of [undefined,1,2,3,17,99,1234,4294967295])for(const {id} of BRAI
  case 'balloon-pop':assert.equal(d.numbers.length,[5,7,8][r]);assert.equal(new Set(d.numbers).size,d.numbers.length);assert.ok(d.numbers.every(n=>n>=1&&n<=d.marks[0]));expected=d.numbers.join('');break;
  case 'count-fish':expected=d.tokens.filter(x=>r===0||x===(r===1?'blue':'puffer')).length+'마리';assert.ok((d.tokens.length-1)*Math.min(.76,(d.seconds-4.3)/Math.max(1,d.tokens.length-1))+4.2<d.seconds,id);break;
  case 'ringtone':case 'xylophone':{const matches=d.references.map((v,i)=>({v,i})).filter(x=>JSON.stringify(x.v)===JSON.stringify(d.audio));assert.equal(matches.length,1,id);expected=(matches[0].i+1)+'번';assert.ok(d.references.concat([d.audio]).reduce((a,v)=>a+v.length*(id==='ringtone'?.34:.45)+.9,0)<d.seconds,id);break;}
- case 'number-combo':expected=d.tokens.join('');assert.ok(d.tokens.length*Math.min(1.5,(d.seconds-.4)/d.tokens.length)<d.seconds);break;
+ case 'number-combo':expected=d.tokens.join('');assert.ok([8,10,12].includes(d.tokens.length));assert.ok(d.tokens.length*Math.min(1.5,(d.seconds-.4)/d.tokens.length)<d.seconds);break;
  case 'clock':expected=d.numbers[0]+'시 '+d.numbers[1]+'분';break;
  case 'watermelon-seeds':{const seeds=melonSeeds(...d.numbers);assert.equal(seeds.length,d.numbers[0]+d.numbers[1]);assert.ok(seeds.every(s=>((s.x-200)/150)**2+((s.y-25)/133)**2<1));expected=seeds.filter(s=>s.black).length+'개';break;}
  case 'target':expected=targetPoints(d.numbers).reduce((a,p)=>a+scoreAt(p.x,p.y),0)+'점';break;

@@ -9,8 +9,8 @@ let tested=0;for(const id of ['ringtone','xylophone','fart-count'])for(let r=0;r
 const showSound=readFileSync('src/ShowSound.ts','utf8');
 const resultCode=showSound.slice(showSound.indexOf('const cueNotes:'),showSound.indexOf('const resultWaveUrls'));
 const {cueNotes,renderResultWave}=await import('data:text/javascript;base64,'+Buffer.from(stripTypeScriptTypes(resultCode+'\nexport {cueNotes,renderResultWave};')).toString('base64'));
-for(const [name,limit,gain] of [['resultDrum',2,.55],['resultImpact',1,.66],['resultWrong',2,.48],['resultWin',3,.19]]){
- const bytes=renderResultWave(cueNotes[name],name!=='resultImpact',gain),view=new DataView(bytes.buffer);
+for(const [name,limit,gain] of [['resultDrum',2,1.10],['resultImpact',1,.66],['resultWrong',2,.48],['resultWin',3,.19]]){
+ const bytes=renderResultWave(cueNotes[name],name!=='resultImpact',gain,name==='resultDrum'),view=new DataView(bytes.buffer);
  assert.equal(Buffer.from(bytes.subarray(0,4)).toString(),'RIFF');assert.equal(Buffer.from(bytes.subarray(8,12)).toString(),'WAVE');
  assert.equal(view.getUint32(4,true),bytes.length-8);assert.equal(view.getUint32(40,true),bytes.length-44);
  assert.equal(view.getUint16(20,true),1);assert.equal(view.getUint16(22,true),1);assert.equal(view.getUint16(34,true),16);
@@ -31,3 +31,6 @@ let routeChecks=0;for(const {id} of BRAIN_GAMES)for(const phase of ['WAITING','I
  const track=musicFor('host',seesGame,id,phase,status);assert.equal(track,expected,id+' '+phase+' '+status);if(track)assert.ok(Object.hasOwn(TRACKS,track));routeChecks++;
 }
 assert.equal(musicFor('welcome',false,null,undefined,undefined),'intro');assert.equal(musicFor('home',false,null,undefined,undefined),'holidayLobby');assert.equal(musicFor('join',false,null,undefined,undefined),'holidayLobby');console.log('BGM route audit: '+routeChecks+' game/phase/role/status cases plus entry stages.');
+
+const drum=renderResultWave(cueNotes.resultDrum,true,1.10,true),dv=new DataView(drum.buffer);let windows=0;for(let start=0;start+4800<=drum.length-44;start+=4800){let energy=0;for(let j=start;j<start+4800;j+=2)energy+=(dv.getInt16(44+j,true)/32768)**2;if(Math.sqrt(energy/2400)>.035)windows++;}assert.ok(windows>=15,'Drumroll sustained across suspense');for(const cue of ['countdown','countdownLast','answerTick','answerHurry','answerFinal']){const notes=cueNotes[cue];assert.ok(notes.every(n=>n[2]>=.14));assert.ok(Math.max(...notes.map(n=>n[1]+n[2]))<1);}
+console.log('Drumroll continuity and stronger non-overlapping count cue timings verified.');

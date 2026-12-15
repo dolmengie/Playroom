@@ -733,3 +733,34 @@
 .app.brain-app.family-festival[data-ui-version] .brain-home[data-lobby-mode=admin] .home-create>.room-mode-select{min-width:0;width:100%;height:100%;max-width:none;font-size:clamp(10px,2.6vmin,14px);padding:3px}
 .app.brain-app.family-festival[data-ui-version] .brain-home[data-lobby-mode=admin] .home-create>.primary{min-width:0;width:100%;font-size:clamp(11px,2.8vmin,16px);white-space:nowrap;padding-inline:4px}
 .app.brain-app.family-festival[data-ui-version] .brain-home[data-lobby-mode=admin] .home-create>.primary svg{flex:none;width:14px}
+
+/* Center the countdown and identify each digit event, including equal consecutive values. */
+.app.brain-app.family-festival[data-ui-version] .gs-digit-sequence{width:100%;height:100%;min-height:0;display:grid;grid-template-rows:minmax(0,1fr) auto;place-items:center;gap:clamp(2px,1vmin,10px)}
+.app.brain-app.family-festival[data-ui-version] .gs-digit-slot{width:100%;height:100%;min-height:0;display:grid;place-items:center;overflow:hidden}
+.app.brain-app.family-festival[data-ui-version] .gs-digit-pulse{line-height:1;animation:digit-event-in .18s ease-out both}
+.app.brain-app.family-festival[data-ui-version] .gs-digit-position{font-size:clamp(14px,4vmin,24px);font-weight:900;line-height:1.2;color:#243e57;display:grid;justify-items:center;gap:4px;font-variant-numeric:tabular-nums}
+.app.brain-app.family-festival[data-ui-version] .gs-digit-position>span{display:flex;gap:5px}
+.app.brain-app.family-festival[data-ui-version] .gs-digit-position i{display:block;width:clamp(7px,2vmin,13px);aspect-ratio:1;border-radius:50%;background:#d5d3cb;border:1px solid #82919c}
+.app.brain-app.family-festival[data-ui-version] .gs-digit-position i[data-past=true]{background:#9aaf9e}
+.app.brain-app.family-festival[data-ui-version] .gs-digit-position i[data-active=true]{background:#285c46;border-color:#285c46;transform:scale(1.18)}
+@keyframes digit-event-in{from{transform:scale(.87)}to{transform:scale(1)}}
+.app.brain-app.family-festival[data-ui-version] .phase-countdown-number{display:grid;place-items:center;text-align:center;animation:none;line-height:1}
+.app.brain-app.family-festival[data-ui-version] .phase-countdown-glyph{display:block;line-height:1;transform:translateY(-.015em);font-variant-numeric:tabular-nums;text-align:center}
+.app.brain-app.family-festival[data-ui-version] .brain-stage[data-game-phase=ANSWERING]>.stage-game-hud{display:grid;grid-template-columns:minmax(0,1fr) auto minmax(0,1fr);align-items:center;gap:4px;padding-inline:clamp(28px,8vmin,58px)}
+.app.brain-app.family-festival[data-ui-version] .brain-stage[data-game-phase=ANSWERING]>.stage-game-hud .brain-stage-label{justify-self:start;min-width:0;white-space:normal;font-size:clamp(11px,3vmin,22px);padding:0}
+.app.brain-app.family-festival[data-ui-version] .brain-stage[data-game-phase=ANSWERING]>.stage-game-hud .stage-submissions{justify-self:end;white-space:normal;text-align:right;min-width:0;font-size:clamp(10px,2.7vmin,20px);padding:2px 3px}
+.app.brain-app.family-festival[data-ui-version] .host-screening .stage-game-hud .answer-countdown-clock{justify-self:center;font-size:clamp(34px,10vmin,84px);line-height:1;padding:.06em .16em .17em;min-width:1.9em}
+.app.brain-app.family-festival[data-ui-version] .player-qtop:has(.answer-countdown-clock){display:grid;grid-template-columns:minmax(0,1fr) auto minmax(0,1fr);align-items:center;gap:4px}
+.app.brain-app.family-festival[data-ui-version] .player-qtop .player-answer-phase{justify-self:start;white-space:normal;min-width:0;font-size:clamp(10px,2.8vmin,17px)}
+.app.brain-app.family-festival[data-ui-version] .player-qtop .answer-countdown-clock{justify-self:center;font-size:clamp(34px,10vmin,72px);line-height:1;min-width:1.9em;padding:.06em .16em .17em}
+@media(orientation:landscape) and (max-height:520px){.app.brain-app.family-festival[data-ui-version] .host-screening .stage-game-hud .answer-countdown-clock,.app.brain-app.family-festival[data-ui-version] .player-qtop .answer-countdown-clock{font-size:clamp(29px,9dvh,48px)}}
+.app.brain-app.family-festival[data-ui-version][data-room-mode=game] .shared-answer-pad .player-qtop .answer-countdown-clock{font-size:clamp(26px,7vmin,44px)}
+@media(prefers-reduced-motion:reduce){.app.brain-app.family-festival[data-ui-version] .gs-digit-pulse{animation:none}}
+
+/* Explicit physical padding avoids logical padding conflict with screening controls.
+   Fix both grid track symmetry and box alignment on every viewport. */
+.app.brain-app.family-festival[data-ui-version] .host-screening .brain-stage[data-game-phase=ANSWERING]>.stage-game-hud{display:grid;grid-template-columns:minmax(0,1fr) max-content minmax(0,1fr);width:100%;box-sizing:border-box;align-self:stretch;justify-self:stretch;justify-content:stretch;padding-left:clamp(28px,8vmin,58px);padding-right:clamp(28px,8vmin,58px);margin:0;gap:4px}
+.app.brain-app.family-festival[data-ui-version] .host-screening .brain-stage[data-game-phase=ANSWERING]>.stage-game-hud>.brain-stage-label{grid-column:1;grid-row:1;justify-self:start;max-width:100%;overflow-wrap:anywhere}
+.app.brain-app.family-festival[data-ui-version] .host-screening .brain-stage[data-game-phase=ANSWERING]>.stage-game-hud>.stage-clock.answer-countdown-clock{grid-column:2;grid-row:1;justify-self:center;align-self:center;position:relative;inset:auto;margin:0;width:max-content;max-width:none;min-width:1.9em;font-size:clamp(34px,10vmin,84px);transform:none;line-height:1}
+.app.brain-app.family-festival[data-ui-version] .host-screening .brain-stage[data-game-phase=ANSWERING]>.stage-game-hud>.stage-submissions{grid-column:3;grid-row:1;justify-self:end;max-width:100%;overflow-wrap:anywhere}
+@media(orientation:landscape) and (max-height:520px){.app.brain-app.family-festival[data-ui-version] .host-screening .brain-stage[data-game-phase=ANSWERING]>.stage-game-hud>.stage-clock.answer-countdown-clock{font-size:clamp(30px,9dvh,48px)}}
