@@ -21,7 +21,7 @@ export const GAME_UX:Record<string,readonly [string,string,string]>={
     "인물 선택"
   ],
   "balloon-pop": [
-    "풍선이 터진 번호 순서를 기억하세요.",
+    "터진 풍선의 순서만 기억하세요. 날아간 풍선은 제외합니다.",
     "터진 순서대로 번호를 누르고 제출하세요.",
     "순서 입력"
   ],
