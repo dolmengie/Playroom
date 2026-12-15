@@ -3,10 +3,11 @@ import {tmpdir} from 'node:os';
 import {join} from 'node:path';
 import {execFileSync} from 'node:child_process';
 import assert from 'node:assert/strict';
+import {createHash} from 'node:crypto';
 import {mixAnnouncer,paceAnnouncer,ANNOUNCER_GAP} from './mix-announcer.mjs';
 import {createRequire} from 'node:module';
 import {stripTypeScriptTypes} from 'node:module';
-import {makeIntroEffects,mixIntroCrowd,recordedApplause} from './intro-local-effects.mjs';
+import {makeIntroEffects,mixIntroCrowd,crowdCrescendo} from './intro-local-effects.mjs';
 const require=createRequire(import.meta.url);
 let ffmpeg='ffmpeg';try{execFileSync(ffmpeg,['-version'],{stdio:'ignore'});}catch{ffmpeg=require('@ffmpeg-installer/ffmpeg').path;}
 // Existing licensed music recordings: trim, normalize, pan and mix. Original local sound effects are mixed separately.
@@ -62,14 +63,19 @@ try{
  // Mix original local SFX into the already unlocked soundtrack; no parallel media playback.
  const timing=await import('data:text/javascript;base64,'+Buffer.from(stripTypeScriptTypes(await readFile('src/HeroBlocking.ts','utf8'))).toString('base64'));
  const local=makeIntroEffects(rate,timing.EDIT_RATE,timing.ELECTRIC_STARTS);
- // Recorded single handclap (WikiGrower1, CC BY 4.0), spatially layered; no vocal recording.
- const clapUrl='https://upload.wikimedia.org/wikipedia/commons/f/f4/Clap1.ogg';
- const clapPath=await fetchFile(clapUrl,'handclap.ogg');
- const applause=recordedApplause(decode(clapPath,1.1),rate,timing.EDIT_RATE);
+ // User-selected Crowd Cheering (VoiceBosch, Pixabay #198411). Only a continuous excerpt;
+ // no layering, pitch shift, reverb or repeated handclaps. Verify the identified mirror blob.
+ const crowdUrl='https://raw.githubusercontent.com/acrear1998/public-images/main/crowd-cheering-198411.mp3';
+ const crowdPath=await fetchFile(crowdUrl,'crowd-cheering-198411.mp3');
+ const crowdBytes=await readFile(crowdPath),blobHash=createHash('sha1').update('blob '+crowdBytes.length+'\\0').update(crowdBytes).digest('hex');
+ assert.equal(blobHash,'96470e03ab156ce1463d9247b499a60415314358','Unexpected crowd source; never substitute a different sound');
+ const originalCrowd=decode(crowdPath,47);
+ assert.ok(originalCrowd.length/(2*rate)>45&&originalCrowd.length/(2*rate)<47,'Expected ~46-second crowd source');
+ const {audio:applause,...excerpt}=crowdCrescendo(originalCrowd,rate,timing.EDIT_RATE);
  for(let i=0;i<local.length;i++)local[i]+=applause[i];
- assert.ok(stats(local).rms>.01&&stats(local).peak<.4,'Local SFX audible and bounded');
- const crowdMix={...mixIntroCrowd(bus,local,rate,timing.EDIT_RATE),recordings:1,source:'Clap1.ogg',kind:'recorded-handclaps-only'};
- await writeFile('public/audio/bgm/applause-credits.txt','Clap1.ogg by WikiGrower1 — CC BY 4.0. Source: https://commons.wikimedia.org/wiki/File:Clap1.ogg\nLicense: https://creativecommons.org/licenses/by/4.0/\nEdited: trimmed, repeated with staggered timing, pitch, stereo pan and reflections.\n');
+ assert.ok(stats(local).rms>.01&&stats(local).peak<=.521,'Local SFX audible and bounded');
+ const crowdMix={...mixIntroCrowd(bus,local,rate,timing.EDIT_RATE),...excerpt,recordings:1,source:'crowd-cheering-198411.mp3',kind:'original-crowd-crescendo',blobHash};
+ await writeFile('public/audio/bgm/applause-credits.txt','Crowd Cheering by VoiceBosch — Pixabay Content License. Source: https://pixabay.com/sound-effects/people-crowd-cheering-198411/\\nLicense: https://pixabay.com/service/license-summary/\\nEdited: one continuous excerpt with volume crescendo and fade.\\n');
  assert.ok(crowdMix.addedRms>.075,'Opening crowd must be clearly present');console.log('Opening crowd mix:',crowdMix);
  console.log('Local crowd, charge and synchronized electric SFX:',stats(local));
  // Embed the selected real recording in the same media file as the music.
@@ -84,5 +90,5 @@ try{
  const {peak,rms}=stats(bus);assert.ok(rms>.035&&peak>.10,'soundtrack inaudible');assert.ok(peak<=.985001,'Mix exceeds headroom');const norm=1;
  const out=Buffer.alloc(44+n*4);out.write('RIFF',0);out.writeUInt32LE(out.length-8,4);out.write('WAVEfmt ',8);out.writeUInt32LE(16,16);out.writeUInt16LE(1,20);out.writeUInt16LE(2,22);out.writeUInt32LE(rate,24);out.writeUInt32LE(rate*4,28);out.writeUInt16LE(4,32);out.writeUInt16LE(16,34);out.write('data',36);out.writeUInt32LE(n*4,40);
  for(let i=0;i<bus.length;i++)out.writeInt16LE(Math.round(Math.max(-1,Math.min(1,bus[i]*norm))*32767),44+i*2);
- await mkdir('public/audio/bgm',{recursive:true});await mkdir('public/audio/bgm/v23',{recursive:true});await writeFile('public/audio/bgm/v23/intro.wav',out);console.log('Licensed orchestral soundtrack:',seconds+'s',out.length+' bytes',clips.length+' distinct SFX + additional source clips, RMS '+rms.toFixed(3));
+ await mkdir('public/audio/bgm',{recursive:true});await mkdir('public/audio/bgm/v24',{recursive:true});await writeFile('public/audio/bgm/v24/intro.wav',out);console.log('Licensed orchestral soundtrack:',seconds+'s',out.length+' bytes',clips.length+' distinct SFX + additional source clips, RMS '+rms.toFixed(3));
 }finally{await rm(dir,{recursive:true,force:true});}
