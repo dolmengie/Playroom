@@ -62,7 +62,7 @@ let cancel=playIntroVoice(.8,()=>ended++);assert.equal(started,1);source.onended
 cancel=playIntroVoice(.8,()=>ended++);cancel();cancel();assert.equal(stopped,1);assert.equal(ended,2);
 playIntroVoice(0,()=>ended++);assert.equal(ended,3);assert.equal(started,2);
 console.log('Recorded announcer asset, timing, playback, cancellation and mute verified.');
-const mixer=readFileSync('scripts/generate-intro-audio.mjs','utf8');const hero=readFileSync('src/HeroOpening.tsx','utf8');assert.ok(mixer.includes('voiceStart=14.61')&&mixer.includes('voiceStats.rms>.025')&&mixer.includes('v21/intro.wav'));assert.ok(!hero.includes('playIntroVoice('),'No duplicate or blocked second playback');
+const mixer=readFileSync('scripts/generate-intro-audio.mjs','utf8');const hero=readFileSync('src/HeroOpening.tsx','utf8');assert.ok(mixer.includes('voiceStart=14.61')&&mixer.includes('voiceStats.rms>.025')&&mixer.includes('v22/intro.wav'));assert.ok(!hero.includes('playIntroVoice('),'No duplicate or blocked second playback');
 
 assert.ok(mixer.includes('mixAnnouncer(bus,voice,rate,voiceStart)')&&!mixer.includes('1-.86*duck'),'No orchestra ducking during recorded voice');assert.ok(mixer.includes('place(score,0,.19,0,1.3,.42,.8)')&&mixer.includes('.72/z.peak)*sourceGain'),'Exactly 20% source gain reduction after peak cap');
 
@@ -362,13 +362,13 @@ assert.equal(titleLightAt(20.2).ringAlpha,0);assert.equal(titleLightAt(20.2).ray
 
 assert.ok(stableOpening.includes('titleLightAt(t)')&&stableOpening.includes("'--title-rays'")&&atmosphereFilm.includes('String(light.ringAlpha)')&&stableStyles.includes('opacity:var(--title-rays,0)')&&stableStyles.includes('opacity:var(--title-stars,0)'));
 
-// Opening crowd must remain audible even if all network recordings fail.
+// Only generated handclaps may enter the audience layer.
+assert.ok(!mixer.includes('crowdSources')&&!mixer.includes('clapping-hurray')&&!mixer.includes('applause_fireworks.mp3'));
 const {mixIntroCrowd}=await import('./intro-local-effects.mjs');
 for(let pass=0;pass<10;pass++){
  const rate=[8000,16000,32000,48000][pass%4],fx=makeIntroEffects(rate,EDIT_RATE,ELECTRIC_STARTS),bus=Float32Array.from({length:fx.length},(_,i)=>.16*Math.sin(i*.053)+.04*Math.sin(i*.087)),before=bus.slice();
- const recording=Float32Array.from({length:Math.round(2.3*rate)*2},(_,i)=>.12*Math.sin(i*.14));
- const recordings=pass%2?[recording]:[],m=mixIntroCrowd(bus,fx,rate,EDIT_RATE,recordings);
- assert.equal(m.recordings,recordings.length);assert.ok(m.addedRms>.08&&m.addedRms>m.backingRms&&m.peak<=.93);assert.equal(m.start,1.065);assert.ok(m.end>3&&m.end<3.3);
+ const m=mixIntroCrowd(bus,fx,rate,EDIT_RATE);
+ assert.equal(m.recordings,0);assert.ok(m.addedRms>.075&&m.addedRms>m.backingRms&&m.peak<=.93);assert.equal(m.start,1.065);assert.ok(m.end>3&&m.end<3.3);
  for(let i=0;i<bus.length;i++){assert.ok(Number.isFinite(bus[i]));const t=Math.floor(i/2)/rate*EDIT_RATE;if(t<1.42||t>=4.26)assert.equal(bus[i],Math.fround(before[i]+fx[i]));}
- console.log('Opening crowd regression '+(pass+1)+'/10: foreground signal, fallback, timing, bounded peaks and untouched later mix');
+ console.log('Opening crowd regression '+(pass+1)+'/10: clap-only foreground signal, timing, bounded peaks and untouched later mix');
 }
