@@ -1,14 +1,24 @@
-import {ArrowLeft,ChevronRight,Eye,Brain,Zap,Search,Headphones,Activity,Image,Layers,Moon,Fish,Phone,Binary,Clock,Target,Music,Wind,Footprints,Shapes,Puzzle,PartyPopper,CakeSlice,CircleDot} from 'lucide-react';
+import {ChevronRight,Eye,Brain,Zap,Search,Headphones,Activity,Image,Layers,Moon,Fish,Phone,Binary,Clock,Target,Music,Wind,Footprints,Shapes,Puzzle,PartyPopper,CakeSlice,CircleDot} from 'lucide-react';
 import {BRAIN_GAMES} from './brainGames';
 import type {BrainGameId} from './brainGames';
+import {useRef} from 'react';
 import type {CSSProperties} from 'react';
 const categories=['관찰력','기억력','순발력','추리력','청각','신체'] as const;
 const categoryIcons=[Eye,Brain,Zap,Search,Headphones,Activity];
 const gameIcons:Record<BrainGameId,typeof Eye>={'rice-thief':CakeSlice,'spot-difference':Image,'missing-card':Layers,'night-visitor':Moon,'balloon-pop':PartyPopper,'count-fish':Fish,'ringtone':Phone,'number-combo':Binary,'clock':Clock,'watermelon-seeds':CircleDot,'target':Target,'xylophone':Music,'fart-count':Wind,'can-can':Music,'sprint':Footprints,'stepping-stones':Footprints,'dance-dance':Activity,'shapes':Shapes,'picture-puzzle':Puzzle,'who-is-it':Search};
-const tones=['#ac4b54','#547d60','#ad8038','#518679','#a36e82','#7c8851'];
-const categoryHints=['숨은 단서를 찾아라','기억의 한계를 넘어라','누구보다 빠르게','정답의 실마리를 풀어라','소리에 집중하라','신나게 몸을 움직여라'];
-export function GameMenu({category,selectCategory,selectGame,connected}:{category:string|null;selectCategory:(s:string|null)=>void;selectGame:(id:BrainGameId)=>void;connected:boolean}){
-const chosen=categories.findIndex(c=>c===category);
-return <section className="compact-game-menu" data-menu-level={category?'games':'categories'} aria-label="게임 선택">{category?<div className="brain-category-heading"><div className="festival-category-title"><span className="festival-menu-kicker">게임 선택</span><h2>{category} <small>{BRAIN_GAMES.filter(g=>g.category===category).length}개 게임</small></h2></div><button className="back" onClick={()=>selectCategory(null)}><ArrowLeft size={16}/> 주제 목록</button></div>:<header className="festival-menu-heading"><div><span className="festival-menu-kicker">2026 · FAMILY YEAR-END FESTIVAL</span><h2 className="brain-section-title">게임 주제 선택</h2></div><span className="festival-menu-count">6개 주제 · {BRAIN_GAMES.length}개 게임</span></header>}
-{category?<div className="brain-game-grid" data-category={category} data-count={BRAIN_GAMES.filter(g=>g.category===category).length}>{BRAIN_GAMES.filter(g=>g.category===category).map(g=>{const Icon=gameIcons[g.id];return <button data-game={g.id} key={g.id} className="brain-game-card available" disabled={!connected||!g.available} onClick={()=>selectGame(g.id)} style={{'--tile-accent':tones[chosen]||tones[0]} as CSSProperties}><span className="menu-icon"><Icon size={26}/></span><span className="menu-text"><strong>{g.title}</strong><small>{g.description}</small></span><ChevronRight className="menu-chevron" size={16}/></button>})}</div>:<div className="brain-category-grid">{categories.map((cat,i)=>{const Icon=categoryIcons[i];return <button data-category={cat} key={cat} className="brain-category-card" onClick={()=>selectCategory(cat)} style={{'--tile-accent':tones[i]} as CSSProperties}><span className="menu-icon"><Icon size={26}/></span><span className="menu-text"><strong>{cat}</strong><span className="festival-menu-hint">{categoryHints[i]}</span><small>{BRAIN_GAMES.filter(g=>g.category===cat&&g.available).length}개 게임</small></span><ChevronRight className="menu-chevron" size={16}/></button>})}</div>}<div className="festival-menu-footer" aria-hidden="true"><span>✦</span>{category?'도전할 게임을 선택하세요':'우리 가족의 두뇌 서바이벌, 도전할 주제를 선택하세요'}<span>✦</span></div></section>;
+const categoriesWithGames=categories.map((name,index)=>({name,Icon:categoryIcons[index],games:BRAIN_GAMES.filter(g=>g.category===name)}));
+export function GameMenu({category,selectCategory,selectGame,connected}:{category:string|null;selectCategory:(s:string|null)=>void;selectGame:(id:BrainGameId)=>boolean;connected:boolean}){
+ const chosen=categoriesWithGames.find(c=>c.name===category)??categoriesWithGames[0];
+ const pendingUntil=useRef(0);
+ const chooseGame=(id:BrainGameId)=>{if(!connected||Date.now()<pendingUntil.current)return;if(selectGame(id))pendingUntil.current=Date.now()+650;};
+ return <section className="compact-game-menu split-game-menu" data-menu-level="split" aria-label="게임 선택">
+  <nav className="menu-category-panel" aria-label="게임 주제">
+   <div className="brain-category-grid">{categoriesWithGames.map(({name,Icon,games})=><button key={name} data-category={name} className="brain-category-card" aria-pressed={chosen.name===name} onClick={()=>{if(chosen.name!==name)selectCategory(name);}}><span className="menu-icon"><Icon aria-hidden="true"/></span><span className="menu-text"><strong>{name}</strong><small>{games.filter(g=>g.available).length}개 게임</small></span><ChevronRight className="menu-chevron" aria-hidden="true"/></button>)}</div>
+  </nav>
+  <section className="menu-games-panel" aria-label={chosen.name+' 게임 목록'}>
+   <header className="brain-category-heading"><div><span className="festival-menu-kicker">GAME SELECTION</span><h2>{chosen.name} 게임</h2><small className="menu-game-count">총 {chosen.games.length}개 게임</small></div></header>
+   <div key={chosen.name} className="brain-game-grid" data-category={chosen.name} data-count={chosen.games.length}>{chosen.games.map((g,i)=>{const Icon=gameIcons[g.id];return <button data-game={g.id} key={g.id} className="brain-game-card available" disabled={!connected||!g.available} aria-label={g.title+' · '+g.description} title={g.description} onClick={()=>chooseGame(g.id)} style={{'--card-index':i} as CSSProperties}><span className="menu-icon"><Icon aria-hidden="true"/></span><span className="menu-text"><strong>{g.title}</strong><small>3 ROUND</small></span><ChevronRight className="menu-chevron" aria-hidden="true"/></button>})}</div>
+   <div className="festival-menu-footer" role="status">{connected?'도전할 게임을 선택하세요':'연결 복구 중 · 잠시 기다려주세요'}</div>
+  </section>
+ </section>;
 }
