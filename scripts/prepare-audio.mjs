@@ -29,7 +29,7 @@ function verify(file){
 }
 await Promise.all(Object.entries(tracks).map(async([key,[title,mirror,isrc,tempo]])=>{
  const path=root+'/'+key+'.mp3',fallback=root+'/'+key+'-fallback.wav';
- execFileSync(ffmpeg,['-v','error','-nostdin','-y','-i',root+'/lobby-fallback.wav','-af','atempo='+tempo,'-c:a','pcm_s16le',fallback]);verify(fallback);
+ execFileSync(ffmpeg,['-v','error','-nostdin','-y','-i',root+'/lobby-fallback.wav','-af','atempo='+tempo+',volume=2.5,alimiter=limit=0.90','-c:a','pcm_s16le',fallback]);verify(fallback);
  const cached=await readFile(path).catch(()=>null);
  if(cached&&valid(cached)&&previous[key]?.source==='recording'){try{verify(path);manifest[key]=previous[key];return;}catch{}}
  const urls=[...(mirror?['https://commons.wikimedia.org/wiki/Special:FilePath/'+encodeURIComponent(mirror.replaceAll(' ','_')+'_(ISRC_'+isrc+').mp3')]:[]),'https://incompetech.com/music/royalty-free/mp3-royaltyfree/'+encodeURIComponent(title)+'.mp3'];
