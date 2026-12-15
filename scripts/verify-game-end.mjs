@@ -232,3 +232,5 @@ assert.equal((await worker.fetch(new Request('https://playroom.test/api/unknown'
  console.log('Privacy regression: list redacted, selected-room picker retained, tokens absent.');
 }
 assert.equal((await worker.fetch(new Request('https://playroom.test/api/admin/defaults'),{})).status,401);
+
+await import('./verify-camera-entry.mjs');
