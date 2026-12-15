@@ -293,7 +293,7 @@ export class RoomDurableObject {
       return json({room:this.publicState(room,false)});
     }
     if(url.pathname==='/leave'&&request.method==='POST'){
-      const room=await this.getState();if(!room)return json({error:'게임방이 없습니다.'},404);
+      const room=await this.getState();if(!room)return json({error:'게임방이 없습니다.'},404);if(room.status==='ENDED')return json({ok:true});
       const token=request.headers.get('authorization')?.replace(/^Bearer\s+/,'')||'';
       const participant=room.participants.find(p=>!p.isHost&&p.token===token);
       if(!participant)return json({error:'참가자 인증 정보가 올바르지 않습니다.'},401);
