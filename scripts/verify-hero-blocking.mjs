@@ -62,7 +62,7 @@ let cancel=playIntroVoice(.8,()=>ended++);assert.equal(started,1);source.onended
 cancel=playIntroVoice(.8,()=>ended++);cancel();cancel();assert.equal(stopped,1);assert.equal(ended,2);
 playIntroVoice(0,()=>ended++);assert.equal(ended,3);assert.equal(started,2);
 console.log('Recorded announcer asset, timing, playback, cancellation and mute verified.');
-const mixer=readFileSync('scripts/generate-intro-audio.mjs','utf8');const hero=readFileSync('src/HeroOpening.tsx','utf8');assert.ok(mixer.includes('voiceStart=14.61')&&mixer.includes('voiceStats.rms>.025')&&mixer.includes('v20/intro.wav'));assert.ok(!hero.includes('playIntroVoice('),'No duplicate or blocked second playback');
+const mixer=readFileSync('scripts/generate-intro-audio.mjs','utf8');const hero=readFileSync('src/HeroOpening.tsx','utf8');assert.ok(mixer.includes('voiceStart=14.61')&&mixer.includes('voiceStats.rms>.025')&&mixer.includes('v21/intro.wav'));assert.ok(!hero.includes('playIntroVoice('),'No duplicate or blocked second playback');
 
 assert.ok(mixer.includes('mixAnnouncer(bus,voice,rate,voiceStart)')&&!mixer.includes('1-.86*duck'),'No orchestra ducking during recorded voice');assert.ok(mixer.includes('place(score,0,.19,0,1.3,.42,.8)')&&mixer.includes('.72/z.peak)*sourceGain'),'Exactly 20% source gain reduction after peak cap');
 
