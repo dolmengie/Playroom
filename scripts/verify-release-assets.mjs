@@ -30,3 +30,5 @@ for(const path of files){
  if(path.endsWith('.mp3'))assert.ok(b.subarray(0,3).toString()==='ID3'||b[0]===255&&(b[1]&224)===224,path+' invalid MP3');
 }
 console.log('Release asset audit: '+files.size+' unique local audio/image/character resources verified in dist; '+Object.values(music).filter(v=>v.source==='recording').length+'/9 original recordings.');
+
+const drumMeta=JSON.parse(readFileSync('assets/audio/result/manifest.json','utf8'));assert.deepEqual(JSON.parse(readFileSync('dist/audio/result/manifest.json','utf8')),drumMeta);assert.equal(createHash('sha256').update(readFileSync('dist/audio/result/result-drum.wav')).digest('hex'),drumMeta.sha256);console.log('Published full selected drum recording hash verified.');

@@ -1,0 +1,24 @@
+name: Acquire selected announcement drum
+on:
+  push:
+    branches: [fix/number-combo-5-7-9-20261216]
+    paths: ['scripts/acquire-result-drum.mjs','.github/workflows/acquire-result-drum.yml']
+permissions:
+  contents: write
+jobs:
+  acquire:
+    runs-on: ubuntu-latest
+    timeout-minutes: 8
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+      - run: npm install
+      - run: node scripts/acquire-result-drum.mjs
+      - run: |
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git add -f assets/audio/result/
+          git diff --cached --quiet || git commit -m "Pin user-selected Scheffler drum recording"
+          git push origin HEAD:fix/number-combo-5-7-9-20261216
