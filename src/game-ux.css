@@ -581,3 +581,26 @@
  .app.brain-app.family-festival[data-ui-version] .host-screening .answer-evidence>strong{flex:0 1 auto;font-size:clamp(18px,5dvh,30px)}
  .app.brain-app.family-festival[data-ui-version] .host-screening .answer-evidence>span,.app.brain-app.family-festival[data-ui-version] .host-screening .answer-evidence .answer-team-reveal{font-size:clamp(14px,4dvh,22px);min-height:0}
 }
+
+/* Answer-only timer: large stable digits, contrast, remaining-time bar, urgent final three seconds. */
+.app.brain-app.family-festival[data-ui-version] .brain-stage-label:not([data-phase="ANSWERING"])::after{display:none}
+.app.brain-app.family-festival[data-ui-version] .stage-game-hud .answer-countdown-clock,
+.app.brain-app.family-festival[data-ui-version] .player-qtop .answer-countdown-clock{
+ position:relative;display:inline-flex;align-items:baseline;justify-content:center;gap:.16em;
+ flex:none;min-width:2.45em;max-width:100%;padding:.08em .22em .23em;
+ border:1px solid #d8b77d;border-radius:.26em;background:#174738;color:#fff9e8;
+ font-size:clamp(28px,7.5vmin,66px);line-height:1;font-weight:950;letter-spacing:-.035em;
+ font-variant-numeric:tabular-nums;box-shadow:0 2px 7px #183c3033;isolation:isolate;overflow:hidden
+}
+.app.brain-app.family-festival[data-ui-version] .answer-countdown-clock>span{display:inline-block;min-width:1.12em;text-align:center}
+.app.brain-app.family-festival[data-ui-version] .answer-countdown-clock>small{font-size:.40em;font-weight:850;letter-spacing:0;color:inherit}
+.app.brain-app.family-festival[data-ui-version] .answer-countdown-clock::after{content:"";position:absolute;bottom:0;left:0;width:var(--answer-time,0%);height:.11em;background:#f1cf7d;transition:width .22s linear;z-index:-1}
+.app.brain-app.family-festival[data-ui-version] .stage-game-hud .answer-countdown-clock[data-urgent="true"],
+.app.brain-app.family-festival[data-ui-version] .player-qtop .answer-countdown-clock[data-urgent="true"]{background:#a52d36;color:white;border-color:#f2a291;box-shadow:0 0 0 2px #a52d3628;animation:answer-hurry-glow 1s ease-in-out infinite}
+.app.brain-app.family-festival[data-ui-version] .answer-countdown-clock[data-paused="true"]{animation:none;opacity:.75}
+@keyframes answer-hurry-glow{0%,100%{box-shadow:0 0 0 2px #a52d3628}50%{box-shadow:0 0 0 4px #a52d3655}}
+@media(orientation:landscape) and (max-height:520px){
+ .app.brain-app.family-festival[data-ui-version] .stage-game-hud .answer-countdown-clock,
+ .app.brain-app.family-festival[data-ui-version] .player-qtop .answer-countdown-clock{font-size:clamp(24px,7.2dvh,39px);padding:.06em .18em .19em}
+}
+@media(prefers-reduced-motion:reduce){.app.brain-app.family-festival[data-ui-version] .answer-countdown-clock[data-urgent="true"]{animation:none}.app.brain-app.family-festival[data-ui-version] .answer-countdown-clock::after{transition:none}}
