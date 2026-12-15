@@ -67,7 +67,7 @@ try{
  // no layering, pitch shift, reverb or repeated handclaps. Verify the identified mirror blob.
  const crowdUrl='https://raw.githubusercontent.com/acrear1998/public-images/main/crowd-cheering-198411.mp3';
  const crowdPath=await fetchFile(crowdUrl,'crowd-cheering-198411.mp3');
- const crowdBytes=await readFile(crowdPath),blobHash=createHash('sha1').update('blob '+crowdBytes.length+'\\0').update(crowdBytes).digest('hex');
+ const crowdBytes=await readFile(crowdPath),blobHash=createHash('sha1').update('blob '+crowdBytes.length+String.fromCharCode(0)).update(crowdBytes).digest('hex');
  assert.equal(blobHash,'96470e03ab156ce1463d9247b499a60415314358','Unexpected crowd source; never substitute a different sound');
  const originalCrowd=decode(crowdPath,47);
  assert.ok(originalCrowd.length/(2*rate)>45&&originalCrowd.length/(2*rate)<47,'Expected ~46-second crowd source');
@@ -75,7 +75,7 @@ try{
  for(let i=0;i<local.length;i++)local[i]+=applause[i];
  assert.ok(stats(local).rms>.01&&stats(local).peak<=.521,'Local SFX audible and bounded');
  const crowdMix={...mixIntroCrowd(bus,local,rate,timing.EDIT_RATE),...excerpt,recordings:1,source:'crowd-cheering-198411.mp3',kind:'original-crowd-crescendo',blobHash};
- await writeFile('public/audio/bgm/applause-credits.txt','Crowd Cheering by VoiceBosch — Pixabay Content License. Source: https://pixabay.com/sound-effects/people-crowd-cheering-198411/\\nLicense: https://pixabay.com/service/license-summary/\\nEdited: one continuous excerpt with volume crescendo and fade.\\n');
+ await writeFile('public/audio/bgm/applause-credits.txt','Crowd Cheering by VoiceBosch — Pixabay Content License. Source: https://pixabay.com/sound-effects/people-crowd-cheering-198411/\nLicense: https://pixabay.com/service/license-summary/\nEdited: one continuous excerpt with volume crescendo and fade.\n');
  assert.ok(crowdMix.addedRms>.075,'Opening crowd must be clearly present');console.log('Opening crowd mix:',crowdMix);
  console.log('Local crowd, charge and synchronized electric SFX:',stats(local));
  // Embed the selected real recording in the same media file as the music.
