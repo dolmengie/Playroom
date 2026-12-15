@@ -27,5 +27,5 @@ export function resultEffect(kind:ResultKind,stage:ResultStage){return kind==='c
 export function resultCueFor(phase:string|undefined,stage:ResultStage){
  if(phase==='TEAM_REVEAL')return 'teamReveal' as const;
  if(phase!=='TEAM_CONFIRMED')return null;
- switch(stage){case 'suspense':return 'resultDrum' as const;case 'impact':return null; // The original cymbal is the reveal hit.case 'wrong':return 'resultWrong' as const;case 'win':return 'resultWin' as const;default:return null;}
+ switch(stage){case 'suspense':return 'resultDrum' as const;case 'impact':return null; /* The original cymbal is the reveal hit. */ case 'wrong':return 'resultWrong' as const;case 'win':return 'resultWin' as const;default:return null;}
 }
