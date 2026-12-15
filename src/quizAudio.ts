@@ -1,6 +1,7 @@
 // PCM renderer shared with the regression tests. Phone speakers reproduce the
 // upper harmonics much better than a quiet low-frequency oscillator.
 export const AUDIO_RATE=24000;
+export const QUIZ_AUDIO_START_DELAY=.10;
 export const RINGTONE_IDS=[1,2,3,4,5,6,7,8] as const;
 const ringtoneBank=new Map<number,Float32Array>();
 let ringtoneLoading:Promise<void>|undefined;

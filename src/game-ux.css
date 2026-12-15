@@ -764,3 +764,28 @@
 .app.brain-app.family-festival[data-ui-version] .host-screening .brain-stage[data-game-phase=ANSWERING]>.stage-game-hud>.stage-clock.answer-countdown-clock{grid-column:2;grid-row:1;justify-self:center;align-self:center;position:relative;inset:auto;margin:0;width:max-content;max-width:none;min-width:1.9em;font-size:clamp(34px,10vmin,84px);transform:none;line-height:1}
 .app.brain-app.family-festival[data-ui-version] .host-screening .brain-stage[data-game-phase=ANSWERING]>.stage-game-hud>.stage-submissions{grid-column:3;grid-row:1;justify-self:end;max-width:100%;overflow-wrap:anywhere}
 @media(orientation:landscape) and (max-height:520px){.app.brain-app.family-festival[data-ui-version] .host-screening .brain-stage[data-game-phase=ANSWERING]>.stage-game-hud>.stage-clock.answer-countdown-clock{font-size:clamp(30px,9dvh,48px)}}
+
+/* Sequential answer evidence: the counter stays outside the visual area, while
+   persistent numbered marks use the original objects/locations. */
+.app.brain-app.family-festival[data-ui-version] .answer-evidence.count-proof-counter{display:flex;justify-content:center;align-items:center;flex-wrap:nowrap;gap:clamp(8px,3vmin,24px);padding:clamp(3px,1vmin,8px) clamp(8px,2vmin,18px)}
+.app.brain-app.family-festival[data-ui-version] .answer-evidence.count-proof-counter>strong{flex:0 0 auto;font-size:clamp(23px,6vmin,44px);font-variant-numeric:tabular-nums;line-height:1.05;min-width:3ch}
+.app.brain-app.family-festival[data-ui-version] .answer-evidence.count-proof-counter>span{font-size:clamp(14px,3.8vmin,25px);line-height:1.15;color:#edf8e9}
+.app.brain-app.family-festival[data-ui-version] .gs-art>.count-audio-proof{display:grid;grid-template-columns:repeat(8,minmax(0,1fr));grid-auto-rows:minmax(0,1fr);align-content:center;width:100%;height:100%;gap:clamp(3px,.8vmin,8px);padding:clamp(3px,1.5vmin,12px);min-height:0}
+.app.brain-app.family-festival[data-ui-version] .count-audio-proof>div{display:flex;flex-direction:column;justify-content:center;align-items:center;min-width:0;min-height:0;border-radius:8px;border:1px solid #b4c2c4;background:#edf0ec;color:#53605e;overflow:hidden}
+.app.brain-app.family-festival[data-ui-version] .count-audio-proof>div[data-count-past="true"]:not([data-silent="true"]){background:#d5efdb;color:#15573d;border-color:#32845f}
+.app.brain-app.family-festival[data-ui-version] .count-audio-proof>div[data-count-current="true"]{outline:3px solid #e4aa31;outline-offset:-3px}
+.app.brain-app.family-festival[data-ui-version] .count-audio-proof>div>span{font-weight:900;font-size:clamp(14px,4vmin,28px);white-space:nowrap;font-variant-numeric:tabular-nums}
+.app.brain-app.family-festival[data-ui-version] .count-audio-proof>div>small{font-size:clamp(11px,2.8vmin,18px);font-weight:700;white-space:nowrap}
+@media(orientation:portrait){.app.brain-app.family-festival[data-ui-version] .gs-art>.count-audio-proof{grid-template-columns:repeat(4,minmax(0,1fr))}}
+.app.brain-app.family-festival[data-ui-version] .gs-art>.gs-target[data-count-proof="true"]{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,.7fr);align-items:center;gap:clamp(4px,2cqw,14px);width:100%;min-height:0}
+.app.brain-app.family-festival[data-ui-version] .gs-art>.gs-target[data-count-proof="true"]>svg{width:100%;height:100%;max-width:100%;min-height:0}
+.app.brain-app.family-festival[data-ui-version] .gs-score-proof{display:grid;grid-template-columns:minmax(0,1fr);gap:clamp(2px,.7vmin,6px);width:100%;min-width:0;min-height:0;align-content:center}
+.app.brain-app.family-festival[data-ui-version] .gs-score-proof>span{display:flex;justify-content:space-between;align-items:center;gap:3px;padding:clamp(2px,.7vmin,6px);border-radius:5px;background:#f6f4ed;color:#425451;font-size:clamp(11px,3vmin,21px);white-space:nowrap}
+.app.brain-app.family-festival[data-ui-version] .gs-score-proof>[data-count-mark]{background:#d5efdb;color:#15573d}
+.app.brain-app.family-festival[data-ui-version] .gs-score-proof>[data-count-current="true"]{outline:2px solid #d9a42a;outline-offset:-2px}
+@media(orientation:portrait){.app.brain-app.family-festival[data-ui-version] .gs-art .gs-fish-proof{grid-template-columns:repeat(5,minmax(0,1fr))}.app.brain-app.family-festival[data-ui-version] .gs-art>.gs-target[data-count-proof="true"]{grid-template-columns:minmax(0,1fr);grid-template-rows:minmax(0,1fr) auto}.app.brain-app.family-festival[data-ui-version] .gs-score-proof{grid-template-columns:repeat(2,minmax(0,1fr))}}
+/* Keep contrast against the actual cream/gold answer-panel cascade. The label
+   and live value are one centered group, not spread across the screen. */
+.app.brain-app.family-festival[data-ui-version] .host-screening .answer-evidence.count-proof-counter{background:#e3f1e5!important;color:#194c38!important;border-color:#91b99e;justify-content:center!important;gap:clamp(8px,3vmin,24px)}
+.app.brain-app.family-festival[data-ui-version] .host-screening .answer-evidence.count-proof-counter>span{color:#254e3a!important;flex:0 1 auto!important;text-align:center;font-weight:800}
+.app.brain-app.family-festival[data-ui-version] .host-screening .answer-evidence.count-proof-counter>strong{color:#145039!important;flex:0 0 auto!important;text-align:center;min-width:3ch}
