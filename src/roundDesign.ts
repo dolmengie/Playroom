@@ -52,7 +52,7 @@ function build(id:Exclude<BrainGameId,'rice-thief'>,r:number):RoundDesign{
  case 'count-fish':{const a=['gold','blue','puffer','blue','gold','blue','puffer','gold','blue','puffer','blue','gold','puffer','blue','gold','puffer','blue','blue'].slice(0,[9,13,18][r]);const target=['all','blue','puffer'][r];return count(r,['지나간 물고기는 모두 몇 마리?','파란 물고기는 몇 마리?','복어는 몇 마리?'][r],'움직이는 물고기를 세세요. 마지막까지 관찰하세요.',[12,13,14][r],a.filter(x=>target==='all'||x===target).length,'마리',{tokens:a});}
  case 'ringtone':return pattern(r,id);
  case 'xylophone':return pattern(r,id);
- case 'number-combo':{const a=['41782639','2853917426','936172854601'][r].split('');return seq(r,'나타난 숫자의 순서는?','숫자가 한 자리씩 공개됩니다. 순서를 기억하세요.',[10,10,10][r],a,{tokens:a},'');}
+ case 'number-combo':{const a=['41782','2853917','936172854'][r].split('');return seq(r,'나타난 숫자의 순서는?','숫자가 한 자리씩 공개됩니다. 순서를 기억하세요.',[10,10,10][r],a,{tokens:a},'');}
  case 'clock':{const h=[3,8,11][r],m=[25,47,55][r],format=(hour:number,min:number)=>hour+'시 '+min+'분';return make(r,'시계가 가리키는 시간은?','짧은 바늘은 시, 긴 바늘은 분입니다.',[8,6,5][r],format(h,m),[format(h===12?1:h+1,m),format(h,(m+5)%60),format(h,(m+55)%60)],{numbers:[h,m]});}
  case 'watermelon-seeds':{const b=[14,19,23][r],w=[6,8,7][r];return count(r,'검은 수박씨는 몇 개?','흰 씨는 제외하세요. 검은 씨만 세세요.',[8,7,6][r],b,'개',{numbers:[b,w]});}
  case 'target':{const hits=[[10,30,60,100,30],[30,60,100,10,60,100],[100,30,60,30,10,60,100]][r],total=hits.reduce((a,b)=>a+b,0);return make(r,'화살 점수의 합계는?','범례를 참고해 모든 화살의 점수를 더하세요.',[9,7,6][r],total+'점',[total-20,total+10,total+30].map(x=>x+'점'),{numbers:hits});}
