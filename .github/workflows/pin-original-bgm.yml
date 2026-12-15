@@ -14,10 +14,8 @@ jobs:
       - uses: actions/setup-node@v4
         with:
           node-version: 22
-      - run: |
-          command -v ffmpeg
-          command -v ffprobe
-          node scripts/acquire-original-bgm.mjs
+      - run: npm install
+      - run: node scripts/acquire-original-bgm.mjs
       - name: Store verified originals on restoration branch only
         run: |
           git config user.name "github-actions[bot]"
