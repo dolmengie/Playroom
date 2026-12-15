@@ -56,7 +56,7 @@ async function reserveLoginAttempt(env:Env,request:Request){
   const now=Date.now(),key=await sha256(request.headers.get('CF-Connecting-IP')||'local');
   await env.DB.prepare('CREATE TABLE IF NOT EXISTS admin_login_attempts (client_hash TEXT PRIMARY KEY, attempts INTEGER NOT NULL, expires_at INTEGER NOT NULL)').run();
   await env.DB.prepare('DELETE FROM admin_login_attempts WHERE expires_at<=?').bind(now).run();
-  const row=await env.DB.prepare('INSERT INTO admin_login_attempts(client_hash,attempts,expires_at) VALUES(?,1,?) ON CONFLICT(client_hash) DO UPDATE SET attempts=attempts+1 WHERE attempts<5 RETURNING attempts').bind(key,now+60000).first<{attempts:number}>();
+  const row=await env.DB.prepare('INSERT INTO admin_login_attempts(client_hash,attempts,expires_at) VALUES(?,1,?) ON CONFLICT(client_hash) DO UPDATE SET attempts=attempts+1, expires_at=CASE WHEN attempts=4 THEN excluded.expires_at ELSE expires_at END WHERE attempts<5 RETURNING attempts').bind(key,now+60000).first<{attempts:number}>();
   return row?key:null;
 }
 async function issueAdminSession(env:Env){
@@ -207,6 +207,7 @@ export class RoomDurableObject {
   private state: DurableObjectState;
   private sockets = new Set<WebSocket>();
   private cameraFrameAt = new WeakMap<WebSocket,number>();
+  private socketQuota=new WeakMap<WebSocket,{started:number;count:number}>();
   private commandTail:Promise<unknown>=Promise.resolve();
   private enqueueCommand<T>(work:()=>Promise<T>):Promise<T>{const next=this.commandTail.then(work);this.commandTail=next.catch(()=>{});return next;}
   constructor(state: DurableObjectState) { this.state=state; }
@@ -311,7 +312,7 @@ export class RoomDurableObject {
       }
       const pair=new WebSocketPair();const client=pair[0],server=pair[1];server.accept();this.sockets.add(server);
       server.serializeAttachment({role,participantId:room.participants.find(p=>role==='host'?p.isHost:!p.isHost&&p.token===token)?.id||null});
-      server.addEventListener('message',async event=>{try{if(typeof event.data!=='string'||event.data.length>100000){server.close(1009,'message too large');return;}const data=JSON.parse(event.data);if(!data||typeof data.type!=='string')return;await this.handleMessage(server,role,data);}catch{try{server.send(JSON.stringify({type:'ERROR',message:'요청을 처리하지 못했습니다.'}));}catch{}}});
+      server.addEventListener('message',async event=>{try{const now=Date.now();let quota=this.socketQuota.get(server);if(!quota||now-quota.started>=10000){quota={started:now,count:0};this.socketQuota.set(server,quota);}if(++quota.count>180){server.close(1008,'message rate exceeded');return;}if(typeof event.data!=='string'||event.data.length>100000){server.close(1009,'message too large');return;}const data=JSON.parse(event.data);if(!data||typeof data.type!=='string')return;await this.handleMessage(server,role,data);}catch{try{server.send(JSON.stringify({type:'ERROR',message:'요청을 처리하지 못했습니다.'}));}catch{}}});
       server.addEventListener('close',()=>{this.sockets.delete(server);if(role==='player')void this.enqueueCommand(()=>this.setConnected(server,false));else void this.enqueueCommand(()=>this.setHostConnected(false));});
       server.addEventListener('error',()=>{this.sockets.delete(server);if(role==='player')void this.enqueueCommand(()=>this.setConnected(server,false));else void this.enqueueCommand(()=>this.setHostConnected(false));});
       if(role==='player')await this.enqueueCommand(()=>this.setConnected(server,true));else await this.enqueueCommand(()=>this.setHostConnected(true));const latest=await this.getState();if(latest)server.send(JSON.stringify({type:'STATE',room:this.publicState(latest,role==='host')}));

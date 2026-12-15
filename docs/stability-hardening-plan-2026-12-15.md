@@ -18,3 +18,9 @@ Baseline: f4ed9822a40420fb2d3fa21d22b2f028dd7c4950. Review branch only; do not m
 First patch: scoring, token validation, rejoin, reload, reconnect backoff, room lifecycle, login limit, camera relay backpressure. Existing roster selection uses publicly listed names and embedded defaults; complete privacy requires a separate access-gate design without signup or participant passwords. Do not claim that roster privacy, TURN, audio or rendering are solved. Admin recovery for lost tab/session requires a host-approved team transfer. Test the change before production deployment.
 
 Review gates: requirements, code evidence, security, concurrency, compatibility, data persistence, accessibility, device UX, regression, deployment. For each area, combine ten scenarios (normal, boundary, invalid input, duplicate, latency, disconnect, reload, multi-device, resource pressure, failure/recovery) with these ten gates for a 100-cell review matrix. This is a plan, not 100 completed independent reviews. Existing CI is not evidence of this patch passing.
+
+## Second static review
+- Found a late camera acquisition race if a restored participant exits before camera initialization completes; added a restore generation guard and track disposal.
+- Extended the login lock window from the fifth reservation, and added a per-socket message quota (180 messages per 10 seconds), separate from camera rate limits.
+- Added SQLite-backed automated coverage of the D1 login SQL, five wrong attempts, IP isolation, expiry, and success reset. This is not a live D1 or device test.
+- Remaining blockers: real-device and actual deployment verification, access-gated roster privacy, host-approved lost-token recovery, audio readiness, sync calibration, rendering performance, and independent multi-reviewer assessment.

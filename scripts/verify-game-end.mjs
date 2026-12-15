@@ -150,3 +150,17 @@ console.log('Admin closure: 4 room statuses, repeated close, closed-room join an
  }
  console.log('10 repeat-game cycles: score, missing-token rejection and authenticated session recovery passed.');
 }
+
+/* Exercise real SQLite syntax for D1 admin attempt reservation and expiry. */
+{
+ const {DatabaseSync}=await import('node:sqlite');const db=new DatabaseSync(':memory:');
+ const DB={prepare(sql){const statement=db.prepare(sql);let values=[];return {bind(...args){values=args;return this;},async run(){const r=statement.run(...values);return {meta:{changes:Number(r.changes)}};},async first(){return statement.get(...values)??null;},async all(){return {results:statement.all(...values)};}}}};
+ const login=(password,ip='192.0.2.1')=>worker.fetch(new Request('https://playroom.test/api/admin/login',{method:'POST',headers:{'content-type':'application/json','CF-Connecting-IP':ip},body:JSON.stringify({password})}),{DB});
+ for(let i=0;i<5;i++)assert.equal((await login('incorrect')).status,401);
+ const blocked=await login('1234');assert.equal(blocked.status,429);assert.equal(blocked.headers.get('retry-after'),'60');
+ assert.equal((await login('1234','192.0.2.2')).status,200);
+ db.exec('UPDATE admin_login_attempts SET expires_at=0');
+ const allowed=await login('1234');assert.equal(allowed.status,200);assert.equal(allowed.headers.get('cache-control'),'no-store');assert.ok((await allowed.json()).token);
+ assert.equal((await login('incorrect')).status,401);
+ db.close();console.log('SQLite-backed login limit, IP isolation, successful reset and expiry passed.');
+}
