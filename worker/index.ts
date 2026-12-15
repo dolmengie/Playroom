@@ -27,7 +27,7 @@ type RoomState = {
   expiresAt?:number;
   departedTeams?:Record<string,{teamId:string;members:string[];score:number}>;
 };
-const ANSWER_SECONDS = 10;
+const ANSWER_SECONDS = 15;
 // First round includes teaching; later rounds keep only the start slate.
 const ROUND_COUNT = 3;
 const ROUND_POINTS = 100;
