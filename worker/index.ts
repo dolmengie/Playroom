@@ -9,12 +9,13 @@ export interface Env {
   ASSETS: Fetcher;
 }
 
+type RoomMode = 'recreation'|'game';
 type Participant = {
   id: string; teamId: string; teamName: string; members: string[];
-  token: string; joinedAt: number; connected?: boolean; score: number;
+  token: string; isHost?:boolean; joinedAt: number; connected?: boolean; score: number;
 };
 type RoomState = {
-  code: string; title: string; hostToken: string;
+  code: string; title: string; hostToken: string; mode?:RoomMode;
   status: 'LOBBY'|'PLAYING'|'PAUSED'|'ENDED'; hostConnected?:boolean; hostDisconnectedPause?:boolean;
   startedAt: number|null; endsAt: number|null;
   participants: Participant[]; pausedRemaining?: number|null;
@@ -110,15 +111,18 @@ export default {
     }
     if (url.pathname === '/api/rooms' && request.method === 'POST') {
       if(!await validAdminSession(request,env))return json({error:'게임방 생성은 관리자 로그인 후 이용할 수 있습니다.'},401);
-      const body = await request.json<{title?:string;teamNames?:string[];memberRoster?:string[]}>().catch(()=>({}));
+      const body = await request.json<{title?:string;teamNames?:string[];memberRoster?:string[];mode?:RoomMode;hostTeam?:string;hostMembers?:string[]}>().catch(()=>({}));
       let code = '';
       for (let i=0;i<8;i++) { const candidate=randomCode(); const exists=await env.DB.prepare('SELECT code FROM rooms WHERE code=? AND status=?').bind(candidate,'active').first(); if(!exists){code=candidate;break;} }
       if (!code) return json({error:'방 번호를 발급하지 못했습니다. 다시 시도해주세요.'},503);
       const teamNames = [...new Set((Array.isArray(body.teamNames)?body.teamNames:['A팀','B팀','C팀','D팀']).map(x=>String(x).trim().slice(0,20)).filter(Boolean))].slice(0,12);
       if(teamNames.length<2)return json({error:'서로 다른 팀 이름을 2개 이상 등록해주세요.'},400);
+      if(body.mode!==undefined&&body.mode!=='recreation'&&body.mode!=='game')return json({error:'게임방 모드를 확인해주세요.'},400);
+      const mode:RoomMode=body.mode==='game'?'game':'recreation',hostMembers=cleanNames(body.hostMembers),hostTeam=String(body.hostTeam??'').trim(),memberRoster=cleanNames(body.memberRoster);
+      if(mode==='game'&&(!teamNames.includes(hostTeam)||!hostMembers.length||memberRoster.length&&hostMembers.some(n=>!memberRoster.includes(n))))return json({error:'관리자 팀과 팀원 명단을 확인해주세요.'},400);
       await env.DB.prepare('INSERT INTO rooms(code,created_at,status) VALUES(?,?,?)').bind(code,Date.now(),'active').run();
       const stub=env.ROOMS.get(env.ROOMS.idFromName(code));
-      const result=await stub.fetch('https://room.internal/create',{method:'POST',body:JSON.stringify({code,title:body.title?.trim()||'박종범의 Brain Survivor',teamNames,memberRoster:cleanNames(body.memberRoster)})});
+      const result=await stub.fetch('https://room.internal/create',{method:'POST',body:JSON.stringify({code,title:body.title?.trim()||'박종범의 Brain Survivor',teamNames,memberRoster,mode,hostTeam,hostMembers})});
       return new Response(await result.text(),{status:result.status,headers:{'content-type':'application/json'}});
     }
     const joinMatch=url.pathname.match(/^\/api\/rooms\/(\d{6})\/join$/);
@@ -178,7 +182,7 @@ export class RoomDurableObject {
   private async getState():Promise<RoomState|null>{
     const room=await this.state.storage.get<RoomState>('room')??null;
     if(!room)return null;
-    room.teamNames=room.teamNames??['A팀','B팀','C팀','D팀'];room.memberRoster=room.memberRoster??[];room.hostConnected=room.hostConnected??false;
+    room.mode=room.mode??'recreation';room.teamNames=room.teamNames??['A팀','B팀','C팀','D팀'];room.memberRoster=room.memberRoster??[];room.hostConnected=room.hostConnected??false;
     room.participants=(room.participants??[]).map((p:any)=>({...p,teamId:p.teamId??p.id,teamName:p.teamName??p.name??'참가팀',members:p.members??[p.name??'참가자']}));
     room.gameId=room.gameId??null;room.gamePhase=room.gamePhase??'WAITING';room.roundIndex=room.roundIndex??0;room.gameAnswers=room.gameAnswers??{};room.scoredRounds=room.scoredRounds??[];
     return room;
@@ -194,9 +198,9 @@ export class RoomDurableObject {
   private hasLiveHost(){return [...this.sockets].some(socket=>{try{return socket.readyState===WebSocket.OPEN&&(socket.deserializeAttachment() as any)?.role==='host';}catch{return false;}});}
   private publicState(room:RoomState,host=true){
     const c=room.gameId?getChallenge(room.gameId,room.roundIndex,room.gameSeed):null;
-    const raw=this.challenge(room);const challenge=raw&&!host?{...raw,scene:undefined,visual:'',startSlot:0,swaps:[],swapWindows:undefined}:raw;
-    return {code:room.code,title:room.title.replace(/브레인\s*서바이버|BRAIN SURVIVOR/g,'Brain Survivor'),status:room.status,serverNow:Date.now(),roundToken:room.roundToken,confirmedAt:room.gamePhase==='TEAM_CONFIRMED'?room.confirmedAt:undefined,confirmedGroups:room.gamePhase==='TEAM_CONFIRMED'?room.confirmedGroups:undefined,hostConnected:room.hostConnected??false,startedAt:room.startedAt,endsAt:room.endsAt,pausedRemaining:room.pausedRemaining??null,teamNames:room.teamNames,memberRoster:room.memberRoster,
-      participants:room.participants.map(p=>({id:p.id,teamId:p.teamId,name:p.teamName,teamName:p.teamName,members:p.members,joinedAt:p.joinedAt,connected:p.connected,score:p.score})),
+    const raw=this.challenge(room);const challenge=raw&&!host&&room.mode!=='game'?{...raw,scene:undefined,visual:'',startSlot:0,swaps:[],swapWindows:undefined}:raw;
+    return {code:room.code,mode:room.mode??'recreation',title:room.title.replace(/브레인\s*서바이버|BRAIN SURVIVOR/g,'Brain Survivor'),status:room.status,serverNow:Date.now(),roundToken:room.roundToken,confirmedAt:room.gamePhase==='TEAM_CONFIRMED'?room.confirmedAt:undefined,confirmedGroups:room.gamePhase==='TEAM_CONFIRMED'?room.confirmedGroups:undefined,hostConnected:room.hostConnected??false,startedAt:room.startedAt,endsAt:room.endsAt,pausedRemaining:room.pausedRemaining??null,teamNames:room.teamNames,memberRoster:room.memberRoster,
+      participants:room.participants.map(p=>({id:p.id,teamId:p.teamId,name:p.teamName,teamName:p.teamName,isHost:p.isHost,members:p.members,joinedAt:p.joinedAt,connected:p.connected,score:p.score})),
       gameId:room.gameId,gamePhase:room.gamePhase,roundIndex:room.roundIndex,roundCount:ROUND_COUNT,answerSeconds:ANSWER_SECONDS,introSeconds:briefingSeconds(room.roundIndex),game:challenge,
       correctSlot:['REVEALED','TEAM_REVEAL','TEAM_CONFIRMED'].includes(room.gamePhase)&&room.gameId==='rice-thief'?c?.answer:undefined,
       gameAnswersCount:Object.keys(room.gameAnswers).length,answeredTeamIds:Object.keys(room.gameAnswers),
@@ -206,9 +210,10 @@ export class RoomDurableObject {
     const url=new URL(request.url);
     if(url.pathname==='/summary'&&request.method==='GET'){const room=await this.getState();if(!room)return json({error:'게임방이 없습니다.'},404);return json({room:{...this.publicState(room,false),hostConnected:this.hasLiveHost(),game:null}});}
     if(url.pathname==='/create'&&request.method==='POST'){
-      const body=await request.json<{code:string;title:string;teamNames?:string[];memberRoster?:string[]}>();
-      const room:RoomState={code:body.code,title:body.title,hostToken:crypto.randomUUID(),status:'LOBBY',hostConnected:false,startedAt:null,endsAt:null,participants:[],teamNames:body.teamNames?.length?body.teamNames:['A팀','B팀','C팀','D팀'],memberRoster:cleanNames(body.memberRoster),gameId:null,gamePhase:'WAITING',roundIndex:0,gameAnswers:{},scoredRounds:[]};
-      await this.save(room);return json({code:room.code,title:room.title,hostToken:room.hostToken,teamNames:room.teamNames});
+      const body=await request.json<{code:string;title:string;teamNames?:string[];memberRoster?:string[];mode?:RoomMode;hostTeam?:string;hostMembers?:string[]}>();
+      const room:RoomState={code:body.code,title:body.title,mode:body.mode==='game'?'game':'recreation',hostToken:crypto.randomUUID(),status:'LOBBY',hostConnected:false,startedAt:null,endsAt:null,participants:[],teamNames:body.teamNames?.length?body.teamNames:['A팀','B팀','C팀','D팀'],memberRoster:cleanNames(body.memberRoster),gameId:null,gamePhase:'WAITING',roundIndex:0,gameAnswers:{},scoredRounds:[]};
+      if(room.mode==='game'){const members=cleanNames(body.hostMembers),teamName=body.hostTeam??'';if(!room.teamNames.includes(teamName)||!members.length||(room.memberRoster.length&&members.some(n=>!room.memberRoster.includes(n))))return json({error:'관리자 팀 정보가 올바르지 않습니다.'},400);room.participants.push({id:crypto.randomUUID(),teamId:crypto.randomUUID(),teamName,members,token:crypto.randomUUID(),isHost:true,joinedAt:Date.now(),connected:false,score:0});}
+      await this.save(room);return json({code:room.code,title:room.title,hostToken:room.hostToken,teamNames:room.teamNames,mode:room.mode});
     }
     if(url.pathname==='/join'&&request.method==='POST'){
       const room=await this.getState();if(!room)return json({error:'게임방이 없습니다.'},404);if(room.status==='ENDED')return json({error:'종료된 게임방입니다.'},410);
@@ -218,6 +223,7 @@ export class RoomDurableObject {
       if(!room.teamNames.includes(teamName))return json({error:'사회자가 등록한 팀을 선택해주세요.'},400);
       if(room.memberRoster.length&&members.some(name=>!room.memberRoster.includes(name)))return json({error:'등록되지 않은 팀원 이름이 포함되어 있습니다.'},400);
       const existingTeam=room.participants.find(p=>p.teamName===teamName);
+      if(existingTeam?.isHost)return json({error:'관리자가 참가하는 팀입니다.'},409);
       if(existingTeam){
         const sameMembers=existingTeam.members.length===members.length&&existingTeam.members.every(name=>members.includes(name));
         const hasLiveSocket=[...this.sockets].some(socket=>{try{return socket.readyState===WebSocket.OPEN&&(socket.deserializeAttachment() as any)?.participantId===existingTeam.id;}catch{return false;}});
@@ -237,7 +243,7 @@ export class RoomDurableObject {
     if(url.pathname==='/leave'&&request.method==='POST'){
       const room=await this.getState();if(!room)return json({error:'게임방이 없습니다.'},404);
       const token=request.headers.get('authorization')?.replace(/^Bearer\s+/,'')||'';
-      const participant=room.participants.find(p=>p.token===token);
+      const participant=room.participants.find(p=>!p.isHost&&p.token===token);
       if(!participant)return json({error:'참가자 인증 정보가 올바르지 않습니다.'},401);
       room.participants=room.participants.filter(p=>p.id!==participant.id);
       delete room.gameAnswers[participant.teamId];
@@ -252,11 +258,11 @@ export class RoomDurableObject {
       if(request.headers.get('Upgrade')!=='websocket')return new Response('Expected websocket',{status:426});
       const room=await this.getState();if(!room)return json({error:'게임방이 없습니다.'},404);
       if(room.status==='ENDED')return json({error:'종료된 게임방입니다.'},410);
-      const token=url.searchParams.get('token');const role=token===room.hostToken?'host':room.participants.some(p=>p.token===token)?'player':null;
+      const token=url.searchParams.get('token');const role=token===room.hostToken?'host':room.participants.some(p=>!p.isHost&&p.token===token)?'player':null;
       if(!role)return json({error:'인증 정보가 올바르지 않습니다.'},401);
       if(role==='host'&&this.hasLiveHost())return json({error:'다른 사회자가 이미 접속 중입니다.'},409);
       const pair=new WebSocketPair();const client=pair[0],server=pair[1];server.accept();this.sockets.add(server);
-      server.serializeAttachment({role,participantId:room.participants.find(p=>p.token===token)?.id||null});
+      server.serializeAttachment({role,participantId:room.participants.find(p=>role==='host'?p.isHost:!p.isHost&&p.token===token)?.id||null});
       server.addEventListener('message',async event=>{try{const data=JSON.parse(String(event.data));await this.handleMessage(server,role,data);}catch{try{server.send(JSON.stringify({type:'ERROR',message:'요청을 처리하지 못했습니다.'}));}catch{}}});
       server.addEventListener('close',()=>{this.sockets.delete(server);if(role==='player')void this.setConnected(server,false);else void this.setHostConnected(false);});
       server.addEventListener('error',()=>{this.sockets.delete(server);if(role==='player')void this.setConnected(server,false);else void this.setHostConnected(false);});
@@ -300,7 +306,7 @@ export class RoomDurableObject {
   private async setHostConnected(connected:boolean){
     const room=await this.getState();if(!room||room.status==='ENDED')return;
     if(!connected&&[...this.sockets].some(s=>{try{return s.readyState===WebSocket.OPEN&&(s.deserializeAttachment() as any)?.role==='host';}catch{return false;}}))return;
-    room.hostConnected=connected;
+    room.hostConnected=connected;const hostTeam=room.participants.find(p=>p.isHost);if(hostTeam)hostTeam.connected=connected;
     if(!connected&&room.status==='PLAYING'&&room.endsAt!==null){
       room.pausedRemaining=room.endsAt?Math.max(0,room.endsAt-Date.now()):null;room.endsAt=null;room.status='PAUSED';room.hostDisconnectedPause=true;await this.state.storage.deleteAlarm();
     }else if(connected&&room.hostDisconnectedPause){
@@ -318,13 +324,13 @@ export class RoomDurableObject {
     const room=await this.getState();if(!room)return;
     if(data.type==='PING'){socket.send(JSON.stringify({type:'PONG',at:Date.now()}));return;}
     if(data.type==='CAMERA_FRAME'){
-      if(role!=='player'||room.status==='ENDED'||!['TEAM_REVEAL','TEAM_CONFIRMED'].includes(room.gamePhase)||!room.hostConnected)return;
+      if((role!=='player'&&!(role==='host'&&room.mode==='game'))||room.status==='ENDED'||!['TEAM_REVEAL','TEAM_CONFIRMED'].includes(room.gamePhase)||!room.hostConnected)return;
       const a=socket.deserializeAttachment() as {participantId?:string}|null;
       if(!a?.participantId||!room.participants.some(p=>p.id===a.participantId))return;
       const frame=data.frame;if(typeof frame!=='string'||frame.length>85000||!/^data:image\/jpeg;base64,[A-Za-z0-9+/=]+$/.test(frame))return;
       const now=Date.now();if(now-(this.cameraFrameAt.get(socket)||0)<300)return;this.cameraFrameAt.set(socket,now);
       const host=[...this.sockets].find(s=>{try{return (s.deserializeAttachment() as any)?.role==='host'&&s.readyState===WebSocket.OPEN;}catch{return false;}});
-      if(host)host.send(JSON.stringify({type:'CAMERA_FRAME',fromId:a.participantId,frame}));return;
+      const payload=JSON.stringify({type:'CAMERA_FRAME',fromId:a.participantId,frame});if(room.mode==='game'){for(const peer of this.sockets){if(peer!==socket&&peer.readyState===WebSocket.OPEN&&peer.bufferedAmount<180000){try{peer.send(payload);}catch{}}}}else if(host)host.send(payload);return;
     }
     if(data.type==='SIGNAL'){
       const a=socket.deserializeAttachment() as {participantId?:string}|null;
@@ -337,7 +343,7 @@ export class RoomDurableObject {
       }
       return;
     }
-    if(role==='host'){
+    if(role==='host'&&data.type!=='GAME_ANSWER'){
       if(room.status==='ENDED'){socket.send(JSON.stringify({type:'ERROR',message:'종료된 게임방입니다. 새 게임방을 만들어주세요.'}));return;}
       if(data.type==='SELECT_GAME'){
         if(!GAME_IDS.includes(data.gameId)||room.gameId!==null||room.status!=='LOBBY')return;
@@ -354,7 +360,7 @@ export class RoomDurableObject {
       }else if(data.type==='GAME_TEAMS_CONFIRM'){
         if(room.gamePhase!=='TEAM_REVEAL')return;room.gamePhase='TEAM_CONFIRMED';room.confirmedAt=Date.now();const confirmedAnswer=room.gameId?getChallenge(room.gameId,room.roundIndex,room.gameSeed).answer:undefined;room.confirmedGroups={wrong:room.participants.some(p=>room.gameAnswers[p.teamId]!==confirmedAnswer),correct:room.participants.some(p=>confirmedAnswer!==undefined&&room.gameAnswers[p.teamId]===confirmedAnswer)};
       }else if(data.type==='GAME_NEXT'){
-        if(room.gamePhase!=='TEAM_CONFIRMED'||room.roundIndex>=ROUND_COUNT-1)return;room.roundIndex++;room.status='LOBBY';room.gamePhase='WAITING';room.gameAnswers={};room.endsAt=null;await this.state.storage.deleteAlarm();
+        if(room.gamePhase!=='TEAM_CONFIRMED'||room.roundIndex>=ROUND_COUNT-1)return;room.roundIndex++;room.roundToken=crypto.randomUUID();room.status='LOBBY';room.gamePhase='WAITING';room.gameAnswers={};room.endsAt=null;await this.state.storage.deleteAlarm();
       }else if(data.type==='GAME_RESET'){
         room.status='LOBBY';room.gameId=null;room.gamePhase='WAITING';room.roundIndex=0;room.gameAnswers={};room.endsAt=null;room.scoredRounds=[];room.pausedRemaining=null;room.hostDisconnectedPause=false;room.participants.forEach(p=>p.score=0);await this.state.storage.deleteAlarm();
       }else if(data.type==='GAME_END'){
@@ -367,14 +373,14 @@ export class RoomDurableObject {
       }else return;
       await this.save(room);this.broadcast(room);return;
     }
-    if(role==='player'&&data.type==='GAME_ANSWER'){
+    if((role==='player'||role==='host'&&room.mode==='game')&&data.type==='GAME_ANSWER'){
       const rejectAnswer=(message:string)=>socket.send(JSON.stringify({type:'ERROR',message,command:'GAME_ANSWER'}));
       if(room.status!=='PLAYING'||room.gamePhase!=='ANSWERING'||Date.now()>=(room.endsAt||0)){rejectAnswer('답변 시간이 끝났거나 일시정지되었습니다.');return;}
       if((data.roundToken!==undefined&&data.roundToken!==room.roundToken)||(data.gameId!==undefined&&data.gameId!==room.gameId)||(data.roundIndex!==undefined&&data.roundIndex!==room.roundIndex)){rejectAnswer('이전 라운드 답변입니다. 현재 문제를 확인해주세요.');return;}
-      const a=socket.deserializeAttachment() as {participantId?:string}|null;const p=room.participants.find(x=>x.id===a?.participantId);
+      const a=socket.deserializeAttachment() as {participantId?:string}|null;const p=room.participants.find(x=>x.id===a?.participantId&&(role==='host'?x.isHost:!x.isHost));
       const c=room.gameId?getChallenge(room.gameId,room.roundIndex,room.gameSeed):null;
       if(!p||!c){rejectAnswer('유효한 답변을 선택해주세요.');return;}
-      if(room.gameAnswers[p.teamId]!==undefined){socket.send(JSON.stringify({type:'STATE',room:this.publicState(room,false)}));return;}
+      if(room.gameAnswers[p.teamId]!==undefined){socket.send(JSON.stringify({type:'STATE',room:this.publicState(room,role==='host')}));return;}
       let choice=data.choice;
       const design=getDesignedRound(room.gameId,room.roundIndex,room.gameSeed),spec=directAnswer(room.gameId,design);
       if(spec&&design){const input=data.sequence;if(typeof input!=='string'||!/^\d+$/.test(input)||input.length>spec.length||(!spec.numeric&&input.length!==spec.length)||(spec.unique&&new Set(input).size!==input.length)||[...input].some(n=>Number(n)<spec.min||Number(n)>spec.max)){rejectAnswer('입력한 답변을 확인해주세요.');return;}const expected=spec.numeric?String(parseInt(design.solution,10)):design.solution.replaceAll('-','');choice=(spec.numeric?String(Number(input)):input)===expected?c.answer:-1;}
