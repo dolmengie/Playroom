@@ -100,3 +100,30 @@ console.log('Admin closure: 4 room statuses, repeated close, closed-room join an
  state={...state,mode:'recreation',status:'PLAYING',gamePhase:'ANSWERING',endsAt:Date.now()+10000,gameAnswers:{}};await room.handleMessage(h,'host',{type:'GAME_ANSWER',choice:answer});assert.deepEqual(state.gameAnswers,{});
  console.log('Dual mode authority, reserved team, shared challenge, scoring and round isolation verified.');
 }
+
+/* Concurrent answers and persisted room creation/rejoin. */
+{
+ let state=null,alarm=null;const messages=[];
+ const room=new RoomDurableObject({storage:{get:async()=>structuredClone(state),put:async(k,v)=>{state=structuredClone(v)},deleteAlarm:async()=>{alarm=null},setAlarm:async t=>{alarm=t}}});
+ const request=(path,body)=>new Request('https://room.internal/'+path,{method:'POST',body:JSON.stringify(body)});
+ const invalid=await room.fetch(request('create',{code:'123456',title:'invalid',mode:'game',teamNames:['A팀','B팀'],hostTeam:'A팀',hostMembers:[]}));assert.equal(invalid.status,400);assert.equal(state,null);
+ const created=await room.fetch(request('create',{code:'123456',title:'game',mode:'game',teamNames:['A팀','B팀'],memberRoster:['관리자','참가자'],hostTeam:'A팀',hostMembers:['관리자']}));assert.equal(created.status,200);const creation=await created.json();assert.equal(creation.mode,'game');assert.equal(state.participants.length,1);assert.equal(state.participants[0].isHost,true);assert.equal(creation.hostToken,state.hostToken);
+ const hostId=state.participants[0].id,hostTeamId=state.participants[0].teamId;
+ const host={readyState:1,bufferedAmount:0,send:m=>messages.push(JSON.parse(m)),deserializeAttachment:()=>({role:'host',participantId:hostId})};
+ const duplicate=await room.fetch(request('join',{teamName:'B팀',memberNames:['관리자']}));assert.equal(duplicate.status,409);
+ const joined=await room.fetch(request('join',{teamName:'B팀',memberNames:['참가자']}));assert.equal(joined.status,200);const j=await joined.json();
+ const player={readyState:1,bufferedAmount:0,send:m=>messages.push(JSON.parse(m)),deserializeAttachment:()=>({role:'player',participantId:j.participantId})};room.sockets.add(host);room.sockets.add(player);
+ await room.setHostConnected(true);assert.equal(state.participants[0].connected,true);await room.setConnected(player,true);
+ await room.handleMessage(host,'host',{type:'SELECT_GAME',gameId:'number-combo'});await room.handleMessage(host,'host',{type:'GAME_START'});
+ await room.handleMessage(player,'player',{type:'GAME_PAUSE'});assert.equal(state.status,'PLAYING');
+ state.endsAt=Date.now()-1;await room.alarm();assert.equal(state.gamePhase,'MEMORIZE');
+ const n=messages.length;await room.handleMessage(host,'host',{type:'CAMERA_FRAME',frame:'data:image/jpeg;base64,AAAA'});assert.equal(messages.length,n);
+ await room.handleMessage(host,'host',{type:'GAME_PAUSE'});assert.equal(state.status,'PAUSED');await room.handleMessage(host,'host',{type:'GAME_RESUME'});assert.equal(state.status,'PLAYING');
+ state.endsAt=Date.now()-1;await room.alarm();assert.equal(state.gamePhase,'ANSWERING');
+ const d=(await import(design)).getDesignedRound('number-combo',0,state.gameSeed);
+ await Promise.all([room.handleMessage(host,'host',{type:'GAME_ANSWER',sequence:d.solution,roundToken:state.roundToken}),room.handleMessage(player,'player',{type:'GAME_ANSWER',sequence:d.solution,roundToken:state.roundToken})]);
+ assert.equal(Object.keys(state.gameAnswers).length,2);assert.ok(state.gameAnswers[hostTeamId]!==undefined);assert.ok(state.gameAnswers[j.teamId]!==undefined);assert.equal(state.gamePhase,'REVEALED');assert.equal(state.participants[0].score,100);assert.equal(state.participants[1].score,100);assert.equal(alarm,null);
+ room.sockets.delete(host);await room.setHostConnected(false);assert.equal(state.participants[0].connected,false);assert.equal(state.participants[0].score,100);
+ const resumed=await room.fetch(request('admin-resume',{}));assert.equal(resumed.status,200);assert.equal((await resumed.json()).mode,'game');assert.equal(state.participants[0].teamId,hostTeamId);
+ console.log('Concurrent direct answers, pause authority, creation, privacy and host reconnect verified.');
+}
