@@ -14,5 +14,7 @@
   "untrimmedDuration": 12.345,
   "clipEnd": 10,
   "audibleSectionPreserved": true,
-  "trimPolicy": "Preserve 2.35–10.00s; remove leading silence and tail below roughly -65 dBFS RMS; retain all intervening samples and natural cymbal decay."
+  "trimPolicy": "Preserve 2.35–10.00s; remove leading silence and tail below roughly -65 dBFS RMS; retain all intervening samples and natural cymbal decay.",
+  "cymbalOnsetMs": 2460,
+  "cymbalOnsetMethod": "20ms high-frequency RMS transient: -25.6 dB at 2.44s, -19.6 dB at 2.46s, -15.3 dB at 2.48s, sustained decay"
 }

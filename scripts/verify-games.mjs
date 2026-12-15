@@ -53,18 +53,18 @@ let audit=0;for(let pass=0;pass<10;pass++){for(let k=0;k<50;k++){const seed=(Mat
  else {assert.equal(d.solution,c.options[c.answer]);if(id==='target')assert.ok(e.endsWith(d.solution));if(id==='picture-puzzle')assert.equal(d.numbers.length,[4,5,6][r]);if(id==='number-combo'){assert.equal(d.tokens.length,[5,7,9][r]);assert.equal(spec.length,[5,7,9][r]);assert.equal(d.seconds,10);assert.equal(d.solution,d.tokens.join(''));}}
  audit++;}}console.log('Audit pass '+(pass+1)+'/10: 50 seeds × 20 games × 3 rounds, 10 invariant perspectives');}console.log('Total audited rounds: '+audit);
 
-const {RESULT_DRUM_MS,resultPlan,resultAt,resultKind,resultLocalStart,resultEffect,resultCueFor}=await import(await load('src/resultTimeline.ts'));
+const {RESULT_DRUM_MS,RESULT_DRUM_END_MS,resultPlan,resultAt,resultKind,resultLocalStart,resultEffect,resultCueFor}=await import(await load('src/resultTimeline.ts'));
 let resultChecks=0;
 for(let pass=0;pass<10;pass++)for(let teams=1;teams<=12;teams++)for(let mask=0;mask<2**Math.min(teams,5);mask++){
  const kinds=Array.from({length:teams},(_,i)=>resultKind((i+pass)%7!==0,!!(mask&(1<<(i%5))))),wrong=kinds.includes('wrong'),correct=kinds.includes('correct'),plan=resultPlan(wrong,correct),total=RESULT_DRUM_MS+1000+(wrong?2000:0)+(correct?3000:0);
  // 10 review dimensions: order, exact boundaries, no overlaps, group deduplication,
  // absent exclusion, no early O/X, no mixed-team FX, completion, stable clock, reconnect.
  assert.equal(plan[0].stage,'suspense');assert.equal(plan[0].end,RESULT_DRUM_MS);assert.equal(plan[1].stage,'impact');
- assert.equal(plan.at(-1).end,total);assert.ok(plan.every((s,i)=>!i||s.start===plan[i-1].end));
+ assert.equal(plan.at(-1).end,total);assert.equal(resultAt(0,wrong,correct).total,Math.max(total,RESULT_DRUM_END_MS));assert.ok(plan.every((s,i)=>!i||s.start===plan[i-1].end));
  assert.equal(plan.filter(s=>s.stage==='wrong').length,+wrong);assert.equal(plan.filter(s=>s.stage==='win').length,+correct);
  assert.ok(resultAt(RESULT_DRUM_MS-1,wrong,correct).marks===false&&resultAt(RESULT_DRUM_MS,wrong,correct).marks===true);
  for(const s of plan){assert.equal(resultAt(s.start,wrong,correct).stage,s.stage);assert.equal(resultAt(s.end-1,wrong,correct).stage,s.stage);for(const k of kinds){assert.equal(resultEffect(k,s.stage),k==='correct'&&s.stage==='win'?'win':k==='wrong'&&['wrong','win'].includes(s.stage)?'wrong':'none');}assert.equal(resultEffect('absent',s.stage),'none');}
- assert.equal(resultAt(total,wrong,correct).stage,'done');assert.equal(resultAt(total,wrong,correct).active,false);
+ assert.equal(resultAt(total,wrong,correct).stage,'done');assert.equal(resultAt(Math.max(total,RESULT_DRUM_END_MS),wrong,correct).active,false);assert.equal(resultAt(RESULT_DRUM_END_MS-1,wrong,correct).drumActive,true);assert.equal(resultAt(RESULT_DRUM_END_MS,wrong,correct).drumActive,false);
  const local=resultLocalStart(1000,1100,8000,'scope'+pass,null);assert.equal(local.local,7900);assert.strictEqual(resultLocalStart(1000,1200,8100,'scope'+pass,local),local);
  assert.equal(resultLocalStart(1000,10000,19000,'new',local).local,10000);
  resultChecks++;
@@ -97,7 +97,7 @@ assert.equal(holidayChecks,200);assert.equal(holidayProfile('rice-thief').track,
 assert.equal(holidayFile('holidayLobby'),'We Wish You');assert.equal(holidayFile('holidayRush'),'Jingle Bells');for(let n=1;n<=7;n++){for(let k=0;k<n;k++)assert.equal(motionEvent('target',.631+k*.35,9,n)?.key,k);assert.equal(motionEvent('target',.64+n*.35,9,n),null);}assert.equal(motionEvent('number-combo',9.99,10,14),null);console.log('Holiday file alias and exact target/digit cue boundaries verified.');
 
 // Result cue routing: preserve the visual schedule and suppress stale settled sounds.
-for(const [wrong,correct] of [[false,false],[true,false],[false,true],[true,true]]){const plan=resultPlan(wrong,correct);assert.equal(resultCueFor('TEAM_REVEAL','done'),'teamReveal');for(const segment of plan){const expected={suspense:'resultDrum',impact:'resultImpact',wrong:'resultWrong',win:'resultWin'}[segment.stage];for(const t of [segment.start,segment.start+400,segment.end-1])assert.equal(resultCueFor('TEAM_CONFIRMED',resultAt(t,wrong,correct).stage),expected);assert.equal(resultCueFor('REVEALED',segment.stage),null);}assert.equal(resultCueFor('TEAM_CONFIRMED',resultAt(plan.at(-1).end,wrong,correct).stage),null);}
+for(const [wrong,correct] of [[false,false],[true,false],[false,true],[true,true]]){const plan=resultPlan(wrong,correct);assert.equal(resultCueFor('TEAM_REVEAL','done'),'teamReveal');for(const segment of plan){const expected={suspense:'resultDrum',impact:null,wrong:'resultWrong',win:'resultWin'}[segment.stage];for(const t of [segment.start,segment.start+400,segment.end-1])assert.equal(resultCueFor('TEAM_CONFIRMED',resultAt(t,wrong,correct).stage),expected);assert.equal(resultCueFor('REVEALED',segment.stage),null);}assert.equal(resultCueFor('TEAM_CONFIRMED',resultAt(plan.at(-1).end,wrong,correct).stage),null);}
 console.log('Team reveal and confirmed result cue routing verified for all result groups and late stage entry.');
 
 for(let pass=0;pass<10;pass++){for(let seed=0;seed<50;seed++)for(let r=0;r<3;r++){const d=getDesignedRound('balloon-pop',r,pass*50+seed),events=balloonEvents(d.marks[0],d.numbers,d.seconds);assert.equal(events.length,d.marks[0]);assert.equal(new Set(events.map(e=>e.n)).size,events.length);assert.deepEqual(events.filter(e=>e.kind==='pop').map(e=>e.n),d.numbers);assert.equal(events.filter(e=>e.kind==='fly').length,1);assert.ok(events.every((e,i)=>e.at>=0&&e.at<d.seconds-1&&(i===0||e.at>events[i-1].at)));assert.ok(new Set(events.slice(1).map((e,i)=>(e.at-events[i].at).toFixed(3))).size>1);assert.equal(directAnswer('balloon-pop',d).length,d.numbers.length);}}console.log('Balloon: 10 passes, 1500 seeded rounds; irregular events, flight exclusion and answer length verified.');

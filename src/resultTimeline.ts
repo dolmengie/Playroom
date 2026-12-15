@@ -1,5 +1,7 @@
 // Shared, deterministic result timeline. Empty seats do not trigger a failure cue.
-export const RESULT_DRUM_MS=7855;
+// Measured cymbal attack at 2.46s of the trimmed recording.
+export const RESULT_DRUM_MS=2460;
+export const RESULT_DRUM_END_MS=7855;
 export type ResultKind='correct'|'wrong'|'absent';
 export type ResultStage='suspense'|'impact'|'wrong'|'win'|'done';
 export type ResultSegment={stage:Exclude<ResultStage,'done'>;start:number;end:number};
@@ -12,7 +14,7 @@ export function resultPlan(hasWrong:boolean,hasCorrect:boolean):ResultSegment[]{
 }
 export function resultAt(elapsed:number,hasWrong:boolean,hasCorrect:boolean){
  const plan=resultPlan(hasWrong,hasCorrect),time=Math.max(0,Number.isNaN(elapsed)?0:elapsed),segment=plan.find(s=>time<s.end);
- return {stage:segment?.stage||'done' as ResultStage,age:segment?time-segment.start:0,marks:time>=RESULT_DRUM_MS,active:!!segment,total:plan[plan.length-1].end};
+ const drumActive=time<RESULT_DRUM_END_MS;return {stage:segment?.stage||'done' as ResultStage,age:segment?time-segment.start:0,marks:time>=RESULT_DRUM_MS,drumActive,active:!!segment||drumActive,total:Math.max(plan[plan.length-1].end,RESULT_DRUM_END_MS)};
 }
 export function resultLocalStart(serverStart:number|undefined,serverNow:number|undefined,received:number,scope:string,previous:{scope:string;local:number}|null){
  if(previous?.scope===scope)return previous;
@@ -25,5 +27,5 @@ export function resultEffect(kind:ResultKind,stage:ResultStage){return kind==='c
 export function resultCueFor(phase:string|undefined,stage:ResultStage){
  if(phase==='TEAM_REVEAL')return 'teamReveal' as const;
  if(phase!=='TEAM_CONFIRMED')return null;
- switch(stage){case 'suspense':return 'resultDrum' as const;case 'impact':return 'resultImpact' as const;case 'wrong':return 'resultWrong' as const;case 'win':return 'resultWin' as const;default:return null;}
+ switch(stage){case 'suspense':return 'resultDrum' as const;case 'impact':return null; // The original cymbal is the reveal hit.case 'wrong':return 'resultWrong' as const;case 'win':return 'resultWin' as const;default:return null;}
 }
