@@ -178,6 +178,8 @@ export class RoomDurableObject {
   private state: DurableObjectState;
   private sockets = new Set<WebSocket>();
   private cameraFrameAt = new WeakMap<WebSocket,number>();
+  private commandTail:Promise<unknown>=Promise.resolve();
+  private enqueueCommand<T>(work:()=>Promise<T>):Promise<T>{const next=this.commandTail.then(work);this.commandTail=next.catch(()=>{});return next;}
   constructor(state: DurableObjectState) { this.state=state; }
   private async getState():Promise<RoomState|null>{
     const room=await this.state.storage.get<RoomState>('room')??null;
@@ -264,9 +266,9 @@ export class RoomDurableObject {
       const pair=new WebSocketPair();const client=pair[0],server=pair[1];server.accept();this.sockets.add(server);
       server.serializeAttachment({role,participantId:room.participants.find(p=>role==='host'?p.isHost:!p.isHost&&p.token===token)?.id||null});
       server.addEventListener('message',async event=>{try{const data=JSON.parse(String(event.data));await this.handleMessage(server,role,data);}catch{try{server.send(JSON.stringify({type:'ERROR',message:'요청을 처리하지 못했습니다.'}));}catch{}}});
-      server.addEventListener('close',()=>{this.sockets.delete(server);if(role==='player')void this.setConnected(server,false);else void this.setHostConnected(false);});
-      server.addEventListener('error',()=>{this.sockets.delete(server);if(role==='player')void this.setConnected(server,false);else void this.setHostConnected(false);});
-      if(role==='player')await this.setConnected(server,true);else await this.setHostConnected(true);const latest=await this.getState();if(latest)server.send(JSON.stringify({type:'STATE',room:this.publicState(latest,role==='host')}));
+      server.addEventListener('close',()=>{this.sockets.delete(server);if(role==='player')void this.enqueueCommand(()=>this.setConnected(server,false));else void this.enqueueCommand(()=>this.setHostConnected(false));});
+      server.addEventListener('error',()=>{this.sockets.delete(server);if(role==='player')void this.enqueueCommand(()=>this.setConnected(server,false));else void this.enqueueCommand(()=>this.setHostConnected(false));});
+      if(role==='player')await this.enqueueCommand(()=>this.setConnected(server,true));else await this.enqueueCommand(()=>this.setHostConnected(true));const latest=await this.getState();if(latest)server.send(JSON.stringify({type:'STATE',room:this.publicState(latest,role==='host')}));
       return new Response(null,{status:101,webSocket:client});
     }
     if(url.pathname==='/admin-resume'&&request.method==='POST'){
@@ -275,16 +277,17 @@ export class RoomDurableObject {
       return json({code:room.code,hostToken:room.hostToken});
     }
     if(url.pathname==='/admin-end'&&request.method==='POST'){
-      await this.endRoom();return json({ok:true});
+      await this.enqueueCommand(()=>this.endRoom());return json({ok:true});
     }
     if(url.pathname==='/end'&&request.method==='POST'){
       const room=await this.getState();if(!room)return json({error:'게임방이 없습니다.'},404);
       if(request.headers.get('authorization')!==`Bearer ${room.hostToken}`)return json({error:'권한이 없습니다.'},401);
-      await this.endRoom();return json({ok:true});
+      await this.enqueueCommand(()=>this.endRoom());return json({ok:true});
     }
     return json({error:'Not found'},404);
   }
-  async alarm(){
+  async alarm(){return this.enqueueCommand(()=>this.applyAlarm());}
+  private async applyAlarm(){
     const room=await this.getState();if(!room||room.status!=='PLAYING'||!room.endsAt||Date.now()<room.endsAt)return;
     if(room.gamePhase==='INTRO'&&room.gameId){room.gamePhase='MEMORIZE';room.endsAt=Date.now()+getChallenge(room.gameId,room.roundIndex,room.gameSeed).seconds*1000;await this.state.storage.setAlarm(room.endsAt);await this.save(room);this.broadcast(room);return;}
     if(room.gamePhase==='MEMORIZE'){
@@ -321,6 +324,10 @@ export class RoomDurableObject {
     p.connected=connected||anotherLiveSocket;await this.save(room);this.broadcast(room);
   }
   private async handleMessage(socket:WebSocket,role:string,data:any){
+    if(typeof data?.type==='string'&&(data.type.startsWith('GAME_')||data.type==='SELECT_GAME'))return this.enqueueCommand(()=>this.applyMessage(socket,role,data));
+    return this.applyMessage(socket,role,data);
+  }
+  private async applyMessage(socket:WebSocket,role:string,data:any){
     const room=await this.getState();if(!room)return;
     if(data.type==='PING'){socket.send(JSON.stringify({type:'PONG',at:Date.now()}));return;}
     if(data.type==='CAMERA_FRAME'){
@@ -328,9 +335,9 @@ export class RoomDurableObject {
       const a=socket.deserializeAttachment() as {participantId?:string}|null;
       if(!a?.participantId||!room.participants.some(p=>p.id===a.participantId))return;
       const frame=data.frame;if(typeof frame!=='string'||frame.length>85000||!/^data:image\/jpeg;base64,[A-Za-z0-9+/=]+$/.test(frame))return;
-      const now=Date.now();if(now-(this.cameraFrameAt.get(socket)||0)<300)return;this.cameraFrameAt.set(socket,now);
+      const now=Date.now();if(now-(this.cameraFrameAt.get(socket)||0)<(room.mode==='game'?500:300))return;this.cameraFrameAt.set(socket,now);
       const host=[...this.sockets].find(s=>{try{return (s.deserializeAttachment() as any)?.role==='host'&&s.readyState===WebSocket.OPEN;}catch{return false;}});
-      const payload=JSON.stringify({type:'CAMERA_FRAME',fromId:a.participantId,frame});if(room.mode==='game'){for(const peer of this.sockets){if(peer!==socket&&peer.readyState===WebSocket.OPEN&&peer.bufferedAmount<180000){try{peer.send(payload);}catch{}}}}else if(host)host.send(payload);return;
+      const payload=JSON.stringify({type:'CAMERA_FRAME',fromId:a.participantId,frame});if(room.mode==='game'){for(const peer of this.sockets){if(peer!==socket&&peer.readyState===WebSocket.OPEN&&((peer as WebSocket & {bufferedAmount?:number}).bufferedAmount??0)<180000){try{peer.send(payload);}catch{}}}}else if(host)host.send(payload);return;
     }
     if(data.type==='SIGNAL'){
       const a=socket.deserializeAttachment() as {participantId?:string}|null;
