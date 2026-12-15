@@ -1,0 +1,4 @@
+# Targeted regression fixes
+Scope: repeated digits, countdown cues, result drum, timer alignment and 15-second answer window. No changes to pinned BGM, track mapping, music volume, intro or quiz sample sources.
+Pre-review: digit identity, display cadence, scoring, reveal, sound synthesis, audio unlock, stage lifecycle, timer alignment, responsive layouts, server deadline.
+Pass 1: repeated digits had no visual transition; added event-index keyed display, short separation and sequence indicator; centered start glyph; reserved symmetric timer columns and enlarged counts; stronger longer countdown with short release; replaced sparse tonal drum with deterministic percussion via unlocked Web Audio; server 15s and public duration assertion. CI pending. No claim of physical-device audio or ten completed cycles.
