@@ -53,16 +53,16 @@ let audit=0;for(let pass=0;pass<10;pass++){for(let k=0;k<50;k++){const seed=(Mat
  else {assert.equal(d.solution,c.options[c.answer]);if(id==='target')assert.ok(e.endsWith(d.solution));if(id==='picture-puzzle')assert.equal(d.numbers.length,[4,5,6][r]);if(id==='number-combo'){assert.equal(d.tokens.length,[5,7,9][r]);assert.equal(spec.length,[5,7,9][r]);assert.equal(d.seconds,10);assert.equal(d.solution,d.tokens.join(''));}}
  audit++;}}console.log('Audit pass '+(pass+1)+'/10: 50 seeds × 20 games × 3 rounds, 10 invariant perspectives');}console.log('Total audited rounds: '+audit);
 
-const {resultPlan,resultAt,resultKind,resultLocalStart,resultEffect,resultCueFor}=await import(await load('src/resultTimeline.ts'));
+const {RESULT_DRUM_MS,resultPlan,resultAt,resultKind,resultLocalStart,resultEffect,resultCueFor}=await import(await load('src/resultTimeline.ts'));
 let resultChecks=0;
 for(let pass=0;pass<10;pass++)for(let teams=1;teams<=12;teams++)for(let mask=0;mask<2**Math.min(teams,5);mask++){
- const kinds=Array.from({length:teams},(_,i)=>resultKind((i+pass)%7!==0,!!(mask&(1<<(i%5))))),wrong=kinds.includes('wrong'),correct=kinds.includes('correct'),plan=resultPlan(wrong,correct),total=3000+(wrong?2000:0)+(correct?3000:0);
+ const kinds=Array.from({length:teams},(_,i)=>resultKind((i+pass)%7!==0,!!(mask&(1<<(i%5))))),wrong=kinds.includes('wrong'),correct=kinds.includes('correct'),plan=resultPlan(wrong,correct),total=RESULT_DRUM_MS+1000+(wrong?2000:0)+(correct?3000:0);
  // 10 review dimensions: order, exact boundaries, no overlaps, group deduplication,
  // absent exclusion, no early O/X, no mixed-team FX, completion, stable clock, reconnect.
- assert.equal(plan[0].stage,'suspense');assert.equal(plan[1].stage,'impact');
+ assert.equal(plan[0].stage,'suspense');assert.equal(plan[0].end,RESULT_DRUM_MS);assert.equal(plan[1].stage,'impact');
  assert.equal(plan.at(-1).end,total);assert.ok(plan.every((s,i)=>!i||s.start===plan[i-1].end));
  assert.equal(plan.filter(s=>s.stage==='wrong').length,+wrong);assert.equal(plan.filter(s=>s.stage==='win').length,+correct);
- assert.ok(resultAt(1999,wrong,correct).marks===false&&resultAt(2000,wrong,correct).marks===true);
+ assert.ok(resultAt(RESULT_DRUM_MS-1,wrong,correct).marks===false&&resultAt(RESULT_DRUM_MS,wrong,correct).marks===true);
  for(const s of plan){assert.equal(resultAt(s.start,wrong,correct).stage,s.stage);assert.equal(resultAt(s.end-1,wrong,correct).stage,s.stage);for(const k of kinds){assert.equal(resultEffect(k,s.stage),k==='correct'&&s.stage==='win'?'win':k==='wrong'&&['wrong','win'].includes(s.stage)?'wrong':'none');}assert.equal(resultEffect('absent',s.stage),'none');}
  assert.equal(resultAt(total,wrong,correct).stage,'done');assert.equal(resultAt(total,wrong,correct).active,false);
  const local=resultLocalStart(1000,1100,8000,'scope'+pass,null);assert.equal(local.local,7900);assert.strictEqual(resultLocalStart(1000,1200,8100,'scope'+pass,local),local);
