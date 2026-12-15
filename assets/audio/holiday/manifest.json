@@ -1,0 +1,92 @@
+{
+  "holidayTree": {
+    "source": "recording",
+    "title": "Oh, Christmas Tree",
+    "isrc": "USUAN1100366",
+    "url": "https://upload.wikimedia.org/wikipedia/commons/9/99/Oh%2C_Christmas_Tree_(ISRC_USUAN1100366).mp3",
+    "duration": 49.152,
+    "bytes": 2070347,
+    "sha256": "9d0fd6cf5ddfcf3a48b4437707687b5738910be3b3ecc51536c4a50a48553005",
+    "license": "CC BY 3.0"
+  },
+  "holidayComic": {
+    "source": "recording",
+    "title": "Up on a Housetop",
+    "isrc": "USUAN1100365",
+    "url": "https://upload.wikimedia.org/wikipedia/commons/3/35/Up_on_a_Housetop_(ISRC_USUAN1100365).mp3",
+    "duration": 67.813875,
+    "bytes": 2820567,
+    "sha256": "f36bf6a5d56eb8dc41a822383633873d1f7542628e8aa1a70fa5f43b84bc4941",
+    "license": "CC BY 3.0"
+  },
+  "holidayDrama": {
+    "source": "recording",
+    "title": "Sugar Plum Breakdown",
+    "isrc": "USUAN1100624",
+    "url": "https://upload.wikimedia.org/wikipedia/commons/f/f4/Sugar_Plum_Breakdown_(ISRC_USUAN1100624).mp3",
+    "duration": 45.818875,
+    "bytes": 1836847,
+    "sha256": "7bd01648783a855e42aa1035aa2c852c6b97ac4b800da2a5bb7c7541f09bf0f7",
+    "license": "CC BY 3.0"
+  },
+  "holidaySneak": {
+    "source": "recording",
+    "title": "Dance of the Sugar Plum Fairy",
+    "isrc": "USUAN1100625",
+    "url": "https://upload.wikimedia.org/wikipedia/commons/d/d1/Dance_of_the_Sugar_Plum_Fairy_(ISRC_USUAN1100625).mp3",
+    "duration": 119.902125,
+    "bytes": 4800178,
+    "sha256": "e8e7797dcb7ac80431a4615c2598cf4532f76c4cc054b88a0ec3707ec857c5b1",
+    "license": "CC BY 3.0"
+  },
+  "holidayLobby": {
+    "source": "recording",
+    "title": "We Wish you a Merry Christmas",
+    "isrc": "USUAN1100369",
+    "url": "https://upload.wikimedia.org/wikipedia/commons/a/a6/We_Wish_you_a_Merry_Christmas_(ISRC_USUAN1100369).mp3",
+    "duration": 138.031,
+    "bytes": 5643283,
+    "sha256": "a4f44aa06c8f5965d7846f3985d327c10e523ed47bb4ecbb4b5789bdecb97a97",
+    "license": "CC BY 3.0"
+  },
+  "holidayCalm": {
+    "source": "recording",
+    "title": "Deck the Halls A",
+    "isrc": "USUAN1100263",
+    "url": "https://upload.wikimedia.org/wikipedia/commons/a/a6/Deck_the_Halls_A_(ISRC_USUAN1100263).mp3",
+    "duration": 247.484125,
+    "bytes": 9738607,
+    "sha256": "5db9db19ac2c6ac190e5d26149821107d70e9e035112fe8dcc8b9205a782275e",
+    "license": "CC BY 3.0"
+  },
+  "holidayShow": {
+    "source": "recording",
+    "title": "Deck the Halls B",
+    "isrc": "USUAN1100368",
+    "url": "https://upload.wikimedia.org/wikipedia/commons/6/64/Deck_the_Halls_B_(ISRC_USUAN1100368).mp3",
+    "duration": 265.392,
+    "bytes": 10763204,
+    "sha256": "8c6bf086410083192ef3988910d116bad3d8910eab05e9500084db906e023161",
+    "license": "CC BY 3.0"
+  },
+  "holidayRush": {
+    "source": "recording",
+    "title": "Jingle Bells",
+    "isrc": "USUAN1100187",
+    "url": "https://www.incompetech.com/music/royalty-free/mp3-royaltyfree/Jingle%20Bells.mp3",
+    "duration": 142.053875,
+    "bytes": 5503168,
+    "sha256": "5f56f73694533c9f62eddc1473c8d96689d90b2d4e33a5c51507fa1ce45da9a1",
+    "license": "CC BY 4.0"
+  },
+  "holidayDance": {
+    "source": "recording",
+    "title": "Dance of the Tuba Plum Fairy",
+    "isrc": "USUAN1900027",
+    "url": "https://www.incompetech.com/music/royalty-free/mp3-royaltyfree/Dance%20of%20the%20Tuba%20Plum%20Fairy.mp3",
+    "duration": 48.065375,
+    "bytes": 2282598,
+    "sha256": "39d4f55573c3ef447a494996f7ab55e5286b19fd8b925c300e0428cd18195a18",
+    "license": "CC BY 4.0"
+  }
+}
