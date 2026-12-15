@@ -19,3 +19,15 @@ for(const [name,limit,gain] of [['resultDrum',2,.55],['resultImpact',1,.66],['re
  assert.ok(peak>.1&&peak<=.921&&Math.sqrt(sum/samples)>.025,name+' audible, bounded PCM');
 }
 console.log('Four result confirmation cues: valid PCM WAV, audible signal, bounded peaks and stage-aligned durations.');
+
+// Exhaustive phase / role / pause routing audit for all twenty games.
+const {TRACKS,holidayProfile}=await load('src/holidayDesign.ts');const {BRAIN_GAMES}=await load('src/brainGames.ts');
+const routeCode=showSound.slice(showSound.indexOf('export function musicFor('),showSound.indexOf('const cueNotes:'));
+// Import the exact production function with its real profile dependency, not a duplicate implementation.
+const profileUrl='data:text/javascript;base64,'+Buffer.from(stripTypeScriptTypes(readFileSync('src/holidayDesign.ts','utf8'))).toString('base64');
+const {musicFor}=await import('data:text/javascript;base64,'+Buffer.from(stripTypeScriptTypes('import {holidayProfile} from '+JSON.stringify(profileUrl)+';'+routeCode)).toString('base64'));
+let routeChecks=0;for(const {id} of BRAIN_GAMES)for(const phase of ['WAITING','INTRO','MEMORIZE','ANSWERING','REVEALED','TEAM_REVEAL','TEAM_CONFIRMED'])for(const seesGame of [true,false])for(const status of ['PLAYING','PAUSED','ENDED']){
+ const expected=!seesGame||status==='PAUSED'?null:status==='ENDED'||phase==='WAITING'?'holidayLobby':['TEAM_REVEAL','TEAM_CONFIRMED'].includes(phase)?'holidayShow':['ringtone','xylophone','fart-count'].includes(id)?null:holidayProfile(id).track;
+ const track=musicFor('host',seesGame,id,phase,status);assert.equal(track,expected,id+' '+phase+' '+status);if(track)assert.ok(Object.hasOwn(TRACKS,track));routeChecks++;
+}
+assert.equal(musicFor('welcome',false,null,undefined,undefined),'intro');assert.equal(musicFor('home',false,null,undefined,undefined),'holidayLobby');assert.equal(musicFor('join',false,null,undefined,undefined),'holidayLobby');console.log('BGM route audit: '+routeChecks+' game/phase/role/status cases plus entry stages.');

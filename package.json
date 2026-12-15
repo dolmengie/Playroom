@@ -5,7 +5,7 @@
   "type": "module",
   "scripts": {
     "dev": "npm run prepare:ringtones && vite",
-    "build": "node scripts/verify-hero-blocking.mjs && node scripts/verify-announcer-mix.mjs && npm run test:game && npm run test:end && node scripts/prepare-ringtones.mjs && node scripts/verify-game-ux.mjs && npm run test:audio && npm run prepare:audio && tsc -b && vite build && npm run test:layout",
+    "build": "node scripts/verify-hero-blocking.mjs && node scripts/verify-announcer-mix.mjs && npm run test:game && npm run test:end && node scripts/prepare-ringtones.mjs && node scripts/verify-game-ux.mjs && npm run test:audio && npm run prepare:audio && tsc -b && vite build && node scripts/verify-release-assets.mjs && npm run test:layout",
     "deploy": "npm run build && wrangler deploy",
     "cf-typegen": "wrangler types",
     "test:game": "node scripts/verify-games.mjs",
