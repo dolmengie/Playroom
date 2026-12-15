@@ -5,7 +5,7 @@ export const tutorials:Record<string,Tutorial>={
  'spot-difference':{question:'두 그림에서 달라진 물건은 몇 개?',action:'같은 위치의 과일을 비교하고 개수를 입력하세요.',answer:'1개',scene:{tokens:['🍎','🍐','🍇','🍊','🍋','🍓'],other:['🍎','🍐','🍇','🍌','🍋','🍓']},duration:4},
  'missing-card':{question:'뒤집힌 카드는 무엇이었을까요?',action:'먼저 카드를 기억하고 뒤집힌 카드의 값을 고르세요.',answer:'7',scene:{tokens:['A','7','K','3'],marks:[1]},duration:4},
  'night-visitor':{question:'빨강 모자와 별 배지의 손님은?',action:'단서를 하나씩 확인하고 해당 인물을 선택하세요.',answer:'A 손님',scene:{tokens:['빨강|별|우산','파랑|달|가방','초록|달|우산','노랑|별|가방'],labels:['A 손님','B 손님','C 손님','D 손님'],clues:['모자 색: 빨강','배지: 별']},duration:4},
- 'balloon-pop':{question:'터진 풍선 번호의 순서는?',action:'터지는 번호를 순서대로 기억해서 그대로 입력하세요.',answer:'2 → 1 → 3',scene:{numbers:[2,1,3],marks:[6]},duration:6},
+ 'balloon-pop':{question:'터진 풍선 번호의 순서는?',action:'터진 번호만 기억하세요. 하늘로 날아간 풍선은 제외합니다.',answer:'2 → 1 → 3',scene:{numbers:[2,1,3],marks:[6]},duration:6},
  'count-fish':{question:'지나간 물고기는 모두 몇 마리?',action:'화면에 들어오는 물고기를 한 마리씩 세세요.',answer:'3마리',scene:{tokens:['gold','blue','puffer']},duration:6},
  'ringtone':{question:'어느 전화벨이 다시 울렸나요?',action:'1번과 2번의 실제 전화벨을 들은 뒤 마지막 벨소리와 같은 번호를 선택하세요.',answer:'2번',scene:{references:[[1],[2]],audio:[2]},duration:8.9,audio:true},
  'number-combo':{question:'나타난 숫자의 순서는?',action:'한 자리씩 보여주는 숫자를 기억해 그대로 입력하세요.',answer:'4 → 1 → 7',scene:{tokens:['4','1','7']},duration:4.5},
