@@ -56,7 +56,7 @@ export function answerEvidence(id:string,r:number,c:{options:string[];answer?:nu
  case 'spot-difference':return '표시된 위치 '+t.map((x,i)=>x!==d?.other?.[i]?i+1:0).filter(Boolean).join(', ')+' · 총 '+a;
  case 'missing-card':return '처음 배열의 '+((d?.marks?.[0]??0)+1)+'번째 카드가 '+a+'였습니다.';
  case 'night-visitor':case 'who-is-it':return (d?.clues||[]).join(' / ')+' → 모든 단서와 일치: '+a;
- case 'balloon-pop':return '터진 순서: '+n.join(' → ');
+ case 'balloon-pop':return '날아간 풍선: '+Array.from({length:d?.marks?.[0]??0},(_,i)=>i+1).filter(x=>!n.includes(x)).join(', ')+'번 (정답 제외)';
  case 'count-fish':return (r===0?'전체':r===1?'파란 물고기':'복어')+'만 세면 '+a+'입니다.';
  case 'ringtone':return a+' 실제 전화벨이 마지막 문제 벨소리와 동일합니다.';
  case 'xylophone':return a+' 실로폰 연주와 마지막 연주의 음 높이와 순서가 같습니다.';
