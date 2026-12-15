@@ -710,7 +710,7 @@
 @media(orientation:landscape){.app.brain-app.family-festival[data-ui-version][data-room-mode=game] .host-screening.phase-answering{grid-template-columns:minmax(0,1.25fr) minmax(0,1fr);grid-template-rows:minmax(0,1fr)}}
 
 .app.brain-app.family-festival[data-ui-version] .home-create-heading .room-mode-select{flex:0 1 auto;width:auto;max-width:48%;font-size:clamp(10px,2.6vmin,14px);white-space:nowrap}
-.app.brain-app.family-festival[data-ui-version] .home-create-heading>div:nth-child(2){min-width:0;flex:1 1 auto}
+
 .app.brain-app.family-festival[data-ui-version] .mode-setup-dialog{width:min(94vw,480px);max-height:90dvh;overflow:auto;text-align:left}
 .app.brain-app.family-festival[data-ui-version] .mode-setup-dialog>p{font-size:clamp(12px,3.5vmin,16px);line-height:1.45}
 .app.brain-app.family-festival[data-ui-version] .host-team-setup label{display:grid;grid-template-rows:auto auto;gap:4px;min-width:0;font-size:clamp(11px,3.4vmin,14px)}
@@ -726,3 +726,10 @@
 .app.brain-app.family-festival[data-ui-version][data-room-mode=game] .shared-answer-pad .balloon-answer-pad{min-height:0;flex:1 1 auto}
 .app.brain-app.family-festival[data-ui-version][data-room-mode=game] .shared-answer-pad .balloon-answer-key{min-height:30px}
 @media(max-width:380px){.app.brain-app.family-festival[data-ui-version] .home-create-heading .room-mode-select{max-width:51%;padding:3px 2px}}
+
+/* Keep the original three-row lobby form height on narrow screens. */
+.app.brain-app.family-festival[data-ui-version] .brain-home[data-lobby-mode=admin] .admin-grid .home-create{grid-template-columns:minmax(0,0.9fr) minmax(0,1.1fr)}
+.app.brain-app.family-festival[data-ui-version] .brain-home[data-lobby-mode=admin] .home-create>.home-create-heading,.app.brain-app.family-festival[data-ui-version] .brain-home[data-lobby-mode=admin] .home-create>.home-create-fields{grid-column:1/-1}
+.app.brain-app.family-festival[data-ui-version] .brain-home[data-lobby-mode=admin] .home-create>.room-mode-select{min-width:0;width:100%;height:100%;max-width:none;font-size:clamp(10px,2.6vmin,14px);padding:3px}
+.app.brain-app.family-festival[data-ui-version] .brain-home[data-lobby-mode=admin] .home-create>.primary{min-width:0;width:100%;font-size:clamp(11px,2.8vmin,16px);white-space:nowrap;padding-inline:4px}
+.app.brain-app.family-festival[data-ui-version] .brain-home[data-lobby-mode=admin] .home-create>.primary svg{flex:none;width:14px}
