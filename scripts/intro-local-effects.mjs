@@ -12,8 +12,8 @@ export function makeIntroEffects(rate,editRate,electricStarts){
   // Six staggered clap streams: sharp broadband attacks, not pitched beeps.
   let claps=0;for(let j=0;j<6;j++){const v=time*(3.7+j*.39)+j*.173+.065*Math.sin(time*(1.7+j*.12)+j);const a=v-Math.floor(v);claps+=Math.exp(-a*35)*Math.min(1,a*400);}
   const clap=.25*claps*(noise-.45*low);
-  let voices=0;for(let j=0;j<5;j++){const f=240+j*49,phi=2*Math.PI*(f*time+(4+j)*Math.sin(time*(4+j*.3)+j));const env=.55+.45*Math.sin(time*(8+j*1.9)+j*2);voices+=env*(Math.sin(phi)+.35*Math.sin(phi*2)+.14*Math.sin(phi*3));}
-  const cheer=crowd*.36*Math.tanh((.36*low+.13*slow+.14*voices+clap)*2.1);
+  // Only broadband handclaps in the fallback: no sustained synthetic voice/boo.
+  const cheer=crowd*.36*Math.tanh((.12*low+clap*3.9)*2.1);
   const charge=ease((t-15.25)/.55)*(1-ease((t-18.76)/.24)),rise=ease((t-15.25)/3.5),age=Math.max(0,time-15.25/editRate);
   const phase=2*Math.PI*(63*age+18*age*age);
   const hum=charge*(.048*Math.sin(phase)+.025*Math.sin(phase*2.02)+.042*low)*(.55+.45*rise);
@@ -38,7 +38,7 @@ export function mixIntroCrowd(bus,local,rate,editRate,recordings=[]){
   for(let ch=0;ch<2;ch++){
    const idx=i+ch,base=bus[idx]*(1-.48*env);let real=0;
    for(const {x,gain} of tracks){const k=off*2+ch;if(k<x.length)real+=x[k]*gain;}
-   const foreground=local[idx]+env*real*.85,output=Math.max(-ceiling,Math.min(ceiling,base+foreground));
+   const foreground=(tracks.length?.32:1)*local[idx]+env*real*1.15,output=Math.max(-ceiling,Math.min(ceiling,base+foreground));
    const delta=output-base;added+=delta*delta;backing+=base*base;peak=Math.max(peak,Math.abs(output));count++;bus[idx]=output;
   }
  }
