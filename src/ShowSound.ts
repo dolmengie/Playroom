@@ -15,9 +15,8 @@ export function musicFor(screen:string,host:boolean,id:string|null|undefined,pha
  if(status==='ENDED')return 'holidayLobby';
  if(!id||phase==='WAITING')return 'holidayLobby';
  if(['ringtone','xylophone','fart-count'].includes(id)&&['INTRO','MEMORIZE','ANSWERING','REVEALED'].includes(phase||''))return null;
- // Keep the same bright game track through question, answer and replay; no mood drop or restart.
- if(phase==='ANSWERING')return holidayProfile(id).track;
- if(['TEAM_REVEAL','TEAM_CONFIRMED'].includes(phase||''))return 'holidayShow';
+ // Keep the game BGM continuous through answer, camera reveal and confirmation.
+ // Audio-question games are silent only during the question phases above; their BGM resumes at camera reveal.
  return holidayProfile(id).track;
 }
 const cueNotes:Record<Cue,[number,number,number][]>={step:[[112,0,.07]],swish:[[350,0,.12]],land:[[90,0,.15]],chime:[[784,0,.12],[1047,.09,.10]],cardFlip:[[550,0,.045],[290,.04,.055]],splash:[[210,0,.08],[390,.055,.09]],hit:[[120,0,.10],[420,.02,.10]],digit:[[660,0,.065]],danceBeat:[[140,0,.09],[440,.035,.08]],teamReveal:[[196,0,.16],[294,.13,.18],[392,.27,.19],[587,.44,.28],[784,.66,.48],[392,.66,.48]],resultDrum:[[105,0,.10],[120,.18,.10],[135,.35,.10],[150,.51,.10],[165,.65,.10],[180,.79,.10],[185,.97,.12],[190,1.15,.12],[195,1.33,.12],[205,1.51,.12],[215,1.69,.10],[230,1.79,.10]],resultImpact:[[100,0,.32],[220,0,.30],[440,.04,.43]],resultWrong:[[392,0,.22],[349,.25,.22],[262,.50,.24],[196,.76,.48]],resultWin:[[392,0,.20],[523,.22,.20],[659,.44,.22],[784,.68,.28],[1047,1,.55],[523,1,.55],[659,1,.55],[784,1,.55],[1047,1.7,.65],[784,1.7,.65],[1319,1.7,.65]],countdown:[[740,0,.16]],countdownLast:[[1047,0,.20]],click:[[660,0,.065]],start:[[392,0,.12],[523,.12,.12],[659,.24,.12],[784,.36,.26]],answer:[[523,0,.13],[784,.15,.25]],tick:[[880,0,.075]],reveal:[[330,0,.10],[494,.11,.10],[659,.22,.12],[880,.35,.35]],correct:[[523,0,.12],[659,.13,.12],[784,.26,.14],[1047,.41,.35]],finish:[[392,0,.16],[523,.17,.16],[659,.34,.16],[784,.51,.42]],toss:[[330,0,.15],[660,.08,.17]],eat:[[170,0,.07],[130,.12,.065]],swap:[[245,0,.10],[330,.07,.12]],submit:[[660,0,.08],[880,.09,.16]],pop:[[220,0,.07],[480,0,.045]]};
@@ -51,7 +50,7 @@ export function useShowSound(track:Track|null,level:number,enabled:boolean,resul
  const duck=useRef(resultDucking),notes=useRef(new Set<OscillatorNode>());duck.current=resultDucking;
  const stopBreath=()=>{const s=breathSource.current;breathSource.current=null;if(s){try{s.stop();}catch{}s.disconnect();}};
  const stopNotes=()=>{stopBreath();for(const o of notes.current){try{o.stop();}catch{}}notes.current.clear();};
- const bgmVolume=(level:number,t:Track|null)=>Math.min(1,level*(t==='intro'?.78:.32)*(duck.current?.15:1));
+ const bgmVolume=(level:number,t:Track|null)=>Math.min(1,level*(t==='intro'?.78:.32)*(duck.current?.45:1));
  desired.current=track;volume.current=level;allowed.current=enabled;
  const play=(a:HTMLAudioElement)=>{if(desired.current==='intro'&&introStopped.current)return;if(!a.paused&&!a.ended)return;void a.play().then(()=>{if(audio.current===a&&!a.paused){setPlaying(true);setBlocked(false);}}).catch(()=>{if(audio.current===a&&a.paused){setPlaying(false);setBlocked(true);}});};
  const playWelcome=()=>{const a=welcomeAudio.current;if(!a||desired.current!=='intro'||!introStopped.current||!allowed.current||volume.current<=0||document.hidden)return;a.volume=volume.current*.32;if(!a.paused)return;void a.play().catch(()=>{});};
