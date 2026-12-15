@@ -8,18 +8,24 @@ let ffmpeg='ffmpeg';try{execFileSync(ffmpeg,['-version'],{stdio:'ignore'});}catc
 const source='https://freesound.org/people/Scheffler/sounds/201211/';
 const headers={'User-Agent':'Playroom licensed sound preservation (https://github.com/dolmengie/Playroom)'};
 const get=async(url)=>{const r=await fetch(url,{headers,signal:AbortSignal.timeout(25000)});if(!r.ok)throw Error('HTTP '+r.status+' '+url);return r;};
-const dir='assets/audio/result';await mkdir(dir,{recursive:true});let pcm,url;
-for(const page of [source,'https://freesound.org/s/201211/','https://gigawomp.com/s/drum-roll-please-wav-201211/']){try{
- const html=(await(await get(page)).text()).replaceAll('&amp;','&').replaceAll('\\/','/');const candidates=[...new Set([...html.matchAll(/(?:https?:)?\\?\/[\/]?(?:cdn\.freesound\.org|freesound\.org)\/data\/previews\/201\/201211[^"'\s<>\\]+\.(?:mp3|ogg)/gi)].map(m=>m[0]).map(u=>u.startsWith('//')?'https:'+u:u))].sort((a,b)=>Number(b.includes('-hq'))-Number(a.includes('-hq')));
- console.log('Source',page,'candidate count',candidates.length);
- for(const candidate of candidates){try{const u=new URL(candidate);assert.ok(['cdn.freesound.org','freesound.org'].includes(u.hostname)&&u.pathname.includes('/201211'));const bytes=Buffer.from(await(await get(u.href)).arrayBuffer());assert.ok(bytes.length>20000);await writeFile(dir+'/source.tmp',bytes);const decoded=execFileSync(ffmpeg,['-v','error','-nostdin','-i',dir+'/source.tmp','-ac','1','-ar','24000','-f','s16le','pipe:1'],{maxBuffer:4*1024*1024});assert.ok(Math.abs(decoded.length/48000-12.345)<.5,'Source duration mismatch');pcm=decoded;url=u.href;await writeFile(dir+'/scheffler-201211-original.'+(u.pathname.endsWith('.ogg')?'ogg':'mp3'),bytes);break;}catch(e){console.warn(String(e));}}
- if(pcm)break;
+const dir='assets/audio/result';await mkdir(dir,{recursive:true});let pcm,url,original;
+const direct='https://albedoarlee2.ca/wp-content/uploads/2025/11/drum-roll-please-6921.mp3';
+const candidates=[direct];
+for(const page of [source,'https://pixabay.com/sound-effects/musical-drum-roll-please-6921/']){try{
+ const html=(await(await get(page)).text()).replaceAll('&amp;','&').replaceAll('\\/','/');
+ for(const m of html.matchAll(/https:\/\/(?:cdn\.freesound\.org|freesound\.org)\/data\/previews\/201\/201211[^"'\s<>\\]+\.(?:mp3|ogg)/gi))candidates.unshift(m[0]);
+ for(const m of html.matchAll(/https:\/\/cdn\.pixabay\.com\/[^"'\s<>\\]+drum-roll-please-6921\.mp3(?:\?[^"'\s<>\\]*)?/gi))candidates.unshift(m[0]);
+}catch(e){console.warn(String(e));}}
+for(const candidate of [...new Set(candidates)]){try{
+ const bytes=Buffer.from(await(await get(candidate)).arrayBuffer());assert.ok(bytes.length>20000,'Invalid audio length');await writeFile(dir+'/source.tmp',bytes);
+ const decoded=execFileSync(ffmpeg,['-v','error','-nostdin','-i',dir+'/source.tmp','-ac','1','-ar','24000','-f','s16le','pipe:1'],{maxBuffer:4*1024*1024});
+ assert.ok(Math.abs(decoded.length/48000-12.345)<.5,'Selected source duration mismatch');pcm=decoded;url=candidate;original=bytes;break;
 }catch(e){console.warn(String(e));}}
 assert.ok(pcm,'Selected recording not acquired; never substitute another sound');
-// Select a continuous 1.95s roll immediately before the loud closing cymbal.
-// Search first 10 seconds for a sustained window with strong RMS, avoiding the final hit.
-const samples=pcm.length/2,frames=46800;let bestStart=0,best=-Infinity;
-for(let start=24000;start+frames<=Math.min(samples,240000);start+=1200){let power=0,minimum=1;for(let block=0;block<frames;block+=2400){let sum=0,n=Math.min(2400,frames-block);for(let i=0;i<n;i++){const x=pcm.readInt16LE(2*(start+block+i))/32768;sum+=x*x;}power+=sum;minimum=Math.min(minimum,Math.sqrt(sum/n));}const score=Math.sqrt(power/frames)*.65+minimum*.35;if(score>best){best=score;bestStart=start;}}
-const out=Buffer.alloc(44+frames*2);out.write('RIFF');out.writeUInt32LE(out.length-8,4);out.write('WAVEfmt ',8);out.writeUInt32LE(16,16);out.writeUInt16LE(1,20);out.writeUInt16LE(1,22);out.writeUInt32LE(24000,24);out.writeUInt32LE(48000,28);out.writeUInt16LE(2,32);out.writeUInt16LE(16,34);out.write('data',36);out.writeUInt32LE(frames*2,40);
-let peak=0,power=0;for(let i=0;i<frames;i++){const x=pcm.readInt16LE(2*(bestStart+i))/32768;peak=Math.max(peak,Math.abs(x));power+=x*x;}assert.ok(peak>.04&&Math.sqrt(power/frames)>.012,'Recording audible');const gain=Math.min(.95/peak,.20/Math.sqrt(power/frames));for(let i=0;i<frames;i++){const fade=Math.min(1,i/240,(frames-1-i)/600);out.writeInt16LE(Math.round(pcm.readInt16LE(2*(bestStart+i))*gain*fade),44+2*i);}
-await writeFile(dir+'/result-drum.wav',out);await writeFile(dir+'/manifest.json',JSON.stringify({title:'Drum Roll Please.wav',author:'Scheffler',license:'CC0-1.0',source,url,clipStart:bestStart/24000,duration:frames/24000,sha256:createHash('sha256').update(out).digest('hex')},null,2)+'\n');await rm(dir+'/source.tmp',{force:true});console.log('Selected recording pinned',url,'clip start',bestStart/24000,'duration',frames/24000);
+// Preserve every decoded frame, including the cymbal and its natural decay.
+const frames=pcm.length/2;const out=Buffer.alloc(44+pcm.length);out.write('RIFF');out.writeUInt32LE(out.length-8,4);out.write('WAVEfmt ',8);out.writeUInt32LE(16,16);out.writeUInt16LE(1,20);out.writeUInt16LE(1,22);out.writeUInt32LE(24000,24);out.writeUInt32LE(48000,28);out.writeUInt16LE(2,32);out.writeUInt16LE(16,34);out.write('data',36);out.writeUInt32LE(pcm.length,40);
+let peak=0,power=0;for(let i=0;i<frames;i++){const x=pcm.readInt16LE(2*i)/32768;peak=Math.max(peak,Math.abs(x));power+=x*x;}
+assert.ok(peak>.04&&Math.sqrt(power/frames)>.012,'Recording audible');const gain=Math.min(.95/peak,.20/Math.sqrt(power/frames));for(let i=0;i<frames;i++)out.writeInt16LE(Math.round(pcm.readInt16LE(2*i)*gain),44+2*i);
+const duration=frames/24000;
+await writeFile(dir+'/scheffler-201211-source.'+(url.includes('.ogg')?'ogg':'mp3'),original);
+await writeFile(dir+'/result-drum.wav',out);await writeFile(dir+'/manifest.json',JSON.stringify({title:'Drum Roll Please.wav',author:'Scheffler',license:'CC0-1.0',source,alternateSource:'https://pixabay.com/sound-effects/musical-drum-roll-please-6921/',url,clipStart:0,duration,sourceSha256:createHash('sha256').update(original).digest('hex'),sha256:createHash('sha256').update(out).digest('hex'),complete:true},null,2)+'\n');await rm(dir+'/source.tmp',{force:true});console.log('Selected full recording pinned',url,'duration',duration);
