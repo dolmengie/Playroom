@@ -110,6 +110,16 @@ export default {
       await env.DB.prepare('DELETE FROM admin_sessions WHERE token_hash=?').bind(await sha256(token)).run();
       return json({ok:true});
     }
+    if(url.pathname==='/api/admin/defaults'&&request.method==='GET'){
+      if(!await validAdminSession(request,env))return json({error:'관리자 로그인이 만료되었습니다.'},401);
+      return json({memberRoster:"김두환, 김명선, 김민주, 박소은, 김동식, 김소현, 김세연, 김세아",hostMembers:"박종범"});
+    }
+    const detailMatch=url.pathname.match(/^\/api\/rooms\/(\d{6})\/details$/);
+    if(detailMatch&&request.method==='GET'){
+      const exists=await env.DB.prepare('SELECT code FROM rooms WHERE code=? AND status=? AND created_at>=?').bind(detailMatch[1],'active',Date.now()-86400000).first();
+      if(!exists)return json({error:'존재하지 않거나 종료된 게임방입니다.'},404);
+      return env.ROOMS.get(env.ROOMS.idFromName(detailMatch[1])).fetch('https://room.internal/details');
+    }
     if (url.pathname === '/api/rooms' && request.method === 'GET') {
       const expiry = Date.now() - 24 * 60 * 60 * 1000;
       const expired=await env.DB.prepare('SELECT code FROM rooms WHERE status=? AND created_at < ?').bind('active',expiry).all<{code:string}>();
@@ -249,7 +259,13 @@ export class RoomDurableObject {
   }
   private async applyFetch(request:Request):Promise<Response>{
     const url=new URL(request.url);
-    if(url.pathname==='/summary'&&request.method==='GET'){const room=await this.getState();if(!room)return json({error:'게임방이 없습니다.'},404);return json({room:{...this.publicState(room,false),hostConnected:this.hasLiveHost(),game:null,gameResults:undefined,answeredTeamIds:undefined,roundToken:undefined}});}
+    if((url.pathname==='/summary'||url.pathname==='/details')&&request.method==='GET'){
+      const room=await this.getState();if(!room)return json({error:'게임방이 없습니다.'},404);
+      if(url.pathname==='/details'&&room.status==='ENDED')return json({error:'종료된 게임방입니다.'},410);
+      const state={...this.publicState(room,false),hostConnected:this.hasLiveHost(),game:null,gameResults:undefined,answeredTeamIds:undefined,roundToken:undefined};
+      if(url.pathname==='/summary')return json({room:{...state,memberRoster:[],participants:state.participants.map(p=>({...p,members:[],score:0,joinedAt:0})),confirmedAt:undefined,confirmedGroups:undefined,correctSlot:undefined,gameId:null,gamePhase:'WAITING',roundIndex:0,gameAnswersCount:0}});
+      return json({room:state});
+    }
     if(url.pathname==='/create'&&request.method==='POST'){
       const body=await request.json<{code:string;title:string;teamNames?:string[];memberRoster?:string[];mode?:RoomMode;hostTeam?:string;hostMembers?:string[]}>();
       const room:RoomState={code:body.code,title:body.title,expiresAt:Date.now()+86400000,mode:body.mode==='game'?'game':'recreation',hostToken:crypto.randomUUID(),status:'LOBBY',hostConnected:false,startedAt:null,endsAt:null,participants:[],teamNames:body.teamNames?.length?body.teamNames:['A팀','B팀','C팀','D팀'],memberRoster:cleanNames(body.memberRoster),gameId:null,gamePhase:'WAITING',roundIndex:0,gameAnswers:{},scoredRounds:[]};

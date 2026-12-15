@@ -221,3 +221,14 @@ console.log('Admin closure: 4 room statuses, repeated close, closed-room join an
  console.log('Room expiry, terminal close, archived score, same-team rejoin, old token rejection passed.');
 }
 assert.equal((await worker.fetch(new Request('https://playroom.test/api/unknown'),{})).status,404);
+
+/* Public lists omit member names; selected room retains the existing join picker. */
+{
+ const state={code:'123456',title:'privacy test',hostToken:'host',status:'LOBBY',participants:[{id:'p',teamId:'t',teamName:'A',members:['private-member'],token:'private-token',joinedAt:123,connected:false,score:200}],teamNames:['A','B'],memberRoster:['private-member'],gameId:null,gamePhase:'WAITING',roundIndex:0,gameAnswers:{},scoredRounds:[]};
+ const room=new RoomDurableObject({storage:{get:async()=>structuredClone(state)}});
+ const summary=await (await room.fetch(new Request('https://room.internal/summary'))).json();
+ assert.deepEqual(summary.room.memberRoster,[]);assert.deepEqual(summary.room.participants[0].members,[]);assert.equal(summary.room.participants[0].score,0);assert.ok(!JSON.stringify(summary).includes('private-member'));assert.ok(!JSON.stringify(summary).includes('private-token'));
+ const details=await (await room.fetch(new Request('https://room.internal/details'))).json();assert.deepEqual(details.room.memberRoster,['private-member']);assert.ok(!JSON.stringify(details).includes('private-token'));
+ console.log('Privacy regression: list redacted, selected-room picker retained, tokens absent.');
+}
+assert.equal((await worker.fetch(new Request('https://playroom.test/api/admin/defaults'),{})).status,401);

@@ -59,3 +59,9 @@ These are six focused static review/change passes, not six full independent 100-
 - CI 49565934110 failed at the browser assertion "No countdown during question playback". The check waited for a generic screening element that also exists during the preceding answer stage; the test socket also never replied to the newly introduced heartbeat, causing artificial reconnects. Retained the assertion and made the test wait for the specific game and phase before inspecting the DOM; mock socket now replies with nonce-matched PONG and emits close codes. Candidate fix, pending CI.
 - Added camera cleanup on terminal close even if the terminal STATE packet is lost; ended-room leave is idempotent.
 - Latest full regression run required before merge. Prior successful run: 49565049467. No real-device/network or production deployment claim.
+
+## Privacy, camera and audio follow-up
+- Family defaults moved from the public frontend bundle to an authenticated admin endpoint (repository history may still contain earlier values). Public lobby list redacts roster, member names, scores and round information. Selected-room details still provide roster names to preserve passwordless name selection. This limits bulk exposure but is not an access gate: full confidentiality would need invitation/access control or a changed entry workflow.
+- Camera peer negotiation now checks room scope and active participant membership; pending ICE queues are bounded and asynchronous answers cannot be sent by a removed peer.
+- Ringtone preload waits for all pending downloads to settle before retrying, preventing overlapping loads after one failed request.
+- Added privacy regressions and mock support. Existing tests and latest CI must pass before deployment; real device verification is still separate.

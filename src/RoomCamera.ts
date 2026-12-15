@@ -12,16 +12,17 @@ export function useRoomCamera(options:Options){
  const transmit=(s:CameraSignal,id?:string)=>latest.current.send(s,id);
  const close=(p?:Peer|null)=>{if(p){p.pc.onconnectionstatechange=null;p.pc.onicecandidate=null;p.pc.ontrack=null;p.pc.close();}};
  const onSignal=(signal:CameraSignal,from?:string)=>{
+  const scope=latest.current.code;
   serial.current=serial.current.then(async()=>{
-   const o=latest.current;if(!o.connected||!signal)return;
+   const o=latest.current;if(!o.connected||o.code!==scope||!signal)return;
    if(o.role==='player'){
     if(signal.type==='request-offer'){const p=player.current;if(p&&['new','connecting'].includes(p.pc.connectionState)&&Date.now()-p.startedAt<3500)return;setRetry(v=>v+1);return;}if(signal.type==='video-visible'){setHostVideo(true);return;}if(signal.type==='video-hidden'){setHostVideo(false);return;}
     const p=player.current;if(!p||(signal.generation&&signal.generation!==p.generation))return;
     if(signal.type==='answer'&&p.pc.signalingState==='have-local-offer'){await p.pc.setRemoteDescription({type:'answer',sdp:signal.sdp});for(const c of p.pending.splice(0))await p.pc.addIceCandidate(c).catch(()=>{});}
-    else if(signal.candidate){if(p.pc.remoteDescription)await p.pc.addIceCandidate(signal.candidate).catch(()=>{});else p.pending.push(signal.candidate);}
+    else if(signal.candidate){if(p.pc.remoteDescription)await p.pc.addIceCandidate(signal.candidate).catch(()=>{});else if(p.pending.length<64)p.pending.push(signal.candidate);}
     return;
    }
-   if(o.role!=='host'||!from)return;
+   if(o.role!=='host'||!from||!o.participantIds.includes(from))return;
    if(signal.type==='camera-unavailable'){setStates(s=>({...s,[from]:'unavailable'}));return;}
    if(signal.type==='offer'){
     if(host.current[from]?.generation===signal.generation&&signal.generation)return;close(host.current[from]);const pc=new RTCPeerConnection(ICE_CONFIG),p:Peer={pc,generation:signal.generation||'',pending:[],startedAt:Date.now()};host.current[from]=p;
@@ -29,9 +30,9 @@ export function useRoomCamera(options:Options){
     pc.onicecandidate=e=>{if(e.candidate&&p.generation)transmit({type:'candidate',generation:p.generation,candidate:e.candidate.toJSON()},from);};
     pc.ontrack=e=>{if(host.current[from]!==p)return;const stream=e.streams[0]||new MediaStream([e.track]);setStreams(s=>({...s,[from]:stream}));};
     pc.onconnectionstatechange=()=>{if(host.current[from]!==p)return;const state=pc.connectionState;setStates(s=>({...s,[from]:state==='connected'?'live':state==='failed'||state==='disconnected'?'retrying':'connecting'}));if(state==='failed')transmit({type:'request-offer'},from);};
-    await pc.setRemoteDescription({type:'offer',sdp:signal.sdp});await pc.setLocalDescription(await pc.createAnswer());
-    transmit({type:'answer',sdp:pc.localDescription?.sdp,generation:p.generation},from);
-   }else if(signal.candidate){const p=host.current[from];if(!p||signal.generation&&signal.generation!==p.generation)return;if(p.pc.remoteDescription)await p.pc.addIceCandidate(signal.candidate).catch(()=>{});else p.pending.push(signal.candidate);}
+    await pc.setRemoteDescription({type:'offer',sdp:signal.sdp});if(host.current[from]!==p||latest.current.code!==scope||!latest.current.connected)return;await pc.setLocalDescription(await pc.createAnswer());
+    if(host.current[from]===p&&latest.current.code===scope&&latest.current.connected)transmit({type:'answer',sdp:pc.localDescription?.sdp,generation:p.generation},from);
+   }else if(signal.candidate){const p=host.current[from];if(!p||signal.generation&&signal.generation!==p.generation)return;if(p.pc.remoteDescription)await p.pc.addIceCandidate(signal.candidate).catch(()=>{});else if(p.pending.length<64)p.pending.push(signal.candidate);}
   }).catch(()=>{if(from)setStates(s=>({...s,[from]:'retrying'}));else setPlayerStatus('retrying');});
  };
  const onFrame=(from:string,url:string)=>{if((latest.current.role!=='host'&&!latest.current.shared)||!latest.current.reveal||!latest.current.participantIds.includes(from)||!/^data:image\/jpeg;base64,[A-Za-z0-9+/=]+$/.test(url)||url.length>85000)return;setFrames(s=>({...s,[from]:{url,at:Date.now()}}));};
