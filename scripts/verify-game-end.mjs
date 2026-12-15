@@ -77,3 +77,53 @@ for(const status of ['LOBBY','PLAYING','PAUSED','ENDED']){let state={code:'12345
 assert.equal((await worker.fetch(new Request('https://playroom.test/api/admin/rooms/123456/end',{method:'POST'}),{})).status,401);
 {const p={id:'a',teamId:'a',teamName:'A팀',members:[],token:'a',joinedAt:0,connected:true,score:0},q={...p,id:'b',teamId:'b',teamName:'B팀',token:'b'};let state={code:'123456',title:'two',hostToken:'host',status:'PLAYING',hostConnected:true,startedAt:0,endsAt:Date.now()+10000,participants:[p,q],teamNames:['A팀','B팀','C팀'],memberRoster:[],gameId:'ringtone',gamePhase:'ANSWERING',roundIndex:0,gameAnswers:{},scoredRounds:[]};let alarm=state.endsAt;const socket=id=>({readyState:1,send:()=>{},deserializeAttachment:()=>({participantId:id})});const room=new RoomDurableObject({storage:{get:async()=>structuredClone(state),put:async(k,v)=>{state=structuredClone(v)},deleteAlarm:async()=>{alarm=null},setAlarm:async t=>{alarm=t}}});const c=getChallenge(state.gameId,state.roundIndex,state.gameSeed);assert.equal(room.challenge(state).correctAnswer,undefined);assert.ok(Number.isInteger(c.answer)&&c.answer>=0&&c.answer<c.options.length);await room.handleMessage(socket('a'),'player',{type:'GAME_ANSWER',choice:c.answer});assert.deepEqual(state.gameAnswers,{a:c.answer});assert.equal(state.gamePhase,'ANSWERING');assert.ok(alarm>Date.now());await room.handleMessage(socket('b'),'player',{type:'GAME_ANSWER',choice:(c.answer+1)%c.options.length});assert.deepEqual(state.gameAnswers,{a:c.answer,b:(c.answer+1)%c.options.length});assert.equal(state.gamePhase,'REVEALED');assert.equal(alarm,null);assert.deepEqual(state.participants.map(p=>p.score),[100,0]);assert.equal(room.challenge(state).correctAnswer,c.answer);console.log('Early reveal: all enrolled teams, incorrect answer, empty slot verified.');}
 console.log('Admin closure: 4 room statuses, repeated close, closed-room join and unauthenticated route verified.');
+
+/* Dual-mode regression cases. */
+{
+ const player={id:'p',teamId:'b',teamName:'B팀',members:['참가자'],token:'player',joinedAt:0,connected:true,score:0};
+ const owner={...player,id:'h',teamId:'a',teamName:'A팀',members:['관리자'],token:'never-issued',isHost:true};
+ let state={code:'123456',title:'dual',mode:'game',hostToken:'host',status:'PLAYING',hostConnected:true,startedAt:0,endsAt:Date.now()+10000,participants:[owner,player],teamNames:['A팀','B팀'],memberRoster:['관리자','참가자'],gameId:'clock',gamePhase:'MEMORIZE',roundIndex:0,roundToken:'dual-round',gameAnswers:{},scoredRounds:[]};
+ const msgs=[];const socket=(id,role)=>({readyState:1,bufferedAmount:0,send:m=>msgs.push(JSON.parse(m)),deserializeAttachment:()=>({participantId:id,role})});const h=socket('h','host'),p=socket('p','player');
+ const room=new RoomDurableObject({storage:{get:async()=>structuredClone(state),put:async(k,v)=>{state=structuredClone(v)},deleteAlarm:async()=>{},setAlarm:async()=>{}}});room.sockets.add(h);room.sockets.add(p);
+ assert.equal(room.publicState(state,false).mode,'game');assert.deepEqual(room.publicState(state,false).game,room.publicState(state,true).game);assert.equal(room.publicState(state,false).game.correctAnswer,undefined);assert.equal(room.publicState({...state,mode:'recreation'},false).game.scene,undefined);assert.equal(room.publicState({...state,mode:undefined},false).mode,'recreation');
+ assert.equal(room.publicState(state).participants[0].isHost,true);assert.equal(room.publicState(state).participants[0].token,undefined);
+ const reserved=await room.fetch(new Request('https://room.internal/join',{method:'POST',body:JSON.stringify({teamName:'A팀',memberNames:['관리자']})}));assert.equal(reserved.status,409);
+ await room.handleMessage(p,'player',{type:'GAME_END'});assert.equal(state.gamePhase,'MEMORIZE');await room.handleMessage(h,'host',{type:'GAME_ANSWER',choice:0});assert.deepEqual(state.gameAnswers,{});
+ state.gamePhase='ANSWERING';state.endsAt=Date.now()+10000;const answer=getChallenge('clock',0).answer;
+ await room.handleMessage(h,'host',{type:'GAME_ANSWER',choice:answer,roundToken:'stale'});assert.deepEqual(state.gameAnswers,{});
+ await room.handleMessage(h,'host',{type:'GAME_ANSWER',choice:answer,roundToken:'dual-round'});assert.equal(state.gameAnswers.a,answer);assert.equal(state.gamePhase,'ANSWERING');
+ await room.handleMessage(h,'host',{type:'GAME_ANSWER',choice:(answer+1)%4});assert.equal(state.gameAnswers.a,answer);
+ await room.handleMessage(p,'player',{type:'GAME_ANSWER',choice:answer});assert.equal(state.gamePhase,'REVEALED');assert.equal(state.participants[0].score,100);assert.equal(state.participants[1].score,100);
+ await room.handleMessage(p,'player',{type:'GAME_TEAMS_REVEAL'});assert.equal(state.gamePhase,'REVEALED');await room.handleMessage(h,'host',{type:'GAME_TEAMS_REVEAL'});assert.equal(state.gamePhase,'TEAM_REVEAL');
+ await room.handleMessage(h,'host',{type:'CAMERA_FRAME',frame:'data:image/jpeg;base64,AAAA'});assert.equal(msgs.at(-1).type,'CAMERA_FRAME');
+ await room.handleMessage(h,'host',{type:'GAME_TEAMS_CONFIRM'});assert.equal(state.gamePhase,'TEAM_CONFIRMED');await room.handleMessage(h,'host',{type:'GAME_NEXT'});assert.notEqual(state.roundToken,'dual-round');assert.equal(state.roundIndex,1);
+ state={...state,mode:'recreation',status:'PLAYING',gamePhase:'ANSWERING',endsAt:Date.now()+10000,gameAnswers:{}};await room.handleMessage(h,'host',{type:'GAME_ANSWER',choice:answer});assert.deepEqual(state.gameAnswers,{});
+ console.log('Dual mode authority, reserved team, shared challenge, scoring and round isolation verified.');
+}
+
+/* Concurrent answers and persisted room creation/rejoin. */
+{
+ let state=null,alarm=null;const messages=[];
+ const room=new RoomDurableObject({storage:{get:async()=>structuredClone(state),put:async(k,v)=>{state=structuredClone(v)},deleteAlarm:async()=>{alarm=null},setAlarm:async t=>{alarm=t}}});
+ const request=(path,body)=>new Request('https://room.internal/'+path,{method:'POST',body:JSON.stringify(body)});
+ const invalid=await room.fetch(request('create',{code:'123456',title:'invalid',mode:'game',teamNames:['A팀','B팀'],hostTeam:'A팀',hostMembers:[]}));assert.equal(invalid.status,400);assert.equal(state,null);
+ const created=await room.fetch(request('create',{code:'123456',title:'game',mode:'game',teamNames:['A팀','B팀'],memberRoster:['관리자','참가자'],hostTeam:'A팀',hostMembers:['관리자']}));assert.equal(created.status,200);const creation=await created.json();assert.equal(creation.mode,'game');assert.equal(state.participants.length,1);assert.equal(state.participants[0].isHost,true);assert.equal(creation.hostToken,state.hostToken);
+ const hostId=state.participants[0].id,hostTeamId=state.participants[0].teamId;
+ const host={readyState:1,bufferedAmount:0,send:m=>messages.push(JSON.parse(m)),deserializeAttachment:()=>({role:'host',participantId:hostId})};
+ const duplicate=await room.fetch(request('join',{teamName:'B팀',memberNames:['관리자']}));assert.equal(duplicate.status,409);
+ const joined=await room.fetch(request('join',{teamName:'B팀',memberNames:['참가자']}));assert.equal(joined.status,200);const j=await joined.json();
+ const player={readyState:1,bufferedAmount:0,send:m=>messages.push(JSON.parse(m)),deserializeAttachment:()=>({role:'player',participantId:j.participantId})};room.sockets.add(host);room.sockets.add(player);
+ await room.setHostConnected(true);assert.equal(state.participants[0].connected,true);await room.setConnected(player,true);
+ await room.handleMessage(host,'host',{type:'SELECT_GAME',gameId:'number-combo'});await room.handleMessage(host,'host',{type:'GAME_START'});
+ await room.handleMessage(player,'player',{type:'GAME_PAUSE'});assert.equal(state.status,'PLAYING');
+ state.endsAt=Date.now()-1;await room.alarm();assert.equal(state.gamePhase,'MEMORIZE');
+ const n=messages.length;await room.handleMessage(host,'host',{type:'CAMERA_FRAME',frame:'data:image/jpeg;base64,AAAA'});assert.equal(messages.length,n);
+ await room.handleMessage(host,'host',{type:'GAME_PAUSE'});assert.equal(state.status,'PAUSED');await room.handleMessage(host,'host',{type:'GAME_RESUME'});assert.equal(state.status,'PLAYING');
+ state.endsAt=Date.now()-1;await room.alarm();assert.equal(state.gamePhase,'ANSWERING');
+ const d=(await import(design)).getDesignedRound('number-combo',0,state.gameSeed);
+ await Promise.all([room.handleMessage(host,'host',{type:'GAME_ANSWER',sequence:d.solution,roundToken:state.roundToken}),room.handleMessage(player,'player',{type:'GAME_ANSWER',sequence:d.solution,roundToken:state.roundToken})]);
+ assert.equal(Object.keys(state.gameAnswers).length,2);assert.ok(state.gameAnswers[hostTeamId]!==undefined);assert.ok(state.gameAnswers[j.teamId]!==undefined);assert.equal(state.gamePhase,'REVEALED');assert.equal(state.participants[0].score,100);assert.equal(state.participants[1].score,100);assert.equal(alarm,null);
+ room.sockets.delete(host);await room.setHostConnected(false);assert.equal(state.participants[0].connected,false);assert.equal(state.participants[0].score,100);
+ const resumed=await room.fetch(request('admin-resume',{}));assert.equal(resumed.status,200);assert.equal((await resumed.json()).mode,'game');assert.equal(state.participants[0].teamId,hostTeamId);
+ console.log('Concurrent direct answers, pause authority, creation, privacy and host reconnect verified.');
+}
