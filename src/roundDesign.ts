@@ -14,6 +14,15 @@ const seq=(r:number,p:string,i:string,t:number,a:string[],data:SceneData,sep='-'
  return make(r,p,i,t,a.join(sep),variants.slice(0,3).map(v=>v.join(sep)),data);
 };
 export const MOTION_NAMES:Record<string,string>={lift:'만세',kick:'발차기',spin:'회전',jump:'점프',wave:'손흔들기',bow:'인사',disco:'춤'};
+// Stable, deliberately off-beat timing shared by live, practice and replay.
+export function balloonEvents(count:number,order:number[],duration:number){
+ const escaped=Array.from({length:count},(_,i)=>i+1).filter(n=>!order.includes(n));
+ const events=order.map(n=>({n,kind:'pop' as 'pop'|'fly'}));
+ escaped.forEach((n,i)=>events.splice(Math.min(events.length,1+(n+i*3)%Math.max(1,events.length)),0,{n,kind:'fly'}));
+ const weights=events.slice(1).map((e,i)=>[.68,1.42,.91,1.23,.76,1.58][(i+order[0])%6]);
+ const start=Math.min(1.4,duration*.22),span=Math.max(0,duration-start-1.15),sum=weights.reduce((a,b)=>a+b,0)||1;
+ let pos=0;return events.map((e,i)=>{if(i)pos+=weights[i-1];return {...e,at:start+span*pos/sum};});
+}
 const cards=['A','2','3','4','5','6','7','8','9','10','J','Q','K'];
 const icons=['🍎','🍐','🍋','🍇','🍒','🍓','🍉','🍊','🥝','🍍','🥭','🍑'];
 const pattern=(r:number,kind:string):RoundDesign=>{
@@ -39,7 +48,7 @@ function build(id:Exclude<BrainGameId,'rice-thief'>,r:number):RoundDesign{
  case 'missing-card':{const a=[[cards[8],cards[2],cards[11],cards[4],cards[0],cards[6]],[cards[9],cards[1],cards[12],cards[5],cards[3],cards[10],cards[7],cards[2],cards[0]],[cards[5],cards[10],cards[1],cards[7],cards[12],cards[3],cards[9],cards[0],cards[8],cards[4],cards[11]]][r],k=[3,5,7][r],solution=a[k];return make(r,'사라진 카드는 무엇인가요?','처음 카드 배열을 기억하세요. 잠시 후 한 장이 가려집니다.',[8,6,5][r],solution,a.filter(x=>x!==solution).slice(Math.max(0,k-2),Math.max(0,k-2)+3),{tokens:a,marks:[k]});}
  case 'night-visitor':return logic(r,true);
  case 'who-is-it':{const outfits=['빨강','파랑','초록','노랑'];const names=['A 캐릭터','B 캐릭터','C 캐릭터','D 캐릭터'];const rows=[['빨강','별','우산'],['파랑','달','가방'],['초록','별','가방'],['노랑','달','우산']];const target=[3,0,2][r];const columns=[0,1,2];const clues=r===0?['모자 색: '+rows[target][0],'배지: '+rows[target][1]]:r===1?['모자 색: '+outfits[1]+' 아님','배지: '+rows[target][1],'소품: '+rows[target][2]]:['모자 색: '+outfits[3]+' 아님','배지: 달 아님','소품: 우산 아님'];return make(r,'단서와 일치하는 캐릭터는?','모자·배지·소품을 비교하고 제외 조건도 확인하세요.',[10,8,6][r],names[target],names.filter((_,i)=>i!==target),{tokens:rows.map(x=>x.join('|')),labels:names,clues,marks:columns,other:rows[target]});}
- case 'balloon-pop':{const count=[6,8,9][r],order=[[4,1,6,3,2],[7,2,5,8,1,6,4],[6,9,2,7,4,1,8,3,5]][r];return seq(r,'풍선이 터진 번호 순서는?','풍선이 터지는 순서를 기억하고 번호를 차례로 입력하세요.',[8,7.5,7][r],order.map(String),{numbers:order,marks:[count]},'');}
+ case 'balloon-pop':{const count=[6,8,9][r],order=[[4,1,6,3,2],[7,2,5,8,1,6,4],[6,9,2,7,4,1,8,3]][r];return seq(r,'풍선이 터진 번호 순서는?','터지는 순서만 기억하세요. 하늘로 날아간 풍선은 제외하세요.',[9,10,11][r],order.map(String),{numbers:order,marks:[count]},'');}
  case 'count-fish':{const a=['gold','blue','puffer','blue','gold','blue','puffer','gold','blue','puffer','blue','gold','puffer','blue','gold','puffer','blue','blue'].slice(0,[9,13,18][r]);const target=['all','blue','puffer'][r];return count(r,['지나간 물고기는 모두 몇 마리?','파란 물고기는 몇 마리?','복어는 몇 마리?'][r],'움직이는 물고기를 세세요. 마지막까지 관찰하세요.',[12,13,14][r],a.filter(x=>target==='all'||x===target).length,'마리',{tokens:a});}
  case 'ringtone':return pattern(r,id);
  case 'xylophone':return pattern(r,id);
