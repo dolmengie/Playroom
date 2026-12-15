@@ -6,7 +6,7 @@ import assert from 'node:assert/strict';
 import {mixAnnouncer,paceAnnouncer,ANNOUNCER_GAP} from './mix-announcer.mjs';
 import {createRequire} from 'node:module';
 import {stripTypeScriptTypes} from 'node:module';
-import {makeIntroEffects,mixIntroCrowd} from './intro-local-effects.mjs';
+import {makeIntroEffects,mixIntroCrowd,recordedApplause} from './intro-local-effects.mjs';
 const require=createRequire(import.meta.url);
 let ffmpeg='ffmpeg';try{execFileSync(ffmpeg,['-version'],{stdio:'ignore'});}catch{ffmpeg=require('@ffmpeg-installer/ffmpeg').path;}
 // Existing licensed music recordings: trim, normalize, pan and mix. Original local sound effects are mixed separately.
@@ -61,9 +61,15 @@ try{
  await Promise.all(extras.map(async e=>{let path;try{path=await fetchFile(e.url,e.name);place(decode(path,e.duration),(e.at+prelude)*.75,e.gain,e.pan,.10,.15);console.log('Published SFX',e.name);}catch(err){path=await fetchFile(e.fallback,e.name+'-fallback.ogg');place(decode(path,e.duration),(e.at+prelude)*.75,e.gain,e.pan,.04,.08);console.warn('Source fallback',e.name,String(err));}}));
  // Mix original local SFX into the already unlocked soundtrack; no parallel media playback.
  const timing=await import('data:text/javascript;base64,'+Buffer.from(stripTypeScriptTypes(await readFile('src/HeroBlocking.ts','utf8'))).toString('base64'));
- const local=makeIntroEffects(rate,timing.EDIT_RATE,timing.ELECTRIC_STARTS);assert.ok(stats(local).rms>.01&&stats(local).peak<.4,'Local SFX audible and bounded');
- // Handclaps only: never mix a crowd recording with possible shouts, whistles or voices.
- const crowdMix=mixIntroCrowd(bus,local,rate,timing.EDIT_RATE);
+ const local=makeIntroEffects(rate,timing.EDIT_RATE,timing.ELECTRIC_STARTS);
+ // Recorded single handclap (WikiGrower1, CC BY 4.0), spatially layered; no vocal recording.
+ const clapUrl='https://upload.wikimedia.org/wikipedia/commons/f/f4/Clap1.ogg';
+ const clapPath=await fetchFile(clapUrl,'handclap.ogg');
+ const applause=recordedApplause(decode(clapPath,1.1),rate,timing.EDIT_RATE);
+ for(let i=0;i<local.length;i++)local[i]+=applause[i];
+ assert.ok(stats(local).rms>.01&&stats(local).peak<.4,'Local SFX audible and bounded');
+ const crowdMix={...mixIntroCrowd(bus,local,rate,timing.EDIT_RATE),recordings:1,source:'Clap1.ogg',kind:'recorded-handclaps-only'};
+ await writeFile('public/audio/bgm/applause-credits.txt','Clap1.ogg by WikiGrower1 — CC BY 4.0. Source: https://commons.wikimedia.org/wiki/File:Clap1.ogg\nLicense: https://creativecommons.org/licenses/by/4.0/\nEdited: trimmed, repeated with staggered timing, pitch, stereo pan and reflections.\n');
  assert.ok(crowdMix.addedRms>.075,'Opening crowd must be clearly present');console.log('Opening crowd mix:',crowdMix);
  console.log('Local crowd, charge and synchronized electric SFX:',stats(local));
  // Embed the selected real recording in the same media file as the music.
@@ -78,5 +84,5 @@ try{
  const {peak,rms}=stats(bus);assert.ok(rms>.035&&peak>.10,'soundtrack inaudible');assert.ok(peak<=.985001,'Mix exceeds headroom');const norm=1;
  const out=Buffer.alloc(44+n*4);out.write('RIFF',0);out.writeUInt32LE(out.length-8,4);out.write('WAVEfmt ',8);out.writeUInt32LE(16,16);out.writeUInt16LE(1,20);out.writeUInt16LE(2,22);out.writeUInt32LE(rate,24);out.writeUInt32LE(rate*4,28);out.writeUInt16LE(4,32);out.writeUInt16LE(16,34);out.write('data',36);out.writeUInt32LE(n*4,40);
  for(let i=0;i<bus.length;i++)out.writeInt16LE(Math.round(Math.max(-1,Math.min(1,bus[i]*norm))*32767),44+i*2);
- await mkdir('public/audio/bgm',{recursive:true});await mkdir('public/audio/bgm/v22',{recursive:true});await writeFile('public/audio/bgm/v22/intro.wav',out);console.log('Licensed orchestral soundtrack:',seconds+'s',out.length+' bytes',clips.length+' distinct SFX + additional source clips, RMS '+rms.toFixed(3));
+ await mkdir('public/audio/bgm',{recursive:true});await mkdir('public/audio/bgm/v23',{recursive:true});await writeFile('public/audio/bgm/v23/intro.wav',out);console.log('Licensed orchestral soundtrack:',seconds+'s',out.length+' bytes',clips.length+' distinct SFX + additional source clips, RMS '+rms.toFixed(3));
 }finally{await rm(dir,{recursive:true,force:true});}
