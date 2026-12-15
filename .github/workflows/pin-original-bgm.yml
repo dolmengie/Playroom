@@ -1,0 +1,25 @@
+name: Acquire exact licensed BGM
+on:
+  push:
+    branches: [fix/pin-original-bgm-20261216]
+    paths: ['scripts/acquire-original-bgm.mjs', '.github/workflows/pin-original-bgm.yml']
+permissions:
+  contents: write
+jobs:
+  acquire:
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+      - run: npm install
+      - run: node scripts/acquire-original-bgm.mjs
+      - name: Store verified originals on restoration branch only
+        run: |
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git add -f assets/audio/holiday/manifest.json assets/audio/holiday/holiday*.mp3
+          git diff --cached --quiet || git commit -m "Pin nine verified original holiday recordings"
+          git push origin HEAD:fix/pin-original-bgm-20261216

@@ -1,4 +1,5 @@
 import assert from 'node:assert/strict';
+import {createHash} from 'node:crypto';
 import {readdirSync,readFileSync,statSync} from 'node:fs';
 import {join} from 'node:path';
 import {stripTypeScriptTypes} from 'node:module';
@@ -17,7 +18,7 @@ for(const face of manifest.faces)add(character+'/faces/'+face+'.webp');
 const {TRACKS}=await import('data:text/javascript;base64,'+Buffer.from(stripTypeScriptTypes(readFileSync('src/holidayDesign.ts','utf8'))).toString('base64'));
 const music=JSON.parse(readFileSync('dist/audio/bgm/bgm-manifest.json','utf8'));
 add('audio/bgm/bgm-manifest.json');
-for(const key of Object.keys(TRACKS)){assert.ok(['recording','original-fallback'].includes(music[key]?.source),key+' source must be accounted for');add('audio/bgm/'+key+'.mp3');add('audio/bgm/'+key+'-fallback.wav');}
+for(const key of Object.keys(TRACKS)){assert.equal(music[key]?.source,'recording',key+' original required');add('audio/bgm/'+key+'.mp3');add('audio/bgm/'+key+'-backup.mp3');add('audio/bgm/'+key+'-fallback.wav');const primary=readFileSync('dist/audio/bgm/'+key+'.mp3');assert.equal(primary.length,music[key].bytes);assert.equal(createHash('sha256').update(primary).digest('hex'),music[key].sha256,key+' published recording hash');}
 for(let n=1;n<=8;n++){const path='audio/ringtones/'+n+'.f32';add(path);assert.equal(statSync('dist/'+path).size,24000*2*4,path+' PCM size');}
 add('audio/bgm/v24/intro.wav');add('audio/bgm/intro-cues.json');add('audio/bgm/lobby-fallback.wav');
 for(const path of files){
