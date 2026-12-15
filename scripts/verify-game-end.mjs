@@ -30,8 +30,8 @@ console.log('Mini-game end, preserved room and next-game start verified in '+cou
  state.endsAt=Date.now()-1;await room.alarm();assert.equal(state.gamePhase,'ANSWERING');assert.ok(state.endsAt-Date.now()>9500&&state.endsAt-Date.now()<=10000);
  const challenge=room.challenge(state);state.roundToken='active-token';await room.handleMessage(participant,'player',{type:'GAME_ANSWER',choice:0,gameId:'clock',roundIndex:0,roundToken:'old-token'});assert.deepEqual(state.gameAnswers,{});assert.equal(messages.at(-1).command,'GAME_ANSWER');assert.equal(room.publicState(state).roundToken,'active-token');assert.ok(Math.abs(room.publicState(state).serverNow-Date.now())<1000);
  await room.handleMessage(participant,'player',{type:'GAME_ANSWER',choice:0,gameId:'clock',roundIndex:2});assert.deepEqual(state.gameAnswers,{});assert.equal(messages.at(-1).command,'GAME_ANSWER');
- await room.handleMessage(participant,'player',{type:'GAME_ANSWER',choice:1,gameId:'clock',roundIndex:0});assert.equal(state.gameAnswers.a,1);
- await room.handleMessage(participant,'player',{type:'GAME_ANSWER',choice:2,gameId:'clock',roundIndex:0});assert.equal(state.gameAnswers.a,1);assert.equal(messages.at(-1).room.gameAnswersCount,1);
+ await room.handleMessage(participant,'player',{type:'GAME_ANSWER',choice:1,gameId:'clock',roundIndex:0,roundToken:'active-token'});assert.equal(state.gameAnswers.a,1);
+ await room.handleMessage(participant,'player',{type:'GAME_ANSWER',choice:2,gameId:'clock',roundIndex:0,roundToken:'active-token'});assert.equal(state.gameAnswers.a,1);assert.equal(messages.at(-1).room.gameAnswersCount,1);
  await room.handleMessage(host,'host',{type:'GAME_PAUSE'});assert.equal(state.status,'PAUSED');assert.equal(alarm,null);
  await room.handleMessage(host,'host',{type:'GAME_RESUME'});assert.equal(state.status,'PLAYING');assert.ok(state.endsAt>Date.now());
  state.endsAt=Date.now()-1;await room.alarm();assert.equal(state.gamePhase,'REVEALED');assert.ok(state.scoredRounds.includes('clock:0'));
@@ -92,8 +92,8 @@ console.log('Admin closure: 4 room statuses, repeated close, closed-room join an
  state.gamePhase='ANSWERING';state.endsAt=Date.now()+10000;const answer=getChallenge('clock',0).answer;
  await room.handleMessage(h,'host',{type:'GAME_ANSWER',choice:answer,roundToken:'stale'});assert.deepEqual(state.gameAnswers,{});
  await room.handleMessage(h,'host',{type:'GAME_ANSWER',choice:answer,roundToken:'dual-round'});assert.equal(state.gameAnswers.a,answer);assert.equal(state.gamePhase,'ANSWERING');
- await room.handleMessage(h,'host',{type:'GAME_ANSWER',choice:(answer+1)%4});assert.equal(state.gameAnswers.a,answer);
- await room.handleMessage(p,'player',{type:'GAME_ANSWER',choice:answer});assert.equal(state.gamePhase,'REVEALED');assert.equal(state.participants[0].score,100);assert.equal(state.participants[1].score,100);
+ await room.handleMessage(h,'host',{type:'GAME_ANSWER',choice:(answer+1)%4,roundToken:'dual-round'});assert.equal(state.gameAnswers.a,answer);
+ await room.handleMessage(p,'player',{type:'GAME_ANSWER',choice:answer});assert.equal(state.gamePhase,'ANSWERING');assert.equal(state.gameAnswers.b,undefined);await room.handleMessage(p,'player',{type:'GAME_ANSWER',choice:answer,roundToken:'dual-round'});assert.equal(state.gamePhase,'REVEALED');assert.equal(state.participants[0].score,100);assert.equal(state.participants[1].score,100);
  await room.handleMessage(p,'player',{type:'GAME_TEAMS_REVEAL'});assert.equal(state.gamePhase,'REVEALED');await room.handleMessage(h,'host',{type:'GAME_TEAMS_REVEAL'});assert.equal(state.gamePhase,'TEAM_REVEAL');
  await room.handleMessage(h,'host',{type:'CAMERA_FRAME',frame:'data:image/jpeg;base64,AAAA'});assert.equal(msgs.at(-1).type,'CAMERA_FRAME');
  await room.handleMessage(h,'host',{type:'GAME_TEAMS_CONFIRM'});assert.equal(state.gamePhase,'TEAM_CONFIRMED');await room.handleMessage(h,'host',{type:'GAME_NEXT'});assert.notEqual(state.roundToken,'dual-round');assert.equal(state.roundIndex,1);
@@ -122,8 +122,113 @@ console.log('Admin closure: 4 room statuses, repeated close, closed-room join an
  state.endsAt=Date.now()-1;await room.alarm();assert.equal(state.gamePhase,'ANSWERING');
  const d=(await import(design)).getDesignedRound('number-combo',0,state.gameSeed);
  await Promise.all([room.handleMessage(host,'host',{type:'GAME_ANSWER',sequence:d.solution,roundToken:state.roundToken}),room.handleMessage(player,'player',{type:'GAME_ANSWER',sequence:d.solution,roundToken:state.roundToken})]);
- assert.equal(Object.keys(state.gameAnswers).length,2);assert.ok(state.gameAnswers[hostTeamId]!==undefined);assert.ok(state.gameAnswers[j.teamId]!==undefined);assert.equal(state.gamePhase,'REVEALED');assert.equal(state.participants[0].score,100);assert.equal(state.participants[1].score,100);assert.equal(alarm,null);
+ assert.equal(Object.keys(state.gameAnswers).length,2);assert.ok(state.gameAnswers[hostTeamId]!==undefined);assert.ok(state.gameAnswers[j.teamId]!==undefined);assert.equal(state.gamePhase,'REVEALED');assert.equal(state.participants[0].score,100);assert.equal(state.participants[1].score,100);assert.equal(alarm,state.expiresAt);
  room.sockets.delete(host);await room.setHostConnected(false);assert.equal(state.participants[0].connected,false);assert.equal(state.participants[0].score,100);
  const resumed=await room.fetch(request('admin-resume',{}));assert.equal(resumed.status,200);assert.equal((await resumed.json()).mode,'game');assert.equal(state.participants[0].teamId,hostTeamId);
  console.log('Concurrent direct answers, pause authority, creation, privacy and host reconnect verified.');
 }
+
+/* Same game twice, token-based rejoin and authenticated reload. */
+{
+ let state=null;const messages=[];const room=new RoomDurableObject({storage:{get:async()=>structuredClone(state),put:async(k,v)=>{state=structuredClone(v)},deleteAlarm:async()=>{},setAlarm:async()=>{}}});
+ const req=(path,body,token)=>new Request('https://room.internal/'+path,{method:'POST',body:JSON.stringify(body),headers:token?{authorization:'Bearer '+token}:{}});
+ await room.fetch(req('create',{code:'123456',title:'test',mode:'recreation',teamNames:['A','B'],memberRoster:['member']}));
+ const join=await (await room.fetch(req('join',{teamName:'A',memberNames:['member']}))).json();
+ assert.equal((await room.fetch(req('join',{teamName:'A',memberNames:['member']}))).status,403);
+ assert.equal((await room.fetch(req('join',{teamName:'A',memberNames:['member'],resumeToken:join.token}))).status,200);
+ assert.equal((await room.fetch(req('resume-player',{},'wrong'))).status,401);
+ assert.equal((await room.fetch(req('resume-player',{},join.token))).status,200);
+ const socket={readyState:1,send:m=>messages.push(JSON.parse(m)),deserializeAttachment:()=>({participantId:join.participantId,role:'player'})};
+ const host={readyState:1,send:()=>{},deserializeAttachment:()=>({role:'host'})};
+ for(let n=1;n<=10;n++){
+   await room.handleMessage(host,'host',{type:'SELECT_GAME',gameId:'clock'});await room.handleMessage(host,'host',{type:'GAME_START'});
+   state.endsAt=Date.now()-1;await room.alarm();state.endsAt=Date.now()-1;await room.alarm();
+   const choice=getChallenge('clock',0,state.gameSeed).answer;
+   await room.handleMessage(socket,'player',{type:'GAME_ANSWER',choice});assert.equal(state.gamePhase,'ANSWERING');
+   await room.handleMessage(socket,'player',{type:'GAME_ANSWER',choice,roundToken:state.roundToken});assert.equal(state.participants[0].score,n*100);
+   await room.handleMessage(host,'host',{type:'GAME_END'});
+ }
+ console.log('10 repeat-game cycles: score, missing-token rejection and authenticated session recovery passed.');
+}
+
+/* Exercise real SQLite syntax for D1 admin attempt reservation and expiry. */
+{
+ const {DatabaseSync}=await import('node:sqlite');const db=new DatabaseSync(':memory:');
+ const DB={prepare(sql){const statement=db.prepare(sql);let values=[];return {bind(...args){values=args;return this;},async run(){const r=statement.run(...values);return {meta:{changes:Number(r.changes)}};},async first(){return statement.get(...values)??null;},async all(){return {results:statement.all(...values)};}}}};
+ const login=(password,ip='192.0.2.1')=>worker.fetch(new Request('https://playroom.test/api/admin/login',{method:'POST',headers:{'content-type':'application/json','CF-Connecting-IP':ip},body:JSON.stringify({password})}),{DB});
+ for(let i=0;i<5;i++)assert.equal((await login('incorrect')).status,401);
+ const blocked=await login('1234');assert.equal(blocked.status,429);assert.equal(blocked.headers.get('retry-after'),'60');
+ assert.equal((await login('1234','192.0.2.2')).status,200);
+ db.exec('UPDATE admin_login_attempts SET expires_at=0');
+ const allowed=await login('1234');assert.equal(allowed.status,200);assert.equal(allowed.headers.get('cache-control'),'no-store');assert.ok((await allowed.json()).token);
+ assert.equal((await login('incorrect')).status,401);
+ db.close();console.log('SQLite-backed login limit, IP isolation, successful reset and expiry passed.');
+}
+
+/* Network timing: ten sample patterns, outlier rejection and immutable anchors. */
+{
+ const {oneWayDelay,adjustedServerTime}=await import(load('src/sessionTiming.ts'));
+ for(let n=1;n<=10;n++){
+   const delay=n*20, samples=[delay*2,delay*2+40,NaN,-1,4500];
+   assert.equal(oneWayDelay(samples),delay);
+   assert.equal(adjustedServerTime(10000,samples),10000+delay);
+   const clock=localDeadline('network',20000,adjustedServerTime(10000,samples),100000+delay,null);
+   assert.equal(clock.local,110000);
+   assert.strictEqual(localDeadline('network',20000,10100,100100,clock),clock);
+ }
+ assert.equal(oneWayDelay([]),0);assert.equal(oneWayDelay([2000]),500);assert.equal(adjustedServerTime(undefined,[20]),undefined);
+ console.log('10 timing sample patterns: delay estimate and stable deadline passed.');
+}
+
+/* Heartbeat must echo only a valid nonce; old clients still get PONG. */
+{
+ const state={code:'123456',title:'heartbeat',hostToken:'host',status:'LOBBY',participants:[],teamNames:['A','B'],memberRoster:[],gameId:null,gamePhase:'WAITING',roundIndex:0,gameAnswers:{},scoredRounds:[]};
+ const room=new RoomDurableObject({storage:{get:async()=>structuredClone(state)}});
+ const messages=[],socket={send:m=>messages.push(JSON.parse(m))};
+ for(let i=0;i<10;i++){await room.handleMessage(socket,'player',{type:'PING',nonce:i});assert.equal(messages.at(-1).type,'PONG');assert.equal(messages.at(-1).nonce,i);}
+ await room.handleMessage(socket,'player',{type:'PING'});assert.equal(messages.at(-1).nonce,undefined);
+ await room.handleMessage(socket,'player',{type:'PING',nonce:'invalid'});assert.equal(messages.at(-1).nonce,undefined);
+ console.log('Heartbeat nonce isolation: 10 valid values and legacy/invalid requests.');
+}
+
+/* Expiry without a list request, terminal close, archived points and token rotation. */
+{
+ let state=null,alarm=null;const messages=[],closed=[];
+ const room=new RoomDurableObject({storage:{get:async()=>structuredClone(state),put:async(k,v)=>{state=structuredClone(v)},deleteAlarm:async()=>{alarm=null},setAlarm:async v=>{alarm=v}}});
+ const req=(path,body,token)=>new Request('https://room.internal/'+path,{method:'POST',body:JSON.stringify(body),headers:token?{authorization:'Bearer '+token}:{}});
+ await room.fetch(req('create',{code:'123456',title:'lifecycle',teamNames:['A','B'],memberRoster:['one','two']}));
+ assert.equal(alarm,state.expiresAt);
+ const first=await (await room.fetch(req('join',{teamName:'A',memberNames:['one']}))).json();
+ const second=await (await room.fetch(req('join',{teamName:'B',memberNames:['two']}))).json();
+ const host={readyState:1,send:m=>messages.push(JSON.parse(m)),close:(code)=>closed.push(code),deserializeAttachment:()=>({role:'host'})};
+ const player={readyState:1,send:()=>{},deserializeAttachment:()=>({role:'player',participantId:first.participantId})};
+ room.sockets.add(host);
+ await room.handleMessage(host,'host',{type:'SELECT_GAME',gameId:'clock'});await room.handleMessage(host,'host',{type:'GAME_START'});
+ state.endsAt=Date.now()-1;await room.alarm();state.endsAt=Date.now()-1;await room.alarm();
+ const choice=getChallenge('clock',0,state.gameSeed).answer;
+ await room.handleMessage(player,'player',{type:'GAME_ANSWER',choice,roundToken:state.roundToken});
+ await room.fetch(req('leave',{},first.token));assert.equal(state.participants.length,1);
+ const rejoin=await (await room.fetch(req('join',{teamName:'A',memberNames:['one']}))).json();
+ assert.equal(rejoin.teamId,first.teamId);assert.notEqual(rejoin.token,first.token);assert.equal(state.gameAnswers[rejoin.teamId],choice);
+ assert.equal((await room.fetch(req('resume-player',{},first.token))).status,401);
+ await room.fetch(req('leave',{},rejoin.token));state.endsAt=Date.now()-1;await room.alarm();
+ const restored=await (await room.fetch(req('join',{teamName:'A',memberNames:['one']}))).json();
+ assert.equal(state.participants.find(p=>p.teamId===restored.teamId).score,100);
+ await room.handleMessage(host,'host',{type:'GAME_END'});assert.equal(alarm,state.expiresAt);
+ state.expiresAt=Date.now()-1;await room.alarm();assert.equal(state.status,'ENDED');assert.equal(alarm,null);
+ assert.deepEqual(closed,[4001]);assert.equal(messages.at(-1).room.status,'ENDED');assert.equal(room.sockets.size,0);
+ assert.equal((await room.fetch(req('join',{teamName:'B',memberNames:['two']}))).status,410);
+ console.log('Room expiry, terminal close, archived score, same-team rejoin, old token rejection passed.');
+}
+assert.equal((await worker.fetch(new Request('https://playroom.test/api/unknown'),{})).status,404);
+
+/* Public lists omit member names; selected room retains the existing join picker. */
+{
+ const state={code:'123456',title:'privacy test',hostToken:'host',status:'LOBBY',participants:[{id:'p',teamId:'t',teamName:'A',members:['private-member'],token:'private-token',joinedAt:123,connected:false,score:200}],teamNames:['A','B'],memberRoster:['private-member'],gameId:null,gamePhase:'WAITING',roundIndex:0,gameAnswers:{},scoredRounds:[]};
+ const room=new RoomDurableObject({storage:{get:async()=>structuredClone(state)}});
+ const summary=await (await room.fetch(new Request('https://room.internal/summary'))).json();
+ assert.deepEqual(summary.room.memberRoster,[]);assert.deepEqual(summary.room.participants[0].members,[]);assert.equal(summary.room.participants[0].score,0);assert.ok(!JSON.stringify(summary).includes('private-member'));assert.ok(!JSON.stringify(summary).includes('private-token'));
+ const details=await (await room.fetch(new Request('https://room.internal/details'))).json();assert.deepEqual(details.room.memberRoster,['private-member']);assert.ok(!JSON.stringify(details).includes('private-token'));
+ console.log('Privacy regression: list redacted, selected-room picker retained, tokens absent.');
+}
+assert.equal((await worker.fetch(new Request('https://playroom.test/api/admin/defaults'),{})).status,401);
