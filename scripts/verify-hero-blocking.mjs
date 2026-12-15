@@ -62,7 +62,7 @@ let cancel=playIntroVoice(.8,()=>ended++);assert.equal(started,1);source.onended
 cancel=playIntroVoice(.8,()=>ended++);cancel();cancel();assert.equal(stopped,1);assert.equal(ended,2);
 playIntroVoice(0,()=>ended++);assert.equal(ended,3);assert.equal(started,2);
 console.log('Recorded announcer asset, timing, playback, cancellation and mute verified.');
-const mixer=readFileSync('scripts/generate-intro-audio.mjs','utf8');const hero=readFileSync('src/HeroOpening.tsx','utf8');assert.ok(mixer.includes('voiceStart=14.61')&&mixer.includes('voiceStats.rms>.025')&&mixer.includes('v22/intro.wav'));assert.ok(!hero.includes('playIntroVoice('),'No duplicate or blocked second playback');
+const mixer=readFileSync('scripts/generate-intro-audio.mjs','utf8');const hero=readFileSync('src/HeroOpening.tsx','utf8');assert.ok(mixer.includes('voiceStart=14.61')&&mixer.includes('voiceStats.rms>.025')&&mixer.includes('v23/intro.wav'));assert.ok(!hero.includes('playIntroVoice('),'No duplicate or blocked second playback');
 
 assert.ok(mixer.includes('mixAnnouncer(bus,voice,rate,voiceStart)')&&!mixer.includes('1-.86*duck'),'No orchestra ducking during recorded voice');assert.ok(mixer.includes('place(score,0,.19,0,1.3,.42,.8)')&&mixer.includes('.72/z.peak)*sourceGain'),'Exactly 20% source gain reduction after peak cap');
 
@@ -300,7 +300,7 @@ for(const fps of [15,20,24,25,30,40,50,60,90,120])for(let n=0;n<=24*fps;n++){con
 for(const [w,h] of comicSizes)for(let i=0;i<GAME_COUNT;i++){const e=energyStrokeAt(GAME_STARTS[i]+.26,i,w,h);const oldTail=.36/.48,old=e.grow-oldTail*oldTail*(3-2*oldTail);assert.ok(e.grow-e.tail>=old*1.99,'Summon streak has twice the former visible path span at launch');}
 assert.ok(!readFileSync('src/HeroOpening.tsx','utf8').includes('q.z>0&&t>11.5'));
 
-const {makeIntroEffects}=await import('./intro-local-effects.mjs');for(const rate of [8000,16000,32000,48000]){const fx=makeIntroEffects(rate,EDIT_RATE,ELECTRIC_STARTS);let peak=0,charge=0,crowd=0;for(let i=0;i<fx.length;i++){const time=i/(rate*2),film=time*EDIT_RATE;peak=Math.max(peak,Math.abs(fx[i]));assert.ok(Number.isFinite(fx[i]));if(film<1.42||film>=19||(film>=4.26&&film<15.25))assert.equal(fx[i],0);if(film>16&&film<18.7)charge+=fx[i]*fx[i];if(film>1.8&&film<3.4)crowd+=fx[i]*fx[i];}assert.ok(peak<.4&&charge>1&&crowd>1);}
+const {makeIntroEffects,recordedApplause}=await import('./intro-local-effects.mjs');const clapFixture=rate=>Float32Array.from({length:Math.round(rate*.6)*2},(_,i)=>{const t=Math.floor(i/2)/rate;return t<.06?0:Math.sin(i*1.731)*Math.exp(-(t-.06)*32)*.4;});const introTestMix=rate=>{const local=makeIntroEffects(rate,EDIT_RATE,ELECTRIC_STARTS),clap=recordedApplause(clapFixture(rate),rate,EDIT_RATE);for(let i=0;i<local.length;i++)local[i]+=clap[i];return local;};for(const rate of [8000,16000,32000,48000]){const fx=introTestMix(rate);let peak=0,charge=0,crowd=0;for(let i=0;i<fx.length;i++){const time=i/(rate*2),film=time*EDIT_RATE;peak=Math.max(peak,Math.abs(fx[i]));assert.ok(Number.isFinite(fx[i]));if(film<1.42||film>=19||(film>=4.26&&film<15.25))assert.equal(fx[i],0);if(film>16&&film<18.7)charge+=fx[i]*fx[i];if(film>1.8&&film<3.4)crowd+=fx[i]*fx[i];}assert.ok(peak<.4&&charge>1&&crowd>1);}
 
 assert.ok(readFileSync('src/HeroAtmosphere.tsx','utf8').includes('data-electric-aura')&&readFileSync('src/HeroAtmosphere.tsx','utf8').includes("actor.centerY")&&readFileSync('src/HeroAtmosphere.tsx','utf8').includes('shape.branches'),'Electrical arcs follow the host, not the background');
 
@@ -363,10 +363,10 @@ assert.equal(titleLightAt(20.2).ringAlpha,0);assert.equal(titleLightAt(20.2).ray
 assert.ok(stableOpening.includes('titleLightAt(t)')&&stableOpening.includes("'--title-rays'")&&atmosphereFilm.includes('String(light.ringAlpha)')&&stableStyles.includes('opacity:var(--title-rays,0)')&&stableStyles.includes('opacity:var(--title-stars,0)'));
 
 // Only generated handclaps may enter the audience layer.
-assert.ok(!mixer.includes('crowdSources')&&!mixer.includes('clapping-hurray')&&!mixer.includes('applause_fireworks.mp3'));
+assert.ok(mixer.includes('Clap1.ogg')&&mixer.includes('recordedApplause(decode')&&!mixer.includes('crowdSources')&&!mixer.includes('clapping-hurray')&&!mixer.includes('applause_fireworks.mp3'));
 const {mixIntroCrowd}=await import('./intro-local-effects.mjs');
 for(let pass=0;pass<10;pass++){
- const rate=[8000,16000,32000,48000][pass%4],fx=makeIntroEffects(rate,EDIT_RATE,ELECTRIC_STARTS),bus=Float32Array.from({length:fx.length},(_,i)=>.16*Math.sin(i*.053)+.04*Math.sin(i*.087)),before=bus.slice();
+ const rate=[8000,16000,32000,48000][pass%4],fx=introTestMix(rate),bus=Float32Array.from({length:fx.length},(_,i)=>.16*Math.sin(i*.053)+.04*Math.sin(i*.087)),before=bus.slice();
  const m=mixIntroCrowd(bus,fx,rate,EDIT_RATE);
  assert.equal(m.recordings,0);assert.ok(m.addedRms>.075&&m.addedRms>m.backingRms&&m.peak<=.93);assert.equal(m.start,1.065);assert.ok(m.end>3&&m.end<3.3);
  for(let i=0;i<bus.length;i++){assert.ok(Number.isFinite(bus[i]));const t=Math.floor(i/2)/rate*EDIT_RATE;if(t<1.42||t>=4.26)assert.equal(bus[i],Math.fround(before[i]+fx[i]));}
