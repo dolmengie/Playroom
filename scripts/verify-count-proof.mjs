@@ -3,8 +3,8 @@ import {readFileSync} from 'node:fs';
 import {stripTypeScriptTypes} from 'node:module';
 const load=(path,replacements={})=>{let code=stripTypeScriptTypes(readFileSync(path,'utf8'));for(const [k,v] of Object.entries(replacements))code=code.replaceAll("'"+k+"'",JSON.stringify(v));return 'data:text/javascript;base64,'+Buffer.from(code).toString('base64')};
 const geometry=load('src/sceneGeometry.ts'),audio=load('src/quizAudio.ts');
-const {melonSeeds}=await import(geometry),{audioPlan,QUIZ_AUDIO_START_DELAY}=await import(audio);
-const {countProofPlan,countProofFrame}=await import(load('src/countProof.ts',{'./sceneGeometry':geometry,'./quizAudio':audio}));
+const {melonSeeds}=await import(geometry),{audioPlan,QUIZ_AUDIO_START_DELAY,FART_TONE_DURATION}=await import(audio);
+const {countProofPlan,countProofFrame,advanceCountCue}=await import(load('src/countProof.ts',{'./sceneGeometry':geometry,'./quizAudio':audio}));
 const {getDesignedRound}=await import(load('src/roundDesign.ts'));
 const {BRAIN_GAMES}=await import(load('src/brainGames.ts'));
 const {revealPlayback}=await import(load('src/gameMotion.ts'));
@@ -25,17 +25,24 @@ for(let pass=0;pass<10;pass++){
   const expected=id==='count-fish'?d.tokens.flatMap((v,i)=>r===0||v===(r===1?'blue':'puffer')?[i]:[]):id==='spot-difference'?d.tokens.flatMap((v,i)=>v!==d.other[i]?[i]:[]):id==='watermelon-seeds'?melonSeeds(...d.numbers).flatMap((s,i)=>s.black?[i]:[]):id==='target'?d.numbers.map((_,i)=>i):d.audio.map((_,i)=>i);
   assert.deepEqual(steps.map(s=>s.index).sort((a,b)=>a-b),expected,id);
   // 4. Order, positive time and every step before final answer.
-  assert.ok(steps.every((s,i)=>s.at>=0&&s.at<plan.duration&&(!i||s.at>steps[i-1].at)));
+  assert.ok(steps.every((s,i)=>s.at>=0&&s.at<plan.duration&&(!i||s.at-steps[i-1].at>.25)));
   // 5. Exactly zero before the first check; every frame retains prior checks.
   const zero=countProofFrame(plan,0);assert.equal(zero.total,0);assert.equal(zero.marks.size,0);assert.equal(zero.current,-1);
-  let total=0;for(const [i,s] of steps.entries()){
+  let total=0,checked=0,cursor={scope:"",seen:0};for(const [i,s] of steps.entries()){
    const before=countProofFrame(plan,s.at-1e-7),at=countProofFrame(plan,s.at);
    // 6. Every step increments once, silent events do not increment.
    assert.equal(before.total,total);total+=s.value;assert.equal(at.total,total);assert.equal(at.marks.size,i+1);
    assert.equal(at.marks.get(s.index),s.value?total:0);assert.equal(at.current,s.index);
+   checked+=Number(s.value>0);assert.equal(at.checked,checked);
+   const cue=advanceCountCue(cursor,'round-1',plan,i+1,true);assert.equal(cue.play,s.value>0);cursor=cue.cursor;
+   assert.equal(advanceCountCue(cursor,'round-1',plan,i+1,true).play,false,'No duplicate cue on rerender');
+   const muted=advanceCountCue({scope:'round-1',seen:i},'round-1',plan,i+1,false);
+   assert.equal(muted.play,false);assert.equal(advanceCountCue(muted.cursor,'round-1',plan,i+1,true).play,false,'No stale cue on unmute');
+   assert.equal(advanceCountCue(cursor,'round-2',plan,1,true).play,steps[0].value>0,'Fresh round resets cursor');
+   assert.equal(advanceCountCue(cursor,'',null,0,true).play,false);
    for(const [index,value] of before.marks)assert.equal(at.marks.get(index),value);
    // 7. Actual sound time, integer score and no false check.
-   if(id==='fart-count'){const p=audioPlan(id,d.audio).steps[0];assert.equal(s.at,QUIZ_AUDIO_START_DELAY+p.start+i*p.interval);assert.equal(s.value,+!!d.audio[i]);}
+   if(id==='fart-count'){const p=audioPlan(id,d.audio).steps[0];assert.equal(s.at,QUIZ_AUDIO_START_DELAY+p.start+i*p.interval+FART_TONE_DURATION);assert.equal(s.value,+!!d.audio[i]);}
    else if(id==='target')assert.equal(s.value,d.numbers[s.index]);
    else assert.equal(s.value,1);
    events++;
@@ -54,14 +61,15 @@ for(let pass=0;pass<10;pass++){
   if(id==='watermelon-seeds'){const a=melonSeeds(...d.numbers);for(let i=0;i<a.length;i++){const s=a[i];assert.ok(((s.x-200)/150)**2+((s.y-25)/133)**2<1);for(let j=0;j<i;j++)assert.ok(Math.hypot(a[j].x-s.x,a[j].y-s.y)>=25);}}
   rounds++;
  }
- // Drum only, exact +50% below knee, monotonic, bounded, odd-symmetric, no DC.
+ // Drum only, exact 1.8× below knee, monotonic, bounded, odd-symmetric, no DC.
  const curve=drumBoostCurve();assert.equal(curve.length,8193);assert.equal(curve[4096],0);
- for(let j=0;j<curve.length;j++){const x=j/4096-1;assert.ok(Math.abs(curve[j])<=.981);assert.ok(j===0||curve[j]>=curve[j-1]);assert.ok(Math.abs(curve[j]+curve[curve.length-1-j])<1e-6);if(Math.abs(x)<=.82/1.5)assert.ok(Math.abs(curve[j]-x*1.5)<1e-6)}
- assert.equal(drumBoostSample(.4),.4*1.5);
+ for(let j=0;j<curve.length;j++){const x=j/4096-1;assert.ok(Math.abs(curve[j])<=.981);assert.ok(j===0||curve[j]>=curve[j-1]);assert.ok(Math.abs(curve[j]+curve[curve.length-1-j])<1e-6);if(Math.abs(x)<=.82/1.8)assert.ok(Math.abs(curve[j]-x*1.8)<1e-6)}
+ assert.equal(drumBoostSample(.4),.4*1.8);
  console.log('Count proof audit '+(pass+1)+'/10: 750 count rounds, 10 perspectives, drum gain and limiter');
 }
 const show=readFileSync('src/ShowSound.ts','utf8'),app=readFileSync('src/App.tsx','utf8'),scene=readFileSync('src/GameScenes.tsx','utf8');
 assert.equal((show.match(/createWaveShaper\(/g)||[]).length,1);assert.ok(show.includes('g.connect(boost);boost.connect(c.destination)')&&show.includes('boost.disconnect()')&&show.includes("source.start(0,offset)"));
+assert.ok(show.includes('countCheck:[[1320,0,.12]]')&&app.includes("sound.cue('countCheck')")&&app.includes('data-count-checked'));
 assert.ok(app.includes('proof={countFrame}')&&app.includes('countFrame.total')&&app.includes("review.stage==='replay'&&!countingReview"));
 assert.ok(scene.includes('QUIZ_AUDIO_START_DELAY')&&scene.includes('data-count-current')&&scene.includes('data-audio-count-slot'));
 console.log('Total count rounds '+rounds+'; '+events+' discrete marker boundaries; non-count game scope, drum curve and render integration verified.');
@@ -72,8 +80,9 @@ for(const level of [.1,.35,.65,1]){
  let before=0,after=0,peak=0;
  for(let i=44;i<drum.length;i+=2){
   const original=drum.readInt16LE(i)/32768*Math.min(1,level*1.35),boosted=drumBoostSample(original);
-  before+=original*original;after+=boosted*boosted;peak=Math.max(peak,Math.abs(boosted));
+  const x=original*1.5,a=Math.abs(x),prior=Math.sign(x)*(a<=.82?a:.82+.16*Math.tanh((a-.82)/.16));
+  before+=prior*prior;after+=boosted*boosted;peak=Math.max(peak,Math.abs(boosted));
  }
- const ratio=Math.sqrt(after/before);assert.ok(ratio>=1.49&&ratio<=1.500001&&peak<=.981);
+ const ratio=Math.sqrt(after/before);assert.ok(ratio>=1.18&&ratio<=1.200001&&peak<=.981);
  console.log('Recorded drum @ '+level+': RMS ×'+ratio.toFixed(4)+', peak '+peak.toFixed(4));
 }
