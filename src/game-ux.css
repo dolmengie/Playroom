@@ -808,3 +808,21 @@
 .app.brain-app.family-festival[data-ui-version] #camera-recovery-help li+li{margin-top:5px}
 .app.brain-app.family-festival[data-ui-version] .camera-recovery-dialog .game-confirm-actions button{min-height:38px;white-space:nowrap}
 .app.brain-app.family-festival[data-ui-version] .join-actions .join-cancel{white-space:normal;line-height:1.15}
+
+/* Re-entry is a separate team credential check, never an open team takeover. */
+.app.brain-app.family-festival[data-ui-version] .rejoin-code-field{margin-block:4px;padding:clamp(6px,1.5vmin,12px);border:1px solid #b9cdb7;border-radius:10px;background:#edf5e9}
+.app.brain-app.family-festival[data-ui-version] .rejoin-code-field[data-required="true"]{border-color:#b67543;background:#fff3e4}
+.app.brain-app.family-festival[data-ui-version] .rejoin-code-field input{width:100%;min-width:0;max-width:260px;text-align:center;font-variant-numeric:tabular-nums;letter-spacing:.09em}
+.app.brain-app.family-festival[data-ui-version] .host-rejoin-dialog p{font-size:clamp(13px,3.4vmin,16px);line-height:1.45;color:#344738}
+.app.brain-app.family-festival[data-ui-version] .host-rejoin-teams{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:7px;margin:12px 0}
+.app.brain-app.family-festival[data-ui-version] .host-rejoin-teams button{min-height:36px;white-space:normal;line-height:1.3;padding:6px}
+.app.brain-app.family-festival[data-ui-version] .issued-rejoin{display:flex;flex-direction:column;align-items:center;gap:6px;padding:10px;margin:8px 0;border-radius:12px;background:#e3f1e5;color:#194c38}
+.app.brain-app.family-festival[data-ui-version] .issued-rejoin strong{font-size:clamp(23px,7vmin,36px);letter-spacing:.12em;font-variant-numeric:tabular-nums}
+.app.brain-app.family-festival[data-ui-version] .game-heading-right .host-rejoin-open,.app.brain-app.family-festival[data-ui-version] .game-heading-right .player-camera-restore{flex:0 0 auto;padding:5px;min-width:30px;min-height:30px}
+.app.brain-app.family-festival[data-ui-version] .camera-external-url{display:block;width:100%;min-width:0;font-size:12px;min-height:32px;padding:5px 8px;margin-bottom:10px;text-align:center}
+.app.brain-app.family-festival[data-ui-version] .camera-external-guide{font-size:12px;line-height:1.35}
+
+/* Recovery controls remain readable without pushing the join actions off-screen. */
+.app.brain-app.family-festival[data-ui-version] .join-webview-guide,.app.brain-app.family-festival[data-ui-version] .rejoin-code-help{font-size:clamp(11px,2.8vmin,13px);line-height:1.35;color:#604626;margin:3px 0}
+.app.brain-app.family-festival[data-ui-version] .host-rejoin-dialog{max-height:100%;overflow:auto;overscroll-behavior:contain}
+.app.brain-app.family-festival[data-ui-version] .host-rejoin-teams button{overflow-wrap:anywhere}

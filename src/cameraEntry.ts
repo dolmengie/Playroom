@@ -5,7 +5,7 @@ export class CameraEntryError extends Error{
  readonly issue:CameraEntryIssue;
  constructor(issue:CameraEntryIssue,message:string){super(message);this.name='CameraEntryError';this.issue=issue;}
 }
-type EntryOptions={signal?:AbortSignal;timeoutMs?:number;optionalTimeoutMs?:number};
+type EntryOptions={signal?:AbortSignal;timeoutMs?:number;optionalTimeoutMs?:number;allowAlternateLens?:boolean};
 const cancelled=()=>new CameraEntryError('cancelled','카메라 확인을 취소했습니다.');
 const stop=(stream:MediaStream)=>stream.getTracks().forEach(t=>t.stop());
 const checkAbort=(signal:AbortSignal)=>{if(signal.aborted)throw cancelled();};
@@ -36,7 +36,7 @@ export async function cameraForEntry(devices: (Pick<MediaDevices,'getUserMedia'>
   // denied or slow. Do not leave an optional second request or track running.
   try{
    const track=stream.getVideoTracks()[0],current=track?.getSettings?.().deviceId;
-   const cameras=await bounded(devices.enumerateDevices?.()??Promise.resolve([]),signal,optionalMs,()=>Error('camera discovery timeout'));
+   const cameras=options.allowAlternateLens===false?[]:await bounded(devices.enumerateDevices?.()??Promise.resolve([]),signal,optionalMs,()=>Error('camera discovery timeout'));
    const wide=cameras.find(d=>d.kind==='videoinput'&&d.deviceId!==current&&/(front|selfie|user.facing|전면|前置|フロント)/i.test(d.label)&&/(ultra.?wide|wide.?angle|wide|광각|超广角|広角)/i.test(d.label));
    if(wide&&wide.deviceId){
     const candidate=await bounded(devices.getUserMedia({video:{...video,deviceId:{exact:wide.deviceId}},audio:false}),signal,optionalMs,()=>Error('alternate camera timeout'),stop);

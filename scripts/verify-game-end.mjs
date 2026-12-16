@@ -234,3 +234,67 @@ assert.equal((await worker.fetch(new Request('https://playroom.test/api/unknown'
 assert.equal((await worker.fetch(new Request('https://playroom.test/api/admin/defaults'),{})).status,401);
 
 await import('./verify-camera-entry.mjs');
+
+// Real worker route + durable state audit. Every iteration creates an independent
+// room, credential, grant, socket and score; both game modes are exercised.
+const {parseSeat,rememberSeat,browserCameraKind}=await import(load('src/playerSeat.ts'));
+for(let pass=1;pass<=10;pass++){
+ let state=null;const room=new RoomDurableObject({storage:{get:async()=>structuredClone(state),put:async(k,v)=>{state=structuredClone(v)},deleteAlarm:async()=>{},setAlarm:async()=>{}}});
+ const code='123456',path='/api/rooms/'+code+'/',env={DB:{prepare:()=>({bind:()=>({first:async()=>({code})})})},ROOMS:{idFromName:x=>x,get:()=>({fetch:(input,init)=>room.fetch(new Request(input,init))})}};
+ const call=(route,body={},headers={})=>worker.fetch(new Request('https://playroom.test'+path+route,{method:'POST',headers:{'content-type':'application/json',...headers},body:JSON.stringify(body)}),env);
+ const mode=pass%2?'game':'recreation';
+ const created=await room.fetch(new Request('https://room.internal/create',{method:'POST',body:JSON.stringify({code,title:'test',mode,teamNames:['Host','A','B'],memberRoster:['host','one','two'],hostTeam:'Host',hostMembers:['host']})}));assert.equal(created.status,200);
+ const payload={teamName:'A',memberNames:['one']},first=await call('join',payload);assert.equal(first.status,200);const j=await first.json(),cookie=first.headers.get('set-cookie'),credential=cookie.split(';')[0],auth={authorization:'Bearer '+state.hostToken};
+ // 1. Cookie scope, security attributes, privacy, and reload credential.
+ assert.match(cookie,/Path=\/api\/rooms\/123456\//);assert.match(cookie,/Secure; HttpOnly; SameSite=Strict/);assert.match(cookie,/Max-Age=86400/);assert.equal(first.headers.get('cache-control'),'no-store');
+ const restored=await call('resume-player',{}, {cookie:credential});assert.equal(restored.status,200);assert.equal((await restored.json()).teamId,j.teamId);assert.equal((await call('resume-player')).status,401);
+ // 2. Metadata contains no credential, invalid/expired storage safely ignored.
+ let raw;const store={setItem:(k,v)=>raw=v,removeItem:()=>raw=null};const seat={code,teamName:'A',teamId:j.teamId,expiresAt:Date.now()+1000,token:j.token};rememberSeat(store,seat);assert.ok(!raw.includes(j.token));assert.equal(parseSeat(raw).teamId,j.teamId);assert.equal(parseSeat(raw,seat.expiresAt),null);assert.equal(parseSeat('{'),null);
+ // 3. Authorization and membership: no takeover, no host-seat recovery.
+ assert.equal((await call('join',payload)).status,403);assert.equal((await call('join',{...payload,memberNames:['two']},{cookie:credential})).status,409);assert.equal((await call('rejoin-code',{teamId:j.teamId})).status,401);if(mode==='game')assert.equal((await call('rejoin-code',{teamId:state.participants.find(p=>p.isHost).teamId},auth)).status,404);
+ // 4. Existing connected socket replaced on authenticated request, score/answer preserved.
+ let closed=0;const stale={readyState:1,bufferedAmount:0,send(){},close(c){closed=c;},deserializeAttachment:()=>({participantId:j.participantId,role:'player'})};room.sockets.add(stale);const p=state.participants.find(p=>p.id===j.participantId);p.connected=true;p.score=200;state.gameAnswers[j.teamId]=1;
+ const rejoined=await call('join',payload,{cookie:credential});assert.equal(rejoined.status,200);assert.equal((await rejoined.json()).participantId,j.participantId);assert.equal(closed,4002);assert.equal(room.sockets.has(stale),false);assert.equal(state.participants.find(p=>p.id===j.participantId).score,200);assert.equal(state.gameAnswers[j.teamId],1);
+ // 5. Grants are private, preflight does not consume a correct code.
+ const issue=async()=>{const r=await call('rejoin-code',{teamId:j.teamId},auth);assert.equal(r.status,200);return r.json();};let grant=await issue();assert.match(grant.code,/^\d{6}$/);assert.ok(grant.expiresAt>Date.now());
+ const details=await (await room.fetch(new Request('https://room.internal/details'))).json();assert.ok(!JSON.stringify(details).includes(j.token));assert.ok(!('rejoin' in details.room.participants.find(p=>p.id===j.participantId)));assert.equal((await call('rejoin-check',{teamId:j.teamId,recoveryCode:grant.code})).status,200);
+ // 6. Wrong-code attempt cap, stale and expired code.
+ const wrong=grant.code==='123456'?'654321':'123456';for(let i=0;i<5;i++)assert.equal((await call('rejoin-check',{teamId:j.teamId,recoveryCode:wrong})).status,403);assert.equal((await call('rejoin-check',{teamId:j.teamId,recoveryCode:grant.code})).status,403);grant=await issue();state.participants.find(p=>p.id===j.participantId).rejoin.expiresAt=Date.now()-1;assert.equal((await call('rejoin-check',{teamId:j.teamId,recoveryCode:grant.code})).status,403);
+ // 7. One-time recovery from cleared cookies rotates token without losing team.
+ grant=await issue();const recovery=await call('join',{...payload,recoveryCode:grant.code});assert.equal(recovery.status,200);const r=await recovery.json();assert.notEqual(r.token,j.token);assert.equal(r.teamId,j.teamId);assert.equal(r.participantId,j.participantId);assert.equal(state.gameAnswers[j.teamId],1);assert.equal(state.participants.find(p=>p.id===j.participantId).score,200);assert.equal((await call('resume-player',{}, {cookie:credential})).status,401);assert.equal((await call('join',{...payload,recoveryCode:grant.code})).status,403);
+ // 8. Old socket commands cannot modify game state.
+ state.status='PLAYING';state.gamePhase='ANSWERING';state.gameId='clock';state.roundToken='round';state.endsAt=Date.now()+10000;delete state.gameAnswers[j.teamId];await room.handleMessage(stale,'player',{type:'GAME_ANSWER',choice:0,roundToken:'round'});assert.equal(state.gameAnswers[j.teamId],undefined);
+ // 9. Browser detection, mobile single capture, genuine denial remains blocking.
+ assert.equal(browserCameraKind('SamsungBrowser/26.0'),'samsung');assert.equal(browserCameraKind('KAKAOTALK 11 Android'),'kakao');assert.equal(browserCameraKind('Chrome/135'),'other');let captures=0;await cameraForEntry({getUserMedia:async()=>{captures++;return camera;},enumerateDevices:async()=>[{kind:'videoinput',label:'Front ultra wide',deviceId:'wide'}]},true,{allowAlternateLens:false});assert.equal(captures,1);await assert.rejects(cameraForEntry({getUserMedia:async()=>{throw new DOMException('denied','NotAllowedError');}},true,{allowAlternateLens:false}),/카메라 권한을 허용해야/);
+ // 10. Explicit departure revokes credential; no change to other team/host.
+ const leave=await call('leave',{}, {cookie:recovery.headers.get('set-cookie').split(';')[0]});assert.equal(leave.status,200);assert.match(leave.headers.get('set-cookie'),/Max-Age=0/);assert.equal((await call('resume-player',{}, {authorization:'Bearer '+r.token})).status,401);assert.equal(state.participants.length,mode==='game'?1:0);
+ console.log('Browser rejoin audit '+pass+'/10: ten security, permission, persistence, lifecycle and scoring perspectives passed.');
+}
+console.log('100 browser rejoin scenario checks passed.');
+
+// WebSocket upgrade and stale-close race, with realistic event callbacks.
+// Node does not accept a 101 Response, so adapt only that response in this test.
+{
+ const NativeResponse=globalThis.Response, originalPair=globalThis.WebSocketPair;
+ class TestResponse extends NativeResponse{constructor(body,init){if(init?.status===101){super(null,{status:200});Object.defineProperty(this,'status',{value:101});this.webSocket=init.webSocket;}else super(body,init);}}
+ class TestSocket{readyState=1;listeners={};messages=[];bufferedAmount=0;accept(){}serializeAttachment(a){this.attachment=a;}deserializeAttachment(){return this.attachment;}addEventListener(name,fn){this.listeners[name]=fn;}send(v){this.messages.push(JSON.parse(v));}close(code){this.readyState=3;this.closeCode=code;this.listeners.close?.();}}
+ try{
+  globalThis.Response=TestResponse;globalThis.WebSocketPair=class{constructor(){this[0]=new TestSocket();this[1]=new TestSocket();this[0].peer=this[1];}};
+  for(let pass=0;pass<10;pass++){
+   let state=null;const room=new RoomDurableObject({storage:{get:async()=>structuredClone(state),put:async(k,v)=>{state=structuredClone(v)},deleteAlarm:async()=>{},setAlarm:async()=>{}}});
+   const post=(path,body)=>new Request('https://room.internal/'+path,{method:'POST',body:JSON.stringify(body)});
+   await room.fetch(post('create',{code:'123456',title:'test',teamNames:['A','B'],memberRoster:['one','two']}));
+   const player=await (await room.fetch(post('join',{teamName:'A',memberNames:['one']}))).json();
+   const connect=token=>room.fetch(new Request('https://room.internal/ws?token='+encodeURIComponent(token),{headers:{Upgrade:'websocket'}}));
+   const first=await connect(player.token);assert.equal(first.status,101);const old=first.webSocket.peer;
+   assert.equal((await connect('invalid')).status,401);assert.equal(old.readyState,1);
+   const second=await connect(player.token);assert.equal(second.status,101);const current=second.webSocket.peer;
+   assert.equal(old.closeCode,4002);assert.equal(room.sockets.has(old),false);assert.equal(room.sockets.has(current),true);
+   await room.commandTail;assert.equal(state.participants[0].connected,true);assert.equal(room.sockets.size,1);
+   await room.handleMessage(old,'player',{type:'PING',nonce:99});assert.ok(!old.messages.some(m=>m.nonce===99));
+   current.close(1000);await room.commandTail;assert.equal(state.participants[0].connected,false);
+   const third=await connect(player.token);assert.equal(third.status,101);assert.equal(state.participants[0].connected,true);
+  }
+ }finally{globalThis.Response=NativeResponse;globalThis.WebSocketPair=originalPair;}
+ console.log('10 authenticated WebSocket replacement, stale close, invalid token and return cycles passed.');
+}
