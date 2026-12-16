@@ -1,0 +1,86 @@
+name: Continuous quality
+on:
+  push:
+    branches: [main]
+  pull_request:
+    branches: [main]
+  workflow_dispatch:
+  schedule:
+    - cron: '17 * * * *'
+permissions:
+  contents: read
+concurrency:
+  group: continuous-quality-${{ github.workflow }}-${{ github.ref }}-${{ github.event_name == 'schedule' }}
+  cancel-in-progress: false
+jobs:
+  isolated-worker:
+    if: github.event_name != 'schedule'
+    runs-on: ubuntu-latest
+    timeout-minutes: 12
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          fetch-depth: 0
+          persist-credentials: false
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+      - name: Install repository dependencies
+        run: |
+          if test -f package-lock.json; then npm ci; else npm install; fi
+      - name: Verify production smoke detector itself
+        run: node --test scripts/quality-smoke.test.mjs scripts/quality-gate.test.mjs
+      - name: Camera permission contracts
+        run: node scripts/verify-camera-entry.mjs
+      - name: Actual isolated Worker, D1, Durable Objects and WebSockets
+        run: node scripts/quality-worker-e2e.mjs
+        env:
+          QUALITY_REPORT: quality-results/worker-e2e.json
+      - name: Require all real runtime contracts
+        shell: bash
+        env:
+          BASE_SHA: ${{ github.event.pull_request.base.sha || github.event.before }}
+        run: |
+          previous=""
+          if [[ "${GITHUB_EVENT_NAME}" == "pull_request" || "${GITHUB_EVENT_NAME}" == "push" ]]; then
+            [[ "$BASE_SHA" =~ ^[0-9a-f]{40}$ ]] || { echo "Missing or invalid base SHA"; exit 1; }
+          fi
+          if [[ "$BASE_SHA" =~ ^[0-9a-f]{40}$ && "$BASE_SHA" != "0000000000000000000000000000000000000000" ]]; then
+            git cat-file -e "$BASE_SHA^{commit}" || { echo "Cannot verify base commit"; exit 1; }
+            if git cat-file -e "$BASE_SHA:scripts/quality-contracts.json" 2>/dev/null; then
+              previous="$RUNNER_TEMP/previous-quality-contracts.json"
+              git show "$BASE_SHA:scripts/quality-contracts.json" > "$previous"
+            fi
+          fi
+          if [[ -n "$previous" ]]; then
+            node scripts/quality-gate.mjs quality-results/worker-e2e.json "$previous"
+          else
+            node scripts/quality-gate.mjs quality-results/worker-e2e.json
+          fi
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: worker-quality-${{ github.sha }}-${{ github.run_attempt }}
+          path: quality-results/
+          if-no-files-found: warn
+          retention-days: 21
+  production-static-smoke:
+    if: github.event_name == 'schedule' || github.event_name == 'workflow_dispatch'
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          persist-credentials: false
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+      - run: node --test scripts/quality-smoke.test.mjs
+      - run: node scripts/quality-production-smoke.mjs
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: deployed-static-smoke-${{ github.run_id }}-${{ github.run_attempt }}
+          path: quality-results/
+          if-no-files-found: warn
+          retention-days: 21

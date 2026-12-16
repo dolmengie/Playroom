@@ -1,0 +1,25 @@
+{
+  "schemaVersion": 1,
+  "worker": [
+    "worker.isolated-runtime-startup",
+    "worker.admin-authentication",
+    "worker.recreation.room-create-auth",
+    "worker.recreation.join-cookie-and-duplicates",
+    "worker.recreation.real-multi-client-connection",
+    "worker.recreation.host-only-controls-and-synchronization",
+    "worker.recreation.host-disconnect-auto-pause-resume",
+    "worker.recreation.seat-recovery-and-stale-socket",
+    "worker.recreation.real-server-deadline-and-answer-privacy",
+    "worker.recreation.reveal-confirm-next-and-close",
+    "worker.game.room-create-auth",
+    "worker.game.join-cookie-and-duplicates",
+    "worker.game.real-multi-client-connection",
+    "worker.game.host-only-controls-and-synchronization",
+    "worker.game.host-disconnect-auto-pause-resume",
+    "worker.game.seat-recovery-and-stale-socket",
+    "worker.game.real-server-deadline-and-answer-privacy",
+    "worker.game.reveal-confirm-next-and-close",
+    "worker.recreation.unanswered-timeout",
+    "worker.game.unanswered-timeout"
+  ]
+}
