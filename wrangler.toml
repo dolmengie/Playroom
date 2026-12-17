@@ -2,6 +2,8 @@ name = "playroom"
 main = "worker/index.ts"
 compatibility_date = "2026-12-07"
 compatibility_flags = ["nodejs_compat"]
+# Keep production workers.dev available; only public Preview hostnames are disabled.
+preview_urls = false
 
 [assets]
 directory = "./dist"
@@ -21,3 +23,13 @@ new_sqlite_classes = ["RoomDurableObject"]
 binding = "DB"
 database_name = "playroom-db"
 database_id = "6f686f3e-dd6d-42cc-aaef-ba88b4917bdc"
+
+# Separate Preview resources; never reuse production D1 or DO storage.
+[[previews.d1_databases]]
+binding = "DB"
+database_name = "playroom-preview-db"
+database_id = "67ae5de6-331b-45c6-ade8-58f9f2eb6876"
+
+[[previews.durable_objects.bindings]]
+name = "ROOMS"
+class_name = "RoomDurableObject"
