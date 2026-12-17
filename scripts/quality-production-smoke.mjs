@@ -16,7 +16,8 @@ export async function smoke(fetcher=fetch){
     assert.ok(body.trim().length>0,'empty response for '+url.pathname);
     return body;
   };
-  const html=await get('/',/text\/html/i);
+  // Ignore commented-out markup; the smoke only checks canonical Vite HTML, not a general HTML parser.
+  const html=(await get('/',/text\/html/i)).replace(/<!--[\s\S]*?(?:-->|$)/g,' ');
   assert.match(html,/<html\b/i);
   assert.match(html,/id=["']root["']/i,'React mount point missing');
   const scripts=[...html.matchAll(/<script\b[^>]*\bsrc=["']([^"']+)["']/gi)].map(m=>m[1]);
