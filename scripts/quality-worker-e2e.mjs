@@ -88,6 +88,20 @@ async function rejectSocket(code) {
   await until(()=>rejected,5000,'unauthorized socket must be rejected',()=>socket.readyState===WebSocket.OPEN);
   assert.notEqual(socket.readyState,WebSocket.OPEN);
 }
+// Restart the same isolated bindings and persistent local state, not a new DB.
+async function startWorker(){
+  const port=await freePort();base='http://127.0.0.1:'+port;
+  worker=spawn(process.execPath,[cli,'dev','--config',isolatedConfig,'--local','--ip','127.0.0.1','--port',String(port),'--inspector-port','0','--persist-to',state,'--show-interactive-dev-session','false'],{cwd:root,env,detached:process.platform!=='win32',stdio:'ignore'});
+  let ready=false;const deadline=Date.now()+60000;
+  while(Date.now()<deadline&&!closed(worker)){try{const r=await fetch(base+'/',{signal:AbortSignal.timeout(1500)});if(r.ok&&(await r.text()).includes('isolated QA fixture')){ready=true;break;}}catch{}await sleep(250);}
+  assert.ok(ready,'local Worker did not start with isolated test assets');
+}
+async function hardStopWorker(){
+  assert.notEqual(process.platform,'win32','cold restart requires process-group termination');
+  assert.ok(worker&&!closed(worker),'cold restart requires a running Worker');
+  process.kill(-worker.pid,'SIGKILL');
+  await until(()=>closed(worker),10000,'hard-stopped Worker process exit');
+}
 const stateOf=(room,team)=>room.participants.find(p=>p.teamName===team);
 async function exercise(mode, admin) {
   const prefix='worker.'+mode;
@@ -201,15 +215,144 @@ async function exercise(mode, admin) {
     const list=(await request('/api/rooms')).data.rooms;assert.ok(!list.some(r=>r.code===created.code));
   });
 }
+async function coldRoom(mode,admin){
+  const teams=['Host Team','Alpha Team','Beta Team'],members=['QA_HOST','QA_ALPHA','QA_BETA'];
+  const created=(await request('/api/rooms',{token:admin,body:{title:'Synthetic cold restart QA',mode,teamNames:teams,memberRoster:members,...(mode==='game'?{hostTeam:teams[0],hostMembers:[members[0]]}:{})}})).data;
+  const path='/api/rooms/'+created.code;
+  const a=(await request(path+'/join',{body:{teamName:teams[1],memberNames:[members[1]]}})).data;
+  const b=(await request(path+'/join',{body:{teamName:teams[2],memberNames:[members[2]]}})).data;
+  const host=await ws(created.code,created.hostToken),alpha=await ws(created.code,a.token),beta=await ws(created.code,b.token);
+  await host.room(r=>r.hostConnected&&stateOf(r,teams[1])?.connected&&stateOf(r,teams[2])?.connected,'all cold-test seats online');
+  host.send('SELECT_GAME',{gameId:'missing-card'});
+  await host.room(r=>r.gameId==='missing-card'&&r.gamePhase==='WAITING','cold test game selection');
+  return {mode,created,path,a,b,host,alpha,beta,teams};
+}
+function assertPreserved(room,before){
+  assert.equal(room.roundToken,before.roundToken,'round identity must survive restart');
+  assert.equal(room.roundIndex,before.roundIndex);
+  assert.equal(room.gameId,before.gameId);
+  assert.equal(room.game.prompt,before.game.prompt);
+  assert.deepEqual(room.game.options,before.game.options);
+  assert.deepEqual(room.participants.map(p=>[p.teamId,p.score]),before.participants.map(p=>[p.teamId,p.score]));
+  assert.equal(room.gameAnswersCount,before.gameAnswersCount);
+  assert.deepEqual(room.answeredTeamIds,before.answeredTeamIds);
+}
+async function pausedAfterRestart(entry,before){
+  const detail=(await request(entry.path+'/details')).data.room;
+  assert.equal(detail.status,'PAUSED','host-absent persisted timer must be paused');
+  assert.equal(detail.hostConnected,false);
+  assert.equal(detail.endsAt,null);
+  assert.ok(detail.participants.every(p=>!p.connected),'offline seats must not be reported online');
+  const alpha=await ws(entry.created.code,entry.a.token);
+  const paused=await alpha.room(()=>true,'first player state after hard restart');
+  assert.equal(paused.status,'PAUSED');assert.equal(paused.hostConnected,false);assert.equal(paused.endsAt,null);
+  assert.equal(paused.gamePhase,before.gamePhase,'phase cannot advance without host');
+  assertPreserved(paused,before);
+  assert.equal(stateOf(paused,entry.teams[1]).connected,true);
+  assert.ok(paused.participants.filter(p=>p.teamName!==entry.teams[1]).every(p=>!p.connected));
+  return {alpha,paused};
+}
+async function closeColdRoom(entry,admin){
+  await request('/api/admin/rooms/'+entry.created.code+'/end',{body:{},token:admin});
+}
+async function coldRestartContracts(admin){
+  const modes=['recreation','game'];
+  const memory=[],manual=[];
+  for(const mode of modes){
+    memory.push(await coldRoom(mode,admin));
+    manual.push(await coldRoom(mode,admin));
+  }
+  for(const entry of manual){
+    entry.host.send('GAME_START');
+    await entry.host.room(r=>r.gamePhase==='INTRO','manual pause intro');
+    entry.host.send('GAME_PAUSE');
+    entry.before=await entry.host.room(r=>r.status==='PAUSED','manual pause saved');
+  }
+  for(const entry of memory)entry.host.send('GAME_START');
+  for(const entry of memory)entry.before=await entry.host.room(r=>r.gamePhase==='MEMORIZE','memory before hard restart',45000);
+  await hardStopWorker();
+  // Restart after the original memory deadlines: alarm-first delivery must not
+  // advance a phase or award points while no host is connected.
+  await sleep(Math.max(0,Math.max(...memory.map(e=>e.before.endsAt))-Date.now())+500);
+  await startWorker();
+  const errors=[];
+  for(const entry of memory){
+    try{await record('worker.'+entry.mode+'.cold-restart-memory',async()=>{
+      const {alpha,paused}=await pausedAfterRestart(entry,entry.before);
+      assert.equal(paused.pausedRemaining,0);
+      assert.equal(paused.game.correctAnswer,undefined);
+      if(entry.mode==='game')assert.deepEqual(paused.game.scene,entry.before.game.scene);
+      else assert.equal(paused.game.scene,undefined);
+      const mark=alpha.events.length;
+      alpha.send('PING',{nonce:7621});
+      await alpha.wait(e=>e.type==='PONG'&&e.nonce===7621,'paused player ping',10000,mark);
+      assert.ok(!alpha.events.slice(mark).some(e=>e.type==='STATE'&&e.room.gamePhase!=='MEMORIZE'));
+      // Existing zero-remaining policy resumes the same round; a replay policy
+      // is not introduced by the cold-start repair.
+      const host=await ws(entry.created.code,entry.created.hostToken);
+      const resume=await host.room(r=>r.hostConnected&&r.status==='PLAYING','host reconnect resumes');
+      assertPreserved(resume,entry.before);
+      await host.room(r=>r.gamePhase==='ANSWERING','memory deadline resumes to answering',15000);
+      await closeColdRoom(entry,admin);
+    });}catch(error){errors.push(error);}
+  }
+  for(const entry of manual){
+    try{await record('worker.'+entry.mode+'.cold-restart-manual-pause',async()=>{
+      // Host-first wakeup must not convert a deliberate pause into auto-resume.
+      const host=await ws(entry.created.code,entry.created.hostToken);
+      const paused=await host.room(()=>true,'host-first state after restart');
+      assert.equal(paused.status,'PAUSED');assert.equal(paused.hostConnected,true);
+      assert.equal(paused.endsAt,null);assert.equal(paused.pausedRemaining,entry.before.pausedRemaining);
+      assert.equal(paused.gamePhase,entry.before.gamePhase);
+      assertPreserved(paused,entry.before);
+      assert.ok(paused.participants.filter(p=>!p.isHost).every(p=>!p.connected));
+      host.send('GAME_RESUME');
+      await host.room(r=>r.status==='PLAYING'&&r.endsAt>r.serverNow,'deliberate resume preserved');
+      await closeColdRoom(entry,admin);
+    });}catch(error){errors.push(error);}
+  }
+  if(errors.length)throw new AggregateError(errors,'cold restart memory/manual cases failed');
+  const answering=[];
+  for(const mode of modes)answering.push(await coldRoom(mode,admin));
+  for(const entry of answering)entry.host.send('GAME_START');
+  for(const entry of answering){
+    const memorized=await entry.host.room(r=>r.gamePhase==='MEMORIZE','answer test memorize',45000);
+    const correct=memorized.game.options.indexOf(memorized.game.scene.tokens[memorized.game.scene.marks[0]]);
+    assert.ok(correct>=0,'independent missing-card answer');
+    entry.correct=correct;
+    const active=await entry.host.room(r=>r.gamePhase==='ANSWERING','answer before restart',30000);
+    entry.alpha.send('GAME_ANSWER',{choice:correct,roundToken:active.roundToken});
+    entry.before=await entry.host.room(r=>r.gamePhase==='ANSWERING'&&r.gameAnswersCount===1,'partial answer saved');
+  }
+  await hardStopWorker();
+  await startWorker();
+  for(const entry of answering){
+    try{await record('worker.'+entry.mode+'.cold-restart-partial-answer',async()=>{
+      const {alpha,paused}=await pausedAfterRestart(entry,entry.before);
+      assert.equal(paused.gameAnswersCount,1);assert.equal(paused.game.correctAnswer,undefined);
+      const ix=alpha.events.length;
+      alpha.send('GAME_ANSWER',{choice:(entry.correct+1)%entry.before.game.options.length,roundToken:paused.roundToken});
+      await alpha.wait(e=>e.type==='ERROR'&&e.command==='GAME_ANSWER','paused answer rejected',10000,ix);
+      const host=await ws(entry.created.code,entry.created.hostToken);
+      const resumed=await host.room(r=>r.status==='PLAYING'&&r.hostConnected,'host resumes partial answer');
+      assertPreserved(resumed,entry.before);
+      const revealed=await host.room(r=>r.gamePhase==='REVEALED','preserved deadline reveals',25000);
+      assert.equal(revealed.game.correctAnswer,entry.correct);
+      assert.equal(stateOf(revealed,entry.teams[1]).score,100,'original accepted answer scored once');
+      assert.equal(stateOf(revealed,entry.teams[2]).score,0);
+      assert.equal(revealed.gameResults.find(p=>p.teamId===entry.b.teamId).choice,null);
+      if(entry.mode==='game')assert.equal(stateOf(revealed,entry.teams[0]).score,0);
+      await closeColdRoom(entry,admin);
+    });}catch(error){errors.push(error);}
+  }
+  if(errors.length)throw new AggregateError(errors,'cold restart partial-answer cases failed');
+}
+
 try {
   await record('worker.isolated-runtime-startup',async()=>{
     const init=spawnSync(process.execPath,[cli,'d1','execute','playroom-quality-db','--config',isolatedConfig,'--local','--file',join(root,'schema.sql'),'--persist-to',state],{cwd:root,env,timeout:60000,stdio:'pipe'});
     assert.equal(init.status,0,'isolated D1 initialization failed');
-    const port=await freePort();base='http://127.0.0.1:'+port;
-    worker=spawn(process.execPath,[cli,'dev','--config',isolatedConfig,'--local','--ip','127.0.0.1','--port',String(port),'--inspector-port','0','--persist-to',state,'--show-interactive-dev-session','false'],{cwd:root,env,detached:process.platform!=='win32',stdio:'ignore'});
-    let ready=false;const deadline=Date.now()+60000;
-    while(Date.now()<deadline&&!closed(worker)){try{const r=await fetch(base+'/',{signal:AbortSignal.timeout(1500)});if(r.ok&&(await r.text()).includes('isolated QA fixture')){ready=true;break;}}catch{}await sleep(250);}
-    assert.ok(ready,'local Worker did not start with isolated test assets');
+    await startWorker();
   });
   let admin;
   await record('worker.admin-authentication',async()=>{
@@ -220,6 +363,7 @@ try {
   // Sequential scenarios share only this freshly created temporary database.
   await exercise('recreation',admin);
   await exercise('game',admin);
+  await coldRestartContracts(admin);
   assert.deepEqual(results.map(x=>x.id).sort(),[...required].sort(),'all required contracts must execute exactly once');
 } catch(error) {
   console.error('Worker E2E failed:',error.message);

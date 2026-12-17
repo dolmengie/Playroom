@@ -243,7 +243,30 @@ export class RoomDurableObject {
   private socketQuota=new WeakMap<WebSocket,{started:number;count:number}>();
   private commandTail:Promise<unknown>=Promise.resolve();
   private enqueueCommand<T>(work:()=>Promise<T>):Promise<T>{const next=this.commandTail.then(work);this.commandTail=next.catch(()=>{});return next;}
-  constructor(state: DurableObjectState) { this.state=state; }
+  constructor(state: DurableObjectState) {
+    this.state=state;
+    // Standard (non-hibernating) accepted sockets belong to this instance.
+    // After a hard restart, persisted connection flags are not live sockets.
+    this.state.blockConcurrencyWhile(async()=>{
+      const room=await this.getState();
+      if(!room||room.status==='ENDED')return;
+      if(room.expiresAt&&Date.now()>=room.expiresAt){await this.endRoom();return;}
+      let changed=Boolean(room.hostConnected);
+      room.hostConnected=false;
+      for(const participant of room.participants){
+        if(participant.connected)changed=true;
+        participant.connected=false;
+      }
+      if(room.status==='PLAYING'&&room.endsAt!==null){
+        // Match the existing host-disconnect policy; crash time is unknown.
+        room.pausedRemaining=Math.max(0,room.endsAt-Date.now());
+        room.endsAt=null;room.status='PAUSED';room.hostDisconnectedPause=true;
+        await this.state.storage.deleteAlarm();
+        changed=true;
+      }
+      if(changed)await this.save(room);
+    });
+  }
   private async getState():Promise<RoomState|null>{
     const room=await this.state.storage.get<RoomState>('room')??null;
     if(!room)return null;

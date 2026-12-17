@@ -20,6 +20,12 @@
     "worker.game.real-server-deadline-and-answer-privacy",
     "worker.game.reveal-confirm-next-and-close",
     "worker.recreation.unanswered-timeout",
-    "worker.game.unanswered-timeout"
+    "worker.game.unanswered-timeout",
+    "worker.recreation.cold-restart-memory",
+    "worker.recreation.cold-restart-manual-pause",
+    "worker.recreation.cold-restart-partial-answer",
+    "worker.game.cold-restart-memory",
+    "worker.game.cold-restart-manual-pause",
+    "worker.game.cold-restart-partial-answer"
   ]
 }
