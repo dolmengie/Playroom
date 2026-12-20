@@ -19,3 +19,6 @@ test('quality.gate.commit-and-run-identity',()=>validateIdentity({commit:'head',
 test('quality.gate.stale-commit',()=>assert.throws(()=>validateIdentity({commit:'old',runId:'42'},{sha:'head',runId:'42'}),/wrong commit/));
 test('quality.gate.stale-run',()=>assert.throws(()=>validateIdentity({commit:'head',runId:'old'},{sha:'head',runId:'42'}),/wrong run/));
 test('quality.gate.missing-identity',()=>assert.throws(()=>validateIdentity({},{sha:'head',runId:'42'}),/wrong commit/));
+
+// Additional bootstrap and exact-attempt regressions.
+import './quality-gate-new-fixtures.mjs';

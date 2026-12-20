@@ -372,6 +372,6 @@ try {
   for(const socket of sockets)try{socket.close();}catch{}
   if(worker&&!closed(worker)){try{process.kill(process.platform==='win32'?worker.pid:-worker.pid,'SIGTERM');}catch{}await sleep(600);if(!closed(worker))try{process.kill(process.platform==='win32'?worker.pid:-worker.pid,'SIGKILL');}catch{}}
   mkdirSync(dirname(reportPath),{recursive:true});
-  writeFileSync(reportPath,JSON.stringify({suite:'isolated-worker-e2e',commit:process.env.GITHUB_SHA||null,runId:process.env.GITHUB_RUN_ID||null,expected:required.length,executed:results.length,passed:results.filter(x=>x.status==='passed').length,failed:results.filter(x=>x.status==='failed').length,complete:results.length===required.length&&new Set(results.map(x=>x.id)).size===required.length&&required.every(id=>results.some(x=>x.id===id&&x.status==='passed')),results},null,2)+'\n');
+  writeFileSync(reportPath,JSON.stringify({suite:'isolated-worker-e2e',commit:process.env.GITHUB_SHA||null,runId:process.env.GITHUB_RUN_ID||null,runAttempt:process.env.GITHUB_RUN_ATTEMPT||null,expected:required.length,executed:results.length,passed:results.filter(x=>x.status==='passed').length,failed:results.filter(x=>x.status==='failed').length,complete:results.length===required.length&&new Set(results.map(x=>x.id)).size===required.length&&required.every(id=>results.some(x=>x.id===id&&x.status==='passed')),results},null,2)+'\n');
   rmSync(temp,{recursive:true,force:true,maxRetries:5,retryDelay:100});
 }
