@@ -32,3 +32,10 @@ for(const path of files){
 console.log('Release asset audit: '+files.size+' unique local audio/image/character resources verified in dist; '+Object.values(music).filter(v=>v.source==='recording').length+'/9 original recordings.');
 
 const drumMeta=JSON.parse(readFileSync('assets/audio/result/manifest.json','utf8'));assert.deepEqual(JSON.parse(readFileSync('dist/audio/result/manifest.json','utf8')),drumMeta);assert.equal(createHash('sha256').update(readFileSync('dist/audio/result/result-drum.wav')).digest('hex'),drumMeta.sha256);console.log('Published full selected drum recording hash verified.');
+
+const puzzle=JSON.parse(readFileSync('public/images/puzzle/manifest.json','utf8'));
+assert.deepEqual(JSON.parse(readFileSync('dist/images/puzzle/manifest.json','utf8')),puzzle);
+for(const image of Object.values(puzzle)){
+ const data=readFileSync('dist/images/puzzle/'+image.file);
+ assert.equal(createHash('sha256').update(data).digest('hex'),image.sha256,'Published puzzle photo hash: '+image.file);
+}
