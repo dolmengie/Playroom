@@ -826,3 +826,14 @@
 .app.brain-app.family-festival[data-ui-version] .join-webview-guide,.app.brain-app.family-festival[data-ui-version] .rejoin-code-help{font-size:clamp(11px,2.8vmin,13px);line-height:1.35;color:#604626;margin:3px 0}
 .app.brain-app.family-festival[data-ui-version] .host-rejoin-dialog{max-height:100%;overflow:auto;overscroll-behavior:contain}
 .app.brain-app.family-festival[data-ui-version] .host-rejoin-teams button{overflow-wrap:anywhere}
+
+/* The question and solution share a single 600×600 photo coordinate system.
+   Numbers never take space inside the completed picture. */
+.picture-puzzle{margin:0;width:100%;height:100%;min-width:0;min-height:0;box-sizing:border-box}
+.picture-puzzle-question{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:clamp(3px,1vmin,9px)}
+.picture-puzzle-piece{display:grid;grid-template-rows:minmax(0,1fr) auto;place-items:center;gap:2px;min-width:0;min-height:0;background:#fff8ef;border:1px solid #e2c69f;border-radius:8px;padding:3px;box-sizing:border-box}
+.picture-puzzle-strip{width:100%;height:100%;min-height:0;display:block;overflow:hidden}
+.picture-puzzle-piece b,.picture-puzzle-order{font-size:clamp(14px,3.5vmin,23px);font-weight:800;color:#593d2b;line-height:1.2}
+.picture-puzzle-reveal{display:grid;grid-template-rows:minmax(0,1fr) auto;justify-items:center;gap:4px}
+.picture-puzzle-original{display:block;width:100%;height:100%;min-height:0;object-fit:contain;object-position:center}
+.picture-puzzle-order{max-width:100%;text-align:center;white-space:nowrap}

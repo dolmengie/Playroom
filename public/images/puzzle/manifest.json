@@ -1,0 +1,78 @@
+{
+  "red-panda": {
+    "file": "red-panda.webp",
+    "author": "Mattis2412",
+    "source": "https://commons.wikimedia.org/wiki/File:Red_Panda_04.jpg",
+    "license": "CC0-1.0",
+    "crop": [
+      150,
+      0,
+      833,
+      683
+    ],
+    "sourceSize": [
+      960,
+      683
+    ],
+    "width": 600,
+    "height": 600,
+    "sha256": "4d553b10e42e26ad31732acca07d1425a18cd2ad5e2ae00882a353c2cefbfea1"
+  },
+  "tiger": {
+    "file": "tiger.webp",
+    "author": "Mathias Appel",
+    "source": "https://commons.wikimedia.org/wiki/File:Tiger_-_Flickr_-_Mathias_Appel.jpg",
+    "license": "CC0-1.0",
+    "crop": [
+      210,
+      0,
+      850,
+      640
+    ],
+    "sourceSize": [
+      960,
+      640
+    ],
+    "width": 600,
+    "height": 600,
+    "sha256": "30c1a6fb7dfe6f4b5415d815ffff61db98055a5113127deec8685c735652e49b"
+  },
+  "canal": {
+    "file": "canal.webp",
+    "author": "Kaci Baum",
+    "source": "https://commons.wikimedia.org/wiki/File:Amsterdam_Canal_Houses_(Unsplash).jpg",
+    "license": "CC0-1.0",
+    "crop": [
+      0,
+      92,
+      480,
+      572
+    ],
+    "sourceSize": [
+      960,
+      641
+    ],
+    "width": 600,
+    "height": 600,
+    "sha256": "669790ff4cbe77141e1f0e96a5a84bef7fbf701a7d207b301fa9d006d5920c68"
+  },
+  "snowglobe": {
+    "file": "snowglobe.webp",
+    "author": "Darren Coleshill",
+    "source": "https://commons.wikimedia.org/wiki/File:Christmas_snowglobe_(Unsplash).jpg",
+    "license": "CC0-1.0",
+    "crop": [
+      65,
+      146,
+      419,
+      500
+    ],
+    "sourceSize": [
+      500,
+      500
+    ],
+    "width": 600,
+    "height": 600,
+    "sha256": "19dccac8c298539eb4268dbc5a3bbc84736154287846d3642639df03ea7462fb"
+  }
+}
