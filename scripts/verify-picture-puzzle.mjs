@@ -39,6 +39,7 @@ for(const seed of [undefined,...Array.from({length:50},(_,i)=>i)])for(let round=
  assert.deepEqual([...question.matchAll(/<b>(\d+)번<\/b>/g)].map(m=>+m[1]),Array.from({length:n},(_,i)=>i+1));
  assert.doesNotMatch(question,/<img |picture-puzzle-order/);
  assert.equal([...reveal.matchAll(/<img /g)].length,1);
+ assert.match(reveal,/<div class="picture-puzzle-photo-frame"><img [^>]+\/><\/div><figcaption /);
  assert.doesNotMatch(reveal,/<svg |<image /);
  assert.ok(reveal.includes('src="'+source+'"'));
  const labels=Array.from({length:n},(_,i)=>pieces.indexOf(i)+1);

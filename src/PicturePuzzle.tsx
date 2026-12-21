@@ -15,7 +15,7 @@ export function PicturePuzzle({pieces,round,'data-reveal':reveal,example=false}:
  const height=SIZE/count;
  const order=Array.from({length:count},(_,i)=>pieces.indexOf(i)+1);
  if(reveal)return <figure className="picture-puzzle picture-puzzle-reveal" data-reveal={reveal} aria-label="복원된 그림">
-  <img className="picture-puzzle-original" src={photo.src} alt={photo.alt} width={SIZE} height={SIZE}/>
+  <div className="picture-puzzle-photo-frame"><img className="picture-puzzle-original" src={photo.src} alt={photo.alt} width={SIZE} height={SIZE}/></div>
   <figcaption className="picture-puzzle-order" aria-label={'위에서 아래로 복원한 조각 번호: '+order.join('번, ')+'번'}>{order.join(' → ')}</figcaption>
  </figure>;
  return <div className="picture-puzzle picture-puzzle-question" data-reveal={reveal} aria-label="번호가 붙은 그림 조각" style={{gridTemplateRows:'repeat('+Math.ceil(count/2)+', minmax(0,1fr))'}}>
