@@ -80,3 +80,34 @@ for(let pass=0;pass<10;pass++){
  }console.log('UX20 pass '+(pass+1)+'/10: 20 games × 3 rounds × 20 code/data checks');
 }
 console.log('UX20 cases: '+cases+', checks: '+checks+' (not browser visual inspections)');
+
+// Age-inclusive observation budget and gentler first target round.
+// Independent constants in the test ensure both fixed and seeded regressions fail closed.
+const geometryURL=await load('src/sceneGeometry.ts'),audioURL=await load('src/quizAudio.ts');
+const {targetPoints,scoreAt}=await import(geometryURL);
+const {countProofPlan,countProofFrame}=await import(await load('src/countProof.ts',{'./sceneGeometry':geometryURL,'./quizAudio':audioURL}));
+let pacingCases=0;
+for(let pass=0;pass<10;pass++){
+ const seeds=Array.from({length:50},(_,i)=>(Math.imul(pass*50+i+1,2654435761))>>>0);
+ if(pass===0)seeds.unshift(undefined);
+ for(const seed of seeds)for(let r=0;r<3;r++){
+  const p=getDesignedRound('picture-puzzle',r,seed),pc=getChallenge('picture-puzzle',r,seed);
+  const lengths=[4,5,6],times=[11,11,11],arrowCounts=[3,6,7];
+  assert.equal(p.seconds,times[r],'Puzzle observation budget');assert.equal(pc.seconds,times[r],'Challenge observation budget');
+  assert.equal(p.numbers.length,lengths[r]);assert.deepEqual([...p.numbers].sort((a,b)=>a-b),Array.from({length:lengths[r]},(_,i)=>i));
+  const sequence=p.numbers.map((_,i)=>p.numbers.indexOf(i)+1);
+  assert.equal(pc.options[pc.answer],sequence.join('-'));assert.ok(validAnswerInput(sequence.join(''),directAnswer('picture-puzzle',p)));
+  assert.equal(answerEvidence('picture-puzzle',r,pc,p),'원본을 위에서 아래로 복원: '+sequence.join(' → '));
+  const t=getDesignedRound('target',r,seed),tc=getChallenge('target',r,seed);
+  assert.equal(t.numbers.length,arrowCounts[r],'Target arrows by round');assert.equal(tc.seconds,[9,7,6][r]);
+  const points=targetPoints(t.numbers);assert.equal(points.length,arrowCounts[r]);assert.equal(new Set(points.map(({x,y})=>x+','+y)).size,arrowCounts[r]);assert.deepEqual(points.map(({x,y})=>scoreAt(x,y)),t.numbers);
+  const total=points.reduce((sum,{x,y})=>sum+scoreAt(x,y),0);
+  assert.equal(tc.options[tc.answer],total+'점');assert.ok(validAnswerInput(String(total),directAnswer('target',t)));
+  assert.equal(answerEvidence('target',r,tc,t),t.numbers.join(' + ')+' = '+total+'점');
+  const proof=countProofPlan('target',r,t);assert.equal(proof.steps.length,arrowCounts[r]);assert.deepEqual(proof.steps.map(s=>s.value),t.numbers);
+  assert.equal(countProofFrame(proof,Infinity).total,total);assert.equal(countProofFrame(proof,Infinity).marks.size,arrowCounts[r]);
+  pacingCases+=2;
+ }
+ console.log('Pacing contract '+(pass+1)+'/10: fixed/seeded puzzle timing, exact target arrow count, geometry, answers and proof');
+}
+assert.equal(pacingCases,3006);console.log('Pacing regression cases: '+pacingCases);
