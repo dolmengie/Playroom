@@ -886,7 +886,7 @@
 .finale-heading{display:flex;align-items:center;justify-content:center;gap:10px;flex-wrap:wrap;text-align:center;color:#234b3d;padding:5px;flex:none}
 .finale-heading strong{font-size:clamp(18px,3vw,34px)}
 .finale-heading span{font-size:clamp(12px,1.6vw,17px)}
-.final-rank-pill{position:absolute;z-index:10;left:50%;top:50%;transform:translate(-50%,-50%);background:#fff7df;color:#224437;box-shadow:0 3px 18px #201a2255;border:2px solid #d7ae62;border-radius:12px;padding:6px 12px;display:grid;text-align:center;white-space:nowrap;line-height:1.1;font-weight:900;font-size:clamp(13px,2.4vw,34px)}
+.final-rank-pill{position:absolute;z-index:10;right:5px;top:5px;max-width:calc(100% - 10px);background:#fff7df;color:#224437;box-shadow:0 3px 18px #201a2255;border:2px solid #d7ae62;border-radius:10px;padding:4px 8px;display:grid;text-align:center;white-space:nowrap;line-height:1.1;font-weight:900;font-size:clamp(13px,2.4vw,34px)}
 .final-rank-pill[data-rank="1"]{background:#ffde89;border-color:#a56826;color:#58310d}
 .final-rank-pill span{font-size:.75em}
 @media(max-height:440px){.show-round-nav button{min-height:30px}.show-round-dialog{padding:10px}.show-round-points{margin:5px 0}.show-round-points>div{padding:5px}.finale-heading{padding:2px}}

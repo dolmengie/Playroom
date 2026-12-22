@@ -177,7 +177,15 @@ async function exercise(mode, admin) {
     alpha.send('GAME_ANSWER',{choice:correct,roundToken:'stale'});
     await alpha.wait(e=>e.type==='ERROR'&&e.command==='GAME_ANSWER','stale answer rejected');
     const payload={roundToken:active.roundToken,gameId:'clock',roundIndex:active.roundIndex};
-    alpha.send('GAME_ANSWER',{...payload,choice:correct});
+    if(round===2){
+    const late=(await request(path+'/join',{body:{teamName:teams[3],memberNames:[members[3]]}})).data;
+    const lateClient=await ws(created.code,late.token);
+    const lateState=await lateClient.room(r=>r.gamePhase==='ANSWERING','late team observes question');
+    assert.ok(!lateState.eligibleTeamIds.includes(late.teamId));
+    lateClient.send('GAME_ANSWER',{...payload,choice:correct});
+    await lateClient.wait(e=>e.type==='ERROR'&&e.command==='GAME_ANSWER','late team cannot answer');
+   }
+   alpha.send('GAME_ANSWER',{...payload,choice:correct});
     await host.room(r=>r.gameAnswersCount===1,'one valid answer');
     alpha.send('GAME_ANSWER',{...payload,choice:wrong});
     if(mode==='game')host.send('GAME_ANSWER',{...payload,choice:correct});
@@ -350,7 +358,7 @@ async function coldRestartContracts(admin){
 
 
 async function showRoundContracts(mode,admin){
- const teams=['Host','Alpha','Beta','Empty'],members=['HOST','ALPHA','BETA'];
+ const teams=['Host','Alpha','Beta','Empty'],members=['HOST','ALPHA','BETA','LATE'];
  const created=(await request('/api/rooms',{token:admin,body:{title:'Synthetic global rounds',roundFormat:'show-rounds',mode,teamNames:teams,memberRoster:members,...(mode==='game'?{hostTeam:teams[0],hostMembers:[members[0]]}:{})}})).data;
  const path='/api/rooms/'+created.code;
  const a=(await request(path+'/join',{body:{teamName:teams[1],memberNames:[members[1]]}})).data;
@@ -376,6 +384,14 @@ async function showRoundContracts(mode,admin){
    const payload={gameId:'clock',roundIndex:round,roundToken:active.roundToken};
    host.send('GAME_SET_ROUND',{roundIndex:2});alpha.send('GAME_ANSWER',{...payload,roundToken:'stale',choice:correct});
    await alpha.wait(e=>e.type==='ERROR'&&e.command==='GAME_ANSWER','stale answer denied');
+   if(round===2){
+    const late=(await request(path+'/join',{body:{teamName:teams[3],memberNames:[members[3]]}})).data;
+    const lateClient=await ws(created.code,late.token);
+    const lateState=await lateClient.room(r=>r.gamePhase==='ANSWERING','late team observes question');
+    assert.ok(!lateState.eligibleTeamIds.includes(late.teamId));
+    lateClient.send('GAME_ANSWER',{...payload,choice:correct});
+    await lateClient.wait(e=>e.type==='ERROR'&&e.command==='GAME_ANSWER','late team cannot answer');
+   }
    alpha.send('GAME_ANSWER',{...payload,choice:correct});
    if(mode==='game')host.send('GAME_ANSWER',{...payload,choice:correct});
    if(round!==1)beta.send('GAME_ANSWER',{...payload,choice:(correct+1)%active.game.options.length});
@@ -386,6 +402,7 @@ async function showRoundContracts(mode,admin){
    assert.equal(stateOf(result,teams[1]).score,round===2?0:expectedA);
    assert.equal(stateOf(result,teams[2]).score,round===2?0:expectedB);
    assert.equal(result.scoresHidden,round===2);
+   if(round===2)assert.equal(result.gameResults.find(p=>p.teamId===stateOf(result,teams[3]).teamId).eligible,false);
    const player=await beta.room(r=>r.gamePhase==='REVEALED'&&r.roundIndex===round,'player synced');
    assert.equal(stateOf(player,teams[1]).score,round===2?0:expectedA);
    assert.equal((await request(path+'/details')).data.room.participants.find(p=>p.teamId===b.teamId).score,round===2?0:expectedB);
@@ -419,7 +436,7 @@ async function showRoundContracts(mode,admin){
   assert.equal(reconnect.finaleDeadline,drum.finaleDeadline);assert.equal(reconnect.rankings,undefined);
   const ranked=await host.room(r=>r.finale==='ranked','final ranking after deadline',16000);
   assert.ok(ranked.serverNow>=drum.finaleDeadline);
-  assert.deepEqual(ranked.rankings.map(p=>[p.teamName,p.score,p.rank]),mode==='game'?[[teams[1],180,1],[teams[0],180,1],[teams[2],-150,3]]:[[teams[1],180,1],[teams[2],-150,2]]);
+  assert.deepEqual(ranked.rankings.map(p=>[p.teamName,p.score,p.rank]),mode==='game'?[[teams[1],180,1],[teams[0],180,1],[teams[3],0,3],[teams[2],-150,4]]:[[teams[1],180,1],[teams[3],0,2],[teams[2],-150,3]]);
   await beta.room(r=>r.finale==='ranked'&&r.rankings?.length===ranked.rankings.length,'rank synced');
   const summary=(await request('/api/rooms')).data.rooms.find(r=>r.code===created.code);
   assert.equal(summary.rankings,undefined);
