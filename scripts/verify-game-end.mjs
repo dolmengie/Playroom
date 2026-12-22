@@ -4,7 +4,7 @@ import {stripTypeScriptTypes} from 'node:module';
 const load=(p,replacements={})=>{let code=stripTypeScriptTypes(readFileSync(p,'utf8'));for(const [k,v] of Object.entries(replacements))code=code.replaceAll("'"+k+"'",JSON.stringify(v));return 'data:text/javascript;base64,'+Buffer.from(code).toString('base64');};
 const design=load('src/roundDesign.ts'),engine=load('src/gameEngine.ts',{'./roundDesign':design});
 const {getChallenge}=await import(engine);
-const {RoomDurableObject,default:worker}=await import(load('worker/index.ts',{'../src/gameEngine':engine,'../src/roundDesign':design,'../src/briefingTimeline':load('src/briefingTimeline.ts'),'../src/showRounds':load('src/showRounds.ts')}));
+const {RoomDurableObject,default:worker}=await import(load('worker/index.ts',{'../src/gameEngine':engine,'../src/roundDesign':design,'../src/briefingTimeline':load('src/briefingTimeline.ts'),'../src/showRounds':load('src/showRounds.ts',{'./resultTimeline.ts':load('src/resultTimeline.ts')})}));
 
 // These legacy unit fixtures model an already-running instance: bootstrap the
 // empty DO, await the real constructor callback, then expose the synthetic
