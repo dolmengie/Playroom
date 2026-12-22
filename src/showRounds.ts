@@ -11,3 +11,13 @@ export function scoreDelta(round:number,correct:boolean){const rule=SHOW_POINTS[
 export function canSetRound(current:number,next:unknown):next is number{return typeof next==='number'&&Number.isInteger(next)&&next>=current&&next<=2;}
 export function scoreHidden(show:boolean,round:number,finale?:Finale){return show&&(finale==='camera'||finale==='drum'||round===2&&finale!=='ranked');}
 export function rankTeams(teams:readonly Omit<RankedTeam,'rank'>[]):RankedTeam[]{return [...teams].sort((a,b)=>b.score-a.score||a.teamName.localeCompare(b.teamName)||a.teamId.localeCompare(b.teamId)).map((p,i,sorted)=>({...p,rank:sorted.findIndex(t=>t.score===p.score)+1}));}
+
+/** Use authoritative competition rank, never display order. */
+export function finalMedal(rank:number){
+ switch(rank){
+  case 1:return {kind:'gold',label:'금메달'} as const;
+  case 2:return {kind:'silver',label:'은메달'} as const;
+  case 3:return {kind:'bronze',label:'동메달'} as const;
+  default:return undefined;
+ }
+}

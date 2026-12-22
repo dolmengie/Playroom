@@ -1,4 +1,5 @@
 import assert from 'node:assert/strict';
+import * as show from '../src/showRounds.ts';
 import {scoreDelta,canSetRound,rankTeams,FINAL_DRUM_MS,scoreHidden} from '../src/showRounds.ts';
 import {RESULT_DRUM_MS,RESULT_DRUM_END_MS} from '../src/resultTimeline.ts';
 const tests=[0,1,2,3,4,5,6,7,8,9];
@@ -13,6 +14,9 @@ for(const pass of tests){
  assert.equal(scoreHidden(true,2,'ranked'),false);
  for(const f of ['camera','drum'])assert.equal(scoreHidden(true,0,f),true);
  assert.equal(scoreHidden(false,2,undefined),false);assert.equal(FINAL_DRUM_MS,2460);assert.equal(FINAL_DRUM_MS,RESULT_DRUM_MS);
+ assert.equal(typeof show.finalMedal,'function','Podium rank must map to a medal');
+ assert.deepEqual([1,2,3,4,0,-1,1.5].map(r=>show.finalMedal(r)?.kind),['gold','silver','bronze',undefined,undefined,undefined,undefined]);
+ assert.deepEqual(rankTeams(a).map(t=>show.finalMedal(t.rank)?.kind),['gold','gold','bronze']);
  const rate=[8000,11025,16000,22050,24000,32000,44100,48000,88200,96000][pass];
  // At each supported rate, ranking aligns to the original cymbal, not a repeated prefix.
  const attack=Math.round(rate*2.46),length=Math.round(rate*7.65);

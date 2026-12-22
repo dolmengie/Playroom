@@ -1,6 +1,7 @@
 import type {CSSProperties} from 'react';
 import type {ResultKind,ResultStage} from './resultTimeline';
 import {resultEffect} from './resultTimeline';
+import {finalMedal} from './showRounds';
 export function ResultEffects({kind,stage,points}:{kind:ResultKind;stage:ResultStage;points?:number}){
  const fx=resultEffect(kind,stage);
  if(fx==='none')return null;
@@ -9,3 +10,15 @@ export function ResultEffects({kind,stage,points}:{kind:ResultKind;stage:ResultS
  </div>;
 }
 
+
+/** Only mounted on authoritative ranking reveal; no separate sound or user interaction. */
+export function FinalRankCelebration({rank,score,celebrate}:{rank:number;score:number;celebrate:boolean}){
+ const medal=finalMedal(rank);
+ return <>
+  {medal&&celebrate&&<div className="final-fireworks" aria-hidden="true">{[0,1].map(b=><div className="final-firework" key={b}>{Array.from({length:12},(_,i)=><i key={i} style={{'--angle':i*30+'deg','--spark-color':['#ffd568','#ff8cb5','#8cf3d8','#c9daff','#fff3bd','#ffaa70'][i%6]} as CSSProperties}/>)}</div>)}</div>}
+  <div className="final-rank-pill" data-rank={rank} data-medal={medal?.kind} data-celebrating={medal&&celebrate?'true':undefined}>
+   {medal&&<div className="final-medal-icon" aria-hidden="true"><i/><b>{rank}</b></div>}
+   <div className="final-rank-copy"><strong>{rank}위</strong><span>{score}점</span>{medal&&<small>{medal.label}</small>}</div>
+  </div>
+ </>;
+}
