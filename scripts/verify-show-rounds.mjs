@@ -25,3 +25,18 @@ for(const pass of tests){
  assert.ok(length/rate*1000<=RESULT_DRUM_END_MS&&RESULT_DRUM_END_MS-length/rate*1000<300);
  console.log('PASS show rounds review scenario '+(pass+1));
 }
+
+ // The board holds the previous total until the very same mark boundary as the cameras.
+ for(const [round,correct,wrong] of [[0,30,-20],[1,50,-30],[2,100,-100]]){
+  for(const base of [-120,0,150]){
+   for(const [answer,delta] of [[{eligible:true,choice:0,correct:true},correct],[{eligible:true,choice:null,correct:false},wrong],[{eligible:false,choice:null,correct:false},0]]){
+    assert.equal(show.announcementScore(base+delta,true,round,answer,true),base);
+    assert.equal(show.announcementScore(base+delta,true,round,answer,false),base+delta);
+   }
+  }
+ }
+ assert.equal(show.announcementScore(100,false,0,{choice:1,correct:true},true),0);
+ assert.equal(show.announcementScore(100,false,0,{choice:1,correct:true},false),100);
+ assert.equal(show.announcementScore(100,false,0,{choice:null,correct:false},true),100);
+ assert.equal(show.announcementScore(100,true,0,undefined,true),100);
+ console.log('PASS announcement score: prior totals, missed answers, late join, legacy, release');

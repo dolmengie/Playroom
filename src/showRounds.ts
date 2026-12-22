@@ -2,6 +2,7 @@ import {RESULT_DRUM_MS} from './resultTimeline.ts';
 
 /** Shared show rules; legacy rooms retain their original per-game format. */
 export const SHOW_ROUND_FORMAT='show-rounds' as const;
+export const LEGACY_ROUND_POINTS=100;
 export const SHOW_POINTS=[{correct:30,wrong:-20},{correct:50,wrong:-30},{correct:100,wrong:-100}] as const;
 // Final ranking appears at the original recording's single cymbal attack.
 export const FINAL_DRUM_MS=RESULT_DRUM_MS;
@@ -20,4 +21,11 @@ export function finalMedal(rank:number){
   case 3:return {kind:'bronze',label:'동메달'} as const;
   default:return undefined;
  }
+}
+
+/** Scores are booked when answering ends, but the board publishes them with the O/X reveal. */
+export function announcementScore(score:number,show:boolean,round:number,result:{eligible?:boolean;choice:number|null;correct:boolean}|undefined,pending:boolean){
+ if(!pending||!result)return score;
+ if(show)return result.eligible===true||result.choice!==null?score-scoreDelta(round,result.correct):score;
+ return result.correct?score-LEGACY_ROUND_POINTS:score;
 }

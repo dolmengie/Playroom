@@ -2,7 +2,7 @@ import type { BrainGameId } from '../src/brainGames';
 import { getChallenge } from '../src/gameEngine';
 import { getDesignedRound, directAnswer } from '../src/roundDesign';
 import { briefingSeconds } from '../src/briefingTimeline';
-import {SHOW_ROUND_FORMAT,scoreDelta,canSetRound,scoreHidden,rankTeams,FINAL_DRUM_MS,type Finale,type RankedTeam} from '../src/showRounds';
+import {SHOW_ROUND_FORMAT,LEGACY_ROUND_POINTS,scoreDelta,canSetRound,scoreHidden,rankTeams,FINAL_DRUM_MS,type Finale,type RankedTeam} from '../src/showRounds';
 
 export interface Env {
   ROOMS: DurableObjectNamespace;
@@ -32,7 +32,7 @@ type RoomState = {
 const ANSWER_SECONDS = 15;
 // First round includes teaching; later rounds keep only the start slate.
 const ROUND_COUNT = 3;
-const ROUND_POINTS = 100;
+const ROUND_POINTS = LEGACY_ROUND_POINTS;
 const GAME_IDS: BrainGameId[] = ['rice-thief','spot-difference','missing-card','night-visitor','balloon-pop','count-fish','ringtone','number-combo','clock','watermelon-seeds','target','xylophone','fart-count','can-can','sprint','stepping-stones','dance-dance','shapes','picture-puzzle','who-is-it'];
 const json = (data: unknown, status=200) => new Response(JSON.stringify(data), { status, headers: { 'content-type':'application/json; charset=utf-8', 'cache-control':'no-store' } });
 // Browser-scoped recovery credential: never embed it in public room state
