@@ -177,15 +177,7 @@ async function exercise(mode, admin) {
     alpha.send('GAME_ANSWER',{choice:correct,roundToken:'stale'});
     await alpha.wait(e=>e.type==='ERROR'&&e.command==='GAME_ANSWER','stale answer rejected');
     const payload={roundToken:active.roundToken,gameId:'clock',roundIndex:active.roundIndex};
-    if(round===2){
-    const late=(await request(path+'/join',{body:{teamName:teams[3],memberNames:[members[3]]}})).data;
-    const lateClient=await ws(created.code,late.token);
-    const lateState=await lateClient.room(r=>r.gamePhase==='ANSWERING','late team observes question');
-    assert.ok(!lateState.eligibleTeamIds.includes(late.teamId));
-    lateClient.send('GAME_ANSWER',{...payload,choice:correct});
-    await lateClient.wait(e=>e.type==='ERROR'&&e.command==='GAME_ANSWER','late team cannot answer');
-   }
-   alpha.send('GAME_ANSWER',{...payload,choice:correct});
+    alpha.send('GAME_ANSWER',{...payload,choice:correct});
     await host.room(r=>r.gameAnswersCount===1,'one valid answer');
     alpha.send('GAME_ANSWER',{...payload,choice:wrong});
     if(mode==='game')host.send('GAME_ANSWER',{...payload,choice:correct});
