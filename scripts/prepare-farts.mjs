@@ -33,3 +33,32 @@ await writeFile(dir+'/326143-source.mp3',raw);
 await writeFile(dir+'/fart.f32',pcm);
 await writeFile(dir+'/manifest.json',JSON.stringify(manifest,null,2)+'\n');
 console.log('Recorded fart asset:',JSON.stringify(manifest),'RMS',rms);
+// Vendored CC0 archive bytes: no third-party request is needed at build or runtime.
+const additional=[
+ {id:2,sourceId:'241000',author:'DSISStudios',title:'Short Fart_01',archive:'fart short.mp3',sourceSha256:'88055e5b0ffaa3fa85bd815aadfca8493e7f222167651270de590659aef69574'},
+ {id:3,sourceId:'555418',author:'kuchtaa',title:'Wet Fart',archive:'fart wet.mp3',sourceSha256:'ef9a8bde2d6c4fa25ae2bae84e541249e2ae40d6ae0eb3be37728be332a73c63'}
+];
+const samples=[{...manifest,id:1,file:'fart.f32',sourceFile:'326143-source.mp3'}];
+for(const entry of additional){
+ const {id,sourceId,author,title,archive,sourceSha256}=entry;
+ const sourceFile=sourceId+'-source.mp3',file='fart-'+id+'.f32';
+ const bytes=await readFile(dir+'/'+sourceFile);
+ assert.equal(hash(bytes),sourceSha256,'Pinned CC0 archive bytes changed: '+id);
+ const decoded=execFileSync(ffmpeg,['-v','error','-i','pipe:0','-ac','1','-ar','24000','-f','f32le','pipe:1'],{input:bytes,maxBuffer:2**20});
+ const originalDuration=decoded.length/4/24000;
+ assert.ok(originalDuration>.1&&originalDuration<1.5,'Expected short recorded event: '+id+' '+originalDuration);
+ let tempo=Math.max(1,originalDuration/.43),filters=[];
+ while(tempo>2){filters.push('atempo=2');tempo/=2;}
+ filters.push('atempo='+tempo,'apad');
+ const output=execFileSync(ffmpeg,['-v','error','-i','pipe:0','-af',filters.join(','),'-t','0.43','-ac','1','-ar','24000','-f','f32le','pipe:1'],{input:bytes,maxBuffer:2**20});
+ assert.equal(output.length,10320*4);
+ const {processed,rms,peak,gain,initialRms}=levelRecordedFart(Float32Array.from({length:10320},(_,i)=>output.readFloatLE(i*4)));
+ for(let i=0;i<10320;i++)output.writeFloatLE(processed[i],i*4);
+ assert.ok(rms>.12&&peak<=.940001,'Recorded fart amplitude requirement: '+id);
+ await writeFile(dir+'/'+file,output);
+ samples.push({id,file,sourceFile,source:'recording',author,title,license:'CC0-1.0',licenseUrl:manifest.licenseUrl,page:'https://freesound.org/people/'+author+'/sounds/'+sourceId+'/',archive:'https://github.com/jonjonsson/SoundMonster/tree/main/Public%20domain',archiveFile:archive,sourceSha256,sha256:hash(output),duration:.43,originalDuration,processing:manifest.processing,rms,peak,gain,initialRms});
+}
+assert.equal(new Set(samples.map(s=>s.sha256)).size,3);
+assert.equal(new Set(samples.map(s=>s.sourceSha256)).size,3);
+await writeFile(dir+'/mix-manifest.json',JSON.stringify(samples,null,2)+'\n');
+console.log('Three distinct CC0 fart samples:',samples.map(({id,rms,peak,originalDuration})=>({id,rms,peak,originalDuration})));

@@ -1,0 +1,18 @@
+{
+  "source": "recording",
+  "author": "MacKaffee",
+  "title": "Fart",
+  "license": "CC0-1.0",
+  "licenseUrl": "https://creativecommons.org/publicdomain/zero/1.0/",
+  "page": "https://freesound.org/people/MacKaffee/sounds/326143/",
+  "download": "https://cdn.freesound.org/previews/326/326143_4609779-lq.mp3",
+  "sourceSha256": "33e6db88bea36ff03c5368c636d3eea25be8e0e9408e2c3f483359259aa4aa40",
+  "sha256": "e69b3bf78ebb25c255c1b57c623721b0b9f3a44839ad4d05f9e8d6e3f4644b79",
+  "duration": 0.43,
+  "originalDuration": 0.6019583333333334,
+  "processing": "mono 24 kHz, tempo-adjusted to fit one slot, edge-faded, peak-bounded normalization with conditional soft knee",
+  "rms": 0.14103005965822651,
+  "peak": 0.9338836669921875,
+  "gain": 2.3397388313013776,
+  "initialRms": 0.11146902742108998
+}

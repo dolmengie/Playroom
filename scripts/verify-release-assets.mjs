@@ -21,6 +21,10 @@ add('audio/bgm/bgm-manifest.json');
 for(const key of Object.keys(TRACKS)){assert.equal(music[key]?.source,'recording',key+' original required');add('audio/bgm/'+key+'.mp3');add('audio/bgm/'+key+'-backup.mp3');add('audio/bgm/'+key+'-fallback.wav');const primary=readFileSync('dist/audio/bgm/'+key+'.mp3');assert.equal(primary.length,music[key].bytes);assert.equal(createHash('sha256').update(primary).digest('hex'),music[key].sha256,key+' published recording hash');}
 for(let n=1;n<=8;n++){const path='audio/ringtones/'+n+'.f32';add(path);assert.equal(statSync('dist/'+path).size,24000*2*4,path+' PCM size');}
 for(const path of ['audio/farts/fart.f32','audio/farts/326143-source.mp3','audio/farts/manifest.json'])add(path);const fartMeta=JSON.parse(readFileSync('dist/audio/farts/manifest.json','utf8'));assert.equal(fartMeta.license,'CC0-1.0');assert.equal(fartMeta.source,'recording');assert.equal(statSync('dist/audio/farts/fart.f32').size,10320*4);assert.equal(createHash('sha256').update(readFileSync('dist/audio/farts/fart.f32')).digest('hex'),fartMeta.sha256);assert.equal(createHash('sha256').update(readFileSync('dist/audio/farts/326143-source.mp3')).digest('hex'),fartMeta.sourceSha256);
+add('audio/farts/mix-manifest.json');
+const mix=JSON.parse(readFileSync('dist/audio/farts/mix-manifest.json','utf8'));
+assert.deepEqual(mix.map(m=>m.id),[1,2,3]);assert.equal(new Set(mix.map(m=>m.sha256)).size,3);assert.equal(new Set(mix.map(m=>m.sourceSha256)).size,3);
+for(const m of mix){assert.equal(m.license,'CC0-1.0');assert.equal(m.source,'recording');const path='audio/farts/'+m.file,source='audio/farts/'+m.sourceFile;add(path);add(source);assert.equal(statSync('dist/'+path).size,10320*4);assert.equal(createHash('sha256').update(readFileSync('dist/'+path)).digest('hex'),m.sha256);assert.equal(createHash('sha256').update(readFileSync('dist/'+source)).digest('hex'),m.sourceSha256);}
 add('audio/bgm/v24/intro.wav');add('audio/bgm/intro-cues.json');add('audio/bgm/lobby-fallback.wav');
 for(const path of files){
  const full='dist/'+path;assert.ok(statSync(full).isFile(),path+' missing');const b=readFileSync(full);assert.ok(b.length>0,path+' empty');

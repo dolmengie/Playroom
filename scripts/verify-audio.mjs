@@ -1,6 +1,6 @@
 import assert from 'node:assert/strict';import {readFileSync} from 'node:fs';import {stripTypeScriptTypes} from 'node:module';import {createHash} from 'node:crypto';
 const load=async p=>import('data:text/javascript;base64,'+Buffer.from(stripTypeScriptTypes(readFileSync(p,'utf8'))).toString('base64'));
-const {getDesignedRound}=await load('src/roundDesign.ts');const {renderRound,renderTone,AUDIO_RATE,installRingtoneSample,RINGTONE_IDS,installFartSample,FART_TONE_DURATION}=await load('src/quizAudio.ts');
+const {getDesignedRound}=await load('src/roundDesign.ts');const {renderRound,renderTone,AUDIO_RATE,installRingtoneSample,RINGTONE_IDS,installFartSample,FART_TONE_DURATION,FART_SAMPLE_IDS,fartSampleId,ensureFartSample}=await load('src/quizAudio.ts');
 import {levelRecordedFart} from './fart-level.mjs';
 // Synthetic test fixture is exclusively a limiter regression input, never an audio asset.
 const highCrest=Float32Array.from({length:10320},(_,i)=>i===500?1:.105*Math.sin(i*1.23));
@@ -11,8 +11,35 @@ const repaired=levelRecordedFart(highCrest);assert.ok(repaired.rms>.12&&repaired
 const recorded=readFileSync('public/audio/farts/fart.f32'),recordedSource=readFileSync('public/audio/farts/326143-source.mp3'),recordedMeta=JSON.parse(readFileSync('public/audio/farts/manifest.json','utf8'));
 assert.equal(recordedMeta.source,'recording');assert.equal(recordedMeta.license,'CC0-1.0');assert.equal(recordedMeta.author,'MacKaffee');assert.equal(recordedMeta.sourceSha256,'33e6db88bea36ff03c5368c636d3eea25be8e0e9408e2c3f483359259aa4aa40');assert.equal(recordedMeta.sourceSha256,createHash('sha256').update(recordedSource).digest('hex'));assert.equal(recordedMeta.sha256,createHash('sha256').update(recorded).digest('hex'));
 const recordedPcm=new Float32Array(recorded.buffer.slice(recorded.byteOffset,recorded.byteOffset+recorded.byteLength));assert.throws(()=>renderTone('fart-count',75),/not loaded/);assert.throws(()=>installFartSample(new Float32Array(3)));assert.throws(()=>installFartSample(new Float32Array(10320)));installFartSample(recordedPcm);
-assert.equal(recordedPcm.length,AUDIO_RATE*FART_TONE_DURATION);assert.ok(recordedPcm.every(v=>Number.isFinite(v)&&Math.abs(v)<=.940001));assert.ok(rmsOf(recordedPcm)>.12);assert.equal(recordedPcm[0],0);assert.equal(recordedPcm.at(-1),0);assert.ok(Math.abs(rmsOf(recordedPcm)-recordedMeta.rms)<1e-7);assert.deepEqual(renderTone('fart-count',60),recordedPcm);assert.deepEqual(renderTone('fart-count',95),recordedPcm);assert.ok(renderTone('fart-count',0).every(x=>x===0));
-const slots=[75,0,90,0,62],fartRound=renderRound('fart-count',slots),fartStep=fartRound.plan.steps[0];for(const [i,slot] of slots.entries()){const at=Math.round((fartStep.start+i*fartStep.interval)*AUDIO_RATE);assert.deepEqual(fartRound.pcm.slice(at,at+recordedPcm.length),slot?recordedPcm:new Float32Array(recordedPcm.length));assert.ok(fartRound.pcm.slice(at+recordedPcm.length,at+Math.floor(fartStep.interval*AUDIO_RATE)).every(x=>x===0));}console.log('Recorded fart source/derivative hashes, rejection of missing or malformed source, count and silence slots verified.');
+assert.equal(recordedPcm.length,AUDIO_RATE*FART_TONE_DURATION);assert.ok(recordedPcm.every(v=>Number.isFinite(v)&&Math.abs(v)<=.940001));assert.ok(rmsOf(recordedPcm)>.12);assert.equal(recordedPcm[0],0);assert.equal(recordedPcm.at(-1),0);assert.ok(Math.abs(rmsOf(recordedPcm)-recordedMeta.rms)<1e-7);assert.deepEqual(renderTone('fart-count',60),recordedPcm);assert.throws(()=>renderTone('fart-count',95),/not loaded/);
+const mix=JSON.parse(readFileSync('public/audio/farts/mix-manifest.json','utf8'));
+assert.deepEqual(mix.map(m=>m.id),[1,2,3]);
+assert.equal(new Set(mix.map(m=>m.sha256)).size,3);
+assert.equal(new Set(mix.map(m=>m.sourceSha256)).size,3);
+const samples=new Map();
+for(const m of mix){
+ const bytes=readFileSync('public/audio/farts/'+m.file),source=readFileSync('public/audio/farts/'+m.sourceFile);
+ assert.equal(m.license,'CC0-1.0');assert.equal(m.source,'recording');
+ assert.equal(createHash('sha256').update(bytes).digest('hex'),m.sha256);
+ assert.equal(createHash('sha256').update(source).digest('hex'),m.sourceSha256);
+ const pcm=new Float32Array(bytes.buffer.slice(bytes.byteOffset,bytes.byteOffset+bytes.byteLength));
+ assert.equal(pcm.length,AUDIO_RATE*FART_TONE_DURATION);assert.ok(pcm.every(v=>Number.isFinite(v)&&Math.abs(v)<=.940001));assert.ok(rmsOf(pcm)>.12);assert.equal(pcm[0],0);assert.equal(pcm.at(-1),0);assert.ok(Math.abs(rmsOf(pcm)-m.rms)<1e-7);samples.set(m.id,pcm);
+}
+assert.deepEqual(FART_SAMPLE_IDS,[1,2,3]);assert.throws(()=>installFartSample(recordedPcm,4));
+const originalFetch=globalThis.fetch,requests=[];
+try{
+ globalThis.fetch=async path=>{requests.push(path);return path.endsWith('fart-3.f32')?new Response('',{status:404}):new Response(samples.get(2).buffer);};
+ await assert.rejects(ensureFartSample(),/unavailable/);
+ assert.deepEqual(requests.sort(),['/audio/farts/fart-2.f32','/audio/farts/fart-3.f32']);
+ globalThis.fetch=async path=>{assert.equal(path,'/audio/farts/fart-3.f32');return new Response(samples.get(3).buffer);};
+ await ensureFartSample();
+}finally{globalThis.fetch=originalFetch;}
+for(let hz=60;hz<=95;hz++)assert.deepEqual(renderTone('fart-count',hz),samples.get(fartSampleId(hz)));
+for(const id of FART_SAMPLE_IDS)assert.equal(Array.from({length:36},(_,i)=>i+60).filter(hz=>fartSampleId(hz)===id).length,12);
+assert.deepEqual(renderTone('fart-count',95),samples.get(3));assert.ok(renderTone('fart-count',0).every(x=>x===0));
+const slots=[75,0,90,0,62],fartRound=renderRound('fart-count',slots),fartStep=fartRound.plan.steps[0];for(const [i,slot] of slots.entries()){const at=Math.round((fartStep.start+i*fartStep.interval)*AUDIO_RATE);assert.deepEqual(fartRound.pcm.slice(at,at+recordedPcm.length),slot?samples.get(fartSampleId(slot)):new Float32Array(recordedPcm.length));assert.ok(fartRound.pcm.slice(at+recordedPcm.length,at+Math.floor(fartStep.interval*AUDIO_RATE)).every(x=>x===0));}const used=new Set();for(let seed=0;seed<100;seed++)for(let r=0;r<3;r++){const d=getDesignedRound('fart-count',r,seed);assert.equal(d.audio.filter(Boolean).length,parseInt(d.solution,10));for(const hz of d.audio)if(hz)used.add(fartSampleId(hz));const a=renderRound('fart-count',d.audio),b=renderRound('fart-count',d.audio);assert.deepEqual(a.pcm,b.pcm);}
+assert.equal(used.size,3);
+console.log('Recorded fart source/derivative hashes, rejection of missing or malformed source, count and silence slots verified.');
 
 for(const id of RINGTONE_IDS){const b=readFileSync('public/audio/ringtones/'+id+'.f32');const sample=new Float32Array(b.buffer.slice(b.byteOffset,b.byteOffset+b.byteLength));installRingtoneSample(id,sample);assert.ok(sample.some(v=>Math.abs(v)>.2));}
 for(let i=1;i<8;i++){const a=renderTone('ringtone',i),b=renderTone('ringtone',i+1);assert.ok(a.some((x,k)=>Math.abs(x-b[k])>.05),'Distinct real ringtone samples');}

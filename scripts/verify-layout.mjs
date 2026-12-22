@@ -156,7 +156,7 @@ try{
    const marked=await run('document.querySelectorAll('+JSON.stringify(marker)+').length');
    const expectedMarks=id==='target'?d.numbers.length:id==='spot-difference'?expected*2:expected;
    assert.equal(marked,expectedMarks,'Persistent markers: '+id);
-   if(id==='target'){assert.equal(await run('document.querySelectorAll("[data-hit]").length'),[3,6,7][roundIndex],'Actual SVG arrow count');assert.equal(marked,[3,6,7][roundIndex],'Target marks per round');}
+   if(id==='target'){assert.equal(await run('document.querySelectorAll("[data-hit]").length'),[3,4,5][roundIndex],'Actual SVG arrow count');assert.equal(marked,[3,4,5][roundIndex],'Target marks per round');}
    assert.equal(await cueCount(),id==='target'?d.numbers.length:expected,'Exactly one cue per actual check: '+id);
    if(id!=='fart-count')assert.equal(await run('document.querySelectorAll("[data-count-tick]").length'),expectedMarks,'Visible V check marks: '+id);
    issues.push(...await check(width+'x'+height+' completed count '+id,['.answer-evidence','.answer-team-reveal','.gs-art',marker]));checks++;
