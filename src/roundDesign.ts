@@ -62,7 +62,7 @@ function build(id:Exclude<BrainGameId,'rice-thief'>,r:number):RoundDesign{
  case 'stepping-stones':{const a=[[0,2,1,0,2,1],[2,0,3,2,1,3,0,2],[1,3,0,2,4,1,0,3,4]][r],cols=[3,4,5][r];return seq(r,'빛난 발판의 번호 순서는?','한 줄씩 빛나는 돌의 번호를 위에서 아래로 기억하세요.',[9,8,7][r],a.map(x=>String(x+1)),{numbers:a,marks:[cols]});}
  case 'dance-dance':{const a=[['disco','lift','kick','spin','bow'],['wave','kick','spin','bow','jump','disco'],['lift','spin','wave','kick','bow','disco','jump']][r];return seq(r,'종범이의 춤 동작 순서는?','차례로 펼쳐지는 동작을 기억하세요.',[11,10,9][r],a.map(x=>MOTION_NAMES[x]),{motions:a});}
  case 'shapes':{const cycle=[['🔺','🔵','🟩'],['🔴','🔵','🔵','🟡'],['🔺','⭐','🔵','⭐','🟩']][r];const length=cycle.length*2+1,a=Array.from({length},(_,i)=>cycle[i%cycle.length]),solution=cycle[length%cycle.length];return make(r,'물음표에 들어갈 도형은?','반복되는 순서에 집중하세요.',[8,6,5][r],solution,['🔺','🔵','🟩','⭐','🔴','🟡'].filter(x=>x!==solution).slice(0,3),{tokens:[...a,'?'],other:cycle});}
- case 'picture-puzzle':{const a=[[2,0,3,1],[1,4,3,0,2],[3,5,1,2,0,4]][r];const correct=Array.from({length:a.length},(_,i)=>i).map(x=>String(a.indexOf(x)+1));return seq(r,'원본 그림이 되도록 조각을 배열하면?','위에서 아래로 이어지는 그림 조각 번호를 찾으세요.',[11,10,9][r],correct,{numbers:a,marks:[r]});}
+ case 'picture-puzzle':{const a=[[2,0,3,1],[1,4,3,0,2],[3,5,1,2,0,4]][r];const correct=Array.from({length:a.length},(_,i)=>i).map(x=>String(a.indexOf(x)+1));return seq(r,'원본 그림이 되도록 조각을 배열하면?','위에서 아래로 이어지는 그림 조각 번호를 찾으세요.',11,correct,{numbers:a,marks:[r]});}
  }
 }
 export const DESIGNED_IDS=['spot-difference','missing-card','night-visitor','balloon-pop','count-fish','ringtone','number-combo','clock','watermelon-seeds','target','xylophone','fart-count','can-can','sprint','stepping-stones','dance-dance','shapes','picture-puzzle','who-is-it'] as const;
