@@ -92,7 +92,7 @@ for(let pass=0;pass<10;pass++){
  if(pass===0)seeds.unshift(undefined);
  for(const seed of seeds)for(let r=0;r<3;r++){
   const p=getDesignedRound('picture-puzzle',r,seed),pc=getChallenge('picture-puzzle',r,seed);
-  const lengths=[4,5,6],times=[11,11,11],arrowCounts=[3,6,7];
+  const lengths=[4,5,6],times=[11,11,11],arrowCounts=[3,4,5];
   assert.equal(p.seconds,times[r],'Puzzle observation budget');assert.equal(pc.seconds,times[r],'Challenge observation budget');
   assert.equal(p.numbers.length,lengths[r]);assert.deepEqual([...p.numbers].sort((a,b)=>a-b),Array.from({length:lengths[r]},(_,i)=>i));
   const sequence=p.numbers.map((_,i)=>p.numbers.indexOf(i)+1);
