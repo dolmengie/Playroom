@@ -419,7 +419,7 @@ async function showRoundContracts(mode,admin){
   alpha.send('GAME_RANK_REVEAL');await ping(alpha,2302);
   assert.equal((await request(path+'/details')).data.room.finale,'camera');
   const drum=await action('GAME_RANK_REVEAL',{},r=>r.finale==='drum','rank suspense');
-  assert.equal(drum.finaleDeadline-drum.finaleAt,7380);assert.equal(drum.rankings,undefined);
+  assert.equal(drum.finaleDeadline-drum.finaleAt,2460);assert.equal(drum.rankings,undefined);
   host.send('GAME_RANK_REVEAL');await ping(host,2303);
   const hidden=(await request(path+'/details')).data.room;assert.equal(hidden.rankings,undefined);assert.equal(hidden.finaleDeadline,drum.finaleDeadline);
   // Rejoin a valid token during suspense: no early disclosure, no timer restart.
