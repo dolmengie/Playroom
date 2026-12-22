@@ -851,3 +851,21 @@
 
 /* Exact source slices move within the same reserved square as the finished photo. */
 .app.brain-app .gs-art .picture-puzzle-assembly{position:absolute;inset:0;width:100%;height:100%;max-width:100%;max-height:100%;display:block}
+
+
+/* Decorative cloud deliberately follows public playback state, never sound slots. */
+.app.brain-app.family-festival[data-ui-version] .gs-art .audio-performance[data-audio-actor="fart-count"] { position: relative; }
+.app.brain-app.family-festival[data-ui-version] .gs-art .audio-performance[data-audio-actor="fart-count"][data-acting="true"]::after {
+  content: ""; position: absolute; left: 57%; top: 61%; width: 18%; aspect-ratio: 1.5;
+  pointer-events: none; border-radius: 50%;
+  background: radial-gradient(ellipse at 30% 60%, #e7efbccc 0 22%, transparent 24%), radial-gradient(ellipse at 56% 42%, #d7e4aacc 0 25%, transparent 27%), radial-gradient(ellipse at 75% 66%, #edf3d0bb 0 22%, transparent 24%);
+  animation: fart-cloud-drift 1.7s ease-out infinite;
+}
+@keyframes fart-cloud-drift {
+  0% { opacity: 0; transform: translate(-15%, 0) scale(.45); }
+  25% { opacity: .85; }
+  100% { opacity: 0; transform: translate(55%, -20%) scale(1.2); }
+}
+@media (prefers-reduced-motion: reduce) {
+  .app.brain-app.family-festival[data-ui-version] .gs-art .audio-performance[data-audio-actor="fart-count"][data-acting="true"]::after { animation: none; opacity: .65; }
+}
