@@ -9,6 +9,7 @@ const source='https://cdn.freesound.org/previews/326/326143_4609779-lq.mp3';
 const page='https://freesound.org/people/MacKaffee/sounds/326143/';
 const dir='public/audio/farts';
 const hash=b=>createHash('sha256').update(b).digest('hex');
+const sourceSha='33e6db88bea36ff03c5368c636d3eea25be8e0e9408e2c3f483359259aa4aa40';
 await mkdir(dir,{recursive:true});
 let raw=await readFile(dir+'/326143-source.mp3').catch(()=>null);
 if(!raw){
@@ -16,6 +17,7 @@ if(!raw){
  assert.ok(response.ok,'Recorded fart download failed: '+response.status);
  raw=Buffer.from(await response.arrayBuffer());
 }
+assert.equal(hash(raw),sourceSha,'Pinned CC0 recording bytes changed');
 assert.ok(raw.length>1000&&raw.length<500000&& (raw.subarray(0,3).toString()==='ID3'||raw[0]===255&&(raw[1]&224)===224),'Expected official MP3 preview');
 let ffmpeg='ffmpeg';try{execFileSync(ffmpeg,['-version'],{stdio:'ignore'});}catch{ffmpeg=require('@ffmpeg-installer/ffmpeg').path;}
 const original=execFileSync(ffmpeg,['-v','error','-i','pipe:0','-ac','1','-ar','24000','-f','f32le','pipe:1'],{input:raw,maxBuffer:2**20});
