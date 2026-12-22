@@ -23,3 +23,12 @@ jobs:
           path: quality-results/picture-puzzle/
           if-no-files-found: warn
           retention-days: 21
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: audio-performance-evidence
+          path: |
+            quality-results/audio-performance/
+            public/audio/farts/
+          if-no-files-found: warn
+          retention-days: 21
