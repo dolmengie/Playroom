@@ -181,6 +181,12 @@ try{
    const show={...base,roundFormat:'show-rounds',participants:players,roundToken:'show-0',scoredGames:[]};
    await run('window.__emit('+JSON.stringify({...show,status:'PLAYING',gameId:'clock',gamePhase:'TEAM_CONFIRMED',roundToken:'eligible-camera',confirmedAt:Date.now()-RESULT_DRUM_END_MS-4000,serverNow:Date.now(),gameResults:[{id:'ga',teamId:'A',eligible:true,choice:0,correct:true},{id:'gb',teamId:'B',eligible:false,choice:null,correct:false}]})+')');await until('.host-camera-mark');assert.deepEqual(await run('[...document.querySelectorAll(".host-camera-mark")].map(e=>e.textContent)'),['O'],'Unregistered and ineligible teams are not marked wrong');
 
+   if(width===320)for(let r=0;r<3;r++){
+    for(const stage of ['wrong','win']){
+     const now=Date.now(),at=now-(stage==='wrong'?3700:5700),fixture={...show,roundIndex:r,status:'PLAYING',gameId:'clock',gamePhase:'TEAM_CONFIRMED',roundToken:'delta-'+r+'-'+stage,confirmedAt:at,serverNow:now,confirmedGroups:{wrong:true,correct:true},gameResults:[{id:'ga',teamId:'A',eligible:true,choice:0,correct:true},{id:'gb',teamId:'B',eligible:true,choice:1,correct:false}]};
+     await run('window.__emit('+JSON.stringify(fixture)+')');await waitFrames();await until('.result-score-rise');assert.deepEqual(await run('[...document.querySelectorAll(".result-score-rise")].map(e=>e.textContent)'),[stage==='wrong'?[-20,-30,-100][r]+'점':'+'+[30,50,100][r]+'점']);checks++;
+    }
+   }
    await run('window.__emit('+JSON.stringify(show)+')');await until('.show-round-dialog');assert.ok(await run('document.querySelector(".show-round-dialog").textContent.includes("+30점")&&document.querySelector(".show-round-dialog").textContent.includes("-20점")'));
    issues.push(...await check(width+'x'+height+' show round1 notice',['.show-round-dialog','.show-round-points','.show-round-dialog button']));await click('.show-round-dialog button');await until('.show-round-nav');
    assert.ok(await run('document.querySelector(".host-team-status").textContent.includes("-20점")'));

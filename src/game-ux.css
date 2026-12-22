@@ -890,3 +890,5 @@
 .final-rank-pill[data-rank="1"]{background:#ffde89;border-color:#a56826;color:#58310d}
 .final-rank-pill span{font-size:.75em}
 @media(max-height:440px){.show-round-nav button{min-height:30px}.show-round-dialog{padding:10px}.show-round-points{margin:5px 0}.show-round-points>div{padding:5px}.finale-heading{padding:2px}}
+
+.app.brain-app.family-festival .result-score-loss{color:#fff0e9;text-shadow:0 2px 3px #482521,0 0 12px #a44f3b}
