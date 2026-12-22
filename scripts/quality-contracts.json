@@ -26,6 +26,10 @@
     "worker.recreation.cold-restart-partial-answer",
     "worker.game.cold-restart-memory",
     "worker.game.cold-restart-manual-pause",
-    "worker.game.cold-restart-partial-answer"
+    "worker.game.cold-restart-partial-answer",
+    "worker.recreation.show-rounds.scoring-and-progression",
+    "worker.recreation.show-rounds.final-ranking-and-camera",
+    "worker.game.show-rounds.scoring-and-progression",
+    "worker.game.show-rounds.final-ranking-and-camera"
   ]
 }

@@ -869,3 +869,24 @@
 @media (prefers-reduced-motion: reduce) {
   .app.brain-app.family-festival[data-ui-version] .gs-art .audio-performance[data-audio-actor="fart-count"][data-acting="true"]::after { animation: none; opacity: .65; }
 }
+
+
+/* Global festival progression; preserve the existing game and camera layouts. */
+.show-round-nav{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:clamp(4px,1vw,12px);flex:none;margin:0 0 5px}
+.show-round-nav button{min-width:0;min-height:36px;padding:5px 3px;font-size:clamp(10px,1.5vw,17px);white-space:nowrap;justify-content:center}
+.show-round-nav button[aria-pressed=true]:disabled{opacity:1;color:#fff;background:#1e5646}
+.show-round-nav .show-complete{color:#74451f;border-color:#d1a65b}
+.show-round-backdrop{z-index:2000}
+.show-round-dialog{text-align:center;max-width:min(92vw,420px)}
+.show-round-dialog h2{color:#1f5947;font-size:clamp(26px,5vw,42px)}
+.show-round-points{display:grid;grid-template-columns:1fr 1fr;gap:10px;margin:16px 0}
+.show-round-points>div{border-radius:14px;padding:12px 6px;background:#e6f1e2;color:#23533d;display:grid;gap:6px}
+.show-round-points>div+div{background:#fbe6df;color:#8d3431}
+.show-round-points b{font-size:clamp(23px,5vw,38px);font-variant-numeric:tabular-nums}
+.finale-heading{display:flex;align-items:center;justify-content:center;gap:10px;flex-wrap:wrap;text-align:center;color:#234b3d;padding:5px;flex:none}
+.finale-heading strong{font-size:clamp(18px,3vw,34px)}
+.finale-heading span{font-size:clamp(12px,1.6vw,17px)}
+.final-rank-pill{position:absolute;z-index:10;left:50%;top:50%;transform:translate(-50%,-50%);background:#fff7df;color:#224437;box-shadow:0 3px 18px #201a2255;border:2px solid #d7ae62;border-radius:12px;padding:6px 12px;display:grid;text-align:center;white-space:nowrap;line-height:1.1;font-weight:900;font-size:clamp(13px,2.4vw,34px)}
+.final-rank-pill[data-rank="1"]{background:#ffde89;border-color:#a56826;color:#58310d}
+.final-rank-pill span{font-size:.75em}
+@media(max-height:440px){.show-round-nav button{min-height:30px}.show-round-dialog{padding:10px}.show-round-points{margin:5px 0}.show-round-points>div{padding:5px}.finale-heading{padding:2px}}
