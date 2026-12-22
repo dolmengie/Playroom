@@ -348,6 +348,94 @@ async function coldRestartContracts(admin){
   if(errors.length)throw new AggregateError(errors,'cold restart partial-answer cases failed');
 }
 
+
+async function showRoundContracts(mode,admin){
+ const teams=['Host','Alpha','Beta','Empty'],members=['HOST','ALPHA','BETA','LATE'];
+ const created=(await request('/api/rooms',{token:admin,body:{title:'Synthetic global rounds',roundFormat:'show-rounds',mode,teamNames:teams,memberRoster:members,...(mode==='game'?{hostTeam:teams[0],hostMembers:[members[0]]}:{})}})).data;
+ const path='/api/rooms/'+created.code;
+ const a=(await request(path+'/join',{body:{teamName:teams[1],memberNames:[members[1]]}})).data;
+ const b=(await request(path+'/join',{body:{teamName:teams[2],memberNames:[members[2]]}})).data;
+ let host=await ws(created.code,created.hostToken),alpha=await ws(created.code,a.token),beta=await ws(created.code,b.token);
+ const prefix='worker.'+mode+'.show-rounds';
+ const ping=async(client,nonce)=>{client.send('PING',{nonce});await client.wait(e=>e.type==='PONG'&&e.nonce===nonce,'ping');};
+ const action=async(type,extra,predicate,label)=>{const idx=host.events.length;host.send(type,extra);return host.room(predicate,label,10000,idx);};
+ await record(prefix+'.scoring-and-progression',async()=>{
+  const initial=await host.room(r=>r.hostConnected&&r.participants.every(p=>p.connected),'show clients ready');
+  assert.equal(initial.roundFormat,'show-rounds');assert.equal(initial.roundIndex,0);
+  alpha.send('GAME_SET_ROUND',{roundIndex:2});await ping(alpha,2001);
+  assert.equal((await request(path+'/details')).data.room.roundIndex,0);
+  let expectedA=0,expectedB=0;
+  for(let round=0;round<3;round++){
+   if(round)await action('GAME_SET_ROUND',{roundIndex:round},r=>r.roundIndex===round,'global round');
+   await action('SELECT_GAME',{gameId:'clock'},r=>r.gameId==='clock'&&r.roundIndex===round,'select clock at global difficulty');
+   const idx=host.events.length;host.send('GAME_START');
+   const mem=await host.room(r=>r.gamePhase==='MEMORIZE'&&r.roundIndex===round,'clock memorize',35000,idx);
+   const [h,m]=mem.game.scene.numbers,correct=mem.game.options.indexOf(h+'시 '+m+'분');
+   assert.ok(correct>=0);
+   const active=await host.room(r=>r.gamePhase==='ANSWERING'&&r.roundIndex===round,'clock answering',30000,idx);
+   const payload={gameId:'clock',roundIndex:round,roundToken:active.roundToken};
+   host.send('GAME_SET_ROUND',{roundIndex:2});alpha.send('GAME_ANSWER',{...payload,roundToken:'stale',choice:correct});
+   await alpha.wait(e=>e.type==='ERROR'&&e.command==='GAME_ANSWER','stale answer denied');
+   if(round===2){
+    const late=(await request(path+'/join',{body:{teamName:teams[3],memberNames:[members[3]]}})).data;
+    const lateClient=await ws(created.code,late.token);
+    const lateState=await lateClient.room(r=>r.gamePhase==='ANSWERING','late team observes question');
+    assert.ok(!lateState.eligibleTeamIds.includes(late.teamId));
+    lateClient.send('GAME_ANSWER',{...payload,choice:correct});
+    await lateClient.wait(e=>e.type==='ERROR'&&e.command==='GAME_ANSWER','late team cannot answer');
+   }
+   alpha.send('GAME_ANSWER',{...payload,choice:correct});
+   if(mode==='game')host.send('GAME_ANSWER',{...payload,choice:correct});
+   if(round!==1)beta.send('GAME_ANSWER',{...payload,choice:(correct+1)%active.game.options.length});
+   const result=await host.room(r=>r.gamePhase==='REVEALED'&&r.roundIndex===round,'show score',30000,idx);
+   expectedA+=[30,50,100][round];expectedB+=[-20,-30,-100][round];
+   assert.equal(result.gameResults.find(p=>p.teamId===a.teamId).correct,true);
+   assert.equal(result.gameResults.find(p=>p.teamId===b.teamId).choice,round===1?null:(correct+1)%active.game.options.length);
+   assert.equal(stateOf(result,teams[1]).score,round===2?0:expectedA);
+   assert.equal(stateOf(result,teams[2]).score,round===2?0:expectedB);
+   assert.equal(result.scoresHidden,round===2);
+   if(round===2)assert.equal(result.gameResults.find(p=>p.teamId===stateOf(result,teams[3]).teamId).eligible,false);
+   const player=await beta.room(r=>r.gamePhase==='REVEALED'&&r.roundIndex===round,'player synced');
+   assert.equal(stateOf(player,teams[1]).score,round===2?0:expectedA);
+   assert.equal((await request(path+'/details')).data.room.participants.find(p=>p.teamId===b.teamId).score,round===2?0:expectedB);
+   await action('GAME_TEAMS_REVEAL',{},r=>r.gamePhase==='TEAM_REVEAL','camera');
+   await action('GAME_TEAMS_CONFIRM',{},r=>r.gamePhase==='TEAM_CONFIRMED','confirm');
+   host.send('GAME_NEXT');await ping(host,2100+round);
+   assert.equal((await request(path+'/details')).data.room.roundIndex,round);
+   const ended=await action('GAME_END',{},r=>r.gameId===null&&r.roundIndex===round,'global round preserved');
+   assert.ok(ended.scoredGames.includes('clock'));
+   host.send('SELECT_GAME',{gameId:'clock'});await ping(host,2200+round);
+   assert.equal((await request(path+'/details')).data.room.gameId,null,'played game cannot score twice');
+   await action('SELECT_GAME',{gameId:'shapes'},r=>r.gameId==='shapes'&&r.roundIndex===round,'other game same difficulty');
+   await action('GAME_END',{},r=>r.gameId===null&&r.roundIndex===round,'cancel other game retains global round');
+  }
+ });
+ await record(prefix+'.final-ranking-and-camera',async()=>{
+  alpha.send('GAME_COMPLETE');await ping(alpha,2301);assert.equal((await request(path+'/details')).data.room.finale,undefined);
+  const camera=await action('GAME_COMPLETE',{},r=>r.finale==='camera','final camera');
+  assert.equal(camera.rankings,undefined);assert.ok(camera.participants.every(p=>p.score===0));
+  const ai=host.events.length;alpha.send('CAMERA_FRAME',{frame:'data:image/jpeg;base64,/9j/2Q=='});
+  await host.wait(e=>e.type==='CAMERA_FRAME'&&e.roundToken===camera.roundToken,'final camera forwarding',10000,ai);
+  alpha.send('GAME_RANK_REVEAL');await ping(alpha,2302);
+  assert.equal((await request(path+'/details')).data.room.finale,'camera');
+  const drum=await action('GAME_RANK_REVEAL',{},r=>r.finale==='drum','rank suspense');
+  assert.equal(drum.finaleDeadline-drum.finaleAt,7380);assert.equal(drum.rankings,undefined);
+  host.send('GAME_RANK_REVEAL');await ping(host,2303);
+  const hidden=(await request(path+'/details')).data.room;assert.equal(hidden.rankings,undefined);assert.equal(hidden.finaleDeadline,drum.finaleDeadline);
+  // Rejoin a valid token during suspense: no early disclosure, no timer restart.
+  beta.close();beta=await ws(created.code,b.token);
+  const reconnect=await beta.room(r=>r.finale==='drum','reconnect suspense');
+  assert.equal(reconnect.finaleDeadline,drum.finaleDeadline);assert.equal(reconnect.rankings,undefined);
+  const ranked=await host.room(r=>r.finale==='ranked','final ranking after deadline',16000);
+  assert.ok(ranked.serverNow>=drum.finaleDeadline);
+  assert.deepEqual(ranked.rankings.map(p=>[p.teamName,p.score,p.rank]),mode==='game'?[[teams[1],180,1],[teams[0],180,1],[teams[3],0,3],[teams[2],-150,4]]:[[teams[1],180,1],[teams[3],0,2],[teams[2],-150,3]]);
+  await beta.room(r=>r.finale==='ranked'&&r.rankings?.length===ranked.rankings.length,'rank synced');
+  const summary=(await request('/api/rooms')).data.rooms.find(r=>r.code===created.code);
+  assert.equal(summary.rankings,undefined);
+  await request('/api/admin/rooms/'+created.code+'/end',{body:{},token:admin});
+ });
+}
+
 try {
   await record('worker.isolated-runtime-startup',async()=>{
     const init=spawnSync(process.execPath,[cli,'d1','execute','playroom-quality-db','--config',isolatedConfig,'--local','--file',join(root,'schema.sql'),'--persist-to',state],{cwd:root,env,timeout:60000,stdio:'pipe'});
@@ -364,6 +452,7 @@ try {
   await exercise('recreation',admin);
   await exercise('game',admin);
   await coldRestartContracts(admin);
+  await Promise.all([showRoundContracts('recreation',admin),showRoundContracts('game',admin)]);
   assert.deepEqual(results.map(x=>x.id).sort(),[...required].sort(),'all required contracts must execute exactly once');
 } catch(error) {
   console.error('Worker E2E failed:',error.message);
@@ -375,3 +464,4 @@ try {
   writeFileSync(reportPath,JSON.stringify({suite:'isolated-worker-e2e',commit:process.env.GITHUB_SHA||null,runId:process.env.GITHUB_RUN_ID||null,runAttempt:process.env.GITHUB_RUN_ATTEMPT||null,expected:required.length,executed:results.length,passed:results.filter(x=>x.status==='passed').length,failed:results.filter(x=>x.status==='failed').length,complete:results.length===required.length&&new Set(results.map(x=>x.id)).size===required.length&&required.every(id=>results.some(x=>x.id===id&&x.status==='passed')),results},null,2)+'\n');
   rmSync(temp,{recursive:true,force:true,maxRetries:5,retryDelay:100});
 }
+

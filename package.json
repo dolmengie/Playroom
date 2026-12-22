@@ -5,7 +5,7 @@
   "type": "module",
   "scripts": {
     "dev": "npm run prepare:ringtones && npm run prepare:farts && vite",
-    "build": "node scripts/verify-hero-blocking.mjs && node scripts/verify-announcer-mix.mjs && npm run test:game && npm run test:end && node scripts/prepare-ringtones.mjs && npm run prepare:farts && node scripts/verify-game-ux.mjs && node scripts/verify-picture-puzzle.mjs && node scripts/verify-count-proof.mjs && npm run test:audio && npm run prepare:audio && tsc -b && vite build && node scripts/verify-release-assets.mjs && npm run test:layout",
+    "build": "node scripts/verify-show-rounds.mjs && node scripts/verify-hero-blocking.mjs && node scripts/verify-announcer-mix.mjs && npm run test:game && npm run test:end && node scripts/prepare-ringtones.mjs && npm run prepare:farts && node scripts/verify-game-ux.mjs && node scripts/verify-picture-puzzle.mjs && node scripts/verify-count-proof.mjs && npm run test:audio && npm run prepare:audio && tsc -b && vite build && node scripts/verify-release-assets.mjs && npm run test:layout",
     "deploy": "npm run build && wrangler deploy",
     "cf-typegen": "wrangler types",
     "test:game": "node scripts/verify-games.mjs",
@@ -34,3 +34,4 @@
     "@types/three": "0.180.0"
   }
 }
+
