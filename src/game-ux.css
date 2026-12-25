@@ -910,3 +910,14 @@
 .final-rank-pill[data-celebrating="true"] .final-medal-icon{animation:final-medal-arrive .65s cubic-bezier(.2,.8,.35,1) both}
 @keyframes final-medal-arrive{0%{transform:translateY(-5px) scale(.5);opacity:0}65%{transform:scale(1.08);opacity:1}100%{transform:scale(1);opacity:1}}
 @media(prefers-reduced-motion:reduce){.final-fireworks{display:none}.final-rank-pill[data-celebrating="true"] .final-medal-icon{animation:none}}
+
+
+/* Make the answer action a comfortable, thumb-sized target on phones and tablets. */
+.app.brain-app.family-festival[data-ui-version] .player-card .submit{
+ min-height:68px;height:auto;flex:0 0 auto;margin-top:clamp(8px,1.4dvh,14px);
+ padding:14px 18px;border-radius:14px;font-size:clamp(17px,4.4vmin,24px);
+ line-height:1.25;white-space:normal;touch-action:manipulation;
+}
+@media(max-width:700px){
+ .app.brain-app.family-festival[data-ui-version] .player-card .submit{min-height:72px;padding:16px 18px}
+}
