@@ -99,8 +99,21 @@ export default function App(){
   const viewport=window.visualViewport;
   if(!viewport)return;
   const update=()=>document.documentElement.style.setProperty('--playroom-visible-height',Math.round(viewport.height)+'px');
-  update();viewport.addEventListener('resize',update);viewport.addEventListener('scroll',update);
-  return()=>{viewport.removeEventListener('resize',update);viewport.removeEventListener('scroll',update);document.documentElement.style.removeProperty('--playroom-visible-height');};
+  const onViewportResize=()=>{update();scheduleReveal();};
+  let revealFrame=0;
+  const revealFocusedField=()=>{
+   const active=document.activeElement;
+   if(!(active instanceof HTMLInputElement)||!active.closest('.home-create-fields'))return;
+   const scroller=active.closest<HTMLElement>('.home-grid');
+   if(!scroller)return;
+   const field=active.getBoundingClientRect(),area=scroller.getBoundingClientRect(),margin=20;
+   if(field.bottom>area.bottom-margin)scroller.scrollBy({top:field.bottom-(area.bottom-margin),behavior:'smooth'});
+   else if(field.top<area.top+margin)scroller.scrollBy({top:field.top-(area.top+margin),behavior:'smooth'});
+  };
+  const scheduleReveal=()=>{if(revealFrame)cancelAnimationFrame(revealFrame);revealFrame=requestAnimationFrame(revealFocusedField);};
+  const onFocusIn=(event:FocusEvent)=>{if((event.target as HTMLElement|null)?.closest?.('.home-create-fields input')){scheduleReveal();window.setTimeout(scheduleReveal,120);window.setTimeout(scheduleReveal,360);}};
+  update();viewport.addEventListener('resize',onViewportResize);viewport.addEventListener('scroll',scheduleReveal);document.addEventListener('focusin',onFocusIn);
+  return()=>{if(revealFrame)cancelAnimationFrame(revealFrame);viewport.removeEventListener('resize',onViewportResize);viewport.removeEventListener('scroll',scheduleReveal);document.removeEventListener('focusin',onFocusIn);document.documentElement.style.removeProperty('--playroom-visible-height');};
  },[]);
  const [screen,setScreen]=useState<'welcome'|'home'|'join'|'host'|'player'>(()=>{try{if(sessionStorage.getItem('brain-admin-token'))return 'welcome';}catch{}return savedSeat()?'home':'welcome';});
  const [remembered,setRemembered]=useState<PlayerSeat|null>(()=>savedSeat());const [rejoinCode,setRejoinCode]=useState(''),[rejoinRequired,setRejoinRequired]=useState(false);const [hostRejoinOpen,setHostRejoinOpen]=useState(false),[hostRejoinBusy,setHostRejoinBusy]=useState(false),[issuedRejoin,setIssuedRejoin]=useState<{code:string;expiresAt:number;teamName:string}|null>(null);
