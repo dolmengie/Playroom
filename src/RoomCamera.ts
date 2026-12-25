@@ -1,8 +1,8 @@
 import {useEffect,useRef,useState} from 'react';
 export type CameraStatus='connecting'|'live'|'retrying'|'unavailable'|'relay';
 export const ICE_CONFIG:RTCConfiguration={iceServers:[{urls:['stun:stun.l.google.com:19302','stun:stun.cloudflare.com:3478']}],iceCandidatePoolSize:1};
-const CAMERA_MAX_BITRATE=500_000;
-const CAMERA_MAX_FPS=15;
+const CAMERA_MAX_BITRATE=1_200_000;
+const CAMERA_MAX_FPS=24;
 const applySenderLimits=async(sender:RTCRtpSender)=>{try{const params=sender.getParameters();if(!params.encodings?.length)params.encodings=[{}];params.encodings=params.encodings.map(encoding=>({...encoding,maxBitrate:CAMERA_MAX_BITRATE,maxFramerate:CAMERA_MAX_FPS}));await sender.setParameters(params);}catch{/* Sender limits are best-effort on browsers with partial WebRTC support. */}};
 export type CameraSignal={type?:string;generation?:string;sdp?:string;candidate?:RTCIceCandidateInit};
 type Peer={pc:RTCPeerConnection;generation:string;pending:RTCIceCandidateInit[];startedAt:number};
@@ -54,7 +54,7 @@ export function useRoomCamera(options:Options){
    const current=p;const early:RTCIceCandidateInit[]=[];let offered=false;
    pc.onicecandidate=e=>{if(!e.candidate||cancelled)return;const candidate=e.candidate.toJSON();if(offered)transmit({type:'candidate',generation:current.generation,candidate});else early.push(candidate);};
    pc.onconnectionstatechange=()=>{if(cancelled)return;const state=pc.connectionState;if(state==='connected'){setPlayerStatus('live');if(connectionTimer){clearTimeout(connectionTimer);connectionTimer=undefined;}if(retryTimer){clearTimeout(retryTimer);retryTimer=undefined;}}else if(state==='failed'){setPlayerStatus('retrying');reconnect(500);}else if(state==='disconnected'){setPlayerStatus('retrying');reconnect(3000);}};
-   for(const track of options.stream!.getVideoTracks()){try{await track.applyConstraints({width:{max:640},height:{max:480},frameRate:{ideal:CAMERA_MAX_FPS,max:CAMERA_MAX_FPS}});}catch{/* Capture constraints may be partially unsupported. */}const sender=pc.addTrack(track,options.stream!);await applySenderLimits(sender);}await pc.setLocalDescription(await pc.createOffer());if(cancelled)return;
+   for(const track of options.stream!.getVideoTracks()){try{await track.applyConstraints({width:{ideal:960,max:1280},height:{ideal:540,max:720},frameRate:{ideal:CAMERA_MAX_FPS,max:CAMERA_MAX_FPS}});}catch{/* Capture constraints may be partially unsupported. */}const sender=pc.addTrack(track,options.stream!);await applySenderLimits(sender);}await pc.setLocalDescription(await pc.createOffer());if(cancelled)return;
    transmit({type:'offer',sdp:pc.localDescription?.sdp,generation:current.generation});offered=true;early.forEach(candidate=>transmit({type:'candidate',generation:current.generation,candidate}));
    connectionTimer=setTimeout(()=>{connectionTimer=undefined;if(!cancelled&&pc.connectionState!=='connected'){setPlayerStatus('retrying');reconnect(0);}},10000);
   }catch{if(!cancelled){setPlayerStatus('retrying');reconnect();}}};
@@ -73,8 +73,8 @@ export function useRoomCamera(options:Options){
  useEffect(()=>{if((options.role!=='player'&&!options.shared)||!options.reveal||!options.connected||!options.hostConnected||!options.stream||!options.shared&&playerStatus==='live'&&hostVideo)return;
   const video=relayVideo.current;if(!video)return;let active=true,frameId=0,lastSent=0;
   const canvas=document.createElement('canvas'),ctx=canvas.getContext('2d');const initialTime=video.currentTime;void video.play().catch(()=>{});
-  const tick=()=>{const o=latest.current;if(!active||!o.reveal||!o.connected||!o.hostConnected||document.hidden||!ctx||video.readyState<2||!video.videoWidth||video.currentTime===initialTime||!o.stream?.getVideoTracks().some(t=>t.enabled&&t.readyState==='live')||Date.now()-lastSent<(o.shared?520:180))return;
-   const ratio=Math.min(1,320/video.videoWidth,240/video.videoHeight);canvas.width=Math.max(1,Math.round(video.videoWidth*ratio));canvas.height=Math.max(1,Math.round(video.videoHeight*ratio));ctx.drawImage(video,0,0,canvas.width,canvas.height);const frame=canvas.toDataURL('image/jpeg',.55);if(frame.length<85000){latest.current.sendFrame(frame);lastSent=Date.now();}};
+  const tick=()=>{const o=latest.current;if(!active||!o.reveal||!o.connected||!o.hostConnected||document.hidden||!ctx||video.readyState<2||!video.videoWidth||video.currentTime===initialTime||!o.stream?.getVideoTracks().some(t=>t.enabled&&t.readyState==='live')||Date.now()-lastSent<(o.shared?260:100))return;
+   const ratio=Math.min(1,640/video.videoWidth,480/video.videoHeight);canvas.width=Math.max(1,Math.round(video.videoWidth*ratio));canvas.height=Math.max(1,Math.round(video.videoHeight*ratio));ctx.drawImage(video,0,0,canvas.width,canvas.height);const frame=canvas.toDataURL('image/jpeg',.72);if(frame.length<85000){latest.current.sendFrame(frame);lastSent=Date.now();}};
   const next=()=>{if(!active)return;tick();if(typeof video.requestVideoFrameCallback==='function')frameId=video.requestVideoFrameCallback(next);};
   if(typeof video.requestVideoFrameCallback==='function')frameId=video.requestVideoFrameCallback(next);
   video.addEventListener('loadeddata',tick);video.addEventListener('timeupdate',tick);const timer=setInterval(tick,options.shared?520:180);
