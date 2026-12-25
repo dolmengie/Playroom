@@ -28,7 +28,7 @@ export async function cameraForEntry(devices: (Pick<MediaDevices,'getUserMedia'>
  if(!devices?.getUserMedia)return null;
  let stream:MediaStream|null=null;
  try{
-  const video={facingMode:{ideal:'user'},width:{ideal:640,max:640},height:{ideal:480,max:480},frameRate:{ideal:15,max:15},aspectRatio:{ideal:4/3},resizeMode:{ideal:'none'}} as MediaTrackConstraints&{resizeMode:{ideal:'none'}};
+  const video:MediaTrackConstraints={facingMode:{ideal:'user'},width:{ideal:640},height:{ideal:480},aspectRatio:{ideal:4/3},...{resizeMode:{ideal:'none'}}};
   stream=await bounded(devices.getUserMedia({video,audio:false}),signal,options.timeoutMs??25000,()=>new CameraEntryError('timeout','카메라 권한 확인 시간이 초과되었습니다.'),stop);
   checkAbort(signal);
   stream.getVideoTracks().forEach(t=>{t.enabled=false;});

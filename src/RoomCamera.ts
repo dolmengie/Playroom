@@ -1,9 +1,6 @@
 import {useEffect,useRef,useState} from 'react';
 export type CameraStatus='connecting'|'live'|'retrying'|'unavailable'|'relay';
 export const ICE_CONFIG:RTCConfiguration={iceServers:[{urls:['stun:stun.l.google.com:19302','stun:stun.cloudflare.com:3478']}],iceCandidatePoolSize:1};
-const CAMERA_MAX_BITRATE=500_000;
-const CAMERA_MAX_FPS=15;
-const applySenderLimits=async(sender:RTCRtpSender)=>{try{const params=sender.getParameters();if(!params.encodings?.length)params.encodings=[{}];params.encodings=params.encodings.map(encoding=>({...encoding,maxBitrate:CAMERA_MAX_BITRATE,maxFramerate:CAMERA_MAX_FPS}));await sender.setParameters(params);}catch{/* Sender limits are best-effort on browsers with partial WebRTC support. */}};
 export type CameraSignal={type?:string;generation?:string;sdp?:string;candidate?:RTCIceCandidateInit};
 type Peer={pc:RTCPeerConnection;generation:string;pending:RTCIceCandidateInit[];startedAt:number};
 type Options={shared?:boolean;role?:'host'|'player';code?:string;connected:boolean;hostConnected:boolean;reveal:boolean;stream:MediaStream|null;participantIds:string[];send:(signal:CameraSignal,targetId?:string)=>void;sendFrame:(frame:string)=>void};
@@ -33,7 +30,7 @@ export function useRoomCamera(options:Options){
     pc.onicecandidate=e=>{if(e.candidate&&p.generation)transmit({type:'candidate',generation:p.generation,candidate:e.candidate.toJSON()},from);};
     pc.ontrack=e=>{if(host.current[from]!==p)return;const stream=e.streams[0]||new MediaStream([e.track]);setStreams(s=>({...s,[from]:stream}));};
     pc.onconnectionstatechange=()=>{if(host.current[from]!==p)return;const state=pc.connectionState;setStates(s=>({...s,[from]:state==='connected'?'live':state==='failed'||state==='disconnected'?'retrying':'connecting'}));if(state==='failed')transmit({type:'request-offer'},from);};
-    await pc.setRemoteDescription({type:'offer',sdp:signal.sdp});if(host.current[from]!==p||latest.current.code!==scope||!latest.current.connected)return;for(const candidate of p.pending.splice(0))await pc.addIceCandidate(candidate).catch(()=>{});await pc.setLocalDescription(await pc.createAnswer());
+    await pc.setRemoteDescription({type:'offer',sdp:signal.sdp});if(host.current[from]!==p||latest.current.code!==scope||!latest.current.connected)return;await pc.setLocalDescription(await pc.createAnswer());
     if(host.current[from]===p&&latest.current.code===scope&&latest.current.connected)transmit({type:'answer',sdp:pc.localDescription?.sdp,generation:p.generation},from);
    }else if(signal.candidate){const p=host.current[from];if(!p||signal.generation&&signal.generation!==p.generation)return;if(p.pc.remoteDescription)await p.pc.addIceCandidate(signal.candidate).catch(()=>{});else if(p.pending.length<64)p.pending.push(signal.candidate);}
   }).catch(()=>{if(from)setStates(s=>({...s,[from]:'retrying'}));else setPlayerStatus('retrying');});
@@ -48,17 +45,17 @@ export function useRoomCamera(options:Options){
  useEffect(()=>{
   if(options.role!=='player'||!options.connected||!options.hostConnected)return;
   if(!options.stream||!options.stream.getVideoTracks().some(t=>t.readyState==='live')){setPlayerStatus('unavailable');transmit({type:'camera-unavailable'});return;}
-  let cancelled=false,connectionTimer:ReturnType<typeof setTimeout>|undefined,retryTimer:ReturnType<typeof setTimeout>|undefined,p:Peer|null=null;
-  const reconnect=(delay=1500)=>{if(cancelled||retryTimer)return;retryTimer=setTimeout(()=>{retryTimer=undefined;if(!cancelled)setRetry(v=>v+1);},delay);};
+  let cancelled=false,timer:ReturnType<typeof setTimeout>|undefined,p:Peer|null=null;
+  const reconnect=()=>{if(!cancelled&&!timer)timer=setTimeout(()=>{timer=undefined;if(!cancelled)setRetry(v=>v+1);},1000);};
   const start=async()=>{try{const pc=new RTCPeerConnection(ICE_CONFIG);p={pc,generation:Date.now()+'-'+(++generation.current),pending:[],startedAt:Date.now()};player.current=p;setPlayerStatus('connecting');
    const current=p;const early:RTCIceCandidateInit[]=[];let offered=false;
    pc.onicecandidate=e=>{if(!e.candidate||cancelled)return;const candidate=e.candidate.toJSON();if(offered)transmit({type:'candidate',generation:current.generation,candidate});else early.push(candidate);};
-   pc.onconnectionstatechange=()=>{if(cancelled)return;const state=pc.connectionState;if(state==='connected'){setPlayerStatus('live');if(connectionTimer){clearTimeout(connectionTimer);connectionTimer=undefined;}if(retryTimer){clearTimeout(retryTimer);retryTimer=undefined;}}else if(state==='failed'){setPlayerStatus('retrying');reconnect(500);}else if(state==='disconnected'){setPlayerStatus('retrying');reconnect(3000);}};
-   for(const track of options.stream!.getVideoTracks()){try{await track.applyConstraints({width:{max:640},height:{max:480},frameRate:{ideal:CAMERA_MAX_FPS,max:CAMERA_MAX_FPS}});}catch{/* Capture constraints may be partially unsupported. */}const sender=pc.addTrack(track,options.stream!);await applySenderLimits(sender);}await pc.setLocalDescription(await pc.createOffer());if(cancelled)return;
+   pc.onconnectionstatechange=()=>{if(cancelled)return;const state=pc.connectionState;if(state==='connected'){setPlayerStatus('live');if(timer){clearTimeout(timer);timer=undefined;}}else if(state==='failed'||state==='disconnected'){setPlayerStatus('retrying');reconnect();}};
+   options.stream!.getVideoTracks().forEach(t=>pc.addTrack(t,options.stream!));await pc.setLocalDescription(await pc.createOffer());if(cancelled)return;
    transmit({type:'offer',sdp:pc.localDescription?.sdp,generation:current.generation});offered=true;early.forEach(candidate=>transmit({type:'candidate',generation:current.generation,candidate}));
-   connectionTimer=setTimeout(()=>{connectionTimer=undefined;if(!cancelled&&pc.connectionState!=='connected'){setPlayerStatus('retrying');reconnect(0);}},10000);
+   timer=setTimeout(()=>{timer=undefined;if(!cancelled&&pc.connectionState!=='connected'){setPlayerStatus('retrying');setRetry(v=>v+1);}},4500);
   }catch{if(!cancelled){setPlayerStatus('retrying');reconnect();}}};
-  void start();return()=>{cancelled=true;if(connectionTimer)clearTimeout(connectionTimer);if(retryTimer)clearTimeout(retryTimer);close(p);if(player.current===p)player.current=null;};
+  void start();return()=>{cancelled=true;if(timer)clearTimeout(timer);close(p);if(player.current===p)player.current=null;};
  },[options.role,options.code,options.connected,options.hostConnected,options.stream,retry]);
  // Warm a local video sink once at entry. The source track remains disabled
  // outside reveal; no image is captured or sent until the current reveal is active.

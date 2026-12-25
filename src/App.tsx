@@ -94,14 +94,6 @@ function ParticipantBriefing({room,seconds}:{room:PublicRoom;seconds:number}){
  return <section className="player-briefing" data-briefing-stage={time.stage} aria-label="참가자 게임 안내"><span className="briefing-round">{room.roundIndex+1} / {room.roundCount} 라운드</span><h2>{title}</h2><div className="briefing-instruction"><strong>{time.stage==='start'?'곧 시작합니다':isAudioGame(room.gameId)?'사회자 기기의 소리를 들어보세요':'사회자 화면을 보세요'}</strong><p>{g[0]}</p></div><div className="briefing-input"><span>답변 방법</span><p>{g[1]}</p></div>{time.stage==='start'&&<strong className="briefing-countdown" role="timer">{time.countdown}초</strong>}{room.status==='PAUSED'&&<strong>일시정지</strong>}</section>;
 }
 export default function App(){
- // Keep the app inside the actually visible area when the mobile keyboard opens.
- useEffect(()=>{
-  const viewport=window.visualViewport;
-  if(!viewport)return;
-  const update=()=>document.documentElement.style.setProperty('--playroom-visible-height',Math.round(viewport.height)+'px');
-  update();viewport.addEventListener('resize',update);viewport.addEventListener('scroll',update);
-  return()=>{viewport.removeEventListener('resize',update);viewport.removeEventListener('scroll',update);document.documentElement.style.removeProperty('--playroom-visible-height');};
- },[]);
  const [screen,setScreen]=useState<'welcome'|'home'|'join'|'host'|'player'>(()=>{try{if(sessionStorage.getItem('brain-admin-token'))return 'welcome';}catch{}return savedSeat()?'home':'welcome';});
  const [remembered,setRemembered]=useState<PlayerSeat|null>(()=>savedSeat());const [rejoinCode,setRejoinCode]=useState(''),[rejoinRequired,setRejoinRequired]=useState(false);const [hostRejoinOpen,setHostRejoinOpen]=useState(false),[hostRejoinBusy,setHostRejoinBusy]=useState(false),[issuedRejoin,setIssuedRejoin]=useState<{code:string;expiresAt:number;teamName:string}|null>(null);
  const [closingRoom,setClosingRoom]=useState<string|null>(null);const [resumingRoom,setResumingRoom]=useState<string|null>(null);const closedRooms=useRef(new Map<string,number>());const closingLock=useRef(false);
