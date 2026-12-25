@@ -99,7 +99,6 @@ export default function App(){
   const viewport=window.visualViewport;
   if(!viewport)return;
   const update=()=>document.documentElement.style.setProperty('--playroom-visible-height',Math.round(viewport.height)+'px');
-  const onViewportResize=()=>{update();scheduleReveal();};
   let revealFrame=0;
   const revealFocusedField=()=>{
    const active=document.activeElement;
@@ -111,6 +110,7 @@ export default function App(){
    else if(field.top<area.top+margin)scroller.scrollBy({top:field.top-(area.top+margin),behavior:'smooth'});
   };
   const scheduleReveal=()=>{if(revealFrame)cancelAnimationFrame(revealFrame);revealFrame=requestAnimationFrame(revealFocusedField);};
+  const onViewportResize=()=>{update();scheduleReveal();};
   const onFocusIn=(event:FocusEvent)=>{if((event.target as HTMLElement|null)?.closest?.('.home-create-fields input')){scheduleReveal();window.setTimeout(scheduleReveal,120);window.setTimeout(scheduleReveal,360);}};
   update();viewport.addEventListener('resize',onViewportResize);viewport.addEventListener('scroll',scheduleReveal);document.addEventListener('focusin',onFocusIn);
   return()=>{if(revealFrame)cancelAnimationFrame(revealFrame);viewport.removeEventListener('resize',onViewportResize);viewport.removeEventListener('scroll',scheduleReveal);document.removeEventListener('focusin',onFocusIn);document.documentElement.style.removeProperty('--playroom-visible-height');};
