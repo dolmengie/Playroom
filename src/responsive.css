@@ -150,3 +150,12 @@
  .app.brain-app .gs-wrap{grid-template-columns:repeat(6,minmax(0,1fr))}.app.brain-app .gs-balloon-row.gs-wrap svg{max-height:clamp(24px,8dvh,36px)}
  .app.brain-app .gs-puzzle>div svg{max-height:clamp(25px,7dvh,36px)}
 }
+
+
+/* Mobile keyboard: resize to the visual viewport and keep the active edit field reachable. */
+.app.brain-app{height:var(--playroom-visible-height,100dvh);max-height:var(--playroom-visible-height,100dvh)}
+.app.brain-app .brain-home:has(.home-create-fields input:focus){justify-content:flex-start;overflow:hidden}
+.app.brain-app .brain-home:has(.home-create-fields input:focus) .home-brand{display:none}
+.app.brain-app .brain-home:has(.home-create-fields input:focus) .home-grid{flex:1 1 auto;min-height:0;max-height:none;overflow-y:auto;overscroll-behavior:contain;padding-bottom:16px}
+.app.brain-app .brain-home .home-create-fields input{font-size:16px;min-height:44px;height:44px;scroll-margin-block:16px}
+.app.brain-app .brain-home .home-create-fields label:focus-within{position:relative;z-index:2}
