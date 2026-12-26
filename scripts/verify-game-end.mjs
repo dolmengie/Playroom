@@ -361,12 +361,18 @@ console.log('100 browser rejoin scenario checks passed.');
  try{
   assert.equal((await request()).status,401);assert.equal((await request('intruder')).status,401);assert.equal(calls,0);
   const replies=await Promise.all([request('h-token'),request('h-token')]);assert.equal(calls,1);
-  for(const r of replies){assert.equal(r.status,200);assert.equal(r.headers.get('cache-control'),'no-store');const data=await r.json();assert.ok(data.ttl>0);assert.equal(data.iceServers[0].credential,'short-secret');assert.ok(!JSON.stringify(data).includes('private-api-token'));}
+  for(const r of replies){assert.equal(r.status,200);assert.equal(r.headers.get('cache-control'),'no-store');const data=await r.json();assert.ok(data.ttl>0);assert.equal(data.iceServers[0].credential,'short-secret');assert.deepEqual(data.diagnostic,{code:'issued'});assert.ok(!JSON.stringify(data).includes('private-api-token'));}
   assert.equal((await request('p-token')).status,200);assert.equal(calls,2);
   state.participants[0].token='new-token';assert.equal((await request('p-token')).status,401);assert.equal((await request('new-token')).status,200);assert.equal(calls,2,'Rejoining the same slot does not mint more credentials');
   assert.equal((await room.fetch(new Request('https://room.internal/turn',{method:'POST',headers:{authorization:'new-token'}}))).status,401);
   state.expiresAt=Date.now()-1;assert.equal((await request('h-token')).status,401);state.expiresAt=Date.now()+600000;
-  state.status='ENDED';assert.equal((await request('h-token')).status,401);assert.equal(calls,2);
+  room.turnCache.clear();
+  globalThis.fetch=async()=>{calls++;return new Response('private-api-token raw provider error',{status:403});};
+  const rejected=await request('h-token');assert.equal(rejected.status,200);const failed=await rejected.json();assert.deepEqual(failed,{iceServers:[],diagnostic:{code:'provider_http',httpStatus:403},ttl:0});assert.equal(calls,3);
+  assert.deepEqual(await (await request('h-token')).json(),failed);assert.equal(calls,3);
+  room.turnCache.clear();room.env={TURN_KEY_ID:'test-key'};
+  const missing=await (await request('h-token')).json();assert.deepEqual(missing,{iceServers:[],diagnostic:{code:'missing_key_secret'},ttl:0});assert.equal(calls,3);
+  state.status='ENDED';assert.equal((await request('h-token')).status,401);assert.equal(calls,3);
  }finally{globalThis.fetch=original;}
  console.log('TURN room auth: unauthorized, active host/player, concurrent cache, rotation, ended room passed.');
 }

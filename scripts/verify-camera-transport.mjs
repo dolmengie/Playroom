@@ -47,3 +47,61 @@ for(const unsupported of [false,true]){
  assert.equal(limits.width.max,640);assert.equal(limits.height.max,480);assert.equal(limits.frameRate.max,15);assert.equal(track.enabled,false);
 }
 console.log('Production camera strict limit and compatible disabled-track fallback passed.');
+
+// TURN issuance diagnostics: provider response text/credentials must never be
+// copied to diagnostic fields, only stable codes and bounded HTTP status.
+const {mintTurnDetailed,TURN_PROVIDER_TIMEOUT_MS}=await load('worker/cameraTurn.ts');
+const {normalizeTurnDiagnostic,TURN_CLIENT_TIMEOUT_MS}=await load('src/turnConfig.ts');
+const sensitive='never-display-this-token';
+const cases=[
+ ['missing_both',undefined,undefined,()=>{throw Error('must not fetch')}],
+ ['missing_key_id','',sensitive,()=>{throw Error('must not fetch')}],
+ ['missing_key_secret','key',' ',()=>{throw Error('must not fetch')}],
+ ['invalid_key_id','bad/path',sensitive,()=>{throw Error('must not fetch')}],
+ ...[401,403,404,429,503].map(status=>['provider_http','key',sensitive,async()=>new Response(sensitive,{status}),status]),
+ ['invalid_response','key',sensitive,async()=>new Response(JSON.stringify({iceServers:[{urls:'turn:evil.test',username:sensitive,credential:sensitive}]}))]
+];
+for(const [index,[code,key,secret,provider,status]] of cases.entries()){
+ const out=await mintTurnDetailed(key,secret,provider);
+ assert.deepEqual(out.iceServers,[]);assert.equal(out.diagnostic.code,code);assert.equal(out.diagnostic.httpStatus,status);
+ assert.doesNotMatch(JSON.stringify(out),new RegExp(sensitive));
+ assert.deepEqual(normalizeTurnDiagnostic({...out.diagnostic,secret:sensitive,url:'example'}),out.diagnostic);
+ const oldFetch=globalThis.fetch;
+ try{
+  globalThis.fetch=async()=>new Response(JSON.stringify({...out,ttl:0}));
+  const resolver=createTurnResolver();
+  const [a,b]=await Promise.all([resolver.getWithDiagnostic('123456','host'),resolver.getWithDiagnostic('123456','host')]);
+  assert.equal(a,b);assert.equal(a.config,ICE_CONFIG);assert.deepEqual(a.diagnostic,out.diagnostic);resolver.clear();
+ }finally{globalThis.fetch=oldFetch;}
+ console.log('TURN issuance review case '+(index+1)+'/10 passed: '+code+(status?' '+status:''));
+}
+assert.ok(TURN_CLIENT_TIMEOUT_MS>TURN_PROVIDER_TIMEOUT_MS);
+assert.deepEqual((await mintTurnDetailed('key',sensitive,async()=>{throw Error(sensitive)})).diagnostic,{code:'provider_network'});
+assert.deepEqual((await mintTurnDetailed('key',sensitive,async()=>new Response('not json'))).diagnostic,{code:'invalid_response'});
+const ok=await mintTurnDetailed(' key ',' '+sensitive+' ',async(url,init)=>{assert.match(url,/\/key\//);assert.equal(init.headers.Authorization,'Bearer '+sensitive);return new Response(JSON.stringify({iceServers:[baseServer]}));});
+assert.equal(ok.diagnostic.code,'issued');assert.equal(ok.iceServers.length,1);
+assert.deepEqual(normalizeTurnDiagnostic({code:'arbitrary '+sensitive,httpStatus:401}),{code:'unknown'});
+assert.deepEqual(normalizeTurnDiagnostic({code:'provider_http',httpStatus:800,secret:sensitive}),{code:'provider_http'});
+const savedTimeout=AbortSignal.timeout;
+try{
+ AbortSignal.timeout=()=>AbortSignal.abort(new DOMException('test timeout','TimeoutError'));
+ assert.deepEqual((await mintTurnDetailed('key',sensitive,async(_url,init)=>{init.signal.throwIfAborted();})).diagnostic,{code:'provider_timeout'});
+}finally{AbortSignal.timeout=savedTimeout;}
+const savedFetch=globalThis.fetch,savedSetTimeout=globalThis.setTimeout;
+try{
+ for(const [response,expected] of [
+  [new Response('{}',{status:401}),{code:'room_http',httpStatus:401}],
+  [new Response('{}',{status:410}),{code:'room_http',httpStatus:410}],
+  [new Response('not JSON'),{code:'client_response'}],
+  [new Response(JSON.stringify({iceServers:[],diagnostic:{code:'issued'}})),{code:'client_response'}],
+  [new Response(JSON.stringify({iceServers:ok.iceServers,ttl:14400,diagnostic:{code:'issued'}})),{code:'issued'}],
+ ]){
+  globalThis.fetch=async()=>response;const resolver=createTurnResolver();
+  const result=await resolver.getWithDiagnostic('123456','host');assert.deepEqual(result.diagnostic,expected);resolver.clear();
+ }
+ globalThis.fetch=async()=>{throw Error(sensitive)};assert.deepEqual((await createTurnResolver().getWithDiagnostic('123456','host')).diagnostic,{code:'client_network'});
+ globalThis.setTimeout=(fn,n,...args)=>savedSetTimeout(fn,n===TURN_CLIENT_TIMEOUT_MS?1:n,...args);
+ globalThis.fetch=async(_url,init)=>new Promise((_,reject)=>init.signal.addEventListener('abort',()=>reject(Error(sensitive)),{once:true}));
+ assert.deepEqual((await createTurnResolver().getWithDiagnostic('123456','host')).diagnostic,{code:'client_timeout'});
+}finally{globalThis.fetch=savedFetch;globalThis.setTimeout=savedSetTimeout;}
+console.log('TURN diagnostic timeout, success, scope, response and secret redaction contracts passed');

@@ -79,6 +79,8 @@ try{
    await run(`(()=>{const c=document.createElement('canvas');c.width=2;c.height=2;window.__signal({type:'CAMERA_FRAME',fromId:'cam0',frame:c.toDataURL('image/jpeg')});})()`);
    await until('.camera-diagnose-open');await click('.camera-diagnose-open');await until('.camera-diagnostic-dialog');
    assert.ok(await run('document.querySelector(".camera-diagnostic-dialog").textContent.includes("B팀")'),'Host can diagnose the affected team from low-speed label');
+   for(let i=0;i<6&&!await run('document.querySelector(".camera-diagnostic-dialog").textContent.includes("TURN 발급 (관리자)")');i++)await new Promise(r=>setTimeout(r,1000));
+   assert.ok(await run('document.querySelector(".camera-diagnostic-dialog").textContent.includes("TURN 발급 (관리자)")&&document.querySelector(".camera-diagnostic-dialog").textContent.includes("TURN 발급 (참가자)")'),'Both TURN issuance results are visible');
    await click('.camera-diagnostic-dialog button');assert.ok(await run('!document.querySelector(".camera-diagnostic-dialog")'),'Diagnostic overlay closes without leaving the reveal');
    const connected=await run(`(async()=>{const canvas=document.createElement('canvas');canvas.width=160;canvas.height=120;const ctx=canvas.getContext('2d');let n=0;const draw=()=>{ctx.fillStyle=n++%2?'#ff5500':'#3377ee';ctx.fillRect(0,0,160,120);};draw();const timer=setInterval(draw,100);const stream=canvas.captureStream(10),peer=new window.__NativePeer({iceServers:[]}),pending=[],early=[],gen='early-candidate-test';let offered=false;
      const signal=signal=>window.__signal({type:'SIGNAL',fromId:'cam0',signal});
