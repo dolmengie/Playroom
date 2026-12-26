@@ -27,11 +27,14 @@ export const BRAIN_GAMES: BrainGameDefinition[] = [
   { id: 'target', title: '과녁 문제', category: '순발력', description: '과녁의 화살 점수를 합산하세요.', available: true },
   { id: 'xylophone', title: '실로폰 음 맞히기', category: '청각', description: '음의 높이와 멜로디 순서가 같은 실로폰 연주를 찾으세요.', available: true },
   { id: 'fart-count', title: '방귀 횟수 맞히기', category: '청각', description: '효과음이 몇 번 울렸는지 맞히세요.', available: true },
-  { id: 'can-can', title: '캉캉춤 삼총사', category: '관찰력', description: '세 캐릭터가 보여준 동작 순서를 맞히세요.', available: true },
+  { id: 'can-can', title: '캉캉춤 삼총사', category: '관찰력', description: '세 캐릭터가 보여준 동작 순서를 맞히세요.', available: false },
   { id: 'sprint', title: '100m 달리기', category: '신체', description: '세 선수의 기록을 읽고 결승선까지 남은 거리를 맞히세요.', available: true },
   { id: 'stepping-stones', title: '징검다리 건너기', category: '추리력', description: '빛난 발판의 번호 순서를 기억하세요.', available: true },
   { id: 'dance-dance', title: '종범이의 댄스 댄스', category: '신체', description: '화면의 동작 순서를 기억하세요.', available: true },
   { id: 'shapes', title: '도형 문제', category: '추리력', description: '도형의 규칙을 찾아 다음 도형을 고르세요.', available: true },
   { id: 'picture-puzzle', title: '그림 퍼즐', category: '추리력', description: '섞인 조각의 원래 배치를 찾아내세요.', available: true },
-  { id: 'who-is-it', title: '누구일까요?', category: '추리력', description: '단서를 조합해 인물의 정체를 맞히세요.', available: true },
+  { id: 'who-is-it', title: '누구일까요?', category: '추리력', description: '단서를 조합해 인물의 정체를 맞히세요.', available: false },
 ];
+
+// Retired IDs remain resolvable for existing rooms, but cannot be selected.
+export const AVAILABLE_GAMES = BRAIN_GAMES.filter(g => g.available);

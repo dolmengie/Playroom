@@ -1,12 +1,12 @@
 import {ChevronRight,Eye,Brain,Zap,Search,Headphones,Activity,Image,Layers,Moon,Fish,Phone,Binary,Clock,Target,Music,Wind,Footprints,Shapes,Puzzle,PartyPopper,CakeSlice,CircleDot} from 'lucide-react';
-import {BRAIN_GAMES} from './brainGames';
+import {BRAIN_GAMES,AVAILABLE_GAMES} from './brainGames';
 import type {BrainGameId} from './brainGames';
 import {useRef} from 'react';
 import type {CSSProperties,ReactNode} from 'react';
 const categories=['관찰력','기억력','순발력','추리력','청각','신체'] as const;
 const categoryIcons=[Eye,Brain,Zap,Search,Headphones,Activity];
 const gameIcons:Record<BrainGameId,typeof Eye>={'rice-thief':CakeSlice,'spot-difference':Image,'missing-card':Layers,'night-visitor':Moon,'balloon-pop':PartyPopper,'count-fish':Fish,'ringtone':Phone,'number-combo':Binary,'clock':Clock,'watermelon-seeds':CircleDot,'target':Target,'xylophone':Music,'fart-count':Wind,'can-can':Music,'sprint':Footprints,'stepping-stones':Footprints,'dance-dance':Activity,'shapes':Shapes,'picture-puzzle':Puzzle,'who-is-it':Search};
-const categoriesWithGames=categories.map((name,index)=>({name,Icon:categoryIcons[index],games:BRAIN_GAMES.filter(g=>g.category===name)}));
+const categoriesWithGames=categories.map((name,index)=>({name,Icon:categoryIcons[index],games:AVAILABLE_GAMES.filter(g=>g.category===name)}));
 export function GameMenu({category,selectCategory,selectGame,connected,activeGame,detail,busy=false,roundIndex,scoredGames=[]}:{category:string|null;selectCategory:(s:string|null)=>void;selectGame:(id:BrainGameId)=>boolean;connected:boolean;activeGame?:string|null;detail?:ReactNode;busy?:boolean;roundIndex?:number;scoredGames?:string[]}){
  const active=BRAIN_GAMES.find(g=>g.id===activeGame);const chosen=categoriesWithGames.find(c=>c.name===(active?.category??category))??categoriesWithGames[0];
  const pendingUntil=useRef(0);

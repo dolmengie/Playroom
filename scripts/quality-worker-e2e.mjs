@@ -139,6 +139,7 @@ async function exercise(mode, admin) {
     alpha.send('SELECT_GAME',{gameId:'rice-thief'});alpha.send('PING',{nonce:1729});
     await alpha.wait(e=>e.type==='PONG'&&e.nonce===1729,'player ping');
     const detail=(await request(path+'/details')).data.room;assert.equal(detail.gameId,null);
+    for(const retired of ['can-can','who-is-it']){host.send('SELECT_GAME',{gameId:retired});const nonce=1900+retired.length;host.send('PING',{nonce});await host.wait(e=>e.type==='PONG'&&e.nonce===nonce,'host ping');assert.equal((await request(path+'/details')).data.room.gameId,null,'Retired game cannot be newly selected');}
     host.send('SELECT_GAME',{gameId:'clock'});
     for(const client of [host,alpha,beta])await client.room(r=>r.gameId==='clock'&&r.gamePhase==='WAITING','game selected');
     const ix=host.events.length;host.send('GAME_START');await host.room(r=>r.gamePhase==='INTRO','round intro',10000,ix);
@@ -172,7 +173,8 @@ async function exercise(mode, admin) {
     assert.equal(playerMem.game.correctAnswer,undefined);
     assert.equal(Boolean(playerMem.game.scene),mode==='game','mode-specific scene visibility');
     active=await host.room(r=>r.gamePhase==='ANSWERING','server timed to answering',30000);
-    for(const client of [alpha,beta])await client.room(r=>r.gamePhase==='ANSWERING'&&r.roundToken===active.roundToken,'same answer round');
+    assert.equal(active.game.scene,undefined,'Clock image hidden from host while answering');
+    for(const client of [alpha,beta]){const answerState=await client.room(r=>r.gamePhase==='ANSWERING'&&r.roundToken===active.roundToken,'same answer round');assert.equal(answerState.game.scene,undefined,'Clock image hidden from player while answering');}
     const wrong=(correct+1)%active.game.options.length;
     alpha.send('GAME_ANSWER',{choice:correct,roundToken:'stale'});
     await alpha.wait(e=>e.type==='ERROR'&&e.command==='GAME_ANSWER','stale answer rejected');

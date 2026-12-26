@@ -1,5 +1,5 @@
 import {mintTurnDetailed,TURN_TTL_SECONDS} from './cameraTurn';
-import type { BrainGameId } from '../src/brainGames';
+import { AVAILABLE_GAMES, type BrainGameId } from '../src/brainGames';
 import { getChallenge } from '../src/gameEngine';
 import { getDesignedRound, directAnswer } from '../src/roundDesign';
 import { briefingSeconds } from '../src/briefingTimeline';
@@ -36,7 +36,7 @@ const ANSWER_SECONDS = 15;
 // First round includes teaching; later rounds keep only the start slate.
 const ROUND_COUNT = 3;
 const ROUND_POINTS = LEGACY_ROUND_POINTS;
-const GAME_IDS: BrainGameId[] = ['rice-thief','spot-difference','missing-card','night-visitor','balloon-pop','count-fish','ringtone','number-combo','clock','watermelon-seeds','target','xylophone','fart-count','can-can','sprint','stepping-stones','dance-dance','shapes','picture-puzzle','who-is-it'];
+const GAME_IDS = AVAILABLE_GAMES.map(g=>g.id);
 const json = (data: unknown, status=200) => new Response(JSON.stringify(data), { status, headers: { 'content-type':'application/json; charset=utf-8', 'cache-control':'no-store' } });
 // Browser-scoped recovery credential: never embed it in public room state
 // or localStorage. The worker alone sets/clears the room-specific cookie.
@@ -295,7 +295,7 @@ export class RoomDurableObject {
   private challenge(room:RoomState){
     if(!room.gameId)return null;
     const c=getChallenge(room.gameId,room.roundIndex,room.gameSeed);
-    const d=getDesignedRound(room.gameId,room.roundIndex,room.gameSeed);const reveal=['REVEALED','TEAM_REVEAL','TEAM_CONFIRMED'].includes(room.gamePhase);const memory=['missing-card','number-combo','count-fish','can-can','dance-dance','stepping-stones','ringtone','xylophone','fart-count','balloon-pop','spot-difference','watermelon-seeds','target','sprint','picture-puzzle'].includes(room.gameId);const show=room.gamePhase==='MEMORIZE'||reveal||(!memory&&room.gamePhase==='ANSWERING');const answerSpec=directAnswer(room.gameId,d);const scene=d&&show?{tokens:d.tokens,other:d.other,numbers:d.numbers,motions:d.motions,audio:d.audio,marks:d.marks,references:d.references,clues:d.clues,labels:d.labels}:undefined;
+    const d=getDesignedRound(room.gameId,room.roundIndex,room.gameSeed);const reveal=['REVEALED','TEAM_REVEAL','TEAM_CONFIRMED'].includes(room.gamePhase);const memory=['missing-card','number-combo','count-fish','can-can','dance-dance','stepping-stones','ringtone','xylophone','fart-count','balloon-pop','spot-difference','watermelon-seeds','target','sprint','picture-puzzle','clock','shapes'].includes(room.gameId);const show=room.gamePhase==='MEMORIZE'||reveal||(!memory&&room.gamePhase==='ANSWERING');const answerSpec=directAnswer(room.gameId,d);const scene=d&&show?{tokens:d.tokens,other:d.other,numbers:d.numbers,motions:d.motions,audio:d.audio,marks:d.marks,references:d.references,clues:d.clues,labels:d.labels}:undefined;
     return {title:room.gameId==='rice-thief'?'떡 먹은 종범이':undefined,prompt:c.prompt,visual:show?c.visual:'',options:answerSpec&&!reveal?[]:c.options,answerSpec,instruction:c.instruction,sequenceLength:room.gameId==='balloon-pop'?d?.numbers?.length:undefined,sequenceMax:room.gameId==='balloon-pop'?d?.marks?.[0]:undefined,seconds:c.seconds,actorCount:c.actorCount,swapWindows:c.swapWindows,startSlot:room.gamePhase==='MEMORIZE'||reveal?(c.startSlot??0):0,swaps:c.swaps??[],scene,correctAnswer:reveal?c.answer:undefined};
   }
   private hasLiveHost(){return [...this.sockets].some(socket=>{try{return socket.readyState===WebSocket.OPEN&&(socket.deserializeAttachment() as any)?.role==='host';}catch{return false;}});}

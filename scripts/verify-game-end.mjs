@@ -4,7 +4,7 @@ import {stripTypeScriptTypes} from 'node:module';
 const load=(p,replacements={})=>{let code=stripTypeScriptTypes(readFileSync(p,'utf8'));for(const [k,v] of Object.entries(replacements))code=code.replaceAll("'"+k+"'",JSON.stringify(v));return 'data:text/javascript;base64,'+Buffer.from(code).toString('base64');};
 const design=load('src/roundDesign.ts'),engine=load('src/gameEngine.ts',{'./roundDesign':design});
 const {getChallenge}=await import(engine);
-const {RoomDurableObject,default:worker}=await import(load('worker/index.ts',{'./cameraTurn':load('worker/cameraTurn.ts'),'../src/gameEngine':engine,'../src/roundDesign':design,'../src/briefingTimeline':load('src/briefingTimeline.ts'),'../src/showRounds':load('src/showRounds.ts',{'./resultTimeline.ts':load('src/resultTimeline.ts')})}));
+const {RoomDurableObject,default:worker}=await import(load('worker/index.ts',{'./cameraTurn':load('worker/cameraTurn.ts'),'../src/brainGames':load('src/brainGames.ts'),'../src/gameEngine':engine,'../src/roundDesign':design,'../src/briefingTimeline':load('src/briefingTimeline.ts'),'../src/showRounds':load('src/showRounds.ts',{'./resultTimeline.ts':load('src/resultTimeline.ts')})}));
 
 // These legacy unit fixtures model an already-running instance: bootstrap the
 // empty DO, await the real constructor callback, then expose the synthetic
@@ -59,6 +59,7 @@ for(const phase of ['WAITING','INTRO','MEMORIZE','ANSWERING','REVEALED','TEAM_RE
  const room=await activeRoom({storage:{get:async()=>structuredClone(state),put:async(k,v)=>{state=structuredClone(v)},deleteAlarm:async()=>{alarm=null},setAlarm:async t=>{alarm=t}}});room.sockets.add(socket);
  await room.handleMessage(socket,'host',{type:'GAME_END'});
  assert.equal(state.status,'LOBBY');assert.equal(state.gameId,null);assert.equal(state.gamePhase,'WAITING');assert.equal(state.roundIndex,0);assert.equal(state.endsAt,null);assert.equal(state.pausedRemaining,null);assert.equal(state.hostDisconnectedPause,false);assert.deepEqual(state.gameAnswers,{});assert.equal(alarm,null);assert.deepEqual(state.participants,[player]);assert.deepEqual(state.scoredRounds,['rice-thief:0','rice-thief:1']);assert.equal(msgs.at(-1).room.gameId,null);
+ for(const retired of ['can-can','who-is-it']){await room.handleMessage(socket,'host',{type:'SELECT_GAME',gameId:retired});assert.equal(state.gameId,null);}
  await room.handleMessage(socket,'host',{type:'SELECT_GAME',gameId:'clock'});assert.equal(state.gameId,'clock');await room.handleMessage(socket,'host',{type:'GAME_START'});assert.equal(state.gamePhase,'INTRO');assert.equal(state.status,'PLAYING');assert.ok(alarm>Date.now());assert.equal(state.participants[0].score,200);count++;
 }
 console.log('Mini-game end, preserved room and next-game start verified in '+count+' server scenarios.');
@@ -131,6 +132,11 @@ console.log('Admin closure: 4 room statuses, repeated close, closed-room join an
  let state={code:'123456',title:'dual',mode:'game',hostToken:'host',status:'PLAYING',hostConnected:true,startedAt:0,endsAt:Date.now()+10000,participants:[owner,player],teamNames:['A팀','B팀'],memberRoster:['관리자','참가자'],gameId:'clock',gamePhase:'MEMORIZE',roundIndex:0,roundToken:'dual-round',gameAnswers:{},scoredRounds:[]};
  const msgs=[];const socket=(id,role)=>({readyState:1,bufferedAmount:0,send:m=>msgs.push(JSON.parse(m)),deserializeAttachment:()=>({participantId:id,role})});const h=socket('h','host'),p=socket('p','player');
  const room=await activeRoom({storage:{get:async()=>structuredClone(state),put:async(k,v)=>{state=structuredClone(v)},deleteAlarm:async()=>{},setAlarm:async()=>{}}});room.sockets.add(h);room.sockets.add(p);
+ for(const id of ['clock','shapes'])for(const mode of ['recreation','game'])for(const phase of ['MEMORIZE','ANSWERING','REVEALED'])for(const host of [true,false]){
+  const game=room.publicState({...state,gameId:id,mode,gamePhase:phase},host).game;
+  assert.equal(Boolean(game.scene),phase!=='ANSWERING'&&(host||mode==='game'),id+' scene privacy '+phase);
+  assert.equal(game.options.length,4);
+ }
  assert.equal(room.publicState(state,false).mode,'game');assert.deepEqual(room.publicState(state,false).game,room.publicState(state,true).game);assert.equal(room.publicState(state,false).game.correctAnswer,undefined);assert.equal(room.publicState({...state,mode:'recreation'},false).game.scene,undefined);assert.equal(room.publicState({...state,mode:undefined},false).mode,'recreation');
  assert.equal(room.publicState(state).participants[0].isHost,true);assert.equal(room.publicState(state).participants[0].token,undefined);
  const reserved=await room.fetch(new Request('https://room.internal/join',{method:'POST',body:JSON.stringify({teamName:'A팀',memberNames:['관리자']})}));assert.equal(reserved.status,409);
