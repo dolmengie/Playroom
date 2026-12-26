@@ -197,9 +197,11 @@ async function exercise(mode, admin) {
     assert.notEqual(next.roundToken,active.roundToken);assert.equal(stateOf(next,teams[1]).score,100);
     await record(prefix+'.unanswered-timeout',async()=>{
       const before=host.events.length;host.send('GAME_START');
+      const observed=await host.room(r=>r.roundIndex===1&&r.gamePhase==='MEMORIZE','second round memorize',35000,before);
+      const [h,m]=observed.game.scene.numbers;
       const round=await host.room(r=>r.roundIndex===1&&r.gamePhase==='ANSWERING','second round answering',35000,before);
+      assert.equal(round.game.scene,undefined,'Second round clock stays hidden during answers');
       const elapsed=round.endsAt-round.serverNow;assert.ok(elapsed>0);
-      const [h,m]=round.game.scene.numbers;
       const correct=round.game.options.indexOf(h+'시 '+m+'분');assert.ok(correct>=0);
       alpha.send('GAME_ANSWER',{gameId:'clock',roundIndex:1,roundToken:round.roundToken,choice:correct});
       await host.room(r=>r.roundIndex===1&&r.gameAnswersCount===1,'one team answered',10000,before);
