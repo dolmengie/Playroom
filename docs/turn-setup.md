@@ -10,6 +10,7 @@ available. No TURN key or account API token belongs in client code, Git, or logs
    configuration and set its secrets interactively:
    `npx wrangler secret put TURN_KEY_ID` and
    `npx wrangler secret put TURN_KEY_API_TOKEN`.
+   Use the TURN key ID and that key's own API token (not a general account API token).
    Do not copy the secret into chat or a checked-in configuration file.
 3. Confirm the authenticated room endpoint returns short-lived ICE servers with
    relay URLs, then verify a real device pair on the affected Wi-Fi, including
@@ -24,3 +25,9 @@ expiry. This is not a global usage or cost cap. Monitor the Cloudflare dashboard
 the published Realtime free allowance and overage pricing can change
 (https://developers.cloudflare.com/realtime/pricing/). Do not enable production
 relay without checking the account's usage/billing and operational readiness.
+
+The host camera diagnostic shows issuance independently for the host and participant,
+including missing configuration, provider HTTP status, timeout, network and response
+errors, without exposing keys or provider error bodies. Issuance success alone does
+not establish that a relay candidate was gathered or selected. Reload both devices
+after changing secrets; failed issuance is briefly cached.

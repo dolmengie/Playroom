@@ -1,9 +1,10 @@
+import type {TurnDiagnostic} from './turnConfig';
 // Host-only, in-memory observations. Never retain candidate addresses, SDP or credentials.
 export type CandidateKind='host'|'srflx'|'prflx'|'relay';
 type Stat={id:string;type:string;[key:string]:unknown};
 export type VideoCounter={id:string;timestamp:number;frames:number;bytes:number|null};
 export type CameraMetrics={local:CandidateKind[];remote:CandidateKind[];path:'direct'|'turn'|'unknown';protocol:'udp'|'tcp'|'tls'|'unknown';rttMs:number|null;fps:number|null;kbps:number|null;width:number|null;height:number|null;counter:VideoCounter|null};
-export type CameraDiagnosis=Omit<CameraMetrics,'counter'>&{connection:string;ice:string;gathering:string;turn:boolean|null;errors:number[];reason:string;display:'webrtc'|'jpeg'|'waiting'|'idle';at:number};
+export type CameraDiagnosis=Omit<CameraMetrics,'counter'>&{connection:string;ice:string;gathering:string;turn:boolean|null;hostTurn?:TurnDiagnostic;playerTurn?:TurnDiagnostic;errors:number[];reason:string;display:'webrtc'|'jpeg'|'waiting'|'idle';at:number};
 export const emptyMetrics=():CameraMetrics=>({local:[],remote:[],path:'unknown',protocol:'unknown',rttMs:null,fps:null,kbps:null,width:null,height:null,counter:null});
 const kinds:CandidateKind[]=['host','srflx','prflx','relay'];
 const kind=(v:unknown):v is CandidateKind=>kinds.includes(v as CandidateKind);
@@ -34,7 +35,7 @@ export function summarizeCameraStats(report:Iterable<unknown>,previous:VideoCoun
  }
  return out;
 }
-export function describeCamera(input:{connection:string;ice:string;gathering:string;turn:boolean|null;errors:number[];metrics:CameraMetrics;reveal:boolean;visible:boolean;jpeg:boolean;unavailable:boolean;ageMs:number;statsAvailable:boolean;at:number}):CameraDiagnosis{
+export function describeCamera(input:{connection:string;ice:string;gathering:string;turn:boolean|null;hostTurn?:TurnDiagnostic;playerTurn?:TurnDiagnostic;errors:number[];metrics:CameraMetrics;reveal:boolean;visible:boolean;jpeg:boolean;unavailable:boolean;ageMs:number;statsAvailable:boolean;at:number}):CameraDiagnosis{
  const {connection,ice,gathering,turn,metrics,reveal,visible,jpeg,unavailable,ageMs,statsAvailable,at}=input;
  const display=!reveal?'idle':visible?'webrtc':jpeg?'jpeg':'waiting';
  let reason='연결 확인 중';
@@ -53,5 +54,5 @@ export function describeCamera(input:{connection:string;ice:string;gathering:str
  }else if(ageMs>=10000)reason='WebRTC 연결 시간 초과 · 재연결 시도 중';
  else if(gathering==='gathering')reason='ICE 연결 후보 수집 중';
  const {counter:_,...safe}=metrics;
- return {...safe,fps:reveal?safe.fps:null,kbps:reveal?safe.kbps:null,width:reveal?safe.width:null,height:reveal?safe.height:null,connection,ice,gathering,turn,errors:[...new Set(input.errors.filter(n=>Number.isInteger(n)&&n>=300&&n<=799))].slice(0,8),reason,display,at};
+ return {...safe,fps:reveal?safe.fps:null,kbps:reveal?safe.kbps:null,width:reveal?safe.width:null,height:reveal?safe.height:null,connection,ice,gathering,turn,hostTurn:input.hostTurn,playerTurn:input.playerTurn,errors:[...new Set(input.errors.filter(n=>Number.isInteger(n)&&n>=300&&n<=799))].slice(0,8),reason,display,at};
 }

@@ -1,11 +1,11 @@
 import {useEffect,useRef,useState} from 'react';
 export type CameraStatus='connecting'|'live'|'retrying'|'unavailable'|'relay';
 import {EarlyCandidates,INITIAL_CONNECT_MS,DISCONNECT_GRACE_MS,retryDelay,configureSender} from './cameraTransport';
-import {createTurnResolver} from './turnConfig';
+import {createTurnResolver,normalizeTurnDiagnostic,type TurnDiagnostic} from './turnConfig';
 import {describeCamera,emptyMetrics,summarizeCameraStats,type CameraMetrics,type CameraDiagnosis} from './cameraDiagnostics';
 export {ICE_CONFIG} from './turnConfig';
-export type CameraSignal={type?:string;generation?:string;sdp?:string;candidate?:RTCIceCandidateInit};
-type Peer={pc:RTCPeerConnection;generation:string;pending:RTCIceCandidateInit[];startedAt:number;disconnectedAt?:number;diagnostics?:{turn:boolean;errors:number[];visible:boolean;metrics:CameraMetrics;statsAvailable:boolean;statsAt:number}};
+export type CameraSignal={type?:string;generation?:string;sdp?:string;candidate?:RTCIceCandidateInit;turnDiagnostic?:TurnDiagnostic};
+type Peer={pc:RTCPeerConnection;generation:string;pending:RTCIceCandidateInit[];startedAt:number;disconnectedAt?:number;diagnostics?:{turn:boolean;hostTurn:TurnDiagnostic;playerTurn:TurnDiagnostic;errors:number[];visible:boolean;metrics:CameraMetrics;statsAvailable:boolean;statsAt:number}};
 type Options={shared?:boolean;role?:'host'|'player';code?:string;token?:string;connected:boolean;hostConnected:boolean;reveal:boolean;stream:MediaStream|null;participantIds:string[];send:(signal:CameraSignal,targetId?:string)=>void;sendFrame:(frame:string)=>void};
 export function useRoomCamera(options:Options){
  const latest=useRef(options);latest.current=options;
@@ -32,9 +32,9 @@ export function useRoomCamera(options:Options){
    if(signal.type==='camera-unavailable'){setStates(s=>({...s,[from]:'unavailable'}));return;}
    if(signal.type==='offer'){
     const gen=signal.generation||'';if(!gen||gen.length>64||host.current[from]?.generation===gen||retired.current.get(from)?.includes(gen))return;
-    const config=await turn.current.get(scope,token);if(epoch!==connectionEpoch.current||latest.current.code!==scope||latest.current.token!==token||!latest.current.connected||!latest.current.participantIds.includes(from))return;
+    const {config,diagnostic}=await turn.current.getWithDiagnostic(scope,token);if(epoch!==connectionEpoch.current||latest.current.code!==scope||latest.current.token!==token||!latest.current.connected||!latest.current.participantIds.includes(from))return;
     const previous=host.current[from];if(previous){retired.current.set(from,[...(retired.current.get(from)||[]),previous.generation].slice(-8));close(previous);setStreams(s=>{const next={...s};delete next[from];return next;});}
-    const pc=new RTCPeerConnection(config),p:Peer={pc,generation:gen,pending:earlyCandidates.current.take(from,gen),startedAt:Date.now(),diagnostics:{turn:!!config.iceServers?.some(s=>(Array.isArray(s.urls)?s.urls:[s.urls]).some(u=>/^turns?:/.test(u))),errors:[],visible:false,metrics:emptyMetrics(),statsAvailable:false,statsAt:0}};host.current[from]=p;
+    const pc=new RTCPeerConnection(config),p:Peer={pc,generation:gen,pending:earlyCandidates.current.take(from,gen),startedAt:Date.now(),diagnostics:{hostTurn:diagnostic,playerTurn:normalizeTurnDiagnostic(signal.turnDiagnostic),turn:!!config.iceServers?.some(s=>(Array.isArray(s.urls)?s.urls:[s.urls]).some(u=>/^turns?:/.test(u))),errors:[],visible:false,metrics:emptyMetrics(),statsAvailable:false,statsAt:0}};host.current[from]=p;
     pc.onicecandidateerror=e=>{const errors=p.diagnostics?.errors;if(errors&&Number.isInteger(e.errorCode)&&e.errorCode>=300&&e.errorCode<=799&&!errors.includes(e.errorCode)&&errors.length<8)errors.push(e.errorCode);};
     setStates(s=>({...s,[from]:'connecting'}));
     pc.onicecandidate=e=>{if(e.candidate&&p.generation)transmit({type:'candidate',generation:p.generation,candidate:e.candidate.toJSON()},from);};
@@ -57,7 +57,7 @@ export function useRoomCamera(options:Options){
   const update=(id:string,p?:Peer)=>{
    if(stopped||host.current[id]!==p||!latest.current.participantIds.includes(id))return;
    const {states,frames}=diagnosticInputs.current,d=p?.diagnostics,now=Date.now(),statsFresh=!!d?.statsAvailable&&now-d.statsAt<6000;
-   diagnosticPeers.current[id]=describeCamera({connection:p?.pc.connectionState??'none',ice:p?.pc.iceConnectionState??'new',gathering:p?.pc.iceGatheringState??'new',turn:d?.turn??null,errors:d?.errors??[],metrics:statsFresh?d!.metrics:emptyMetrics(),reveal:latest.current.reveal,visible:!!d?.visible,jpeg:!!frames[id]&&now-frames[id].at<3500,unavailable:states[id]==='unavailable',ageMs:p?now-p.startedAt:0,statsAvailable:statsFresh,at:now});
+   diagnosticPeers.current[id]=describeCamera({connection:p?.pc.connectionState??'none',ice:p?.pc.iceConnectionState??'new',gathering:p?.pc.iceGatheringState??'new',turn:d?.turn??null,hostTurn:d?.hostTurn,playerTurn:d?.playerTurn,errors:d?.errors??[],metrics:statsFresh?d!.metrics:emptyMetrics(),reveal:latest.current.reveal,visible:!!d?.visible,jpeg:!!frames[id]&&now-frames[id].at<3500,unavailable:states[id]==='unavailable',ageMs:p?now-p.startedAt:0,statsAvailable:statsFresh,at:now});
   };
   const tick=()=>{
    const ids=new Set(latest.current.participantIds);
@@ -92,7 +92,7 @@ export function useRoomCamera(options:Options){
   const reconnect=(grace=0)=>{if(cancelled||retryTimer)return;requested.current=true;setPlayerStatus('retrying');retryTimer=setTimeout(()=>{retryTimer=undefined;if(!cancelled&&p?.pc.connectionState!=='connected'){retryAttempt.current++;setRetry(v=>v+1);}else requested.current=false;},grace+retryDelay(retryAttempt.current));};
   const start=async()=>{try{
    requested.current=true;setPlayerStatus('connecting');
-   const config=await turn.current.get(options.code,options.token);if(cancelled)return;
+   const {config,diagnostic}=await turn.current.getWithDiagnostic(options.code,options.token);if(cancelled)return;
    const pc=new RTCPeerConnection(config);p={pc,generation:Date.now()+'-'+(++generation.current),pending:[],startedAt:Date.now()};player.current=p;
    const current=p;const early:RTCIceCandidateInit[]=[];let offered=false;
    watchdog=setTimeout(()=>{watchdog=undefined;if(!cancelled&&pc.connectionState!=='connected')reconnect();},INITIAL_CONNECT_MS);
@@ -100,7 +100,7 @@ export function useRoomCamera(options:Options){
    pc.onconnectionstatechange=()=>{if(cancelled)return;const state=pc.connectionState;if(state==='connected'){stopTimers();retryAttempt.current=0;requested.current=false;setPlayerStatus('live');}else if(state==='failed'||state==='disconnected'){setPlayerStatus('retrying');if(watchdog){clearTimeout(watchdog);watchdog=undefined;}reconnect(state==='disconnected'?DISCONNECT_GRACE_MS:0);}};
    for(const t of options.stream!.getVideoTracks()){const sender=pc.addTrack(t,options.stream!);void configureSender(sender,t.getSettings?.()||{});}
    await pc.setLocalDescription(await pc.createOffer());if(cancelled)return;
-   transmit({type:'offer',sdp:pc.localDescription?.sdp,generation:current.generation});offered=true;early.forEach(candidate=>transmit({type:'candidate',generation:current.generation,candidate}));
+   transmit({type:'offer',sdp:pc.localDescription?.sdp,generation:current.generation,turnDiagnostic:diagnostic});offered=true;early.forEach(candidate=>transmit({type:'candidate',generation:current.generation,candidate}));
   }catch{if(!cancelled)reconnect();}};void start();
   return()=>{cancelled=true;stopTimers();close(p);if(player.current===p)player.current=null;requested.current=false;};
  },[options.role,options.code,options.token,options.connected,options.hostConnected,options.stream,retry]);
