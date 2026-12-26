@@ -18,7 +18,7 @@ const base={code:'123456',title:'Brain Survivor 테스트',status:'LOBBY',hostCo
 const types={'.html':'text/html','.js':'text/javascript','.css':'text/css','.webp':'image/webp','.svg':'image/svg+xml','.png':'image/png','.json':'application/json','.wav':'audio/wav','.mp3':'audio/mpeg'};
 const server=createServer((req,res)=>{let u=new URL(req.url,'http://localhost');if(u.pathname.startsWith('/api/')){res.setHeader('content-type','application/json');res.end(JSON.stringify(u.pathname==='/api/admin/defaults'?{memberRoster:base.memberRoster.join(', '),hostMembers:'관리자'}:u.pathname.endsWith('/details')?{room:{...base,code:u.pathname.split('/')[3],hostConnected:false}}:u.pathname.endsWith('/join')?{token:'test',teamId:'A',room:{...base,participants:[{id:'p',teamId:'A',teamName:'A팀',name:'A팀',members:['테스트1'],connected:true,score:0}]}}:req.method==='POST'?{token:'test',code:base.code,hostToken:'test'}:{rooms:[{...base,hostConnected:false},{...base,code:'234567',hostConnected:false},{...base,code:'345678',hostConnected:false}]}));return;}let file=resolve('dist','.'+u.pathname);if(u.pathname==='/'||!existsSync(file))file=resolve('dist/index.html');if(!file.startsWith(resolve('dist')+'/')){res.writeHead(403).end();return;}try{res.setHeader('content-type',types[extname(file)]||'application/octet-stream');res.end(readFileSync(file));}catch{res.writeHead(404).end();}});
 await new Promise(r=>server.listen(0,'127.0.0.1',r));const url='http://127.0.0.1:'+server.address().port;
-const dir=mkdtempSync(join(tmpdir(),'playroom-layout-'));const proc=spawn(chrome,['--headless=new','--no-sandbox','--disable-dev-shm-usage','--disable-gpu','--allow-loopback-in-peer-connection','--disable-features=WebRtcHideLocalIpsWithMdns','--autoplay-policy=no-user-gesture-required','--remote-debugging-port=0','--user-data-dir='+dir,'about:blank'],{stdio:'ignore'});
+const dir=mkdtempSync(join(tmpdir(),'playroom-layout-'));const proc=spawn(chrome,['--headless=new','--no-sandbox','--disable-dev-shm-usage','--disable-gpu','--allow-loopback-in-peer-connection','--disable-features=WebRtcHideLocalIpsWithMdns','--autoplay-policy=no-user-gesture-required','--remote-debugging-port=0','--user-data-dir='+dir,'about:blank'],{stdio:'ignore',detached:process.platform!=='win32'});
 const delay=ms=>new Promise(r=>setTimeout(r,ms));let ws;
 try{
  let port;for(let i=0;i<300;i++){try{port=Number(readFileSync(join(dir,'DevToolsActivePort'),'utf8').split('\n')[0]);break;}catch{await delay(100);}}assert.ok(port,'Chromium startup');
@@ -97,16 +97,24 @@ try{
   console.log('Admin UI '+width+'x'+height+': title, form and answer CTA passed');
  }
 }finally{
- ws?.close();server.close();
+ // Request a graceful browser shutdown before closing the debugging socket.
+ if(ws?.readyState===1)try{ws.send(JSON.stringify({id:999999,method:'Browser.close'}));}catch{}
+ server.close();
  // Chromium may still be writing its profile after SIGTERM. Wait for the
  // process to exit, then retry transient filesystem contention from children.
  if(proc.exitCode===null&&proc.signalCode===null){
   const exited=new Promise(r=>proc.once('exit',r));
-  proc.kill('SIGTERM');await Promise.race([exited,delay(3000)]);
+  await Promise.race([exited,delay(1000)]);
+  if(proc.exitCode===null&&proc.signalCode===null)proc.kill('SIGTERM');await Promise.race([exited,delay(3000)]);
   if(proc.exitCode===null&&proc.signalCode===null){
    proc.kill('SIGKILL');await Promise.race([exited,delay(3000)]);
   }
  }
  assert.ok(proc.exitCode!==null||proc.signalCode!==null,'Chromium did not exit');
- rmSync(dir,{recursive:true,force:true,maxRetries:20,retryDelay:100});
+ ws?.close();
+ // The browser parent may have exited while its own children still write.
+ // Kill only this test's isolated process group; never unrelated Chromium.
+ if(process.platform!=='win32'&&proc.pid){try{process.kill(-proc.pid,'SIGKILL');}catch(e){if(e.code!=='ESRCH')throw e;}}
+ await delay(250);
+ rmSync(dir,{recursive:true,force:true,maxRetries:20,retryDelay:150});
 }

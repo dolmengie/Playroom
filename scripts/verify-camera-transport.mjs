@@ -21,7 +21,7 @@ console.log('camera transport regression passed');
 const {mintTurn,TURN_TTL_SECONDS}=await load('worker/cameraTurn.ts');
 const baseServer={urls:['stun:stun.cloudflare.com:3478','turn:turn.cloudflare.com:3478?transport=udp','turns:turn.cloudflare.com:443?transport=tcp','turn:turn.cloudflare.com:53?transport=udp','turn:untrusted.example:443'],username:'temp-user',credential:'temp-secret'};
 let calls=0;
-const fakeFetch=async(url,init)=>{calls++;assert.equal(url,'https://rtc.live.cloudflare.com/v1/turn/keys/key/credentials/generate-ice-servers');assert.equal(init.headers.Authorization,'Bearer api-secret');assert.equal(init.redirect,'error');assert.equal(JSON.parse(init.body).ttl,TURN_TTL_SECONDS);return new Response(JSON.stringify({iceServers:[baseServer]}));};
+const fakeFetch=async(url,init)=>{calls++;assert.equal(url,'https://rtc.live.cloudflare.com/v1/turn/keys/key/credentials/generate-ice-servers');assert.equal(init.headers.Authorization,'Bearer api-secret');assert.equal(init.redirect,'manual');assert.equal(JSON.parse(init.body).ttl,TURN_TTL_SECONDS);return new Response(JSON.stringify({iceServers:[baseServer]}));};
 const servers=await mintTurn('key','api-secret',fakeFetch);
 assert.equal(calls,1);assert.equal(servers[0].urls.length,3);assert.equal(servers[0].credential,'temp-secret');assert.ok(!JSON.stringify(servers).includes('api-secret'));
 assert.deepEqual(await mintTurn('bad/path','api-secret',fakeFetch),[]);assert.equal(calls,1);
@@ -105,3 +105,16 @@ try{
  assert.deepEqual((await createTurnResolver().getWithDiagnostic('123456','host')).diagnostic,{code:'client_timeout'});
 }finally{globalThis.fetch=savedFetch;globalThis.setTimeout=savedSetTimeout;}
 console.log('TURN diagnostic timeout, success, scope, response and secret redaction contracts passed');
+
+let retryCalls=0;
+const retried=await mintTurnDetailed('key',sensitive,async()=>{if(++retryCalls===1)throw Error('transient '+sensitive);return new Response(JSON.stringify({iceServers:[baseServer]}));});
+assert.equal(retryCalls,2);assert.equal(retried.diagnostic.code,'issued');
+for(const status of [301,302,307,308,401,403,404,429,500,502,503,504]){
+ let n=0;const out=await mintTurnDetailed('key',sensitive,async(_url,init)=>{n++;assert.equal(init.redirect,'manual');return new Response(null,{status,headers:{Location:'https://untrusted.example/'}});});
+ assert.equal(n,[502,503,504].includes(status)?2:1);assert.deepEqual(out.diagnostic,{code:'provider_http',httpStatus:status});assert.deepEqual(out.iceServers,[]);
+}
+for(const secret of ['Bearer '+sensitive,'abc\ndef','한글','abc:def','x'.repeat(513)]){
+ let n=0;const out=await mintTurnDetailed('key',secret,async()=>{n++;throw Error('invalid secret should not reach fetch');});
+ assert.equal(n,0);assert.deepEqual(out.diagnostic,{code:'invalid_key_secret'});assert.deepEqual(normalizeTurnDiagnostic(out.diagnostic),out.diagnostic);
+}
+console.log('TURN bounded retry, redirect refusal and secret validation passed');

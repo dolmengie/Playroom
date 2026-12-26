@@ -1,6 +1,6 @@
 export const ICE_CONFIG:RTCConfiguration={iceServers:[{urls:['stun:stun.l.google.com:19302','stun:stun.cloudflare.com:3478']}],iceCandidatePoolSize:1,iceTransportPolicy:'all'};
 export const TURN_CLIENT_TIMEOUT_MS=7000;
-const turnCodes=['issued','missing_both','missing_key_id','missing_key_secret','invalid_key_id','provider_http','provider_timeout','provider_network','invalid_response','room_http','client_timeout','client_network','client_response','unknown'] as const;
+const turnCodes=['issued','missing_both','missing_key_id','missing_key_secret','invalid_key_id','invalid_key_secret','provider_http','provider_timeout','provider_network','invalid_response','room_http','client_timeout','client_network','client_response','unknown'] as const;
 export type TurnDiagnostic={code:typeof turnCodes[number];httpStatus?:number};
 export type TurnResolution={config:RTCConfiguration;diagnostic:TurnDiagnostic};
 // Accept only the explicit enum and bounded status. Discard any extra fields,

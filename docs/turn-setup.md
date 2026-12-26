@@ -31,3 +31,9 @@ including missing configuration, provider HTTP status, timeout, network and resp
 errors, without exposing keys or provider error bodies. Issuance success alone does
 not establish that a relay candidate was gathered or selected. Reload both devices
 after changing secrets; failed issuance is briefly cached.
+
+The Workers request uses manual redirect handling and rejects redirects rather
+than forwarding the authorization header. The actual workerd runtime test
+ensures the configured compatibility flags can issue a request. One transient
+network/502/503/504 retry shares the same five-second deadline; auth failures,
+redirects and rate limits are not retried immediately.
