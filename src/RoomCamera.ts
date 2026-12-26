@@ -2,18 +2,20 @@ import {useEffect,useRef,useState} from 'react';
 export type CameraStatus='connecting'|'live'|'retrying'|'unavailable'|'relay';
 import {EarlyCandidates,INITIAL_CONNECT_MS,DISCONNECT_GRACE_MS,retryDelay,configureSender} from './cameraTransport';
 import {createTurnResolver} from './turnConfig';
+import {describeCamera,emptyMetrics,summarizeCameraStats,type CameraMetrics,type CameraDiagnosis} from './cameraDiagnostics';
 export {ICE_CONFIG} from './turnConfig';
 export type CameraSignal={type?:string;generation?:string;sdp?:string;candidate?:RTCIceCandidateInit};
-type Peer={pc:RTCPeerConnection;generation:string;pending:RTCIceCandidateInit[];startedAt:number;disconnectedAt?:number};
+type Peer={pc:RTCPeerConnection;generation:string;pending:RTCIceCandidateInit[];startedAt:number;disconnectedAt?:number;diagnostics?:{turn:boolean;errors:number[];visible:boolean;metrics:CameraMetrics;statsAvailable:boolean;statsAt:number}};
 type Options={shared?:boolean;role?:'host'|'player';code?:string;token?:string;connected:boolean;hostConnected:boolean;reveal:boolean;stream:MediaStream|null;participantIds:string[];send:(signal:CameraSignal,targetId?:string)=>void;sendFrame:(frame:string)=>void};
 export function useRoomCamera(options:Options){
  const latest=useRef(options);latest.current=options;
  const host=useRef<Record<string,Peer>>({}),player=useRef<Peer|null>(null),serial=useRef<Promise<void>>(Promise.resolve()),generation=useRef(0);
  const [streams,setStreams]=useState<Record<string,MediaStream>>({}),[states,setStates]=useState<Record<string,CameraStatus>>({}),[frames,setFrames]=useState<Record<string,{url:string;at:number}>>({}),[playerStatus,setPlayerStatus]=useState<CameraStatus>('unavailable');
  const earlyCandidates=useRef(new EarlyCandidates()),retired=useRef(new Map<string,string[]>()),streamGeneration=useRef(new WeakMap<MediaStream,string>()),connectionEpoch=useRef(0),turn=useRef(createTurnResolver()),retryAttempt=useRef(0),requested=useRef(false);
+ const diagnosticPeers=useRef<Record<string,CameraDiagnosis>>({}),diagnosticInputs=useRef({states,frames});diagnosticInputs.current={states,frames};
  const [retry,setRetry]=useState(0);const [hostVideo,setHostVideo]=useState(false);
  const transmit=(s:CameraSignal,id?:string)=>latest.current.send(s,id);
- const close=(p?:Peer|null)=>{if(p){p.pc.onconnectionstatechange=null;p.pc.onicecandidate=null;p.pc.ontrack=null;p.pc.close();}};
+ const close=(p?:Peer|null)=>{if(p){p.pc.onconnectionstatechange=null;p.pc.onicecandidate=null;p.pc.ontrack=null;p.pc.onicecandidateerror=null;p.pc.close();}};
  const onSignal=(signal:CameraSignal,from?:string)=>{
   const scope=latest.current.code,token=latest.current.token,epoch=connectionEpoch.current;
   serial.current=serial.current.then(async()=>{
@@ -32,7 +34,8 @@ export function useRoomCamera(options:Options){
     const gen=signal.generation||'';if(!gen||gen.length>64||host.current[from]?.generation===gen||retired.current.get(from)?.includes(gen))return;
     const config=await turn.current.get(scope,token);if(epoch!==connectionEpoch.current||latest.current.code!==scope||latest.current.token!==token||!latest.current.connected||!latest.current.participantIds.includes(from))return;
     const previous=host.current[from];if(previous){retired.current.set(from,[...(retired.current.get(from)||[]),previous.generation].slice(-8));close(previous);setStreams(s=>{const next={...s};delete next[from];return next;});}
-    const pc=new RTCPeerConnection(config),p:Peer={pc,generation:gen,pending:earlyCandidates.current.take(from,gen),startedAt:Date.now()};host.current[from]=p;
+    const pc=new RTCPeerConnection(config),p:Peer={pc,generation:gen,pending:earlyCandidates.current.take(from,gen),startedAt:Date.now(),diagnostics:{turn:!!config.iceServers?.some(s=>(Array.isArray(s.urls)?s.urls:[s.urls]).some(u=>/^turns?:/.test(u))),errors:[],visible:false,metrics:emptyMetrics(),statsAvailable:false,statsAt:0}};host.current[from]=p;
+    pc.onicecandidateerror=e=>{const errors=p.diagnostics?.errors;if(errors&&Number.isInteger(e.errorCode)&&e.errorCode>=300&&e.errorCode<=799&&!errors.includes(e.errorCode)&&errors.length<8)errors.push(e.errorCode);};
     setStates(s=>({...s,[from]:'connecting'}));
     pc.onicecandidate=e=>{if(e.candidate&&p.generation)transmit({type:'candidate',generation:p.generation,candidate:e.candidate.toJSON()},from);};
     pc.ontrack=e=>{if(host.current[from]!==p)return;const stream=e.streams[0]||new MediaStream([e.track]);streamGeneration.current.set(stream,p.generation);setStreams(s=>({...s,[from]:stream}));};
@@ -45,6 +48,34 @@ export function useRoomCamera(options:Options){
  const onFrame=(from:string,url:string)=>{if((latest.current.role!=='host'&&!latest.current.shared)||!latest.current.reveal||!latest.current.participantIds.includes(from)||!/^data:image\/jpeg;base64,[A-Za-z0-9+/=]+$/.test(url)||url.length>85000)return;setFrames(s=>({...s,[from]:{url,at:Date.now()}}));};
  useEffect(()=>{if(options.role!=='host'&&!options.shared)return;return()=>{Object.values(host.current).forEach(close);host.current={};earlyCandidates.current.clear();retired.current.clear();setStreams({});setStates({});setFrames({});};},[options.role,options.shared,options.code,options.token,options.connected]);
  useEffect(()=>()=>{connectionEpoch.current++;},[options.code,options.token,options.connected]);
+ // Sample the host's existing peer connections without sending diagnostics over
+ // the network or causing a game-screen render. At most one stats call per peer.
+ useEffect(()=>{
+  diagnosticPeers.current={};
+  if(options.role!=='host'||!options.connected)return;
+  let stopped=false;const inflight=new Set<Peer>();
+  const update=(id:string,p?:Peer)=>{
+   if(stopped||host.current[id]!==p||!latest.current.participantIds.includes(id))return;
+   const {states,frames}=diagnosticInputs.current,d=p?.diagnostics,now=Date.now(),statsFresh=!!d?.statsAvailable&&now-d.statsAt<6000;
+   diagnosticPeers.current[id]=describeCamera({connection:p?.pc.connectionState??'none',ice:p?.pc.iceConnectionState??'new',gathering:p?.pc.iceGatheringState??'new',turn:d?.turn??null,errors:d?.errors??[],metrics:statsFresh?d!.metrics:emptyMetrics(),reveal:latest.current.reveal,visible:!!d?.visible,jpeg:!!frames[id]&&now-frames[id].at<3500,unavailable:states[id]==='unavailable',ageMs:p?now-p.startedAt:0,statsAvailable:statsFresh,at:now});
+  };
+  const tick=()=>{
+   const ids=new Set(latest.current.participantIds);
+   for(const id of Object.keys(diagnosticPeers.current))if(!ids.has(id))delete diagnosticPeers.current[id];
+   for(const id of ids){
+    const p=host.current[id];update(id,p);
+    if(!p?.diagnostics||inflight.has(p))continue;
+    inflight.add(p);
+    Promise.resolve().then(()=>p.pc.getStats()).then(report=>{
+     if(stopped||host.current[id]!==p)return;
+     const d=p.diagnostics!;const rows:unknown[]=[];report.forEach(s=>rows.push(s));d.metrics=summarizeCameraStats(rows,d.metrics.counter);d.statsAvailable=true;d.statsAt=Date.now();
+    }).catch(()=>{if(!stopped&&host.current[id]===p){p.diagnostics!.metrics=emptyMetrics();p.diagnostics!.statsAvailable=false;}}).finally(()=>{inflight.delete(p);update(id,p);});
+   }
+   for(const p of inflight)if(!Object.values(host.current).includes(p))inflight.delete(p);
+  };
+  tick();const timer=setInterval(tick,2000);return()=>{stopped=true;clearInterval(timer);diagnosticPeers.current={};};
+ },[options.role,options.code,options.token,options.connected]);
+
  const ids=options.participantIds.join('|');
  useEffect(()=>{if(options.role!=='host'&&!options.shared)return;const keep=new Set(latest.current.participantIds);earlyCandidates.current.retain(keep);for(const id of retired.current.keys())if(!keep.has(id))retired.current.delete(id);for(const id of Object.keys(host.current)){if(!keep.has(id)){close(host.current[id]);delete host.current[id];}}setStreams(s=>{const entries=Object.entries(s).filter(([id])=>keep.has(id));return entries.length===Object.keys(s).length?s:Object.fromEntries(entries);});setStates(s=>{const entries=Object.entries(s).filter(([id])=>keep.has(id));return entries.length===Object.keys(s).length?s:Object.fromEntries(entries);});setFrames(s=>{const entries=Object.entries(s).filter(([id])=>keep.has(id));return entries.length===Object.keys(s).length?s:Object.fromEntries(entries);});},[options.role,options.shared,ids]);
  useEffect(()=>{if(options.role!=='host'||!options.connected)return;const ask=()=>{for(const id of latest.current.participantIds){const p=host.current[id];if(!p||['failed','closed'].includes(p.pc.connectionState)||p.pc.connectionState==='disconnected'&&Date.now()-(p.disconnectedAt??Date.now())>=DISCONNECT_GRACE_MS)transmit({type:'request-offer',generation:p?.generation},id);}};ask();const timer=setInterval(ask,2500);return()=>clearInterval(timer);},[options.role,options.code,options.connected,ids]);
@@ -94,5 +125,5 @@ export function useRoomCamera(options:Options){
   return()=>{active=false;clearInterval(timer);if(frameId&&typeof video.cancelVideoFrameCallback==='function')video.cancelVideoFrameCallback(frameId);video.removeEventListener('loadeddata',tick);video.removeEventListener('timeupdate',tick);};
  },[options.role,options.shared,options.reveal,options.connected,options.hostConnected,options.stream,playerStatus,hostVideo]);
  useEffect(()=>{if(!options.reveal||!options.connected)setHostVideo(false);},[options.reveal,options.connected]);
- return {streams,states,frames,playerStatus,onSignal,onFrame,reportVideo:(id:string,visible:boolean,stream?:MediaStream|null)=>{const gen=stream?streamGeneration.current.get(stream):undefined;if(gen&&gen===host.current[id]?.generation)transmit({type:visible?'video-visible':'video-hidden',generation:gen},id);},retry:()=>setRetry(v=>v+1)};
+ return {streams,states,frames,playerStatus,onSignal,onFrame,readDiagnostics:()=>({...diagnosticPeers.current}),reportVideo:(id:string,visible:boolean,stream?:MediaStream|null)=>{const gen=stream?streamGeneration.current.get(stream):undefined;if(gen&&gen===host.current[id]?.generation){const d=host.current[id].diagnostics;if(d)d.visible=visible;transmit({type:visible?'video-visible':'video-hidden',generation:gen},id);}},retry:()=>setRetry(v=>v+1)};
 }
