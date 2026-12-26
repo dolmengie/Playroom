@@ -20,11 +20,57 @@ export class EarlyCandidates{
  retain(ids:Set<string>){for(const id of this.peers.keys())if(!ids.has(id))this.peers.delete(id);}
  clear(){this.peers.clear();}
 }
-export async function configureSender(sender:RTCRtpSender,settings:MediaTrackSettings){
+export const cameraSendProfiles={
+ direct:{width:640,height:480,fps:15,bitrate:500000},
+ turn:{width:480,height:360,fps:12,bitrate:300000}
+} as const;
+export type CameraQualityPath=keyof typeof cameraSendProfiles;
+export async function configureSender(sender:RTCRtpSender,settings:MediaTrackSettings,path:CameraQualityPath='direct'):Promise<boolean>{
  try{
-  const params=sender.getParameters();if(!params.encodings?.length)return;
-  const scale=Math.max(1,(settings.width||0)/640,(settings.height||0)/480);
-  for(const encoding of params.encodings){encoding.maxBitrate=500000;encoding.maxFramerate=15;if(scale>1)encoding.scaleResolutionDownBy=scale;}
-  await sender.setParameters(params);
- }catch{/* Older browsers retain their native adaptive encoding. */}
+  const params=sender.getParameters();if(!params.encodings?.length)return false;
+  const profile=cameraSendProfiles[path];
+  const scale=Math.max(1,(settings.width||640)/profile.width,(settings.height||480)/profile.height);
+  for(const encoding of params.encodings){
+   encoding.maxBitrate=profile.bitrate;encoding.maxFramerate=profile.fps;
+   // Explicitly restore 1 when returning from TURN to a direct path.
+   if(scale>1||(encoding.scaleResolutionDownBy??1)>1)encoding.scaleResolutionDownBy=scale;
+  }
+  await sender.setParameters(params);return true;
+ }catch{return false;/* Older browsers retain their native adaptive encoding. */}
+}
+// One controller per peer generation; never change the capture source or JPEG
+// fallback. Keep the last confirmed profile when the browser hides ICE stats.
+export function createSenderQualityController(
+ pc:Pick<RTCPeerConnection,'connectionState'|'getStats'|'getSenders'>,
+ isCurrent:()=>boolean,
+ readPath:(report:RTCStatsReport)=>CameraQualityPath|'unknown'
+){
+ let profile:CameraQualityPath='direct',running=false,queued=false,queuedForce=false;
+ const applied=new WeakMap<RTCRtpSender,CameraQualityPath>();
+ const refresh=async(force=false):Promise<void>=>{
+  if(!isCurrent())return;
+  if(running){queued=true;queuedForce||=force;return;}
+  running=true;
+  try{
+   if(pc.connectionState==='connected'){
+    try{
+     const stats=await pc.getStats();
+     if(!isCurrent())return;
+     if(pc.connectionState==='connected'){const path=readPath(stats);if(path!=='unknown')profile=path;}
+    }catch{/* Unknown path: preserve previous profile. */}
+   }
+   if(!isCurrent())return;
+   for(const sender of pc.getSenders()){
+    if(!isCurrent())return;
+    if(sender.track?.kind!=='video'||!force&&applied.get(sender)===profile)continue;
+    const ok=await configureSender(sender,sender.track.getSettings?.()||{},profile);
+    if(!isCurrent())return;
+    if(ok)applied.set(sender,profile);
+   }
+  }finally{
+   running=false;
+   if(queued&&isCurrent()){const forceNext=queuedForce;queued=false;queuedForce=false;void refresh(forceNext).catch(()=>{});}
+  }
+ };
+ return {refresh};
 }
