@@ -82,4 +82,17 @@ try{
   }
   console.log('Admin UI '+width+'x'+height+': title, form and answer CTA passed');
  }
-}finally{ws?.close();proc.kill('SIGTERM');server.close();rmSync(dir,{recursive:true,force:true});}
+}finally{
+ ws?.close();server.close();
+ // Chromium may still be writing its profile after SIGTERM. Wait for the
+ // process to exit, then retry transient filesystem contention from children.
+ if(proc.exitCode===null&&proc.signalCode===null){
+  const exited=new Promise(r=>proc.once('exit',r));
+  proc.kill('SIGTERM');await Promise.race([exited,delay(3000)]);
+  if(proc.exitCode===null&&proc.signalCode===null){
+   proc.kill('SIGKILL');await Promise.race([exited,delay(3000)]);
+  }
+ }
+ assert.ok(proc.exitCode!==null||proc.signalCode!==null,'Chromium did not exit');
+ rmSync(dir,{recursive:true,force:true,maxRetries:20,retryDelay:100});
+}
