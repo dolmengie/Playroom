@@ -5,6 +5,11 @@ import {join,extname,resolve} from 'node:path';
 import {tmpdir} from 'node:os';
 import {spawn} from 'node:child_process';
 import {stripTypeScriptTypes} from 'node:module';
+// Fail even without Chromium if editing CSS reverses the room cards.
+const keyboardCss=readFileSync('src/game-ux.css','utf8');
+const editingGrid=keyboardCss.match(/\[data-admin-editing=true\] \.brain-home\[data-lobby-mode=admin\]>\.home-grid\.admin-grid\s*\{([^}]+)\}/);
+assert.ok(editingGrid&&/flex-direction\s*:\s*column\s*;/.test(editingGrid[1]),'Keyboard editing must preserve room management before creation');
+console.log('Admin keyboard CSS order contract passed');
 if(!process.env.GITHUB_ACTIONS&&!process.env.TEST_BROWSER){console.log('Browser layout checks run in GitHub Actions or TEST_BROWSER=1.');process.exit(0);}
 const chrome=[process.env.CHROME_BIN,'/usr/bin/google-chrome','/usr/bin/google-chrome-stable','/usr/bin/chromium','/usr/bin/chromium-browser'].find(x=>x&&existsSync(x));assert.ok(chrome,'Chromium executable required');
 const load=async(path,replacements={})=>{let c=stripTypeScriptTypes(readFileSync(path,'utf8'));for(const [k,v] of Object.entries(replacements))c=c.replaceAll("'"+k+"'",JSON.stringify(v)).replaceAll('"'+k+'"',JSON.stringify(v));return 'data:text/javascript;base64,'+Buffer.from(c).toString('base64');};
@@ -41,6 +46,9 @@ try{
     await delay(120);await waitFrames();
     const focus=await run(`(()=>{const e=document.activeElement,r=e.getBoundingClientRect();return {editing:document.querySelector('.brain-app').dataset.adminEditing,inside:r.top>=-1&&r.bottom<=visualViewport.height+1&&document.elementFromPoint(r.x+r.width/2,r.y+r.height/2)===e,value:e.value}})()`);
     assert.ok(focus.editing==='true'&&focus.inside,'Focused field stays visible '+i+' '+JSON.stringify(focus));
+    const order=await run(`(()=>{const list=document.querySelector('.admin-grid .lobby-room-panel').getBoundingClientRect(),form=document.querySelector('.admin-grid .home-create').getBoundingClientRect();return {listBottom:list.bottom,formTop:form.top}})()`);
+    assert.ok(order.listBottom<=order.formTop+1,'Keyboard must preserve room management before creation '+width+'x'+height+' '+JSON.stringify(order));
+
     await cmd('Input.insertText',{text:'x'});assert.ok(await run('document.activeElement.value.includes("x")'));
     await run('document.activeElement.blur();window.__keyboardHeight(null)');await delay(80);await waitFrames();
     assert.ok(await run('!document.querySelector(".brain-app").hasAttribute("data-admin-editing")'),'Editing layout restored');
@@ -68,6 +76,10 @@ try{
    if(!process.env.PLAYROOM_UI_ONLY||process.env.GITHUB_ACTIONS){
    const remote={id:'cam0',teamId:'P',teamName:'B팀',name:'B팀',members:['테스트'],connected:true,score:0};
    await run('window.__emit('+JSON.stringify({...game,gamePhase:'TEAM_REVEAL',endsAt:null,participants:[...game.participants,remote]})+')');await until('#team-video-cam0');
+   await run(`(()=>{const c=document.createElement('canvas');c.width=2;c.height=2;window.__signal({type:'CAMERA_FRAME',fromId:'cam0',frame:c.toDataURL('image/jpeg')});})()`);
+   await until('.camera-diagnose-open');await click('.camera-diagnose-open');await until('.camera-diagnostic-dialog');
+   assert.ok(await run('document.querySelector(".camera-diagnostic-dialog").textContent.includes("B팀")'),'Host can diagnose the affected team from low-speed label');
+   await click('.camera-diagnostic-dialog button');assert.ok(await run('!document.querySelector(".camera-diagnostic-dialog")'),'Diagnostic overlay closes without leaving the reveal');
    const connected=await run(`(async()=>{const canvas=document.createElement('canvas');canvas.width=160;canvas.height=120;const ctx=canvas.getContext('2d');let n=0;const draw=()=>{ctx.fillStyle=n++%2?'#ff5500':'#3377ee';ctx.fillRect(0,0,160,120);};draw();const timer=setInterval(draw,100);const stream=canvas.captureStream(10),peer=new window.__NativePeer({iceServers:[]}),pending=[],early=[],gen='early-candidate-test';let offered=false;
      const signal=signal=>window.__signal({type:'SIGNAL',fromId:'cam0',signal});
      window.__onSend=async m=>{if(m.type!=='SIGNAL'||m.targetId!=='cam0'||m.signal.generation!==gen)return;const s=m.signal;if(s.type==='answer'){await peer.setRemoteDescription({type:'answer',sdp:s.sdp});for(const c of pending.splice(0))await peer.addIceCandidate(c);}else if(s.candidate){if(peer.remoteDescription)await peer.addIceCandidate(s.candidate);else pending.push(s.candidate);}};
