@@ -270,12 +270,22 @@ assert.ok(GAME_STARTS[0]-SUMMON_PREP_START>=.9,'A deliberate closed-eye preparat
 
 console.log('Greeting, neutral one-second pause and early eye closure verified without shifting the existing summon or effort cues.');
 
+// The audience must sit below the stage in landscape, including raised cheering hands.
+// Conservative silhouette envelope includes head, hand motion, figure jitter and stroke.
+for(const [w,h] of [[412,412],[668,375],[914,411],[1024,768],[1440,900],[1920,1080],[2560,1080],[3440,1440]]){
+ const rows=audienceRows(w,h),front=Math.min(...rows.map(row=>row.y-row.scale*1.75));
+ for(let n=0;n<=310;n++){const t=n/100,stage=theatreAt(t,w,h),cam=cameraAt(t,w,h);
+  assert.ok(front>=stage.y+stage.size*.19+h*.012,`Audience overlaps stage at ${w}x${h}, t=${t}: ${front} vs ${stage.y+stage.size*.19}`);
+  assert.ok(cam.footY<front,'Host shoes remain above the cheering audience');
+ }
+ assert.ok(front<h*.84&&rows.at(-1).y>h*.90,'Audience remains visible in the foreground');
+}
 // The audience is foreground only and never changes the established entrance cues.
 for(const [w,h] of [[320,570],[360,640],[390,740],[384,780],[914,411],[1440,900],[1920,1080],[768,1024],[1024,768],[2560,1080]]){const rows=audienceRows(w,h);assert.equal(rows.length,9);for(let i=0;i<rows.length;i++){const row=rows[i];assert.ok(row.count*row.spacing>=w&&row.count<=75);assert.ok(row.y-row.scale*1.45>=h*.48);if(i)assert.ok(row.scale>rows[i-1].scale&&row.y>rows[i-1].y);}for(let n=0;n<=2400;n++){const time=n/100,a=audienceAt(time);assert.ok(a.opacity>=0&&a.opacity<=1&&a.shift>=0&&a.shift<=.66+1e-9);if(time<PORTRAIT_PUSH_END)assert.equal(a.opacity,1);if(time>=PORTRAIT_PUSH_END)assert.equal(a.opacity,0);assert.ok(a.scale>=1&&a.scale<=1.25);if(time<=PORTRAIT_PUSH_START){assert.equal(a.shift,0);assert.equal(a.scale,1);}assert.ok(a.cheer>=0&&a.cheer<=1);if(time<=1.42||time>=4.26)assert.equal(a.cheer,0);}}
 console.log('Audience foreground: 10 viewport sizes, nine perspective rows, bounded visibility and clean entrance handoff.');
 
 assert.ok(audienceAt(2.4).cheer>.95&&audienceAt(3.1).opacity===1,'Audience cheers while the host walks');assert.ok(audienceAt(4).opacity===1&&audienceAt(PORTRAIT_PUSH_END).opacity===0,'Audience remains opaque until it exits the shot');
-for(const [w,h] of [[320,570],[914,411],[1440,900],[2560,1080]]){const u=Math.min(w,h);for(let n=0;n<=100;n++){const time=PORTRAIT_PUSH_START+(PORTRAIT_PUSH_END-PORTRAIT_PUSH_START)*n/100,a=audienceAt(time),cam=cameraAt(time,w,h);assert.ok(Math.abs((cam.height/u-.74)/(1.43-.74)-(a.scale-1)/.25)<1e-8,'Audience and camera share zoom progress');}const a=audienceAt(PORTRAIT_PUSH_END);assert.ok(audienceRows(w,h).every(row=>h+(row.y-h-row.scale*1.45)*a.scale+a.shift*u>h),'All audience heads leave the viewport before hiding');}
+for(const [w,h] of [[320,570],[914,411],[1440,900],[2560,1080]]){const u=Math.min(w,h);for(let n=0;n<=100;n++){const time=PORTRAIT_PUSH_START+(PORTRAIT_PUSH_END-PORTRAIT_PUSH_START)*n/100,a=audienceAt(time),cam=cameraAt(time,w,h);const startHeight=w/h>=1?.53:.74;assert.ok(Math.abs((cam.height/u-startHeight)/(1.43-startHeight)-(a.scale-1)/.25)<1e-8,'Audience and camera share zoom progress');}const a=audienceAt(PORTRAIT_PUSH_END);assert.ok(audienceRows(w,h).every(row=>h+(row.y-h-row.scale*1.45)*a.scale+a.shift*u>h),'All audience heads leave the viewport before hiding');}
 let peaks=0,above=false;for(let n=1500;n<=2200;n++){const value=burstAt(n/100).flash;if(value>.5&&!above)peaks++;above=value>.5;}assert.equal(peaks,1,'Only one fusion exposure');
 
 // The climax is one film, never the legacy welcome animation or a clearing transparent canvas.
@@ -324,8 +334,8 @@ assert.ok(atmosphereFilm.includes('t===lastT&&w===lastW&&h===lastH')&&atmosphere
 for(const [w,h] of [[320,570],[390,740],[914,411],[1440,900]])for(let n=0;n<=24*120;n++){const t=n/120,c=crownAt(t,w,h,false),out=Math.max(titleAt(t).lead,ease((t-BURST_AT-.12)/.30)),r=orbitRingAt(t,c,out),legacy=ease((t-12)/1.4)*(1-ease((t-17.1)/1.7))*.65*(1-out)*ease((t-12)/1.4)*(1-ease((t-17.1)/1.85));assert.equal(r.cx,c.x);assert.equal(r.cy,c.y);assert.ok(Math.abs(r.rx-(c.radius-.5))<1e-9&&Math.abs(r.ry-(c.ry-.5))<1e-9);assert.ok(Math.abs(r.opacity-legacy)<1e-12);assert.ok(Number.isFinite(r.cx+r.cy+r.rx+r.ry+r.opacity)&&r.opacity>=0&&r.opacity<=1);}
 assert.ok(stableOpening.includes('className="hero-rings"')&&stableOpening.includes('stroke="#a6b8d28c"')&&stableStyles.includes('shape-rendering:geometricPrecision'));
 
-// Only the audience rows move toward the stage; spacing, scale and exit timing stay intact.
-for(const [w,h] of [[320,570],[360,640],[390,740],[384,780],[914,411],[1440,900],[1920,1080],[768,1024],[1024,768],[2560,1080]]){const u=Math.min(w,h),rows=audienceRows(w,h),depths=[.294,.258,.221,.184,.147,.110,.073,.034,-.005];for(let i=0;i<9;i++)assert.ok(Math.abs((h-u*depths[i])-rows[i].y-u*AUDIENCE_STAGE_OFFSET)<1e-8,'All audience rows advance equally');}
+// Portrait row geometry remains exact; landscape uses coherent lower foreground perspective.
+for(const [w,h] of [[320,570],[360,640],[390,740],[384,780],[914,411],[1440,900],[1920,1080],[768,1024],[1024,768],[2560,1080]]){const u=Math.min(w,h),rows=audienceRows(w,h),depths=[.294,.258,.221,.184,.147,.110,.073,.034,-.005];const wide=ease((w/h-.80)/.20),depth=1-.40*wide,offset=AUDIENCE_STAGE_OFFSET+(.035-AUDIENCE_STAGE_OFFSET)*wide;for(let i=0;i<9;i++){assert.ok(Math.abs(rows[i].y-(h-u*(depths[i]*depth+offset)))<1e-8,'Audience rows follow a shared perspective');assert.ok(Math.abs(rows[i].scale-u*[.029,.034,.040,.047,.055,.065,.079,.103,.135][i]*(1-.25*wide))<1e-8,'Audience proportions stay uniform');}}
 
 // Shared frame renderer and local overlap compensation preserve authored paths and cues.
 const testRing={cx:100,cy:100,rx:80,ry:20,opacity:.65};const top=[{x:90,y:80},{x:100,y:80},{x:110,y:80}],far=[{x:90,y:20},{x:100,y:20},{x:110,y:20}],bottom=[{x:90,y:120},{x:100,y:120},{x:110,y:120}];

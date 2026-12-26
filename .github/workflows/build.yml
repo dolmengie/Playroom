@@ -32,3 +32,10 @@ jobs:
             public/audio/farts/
           if-no-files-found: warn
           retention-days: 21
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: opening-browser-evidence
+          path: quality-results/opening/
+          if-no-files-found: warn
+          retention-days: 21

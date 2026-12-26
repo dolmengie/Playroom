@@ -50,12 +50,16 @@ export function titleLightAt(t:number){
  const sheen=.50*ease((age-.32)/.26)*(1-ease((age-1.24)/.23));
  return {rays,stars,ringProgress,ringAlpha,sweep,sheen};
 }
+// Wide/near-square screens need a raised entrance stage to reserve foreground seating.
+// Blend by aspect ratio so rotation changes the framing continuously; phone portrait is unchanged.
+function wideEntranceMix(W:number,H:number){return ease((W/H-.80)/.20);}
 function baseCameraAt(t:number,W:number,H:number){
  const U=Math.min(W,H),idx=keys.findIndex(k=>k[0]>=t),b=keys[idx<0?keys.length-1:idx],a=keys[Math.max(0,(idx<0?keys.length-1:idx)-1)];
  const q=ease((t-a[0])/Math.max(.001,b[0]-a[0]));
  const get=(i:1|2|3|4|5|6)=>mix(a[i],b[i],q);
  // The face is at about 35% of the character SVG. Keep its screen center stable through the push-in.
- const height=get(2)*U,x=get(1)*W,headY=get(3)*H,centerY=headY+.15*height;
+ const wide=wideEntranceMix(W,H)*(1-ease((t-PORTRAIT_PUSH_START)/(PORTRAIT_PUSH_END-PORTRAIT_PUSH_START)));
+ const height=(get(2)-.21*wide)*U,x=get(1)*W,headY=(get(3)-.12*wide)*H,centerY=headY+.15*height;
  // The actual SVG shoe sole is at y=214, not the nominal bottom of the box.
  const footY=centerY+(214-100.5)/249*height;
  return {x,headY,centerY,height,bg:get(4),pan:get(5)*U,roll:get(6),footY};
@@ -70,11 +74,12 @@ export function audienceAt(t:number){
  return {opacity:retreat>=1?0:1,shift:retreat*(.46+AUDIENCE_STAGE_OFFSET*1.25),scale:1+retreat*.25,cheer};
 }
 
-// Two successive 8% short-side advances toward the stage.
+// Preserve portrait seating; wide screens compress the perspective into the lower foreground.
+// Scale whole spectators uniformly, rather than squashing their faces or waving arms.
 export const AUDIENCE_STAGE_OFFSET=.16;
 export function audienceRows(W:number,H:number){
- const u=Math.min(W,H);
- return [.029,.034,.040,.047,.055,.065,.079,.103,.135].map((size,i)=>{const scale=u*size,spacing=scale*2.28,count=Math.ceil(W/spacing)+2;return {scale,spacing,count,y:H-u*([.294,.258,.221,.184,.147,.110,.073,.034,-.005][i]+AUDIENCE_STAGE_OFFSET)};});
+ const u=Math.min(W,H),wide=wideEntranceMix(W,H),depth=mix(1,.60,wide),offset=mix(AUDIENCE_STAGE_OFFSET,.035,wide),figure=mix(1,.75,wide);
+ return [.029,.034,.040,.047,.055,.065,.079,.103,.135].map((size,i)=>{const scale=u*size*figure,spacing=scale*2.28,count=Math.ceil(W/spacing)+2;return {scale,spacing,count,y:H-u*([.294,.258,.221,.184,.147,.110,.073,.034,-.005][i]*depth+offset)};});
 }
 // Equivalent to former CSS bottom-center transform.
 export function audienceCameraAt(t:number,W:number,H:number){const a=audienceAt(t),shift=a.shift*Math.min(W,H);return {transform:'translate(0 '+shift+') translate('+(W/2)+' '+H+') scale('+a.scale+') translate('+(-W/2)+' '+(-H)+')',shift,scale:a.scale};}
