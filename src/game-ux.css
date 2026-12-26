@@ -911,13 +911,38 @@
 @keyframes final-medal-arrive{0%{transform:translateY(-5px) scale(.5);opacity:0}65%{transform:scale(1.08);opacity:1}100%{transform:scale(1);opacity:1}}
 @media(prefers-reduced-motion:reduce){.final-fireworks{display:none}.final-rank-pill[data-celebrating="true"] .final-medal-icon{animation:none}}
 
-
-/* Make the answer action a comfortable, thumb-sized target on phones and tablets. */
-.app.brain-app.family-festival[data-ui-version] .player-card .submit{
- min-height:68px;height:auto;flex:0 0 auto;margin-top:clamp(8px,1.4dvh,14px);
- padding:14px 18px;border-radius:14px;font-size:clamp(17px,4.4vmin,24px);
- line-height:1.25;white-space:normal;touch-action:manipulation;
+/* Admin phone landscape: keep the full brand inside its narrow column. */
+@media (orientation:landscape) and (min-width:720px){
+ .app.brain-app.family-festival[data-ui-version] .brain-home[data-lobby-mode=admin] .home-brand .jb-hero-title{
+  flex-direction:column;min-width:0;width:100%;max-width:100%;gap:clamp(4px,1dvh,10px)
+ }
+ .app.brain-app.family-festival[data-ui-version] .brain-home[data-lobby-mode=admin] .home-brand .jb-hero-title h1{
+  text-align:center;max-width:100%;font-size:clamp(18px,2.9vw,38px);overflow-wrap:anywhere
+ }
+ .app.brain-app.family-festival[data-ui-version] .brain-home[data-lobby-mode=admin] .home-brand .jb-hero-title h1 em{overflow-wrap:anywhere;white-space:normal}
+ .app.brain-app.family-festival[data-ui-version] .brain-home[data-lobby-mode=admin] .home-brand .jb-hero-art{height:clamp(38px,15dvh,100px);width:clamp(38px,15dvh,100px)}
 }
-@media(max-width:700px){
- .app.brain-app.family-festival[data-ui-version] .player-card .submit{min-height:72px;padding:16px 18px}
+/* Keyboard mode is scoped to focused room-creation inputs. Restore the fixed
+   broadcast layout as soon as editing ends. The entire pane can scroll. */
+.app.brain-app.family-festival[data-ui-version][data-screen=home][data-admin-editing=true]{
+ position:fixed;top:var(--admin-visible-top,0px);left:0;right:0;margin:0 auto;
+ height:var(--admin-visible-height,100dvh);max-height:var(--admin-visible-height,100dvh);overflow:hidden
+}
+.app.brain-app.family-festival[data-ui-version][data-admin-editing=true] .brain-home[data-lobby-mode=admin]{
+ display:block;overflow-y:auto;overflow-x:hidden;overscroll-behavior:contain;scroll-padding-block:12px;max-height:100%;min-height:0
+}
+.app.brain-app.family-festival[data-ui-version][data-admin-editing=true] .brain-home[data-lobby-mode=admin]>.home-brand{display:none}
+.app.brain-app.family-festival[data-ui-version][data-admin-editing=true] .brain-home[data-lobby-mode=admin]>.home-grid.admin-grid{
+ display:flex;flex-direction:column-reverse;align-items:stretch;height:auto;max-height:none;overflow:visible;gap:10px;margin:8px auto
+}
+.app.brain-app.family-festival[data-ui-version][data-admin-editing=true] .brain-home[data-lobby-mode=admin] .admin-grid .home-create{
+ height:auto;max-height:none;overflow:visible;flex:none;align-content:start
+}
+.app.brain-app.family-festival[data-ui-version][data-admin-editing=true] .brain-home[data-lobby-mode=admin] .home-create-fields input{height:44px;font-size:16px;scroll-margin-block:12px}
+.app.brain-app.family-festival[data-ui-version][data-admin-editing=true] .brain-home[data-lobby-mode=admin] .lobby-room-panel{height:180px;flex:none}
+.app.brain-app.family-festival[data-ui-version][data-admin-editing=true] .brain-home[data-lobby-mode=admin] .home-create>.primary{height:44px;min-height:44px}
+/* Reserve a comfortable tap target without stealing the keypad's remaining grid space. */
+.app.brain-app.family-festival[data-ui-version] .player-card .submit,
+.app.brain-app.family-festival[data-ui-version][data-room-mode=game] .shared-answer-pad .submit{
+ flex:0 0 auto;height:clamp(46px,14dvh,68px);min-height:clamp(46px,14dvh,68px);padding-block:8px
 }

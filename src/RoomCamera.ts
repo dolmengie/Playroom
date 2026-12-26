@@ -1,65 +1,78 @@
 import {useEffect,useRef,useState} from 'react';
 export type CameraStatus='connecting'|'live'|'retrying'|'unavailable'|'relay';
-export const ICE_CONFIG:RTCConfiguration={iceServers:[{urls:['stun:stun.l.google.com:19302','stun:stun.cloudflare.com:3478']}],iceCandidatePoolSize:1};
-const CAMERA_MAX_BITRATE=500_000;
-const CAMERA_MAX_FPS=15;
-const applySenderLimits=async(sender:RTCRtpSender)=>{try{const params=sender.getParameters();if(!params.encodings?.length)params.encodings=[{}];params.encodings=params.encodings.map(encoding=>({...encoding,maxBitrate:CAMERA_MAX_BITRATE,maxFramerate:CAMERA_MAX_FPS}));await sender.setParameters(params);}catch{/* Sender limits are best-effort on browsers with partial WebRTC support. */}};
+import {EarlyCandidates,INITIAL_CONNECT_MS,DISCONNECT_GRACE_MS,retryDelay,configureSender} from './cameraTransport';
+import {createTurnResolver} from './turnConfig';
+export {ICE_CONFIG} from './turnConfig';
 export type CameraSignal={type?:string;generation?:string;sdp?:string;candidate?:RTCIceCandidateInit};
-type Peer={pc:RTCPeerConnection;generation:string;pending:RTCIceCandidateInit[];startedAt:number};
-type Options={shared?:boolean;role?:'host'|'player';code?:string;connected:boolean;hostConnected:boolean;reveal:boolean;stream:MediaStream|null;participantIds:string[];send:(signal:CameraSignal,targetId?:string)=>void;sendFrame:(frame:string)=>void};
+type Peer={pc:RTCPeerConnection;generation:string;pending:RTCIceCandidateInit[];startedAt:number;disconnectedAt?:number};
+type Options={shared?:boolean;role?:'host'|'player';code?:string;token?:string;connected:boolean;hostConnected:boolean;reveal:boolean;stream:MediaStream|null;participantIds:string[];send:(signal:CameraSignal,targetId?:string)=>void;sendFrame:(frame:string)=>void};
 export function useRoomCamera(options:Options){
  const latest=useRef(options);latest.current=options;
  const host=useRef<Record<string,Peer>>({}),player=useRef<Peer|null>(null),serial=useRef<Promise<void>>(Promise.resolve()),generation=useRef(0);
  const [streams,setStreams]=useState<Record<string,MediaStream>>({}),[states,setStates]=useState<Record<string,CameraStatus>>({}),[frames,setFrames]=useState<Record<string,{url:string;at:number}>>({}),[playerStatus,setPlayerStatus]=useState<CameraStatus>('unavailable');
+ const earlyCandidates=useRef(new EarlyCandidates()),retired=useRef(new Map<string,string[]>()),streamGeneration=useRef(new WeakMap<MediaStream,string>()),connectionEpoch=useRef(0),turn=useRef(createTurnResolver()),retryAttempt=useRef(0),requested=useRef(false);
  const [retry,setRetry]=useState(0);const [hostVideo,setHostVideo]=useState(false);
  const transmit=(s:CameraSignal,id?:string)=>latest.current.send(s,id);
  const close=(p?:Peer|null)=>{if(p){p.pc.onconnectionstatechange=null;p.pc.onicecandidate=null;p.pc.ontrack=null;p.pc.close();}};
  const onSignal=(signal:CameraSignal,from?:string)=>{
-  const scope=latest.current.code;
+  const scope=latest.current.code,token=latest.current.token,epoch=connectionEpoch.current;
   serial.current=serial.current.then(async()=>{
-   const o=latest.current;if(!o.connected||o.code!==scope||!signal)return;
+   const o=latest.current;if(!o.connected||o.code!==scope||o.token!==token||epoch!==connectionEpoch.current||!signal)return;
    if(o.role==='player'){
-    if(signal.type==='request-offer'){const p=player.current;if(p&&['new','connecting'].includes(p.pc.connectionState)&&Date.now()-p.startedAt<3500)return;setRetry(v=>v+1);return;}if(signal.type==='video-visible'){setHostVideo(true);return;}if(signal.type==='video-hidden'){setHostVideo(false);return;}
+    if(signal.type==='request-offer'){const p=player.current;if(requested.current||!o.stream||signal.generation&&p?.generation!==signal.generation||p&&(['disconnected','failed'].includes(p.pc.connectionState)||Date.now()-p.startedAt<INITIAL_CONNECT_MS))return;requested.current=true;setRetry(v=>v+1);return;}
+    if(signal.type==='video-visible'||signal.type==='video-hidden'){if(!signal.generation||signal.generation===player.current?.generation)setHostVideo(signal.type==='video-visible');return;}
     const p=player.current;if(!p||(signal.generation&&signal.generation!==p.generation))return;
-    if(signal.type==='answer'&&p.pc.signalingState==='have-local-offer'){await p.pc.setRemoteDescription({type:'answer',sdp:signal.sdp});for(const c of p.pending.splice(0))await p.pc.addIceCandidate(c).catch(()=>{});}
+    if(signal.type==='answer'&&p.pc.signalingState==='have-local-offer'){await p.pc.setRemoteDescription({type:'answer',sdp:signal.sdp});for(const sender of p.pc.getSenders())if(sender.track?.kind==='video')void configureSender(sender,sender.track.getSettings?.()||{});for(const c of p.pending.splice(0))await p.pc.addIceCandidate(c).catch(()=>{});}
     else if(signal.candidate){if(p.pc.remoteDescription)await p.pc.addIceCandidate(signal.candidate).catch(()=>{});else if(p.pending.length<64)p.pending.push(signal.candidate);}
     return;
    }
    if(o.role!=='host'||!from||!o.participantIds.includes(from))return;
    if(signal.type==='camera-unavailable'){setStates(s=>({...s,[from]:'unavailable'}));return;}
    if(signal.type==='offer'){
-    if(host.current[from]?.generation===signal.generation&&signal.generation)return;close(host.current[from]);const pc=new RTCPeerConnection(ICE_CONFIG),p:Peer={pc,generation:signal.generation||'',pending:[],startedAt:Date.now()};host.current[from]=p;
+    const gen=signal.generation||'';if(!gen||gen.length>64||host.current[from]?.generation===gen||retired.current.get(from)?.includes(gen))return;
+    const config=await turn.current.get(scope,token);if(epoch!==connectionEpoch.current||latest.current.code!==scope||latest.current.token!==token||!latest.current.connected||!latest.current.participantIds.includes(from))return;
+    const previous=host.current[from];if(previous){retired.current.set(from,[...(retired.current.get(from)||[]),previous.generation].slice(-8));close(previous);setStreams(s=>{const next={...s};delete next[from];return next;});}
+    const pc=new RTCPeerConnection(config),p:Peer={pc,generation:gen,pending:earlyCandidates.current.take(from,gen),startedAt:Date.now()};host.current[from]=p;
     setStates(s=>({...s,[from]:'connecting'}));
     pc.onicecandidate=e=>{if(e.candidate&&p.generation)transmit({type:'candidate',generation:p.generation,candidate:e.candidate.toJSON()},from);};
-    pc.ontrack=e=>{if(host.current[from]!==p)return;const stream=e.streams[0]||new MediaStream([e.track]);setStreams(s=>({...s,[from]:stream}));};
-    pc.onconnectionstatechange=()=>{if(host.current[from]!==p)return;const state=pc.connectionState;setStates(s=>({...s,[from]:state==='connected'?'live':state==='failed'||state==='disconnected'?'retrying':'connecting'}));if(state==='failed')transmit({type:'request-offer'},from);};
-    await pc.setRemoteDescription({type:'offer',sdp:signal.sdp});if(host.current[from]!==p||latest.current.code!==scope||!latest.current.connected)return;for(const candidate of p.pending.splice(0))await pc.addIceCandidate(candidate).catch(()=>{});await pc.setLocalDescription(await pc.createAnswer());
-    if(host.current[from]===p&&latest.current.code===scope&&latest.current.connected)transmit({type:'answer',sdp:pc.localDescription?.sdp,generation:p.generation},from);
-   }else if(signal.candidate){const p=host.current[from];if(!p||signal.generation&&signal.generation!==p.generation)return;if(p.pc.remoteDescription)await p.pc.addIceCandidate(signal.candidate).catch(()=>{});else if(p.pending.length<64)p.pending.push(signal.candidate);}
-  }).catch(()=>{if(from)setStates(s=>({...s,[from]:'retrying'}));else setPlayerStatus('retrying');});
+    pc.ontrack=e=>{if(host.current[from]!==p)return;const stream=e.streams[0]||new MediaStream([e.track]);streamGeneration.current.set(stream,p.generation);setStreams(s=>({...s,[from]:stream}));};
+    pc.onconnectionstatechange=()=>{if(host.current[from]!==p)return;const state=pc.connectionState;setStates(s=>({...s,[from]:state==='connected'?'live':state==='failed'||state==='disconnected'?'retrying':'connecting'}));if(state==='disconnected')p.disconnectedAt??=Date.now();else p.disconnectedAt=undefined;};
+    await pc.setRemoteDescription({type:'offer',sdp:signal.sdp});for(const c of p.pending.splice(0))await pc.addIceCandidate(c).catch(()=>{});if(host.current[from]!==p||epoch!==connectionEpoch.current||latest.current.code!==scope||latest.current.token!==token||!latest.current.connected)return;await pc.setLocalDescription(await pc.createAnswer());
+    if(host.current[from]===p&&epoch===connectionEpoch.current&&latest.current.code===scope&&latest.current.token===token&&latest.current.connected)transmit({type:'answer',sdp:pc.localDescription?.sdp,generation:p.generation},from);
+   }else if(signal.candidate){const p=host.current[from];if(!p||signal.generation!==p.generation){if(signal.generation&&!retired.current.get(from)?.includes(signal.generation))earlyCandidates.current.add(from,signal.generation,signal.candidate);return;}if(p.pc.remoteDescription)await p.pc.addIceCandidate(signal.candidate).catch(()=>{});else if(p.pending.length<64)p.pending.push(signal.candidate);}
+  }).catch(()=>{if(epoch!==connectionEpoch.current||latest.current.code!==scope||latest.current.token!==token)return;if(from)setStates(s=>({...s,[from]:'retrying'}));else setPlayerStatus('retrying');});
  };
  const onFrame=(from:string,url:string)=>{if((latest.current.role!=='host'&&!latest.current.shared)||!latest.current.reveal||!latest.current.participantIds.includes(from)||!/^data:image\/jpeg;base64,[A-Za-z0-9+/=]+$/.test(url)||url.length>85000)return;setFrames(s=>({...s,[from]:{url,at:Date.now()}}));};
- useEffect(()=>{if(options.role!=='host'&&!options.shared)return;return()=>{Object.values(host.current).forEach(close);host.current={};setStreams({});setStates({});setFrames({});};},[options.role,options.shared,options.code,options.connected]);
+ useEffect(()=>{if(options.role!=='host'&&!options.shared)return;return()=>{Object.values(host.current).forEach(close);host.current={};earlyCandidates.current.clear();retired.current.clear();setStreams({});setStates({});setFrames({});};},[options.role,options.shared,options.code,options.token,options.connected]);
+ useEffect(()=>()=>{connectionEpoch.current++;},[options.code,options.token,options.connected]);
  const ids=options.participantIds.join('|');
- useEffect(()=>{if(options.role!=='host'&&!options.shared)return;const keep=new Set(latest.current.participantIds);for(const id of Object.keys(host.current)){if(!keep.has(id)){close(host.current[id]);delete host.current[id];}}setStreams(s=>{const entries=Object.entries(s).filter(([id])=>keep.has(id));return entries.length===Object.keys(s).length?s:Object.fromEntries(entries);});setStates(s=>{const entries=Object.entries(s).filter(([id])=>keep.has(id));return entries.length===Object.keys(s).length?s:Object.fromEntries(entries);});setFrames(s=>{const entries=Object.entries(s).filter(([id])=>keep.has(id));return entries.length===Object.keys(s).length?s:Object.fromEntries(entries);});},[options.role,options.shared,ids]);
- useEffect(()=>{if(options.role!=='host'||!options.connected)return;const ask=()=>{for(const id of latest.current.participantIds){const p=host.current[id];if(!p||['failed','closed','disconnected'].includes(p.pc.connectionState))transmit({type:'request-offer'},id);}};ask();const timer=setInterval(ask,2500);return()=>clearInterval(timer);},[options.role,options.code,options.connected,ids]);
+ useEffect(()=>{if(options.role!=='host'&&!options.shared)return;const keep=new Set(latest.current.participantIds);earlyCandidates.current.retain(keep);for(const id of retired.current.keys())if(!keep.has(id))retired.current.delete(id);for(const id of Object.keys(host.current)){if(!keep.has(id)){close(host.current[id]);delete host.current[id];}}setStreams(s=>{const entries=Object.entries(s).filter(([id])=>keep.has(id));return entries.length===Object.keys(s).length?s:Object.fromEntries(entries);});setStates(s=>{const entries=Object.entries(s).filter(([id])=>keep.has(id));return entries.length===Object.keys(s).length?s:Object.fromEntries(entries);});setFrames(s=>{const entries=Object.entries(s).filter(([id])=>keep.has(id));return entries.length===Object.keys(s).length?s:Object.fromEntries(entries);});},[options.role,options.shared,ids]);
+ useEffect(()=>{if(options.role!=='host'||!options.connected)return;const ask=()=>{for(const id of latest.current.participantIds){const p=host.current[id];if(!p||['failed','closed'].includes(p.pc.connectionState)||p.pc.connectionState==='disconnected'&&Date.now()-(p.disconnectedAt??Date.now())>=DISCONNECT_GRACE_MS)transmit({type:'request-offer',generation:p?.generation},id);}};ask();const timer=setInterval(ask,2500);return()=>clearInterval(timer);},[options.role,options.code,options.connected,ids]);
  useEffect(()=>{if((options.role!=='host'&&!options.shared)||options.reveal)return;setFrames({});},[options.role,options.shared,options.reveal]);
  useEffect(()=>{if((options.role!=='host'&&!options.shared)||!options.reveal)return;const timer=setInterval(()=>setFrames(s=>{const next=Object.fromEntries(Object.entries(s).filter(([,v])=>Date.now()-v.at<3500));return Object.keys(next).length===Object.keys(s).length?s:next;}),1500);return()=>clearInterval(timer);},[options.role,options.shared,options.reveal]);
+ useEffect(()=>()=>turn.current.clear(),[options.code,options.token]);
+ useEffect(()=>{retryAttempt.current=0;requested.current=false;},[options.code,options.token,options.stream]);
  useEffect(()=>{
   if(options.role!=='player'||!options.connected||!options.hostConnected)return;
   if(!options.stream||!options.stream.getVideoTracks().some(t=>t.readyState==='live')){setPlayerStatus('unavailable');transmit({type:'camera-unavailable'});return;}
-  let cancelled=false,connectionTimer:ReturnType<typeof setTimeout>|undefined,retryTimer:ReturnType<typeof setTimeout>|undefined,p:Peer|null=null;
-  const reconnect=(delay=1500)=>{if(cancelled||retryTimer)return;retryTimer=setTimeout(()=>{retryTimer=undefined;if(!cancelled)setRetry(v=>v+1);},delay);};
-  const start=async()=>{try{const pc=new RTCPeerConnection(ICE_CONFIG);p={pc,generation:Date.now()+'-'+(++generation.current),pending:[],startedAt:Date.now()};player.current=p;setPlayerStatus('connecting');
+  let cancelled=false,watchdog:ReturnType<typeof setTimeout>|undefined,retryTimer:ReturnType<typeof setTimeout>|undefined,p:Peer|null=null;
+  requested.current=false;setHostVideo(false);
+  const stopTimers=()=>{if(watchdog)clearTimeout(watchdog);if(retryTimer)clearTimeout(retryTimer);watchdog=retryTimer=undefined;};
+  const reconnect=(grace=0)=>{if(cancelled||retryTimer)return;requested.current=true;setPlayerStatus('retrying');retryTimer=setTimeout(()=>{retryTimer=undefined;if(!cancelled&&p?.pc.connectionState!=='connected'){retryAttempt.current++;setRetry(v=>v+1);}else requested.current=false;},grace+retryDelay(retryAttempt.current));};
+  const start=async()=>{try{
+   requested.current=true;setPlayerStatus('connecting');
+   const config=await turn.current.get(options.code,options.token);if(cancelled)return;
+   const pc=new RTCPeerConnection(config);p={pc,generation:Date.now()+'-'+(++generation.current),pending:[],startedAt:Date.now()};player.current=p;
    const current=p;const early:RTCIceCandidateInit[]=[];let offered=false;
-   pc.onicecandidate=e=>{if(!e.candidate||cancelled)return;const candidate=e.candidate.toJSON();if(offered)transmit({type:'candidate',generation:current.generation,candidate});else early.push(candidate);};
-   pc.onconnectionstatechange=()=>{if(cancelled)return;const state=pc.connectionState;if(state==='connected'){setPlayerStatus('live');if(connectionTimer){clearTimeout(connectionTimer);connectionTimer=undefined;}if(retryTimer){clearTimeout(retryTimer);retryTimer=undefined;}}else if(state==='failed'){setPlayerStatus('retrying');reconnect(500);}else if(state==='disconnected'){setPlayerStatus('retrying');reconnect(3000);}};
-   for(const track of options.stream!.getVideoTracks()){try{await track.applyConstraints({width:{max:640},height:{max:480},frameRate:{ideal:CAMERA_MAX_FPS,max:CAMERA_MAX_FPS}});}catch{/* Capture constraints may be partially unsupported. */}const sender=pc.addTrack(track,options.stream!);await applySenderLimits(sender);}await pc.setLocalDescription(await pc.createOffer());if(cancelled)return;
+   watchdog=setTimeout(()=>{watchdog=undefined;if(!cancelled&&pc.connectionState!=='connected')reconnect();},INITIAL_CONNECT_MS);
+   pc.onicecandidate=e=>{if(!e.candidate||cancelled)return;const candidate=e.candidate.toJSON();if(offered)transmit({type:'candidate',generation:current.generation,candidate});else if(early.length<64)early.push(candidate);};
+   pc.onconnectionstatechange=()=>{if(cancelled)return;const state=pc.connectionState;if(state==='connected'){stopTimers();retryAttempt.current=0;requested.current=false;setPlayerStatus('live');}else if(state==='failed'||state==='disconnected'){setPlayerStatus('retrying');if(watchdog){clearTimeout(watchdog);watchdog=undefined;}reconnect(state==='disconnected'?DISCONNECT_GRACE_MS:0);}};
+   for(const t of options.stream!.getVideoTracks()){const sender=pc.addTrack(t,options.stream!);void configureSender(sender,t.getSettings?.()||{});}
+   await pc.setLocalDescription(await pc.createOffer());if(cancelled)return;
    transmit({type:'offer',sdp:pc.localDescription?.sdp,generation:current.generation});offered=true;early.forEach(candidate=>transmit({type:'candidate',generation:current.generation,candidate}));
-   connectionTimer=setTimeout(()=>{connectionTimer=undefined;if(!cancelled&&pc.connectionState!=='connected'){setPlayerStatus('retrying');reconnect(0);}},10000);
-  }catch{if(!cancelled){setPlayerStatus('retrying');reconnect();}}};
-  void start();return()=>{cancelled=true;if(connectionTimer)clearTimeout(connectionTimer);if(retryTimer)clearTimeout(retryTimer);close(p);if(player.current===p)player.current=null;};
- },[options.role,options.code,options.connected,options.hostConnected,options.stream,retry]);
+  }catch{if(!cancelled)reconnect();}};void start();
+  return()=>{cancelled=true;stopTimers();close(p);if(player.current===p)player.current=null;requested.current=false;};
+ },[options.role,options.code,options.token,options.connected,options.hostConnected,options.stream,retry]);
  // Warm a local video sink once at entry. The source track remains disabled
  // outside reveal; no image is captured or sent until the current reveal is active.
  const relayVideo=useRef<HTMLVideoElement|null>(null);
@@ -81,5 +94,5 @@ export function useRoomCamera(options:Options){
   return()=>{active=false;clearInterval(timer);if(frameId&&typeof video.cancelVideoFrameCallback==='function')video.cancelVideoFrameCallback(frameId);video.removeEventListener('loadeddata',tick);video.removeEventListener('timeupdate',tick);};
  },[options.role,options.shared,options.reveal,options.connected,options.hostConnected,options.stream,playerStatus,hostVideo]);
  useEffect(()=>{if(!options.reveal||!options.connected)setHostVideo(false);},[options.reveal,options.connected]);
- return {streams,states,frames,playerStatus,onSignal,onFrame,reportVideo:(id:string,visible:boolean)=>transmit({type:visible?'video-visible':'video-hidden'},id),retry:()=>setRetry(v=>v+1)};
+ return {streams,states,frames,playerStatus,onSignal,onFrame,reportVideo:(id:string,visible:boolean,stream?:MediaStream|null)=>{const gen=stream?streamGeneration.current.get(stream):undefined;if(gen&&gen===host.current[id]?.generation)transmit({type:visible?'video-visible':'video-hidden',generation:gen},id);},retry:()=>setRetry(v=>v+1)};
 }

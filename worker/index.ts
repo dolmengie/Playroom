@@ -1,3 +1,4 @@
+import {mintTurn,TURN_TTL_SECONDS} from './cameraTurn';
 import type { BrainGameId } from '../src/brainGames';
 import { getChallenge } from '../src/gameEngine';
 import { getDesignedRound, directAnswer } from '../src/roundDesign';
@@ -8,6 +9,8 @@ export interface Env {
   ROOMS: DurableObjectNamespace;
   DB: D1Database;
   ASSETS: Fetcher;
+  TURN_KEY_ID?: string;
+  TURN_KEY_API_TOKEN?: string;
 }
 
 type RoomMode = 'recreation'|'game';
@@ -198,6 +201,12 @@ export default {
       const body=await request.json<{teamId?:string;recoveryCode?:string}>().then(value=>asObject<NonNullable<typeof value>>(value)).catch(()=>({}));
       return env.ROOMS.get(env.ROOMS.idFromName(recoveryMatch[1])).fetch('https://room.internal/'+recoveryMatch[2],{method:'POST',headers:{authorization:request.headers.get('authorization')||''},body:JSON.stringify({teamId:body.teamId,recoveryCode:body.recoveryCode})});
     }
+    const turnMatch=url.pathname.match(/^\/api\/rooms\/(\d{6})\/turn$/);
+    if(turnMatch&&request.method==='POST'){
+      const code=turnMatch[1],exists=await env.DB.prepare('SELECT code FROM rooms WHERE code=? AND status=? AND created_at>=?').bind(code,'active',Date.now()-86400000).first();
+      if(!exists)return json({error:'종료된 게임방입니다.'},410);
+      return env.ROOMS.get(env.ROOMS.idFromName(code)).fetch('https://room.internal/turn',{method:'POST',headers:{authorization:request.headers.get('authorization')||''}});
+    }
     const roomMatch=url.pathname.match(/^\/api\/rooms\/(\d{6})\/ws$/);
     if(roomMatch){
       const exists=await env.DB.prepare('SELECT code FROM rooms WHERE code=? AND status=? AND created_at>=?').bind(roomMatch[1],'active',Date.now()-86400000).first();
@@ -245,7 +254,10 @@ export class RoomDurableObject {
   private socketQuota=new WeakMap<WebSocket,{started:number;count:number}>();
   private commandTail:Promise<unknown>=Promise.resolve();
   private enqueueCommand<T>(work:()=>Promise<T>):Promise<T>{const next=this.commandTail.then(work);this.commandTail=next.catch(()=>{});return next;}
-  constructor(state: DurableObjectState) {
+  private turnCache=new Map<string,{expires:number;request:ReturnType<typeof mintTurn>}>();
+  private env?:Env;
+  constructor(state: DurableObjectState,env?:Env) {
+    this.env=env;
     this.state=state;
     // Standard (non-hibernating) accepted sockets belong to this instance.
     // After a hard restart, persisted connection flags are not live sockets.
@@ -305,6 +317,26 @@ export class RoomDurableObject {
   }
   private async applyFetch(request:Request):Promise<Response>{
     const url=new URL(request.url);
+    if(url.pathname==='/turn'&&request.method==='POST'){
+      const token=request.headers.get('authorization')?.match(/^Bearer ([^\s]+)$/)?.[1]||'';
+      const authorized=(room:RoomState|null)=>!!room&&room.status!=='ENDED'&&(!room.expiresAt||Date.now()<room.expiresAt)&&!!token&&(
+        token===room.hostToken&&this.hasLiveHost()||room.participants.some(p=>!p.isHost&&p.token===token&&p.connected&&[...this.sockets].some(socket=>{try{return socket.readyState===WebSocket.OPEN&&socket.deserializeAttachment()?.role==='player'&&socket.deserializeAttachment()?.participantId===p.id;}catch{return false;}})));
+      const room=await this.getState();
+      if(!authorized(room))return json({error:'카메라 연결 권한이 없습니다.'},401);
+      if(!this.env?.TURN_KEY_ID||!this.env?.TURN_KEY_API_TOKEN)return json({iceServers:[],ttl:0});
+      // Cache by immutable room slot, not rotating session token. A participant
+      // cannot obtain a new set of credentials by repeatedly leaving/rejoining.
+      const slot=token===room!.hostToken?'host':'player:'+room!.participants.find(p=>p.token===token)!.teamName;
+      let cached=this.turnCache.get(slot);
+      if(!cached||cached.expires<=Date.now()+60000){
+        const entry={expires:Date.now()+TURN_TTL_SECONDS*1000,request:mintTurn(this.env.TURN_KEY_ID,this.env.TURN_KEY_API_TOKEN).catch(()=>[])};
+        this.turnCache.set(slot,entry);cached=entry;
+        void entry.request.then(servers=>{if(!servers.length)entry.expires=Date.now()+120000;});
+      }
+      const iceServers=await cached.request;
+      if(!authorized(await this.getState()))return json({error:'카메라 연결 권한이 없습니다.'},401);
+      return json({iceServers,ttl:iceServers.length?Math.max(0,Math.floor((cached.expires-Date.now())/1000)):0});
+    }
     if((url.pathname==='/summary'||url.pathname==='/details')&&request.method==='GET'){
       const room=await this.getState();if(!room)return json({error:'게임방이 없습니다.'},404);
       if(url.pathname==='/details'&&room.status==='ENDED')return json({error:'종료된 게임방입니다.'},410);
@@ -445,7 +477,7 @@ export class RoomDurableObject {
       room.scoredRounds=[...(room.scoredRounds??[]),key];
     }
   }
-  private async endRoom(){const room=await this.getState();if(!room||room.status==='ENDED')return;room.status='ENDED';room.endsAt=null;room.pausedRemaining=null;room.hostDisconnectedPause=false;room.hostConnected=false;room.participants.forEach(p=>p.connected=false);this.cameraFrameAt=new WeakMap<WebSocket,number>();await this.state.storage.deleteAlarm();await this.save(room);this.broadcast(room);for(const socket of this.sockets){try{socket.close(4001,'room ended');}catch{}}this.sockets.clear();}
+  private async endRoom(){const room=await this.getState();if(!room||room.status==='ENDED')return;room.status='ENDED';room.endsAt=null;room.pausedRemaining=null;room.hostDisconnectedPause=false;room.hostConnected=false;room.participants.forEach(p=>p.connected=false);this.cameraFrameAt=new WeakMap<WebSocket,number>();await this.state.storage.deleteAlarm();await this.save(room);this.broadcast(room);for(const socket of this.sockets){try{socket.close(4001,'room ended');}catch{}}this.sockets.clear();this.turnCache.clear();}
   private async setHostConnected(connected:boolean){
     const room=await this.getState();if(!room||room.status==='ENDED')return;
     if(!connected&&[...this.sockets].some(s=>{try{return s.readyState===WebSocket.OPEN&&(s.deserializeAttachment() as any)?.role==='host';}catch{return false;}}))return;

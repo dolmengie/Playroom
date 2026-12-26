@@ -1,0 +1,16 @@
+import assert from 'node:assert/strict';
+import {readFileSync} from 'node:fs';
+import vm from 'node:vm';
+const line=readFileSync('scripts/generate-intro-audio.mjs','utf8').split('\n').find(x=>x.startsWith('async function fetchFile('));
+assert.ok(line);
+const pinned='https://raw.githubusercontent.com/example/audio/0123456789abcdef0123456789abcdef01234567/sfx.ogg';
+const expected='https://cdn.jsdelivr.net/gh/example/audio@0123456789abcdef0123456789abcdef01234567/sfx.ogg';
+let seen=[],writes=[];
+const use=handler=>vm.runInNewContext(line+';fetchFile',{Buffer,AbortSignal,dir:'/tmp/mock',join:(a,b)=>a+'/'+b,console:{warn(){}},setTimeout:fn=>fn(),fetch:async u=>{seen.push(u);return handler(u);},writeFile:async(p,b)=>writes.push([p,b.length])});
+const good=()=>new Response(new Uint8Array(128),{headers:{'content-type':'audio/ogg'}});
+assert.equal(await use(u=>u===expected?good():new Response(null,{status:503}))(pinned,'x.ogg'),'/tmp/mock/x.ogg');
+assert.deepEqual(seen,[pinned,pinned,expected]);assert.equal(writes.length,1);
+seen=[];writes=[];await assert.rejects(use(()=>new Response(new Uint8Array(128),{headers:{'content-type':'text/html'}}))(pinned,'x.ogg'),/Not audio/);
+assert.deepEqual(seen,[pinned,pinned,expected,expected]);assert.equal(writes.length,0);
+seen=[];const unpinned=pinned.replace('0123456789abcdef0123456789abcdef01234567','main');await assert.rejects(use(()=>new Response(null,{status:503}))(unpinned,'x.ogg'),/503/);assert.deepEqual(seen,[unpinned,unpinned,unpinned]);
+console.log('Intro download fallback: pinned CDN, invalid payload fail-closed, unpinned retry verified.');
