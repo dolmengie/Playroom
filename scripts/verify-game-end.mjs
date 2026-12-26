@@ -289,7 +289,25 @@ await import('./verify-camera-entry.mjs');
 
 // Real worker route + durable state audit. Every iteration creates an independent
 // room, credential, grant, socket and score; both game modes are exercised.
-const {parseSeat,rememberSeat,browserCameraKind}=await import(load('src/playerSeat.ts'));
+const {parseSeat,rememberSeat,browserCameraKind,parseHostRoom,rememberHostRoom,startupDestination}=await import(load('src/playerSeat.ts'));
+// A remembered room is not proof of an ongoing game. Preserve recovery metadata,
+// but skip the cinematic only for a current room/team verified by the server.
+{
+ const now=1000,seat={code:'123456',teamId:'team-a',teamName:'A팀',expiresAt:2000},player={role:'player',...seat},host={role:'host',code:seat.code,expiresAt:2000};
+ const room={code:seat.code,status:'PLAYING',participants:[{teamId:seat.teamId,isHost:false}]};
+ for(const status of ['LOBBY','PLAYING','PAUSED']){
+  assert.equal(startupDestination(player,[{...room,status}],now),'home');
+  assert.equal(startupDestination(host,[{...room,status}],now),'home');
+ }
+ for(const rooms of [null,[],{},[{...room,status:'ENDED'}],[{...room,status:'unknown'}],[{...room,code:'654321'}]]){
+  assert.equal(startupDestination(player,rooms,now),'welcome');assert.equal(startupDestination(host,rooms,now),'welcome');
+ }
+ for(const participants of [[],[{teamId:'other'}],[{teamId:seat.teamId,isHost:true}],null])assert.equal(startupDestination(player,[{...room,participants}],now),'welcome');
+ assert.equal(startupDestination(null,[room],now),'welcome');
+ assert.equal(startupDestination(player,[room],2000),'welcome');assert.equal(startupDestination(host,[room],2000),'welcome');
+ let raw=null;const store={setItem:(k,v)=>raw=v,removeItem:()=>raw=null};rememberHostRoom(store,{...host,token:'secret'});assert.deepEqual(parseHostRoom(raw,now),{code:seat.code,expiresAt:2000});assert.ok(!raw.includes('secret'));assert.equal(parseHostRoom(raw,2000),null);rememberHostRoom(store,null);assert.equal(raw,null);assert.equal(parseHostRoom('{',now),null);
+ console.log('Startup intro routing: current room/team, host marker, ended/missing, expiry and unavailable data verified.');
+}
 for(let pass=1;pass<=10;pass++){
  let state=null;const room=await activeRoom({storage:{get:async()=>structuredClone(state),put:async(k,v)=>{state=structuredClone(v)},deleteAlarm:async()=>{},setAlarm:async()=>{}}});
  const code='123456',path='/api/rooms/'+code+'/',env={DB:{prepare:()=>({bind:()=>({first:async()=>({code})})})},ROOMS:{idFromName:x=>x,get:()=>({fetch:(input,init)=>room.fetch(new Request(input,init))})}};
