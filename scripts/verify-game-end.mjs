@@ -4,7 +4,7 @@ import {stripTypeScriptTypes} from 'node:module';
 const load=(p,replacements={})=>{let code=stripTypeScriptTypes(readFileSync(p,'utf8'));for(const [k,v] of Object.entries(replacements))code=code.replaceAll("'"+k+"'",JSON.stringify(v));return 'data:text/javascript;base64,'+Buffer.from(code).toString('base64');};
 const design=load('src/roundDesign.ts'),engine=load('src/gameEngine.ts',{'./roundDesign':design});
 const {getChallenge}=await import(engine);
-const {RoomDurableObject,default:worker}=await import(load('worker/index.ts',{'../src/gameEngine':engine,'../src/roundDesign':design,'../src/briefingTimeline':load('src/briefingTimeline.ts'),'../src/showRounds':load('src/showRounds.ts',{'./resultTimeline.ts':load('src/resultTimeline.ts')})}));
+const {RoomDurableObject,default:worker}=await import(load('worker/index.ts',{'./cameraTurn':load('worker/cameraTurn.ts'),'../src/gameEngine':engine,'../src/roundDesign':design,'../src/briefingTimeline':load('src/briefingTimeline.ts'),'../src/showRounds':load('src/showRounds.ts',{'./resultTimeline.ts':load('src/resultTimeline.ts')})}));
 
 // These legacy unit fixtures model an already-running instance: bootstrap the
 // empty DO, await the real constructor callback, then expose the synthetic
@@ -345,3 +345,28 @@ console.log('100 browser rejoin scenario checks passed.');
  console.log('10 authenticated WebSocket replacement, stale close, invalid token and return cycles passed.');
 }
 
+
+// TURN credentials: actual DO route with synthetic auth and a mocked provider.
+// Existing tests remain unchanged except for resolving the added Worker module.
+{
+ let state={code:'123456',title:'TURN test',hostToken:'h-token',status:'LOBBY',expiresAt:Date.now()+600000,participants:[{id:'p',teamId:'p',teamName:'B팀',members:[],token:'p-token',connected:true,score:0}],gamePhase:'WAITING',gameAnswers:{}};
+ let ready;let booting=true;
+ const room=new RoomDurableObject({storage:{get:async()=>booting?undefined:structuredClone(state)},blockConcurrencyWhile:work=>{ready=work();}},{TURN_KEY_ID:'test-key',TURN_KEY_API_TOKEN:'private-api-token'});
+ await ready;booting=false;
+ room.sockets.add({readyState:1,deserializeAttachment:()=>({role:'host'})});
+ room.sockets.add({readyState:1,deserializeAttachment:()=>({role:'player',participantId:'p'})});
+ const original=globalThis.fetch;let calls=0;
+ globalThis.fetch=async(_url,init)=>{calls++;assert.equal(init.headers.Authorization,'Bearer private-api-token');return new Response(JSON.stringify({iceServers:[{urls:['turns:turn.cloudflare.com:443?transport=tcp'],username:'short-user',credential:'short-secret'}]}));};
+ const request=token=>room.fetch(new Request('https://room.internal/turn',{method:'POST',headers:token?{authorization:'Bearer '+token}:{}}));
+ try{
+  assert.equal((await request()).status,401);assert.equal((await request('intruder')).status,401);assert.equal(calls,0);
+  const replies=await Promise.all([request('h-token'),request('h-token')]);assert.equal(calls,1);
+  for(const r of replies){assert.equal(r.status,200);assert.equal(r.headers.get('cache-control'),'no-store');const data=await r.json();assert.ok(data.ttl>0);assert.equal(data.iceServers[0].credential,'short-secret');assert.ok(!JSON.stringify(data).includes('private-api-token'));}
+  assert.equal((await request('p-token')).status,200);assert.equal(calls,2);
+  state.participants[0].token='new-token';assert.equal((await request('p-token')).status,401);assert.equal((await request('new-token')).status,200);assert.equal(calls,2,'Rejoining the same slot does not mint more credentials');
+  assert.equal((await room.fetch(new Request('https://room.internal/turn',{method:'POST',headers:{authorization:'new-token'}}))).status,401);
+  state.expiresAt=Date.now()-1;assert.equal((await request('h-token')).status,401);state.expiresAt=Date.now()+600000;
+  state.status='ENDED';assert.equal((await request('h-token')).status,401);assert.equal(calls,2);
+ }finally{globalThis.fetch=original;}
+ console.log('TURN room auth: unauthorized, active host/player, concurrent cache, rotation, ended room passed.');
+}

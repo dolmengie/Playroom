@@ -28,7 +28,7 @@ export async function cameraForEntry(devices: (Pick<MediaDevices,'getUserMedia'>
  if(!devices?.getUserMedia)return null;
  let stream:MediaStream|null=null;
  try{
-  const video:MediaTrackConstraints={facingMode:{ideal:'user'},width:{ideal:640},height:{ideal:480},aspectRatio:{ideal:4/3},...{resizeMode:{ideal:'none'}}};
+  const video:MediaTrackConstraints={facingMode:{ideal:'user'},width:{ideal:640},height:{ideal:480},frameRate:{ideal:15},aspectRatio:{ideal:4/3},...{resizeMode:{ideal:'none'}}};
   stream=await bounded(devices.getUserMedia({video,audio:false}),signal,options.timeoutMs??25000,()=>new CameraEntryError('timeout','카메라 권한 확인 시간이 초과되었습니다.'),stop);
   checkAbort(signal);
   stream.getVideoTracks().forEach(t=>{t.enabled=false;});
@@ -46,6 +46,10 @@ export async function cameraForEntry(devices: (Pick<MediaDevices,'getUserMedia'>
   }catch{/* Keep the working camera. */}
   checkAbort(signal);
   try{const track=stream.getVideoTracks()[0];const caps=track?.getCapabilities?.() as (MediaTrackCapabilities&{zoom?:{min?:number}})|undefined;const min=caps?.zoom?.min;if(typeof min==='number'&&Number.isFinite(min)&&min>0)await bounded(track.applyConstraints({...video,advanced:[{zoom:min} as MediaTrackConstraintSet]}),signal,optionalMs,()=>Error('zoom timeout'));}catch{/* Zoom is optional. */}
+  checkAbort(signal);
+  // Apply limits only after opening a camera successfully. An unsupported limit
+  // must not be misclassified as a missing camera or denied permission.
+  try{const track=stream.getVideoTracks()[0];if(track?.applyConstraints)await bounded(track.applyConstraints({...track.getConstraints?.(),width:{ideal:640,max:640},height:{ideal:480,max:480},frameRate:{ideal:15,max:15},...{resizeMode:{ideal:'crop-and-scale'}}}),signal,optionalMs,()=>Error('camera limit timeout'));}catch{/* Sender limits also protect unsupported capture settings. */}
   checkAbort(signal);
   if(!stream.getVideoTracks().some(t=>t.readyState==='live')){stop(stream);return null;}
   // Prepare the camera without transmitting video before the result reveal.
