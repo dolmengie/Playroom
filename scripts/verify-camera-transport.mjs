@@ -118,3 +118,47 @@ for(const secret of ['Bearer '+sensitive,'abc\ndef','한글','abc:def','x'.repea
  assert.equal(n,0);assert.deepEqual(out.diagnostic,{code:'invalid_key_secret'});assert.deepEqual(normalizeTurnDiagnostic(out.diagnostic),out.diagnostic);
 }
 console.log('TURN bounded retry, redirect refusal and secret validation passed');
+
+// Actual selected ICE route controls only sender encoding; capture and
+// authorization are unaffected. Synthetic stats ensure both sides of TURN work.
+const {cameraSendProfiles,createSenderQualityController}=await load('src/cameraTransport.ts');
+const {summarizeCameraStats}=await load('src/cameraDiagnostics.ts');
+assert.deepEqual(cameraSendProfiles,{direct:{width:640,height:480,fps:15,bitrate:500000},turn:{width:480,height:360,fps:12,bitrate:300000}});
+const pair={id:'pair',type:'candidate-pair',localCandidateId:'l',remoteCandidateId:'r',state:'succeeded',nominated:true};
+const stats=(l='host',r='srflx')=>[
+ {id:'t',type:'transport',selectedCandidatePairId:'pair'},pair,
+ {id:'l',type:'local-candidate',candidateType:l},
+ {id:'r',type:'remote-candidate',candidateType:r},
+ // A gathered but unused relay candidate must not reduce direct quality.
+ {id:'unused',type:'local-candidate',candidateType:'relay'}
+];
+for(let cycle=1;cycle<=10;cycle++){
+ let route=stats(),active=true,attempts=0,reads=0,fail=false,params={encodings:[{}]},inflight=0,maxInflight=0;
+ const video={track:{kind:'video',getSettings:()=>({width:640,height:480})},getParameters:()=>structuredClone(params),setParameters:async v=>{attempts++;inflight++;maxInflight=Math.max(maxInflight,inflight);await Promise.resolve();inflight--;if(fail)throw Error('unsupported');params=v;}};
+ const audio={track:{kind:'audio'},getParameters:()=>{throw Error('audio must not be modified');}};
+ const pc={connectionState:'connected',getStats:async()=>{reads++;return route;},getSenders:()=>[video,audio]};
+ const c=createSenderQualityController(pc,()=>active,report=>summarizeCameraStats(report).path);
+ const quality=()=>params.encodings[0];
+ await c.refresh();assert.equal(quality().maxBitrate,500000);assert.equal(quality().maxFramerate,15);assert.equal(quality().scaleResolutionDownBy??1,1);
+ await c.refresh();assert.equal(attempts,1,'No per-poll setParameters for unchanged route');
+ // Both local and remote relay selection, then a missing sample.
+ route=stats('relay','srflx');await c.refresh();assert.equal(quality().maxBitrate,300000);assert.equal(quality().maxFramerate,12);assert.equal(quality().scaleResolutionDownBy,640/480);
+ route=stats('host','relay');await c.refresh();assert.equal(attempts,2);
+ route=[];await c.refresh();assert.equal(quality().maxBitrate,300000);assert.equal(attempts,2);
+ route=stats();await c.refresh();assert.equal(quality().maxBitrate,500000);assert.equal(quality().maxFramerate,15);assert.equal(quality().scaleResolutionDownBy,1);
+ // A failed application is retried; a force refresh after SDP is serialized.
+ route=stats('relay','srflx');fail=true;await c.refresh();assert.equal(quality().maxBitrate,500000);
+ fail=false;await c.refresh();assert.equal(quality().maxBitrate,300000);
+ await Promise.all([c.refresh(true),c.refresh(true),c.refresh(true)]);await new Promise(r=>setTimeout(r,0));assert.equal(maxInflight,1);
+ const before=attempts,observations=reads;active=false;await c.refresh(true);assert.equal(attempts,before);assert.equal(reads,observations);
+ console.log('Adaptive camera quality contract '+cycle+'/10 passed');
+}
+// A stale asynchronous report must not modify a replacement peer.
+{
+ let active=true,resolveStats,sets=0;
+ const pc={connectionState:'connected',getStats:()=>new Promise(r=>{resolveStats=r;}),getSenders:()=>[{track:{kind:'video',getSettings:()=>({width:640,height:480})},getParameters:()=>({encodings:[{}]}),setParameters:async()=>{sets++;}}]};
+ const c=createSenderQualityController(pc,()=>active,r=>summarizeCameraStats(r).path);
+ const pending=c.refresh();active=false;resolveStats(stats('relay','host'));await pending;assert.equal(sets,0);
+}
+assert.equal(await configureSender({getParameters:()=>({encodings:[]})},{},'turn'),false);
+let small;await configureSender({getParameters:()=>({encodings:[{}]}),setParameters:async v=>{small=v;}},{width:320,height:240},'turn');assert.equal(small.encodings[0].scaleResolutionDownBy??1,1,'Never upscale a smaller video');
