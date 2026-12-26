@@ -9,6 +9,15 @@ export function raceMotion(elapsed:number,duration:number,end:number){
  const q=unit(elapsed/Math.max(1,duration*.73)),travel=q*q*(3-2*q);
  return {position:end*travel,running:q>.015&&q<.99,progress:((elapsed*1.6)%1+1)%1};
 }
+// Scale the whole balloon timeline, including pop and escape animations.
+export const balloonElapsed=(round:number,elapsed:number)=>elapsed*(round===2?1.5:1);
+// Rotate the entire dial; round 2 comes to rest upright for the final three seconds.
+export function clockRotation(round:number,elapsed:number,duration:number){
+ if(round===0)return 0;
+ const travel=Math.max(0,duration-(round===1?3:0));
+ const offset=round===1?-(travel*90)%360:0;
+ return offset+Math.min(travel,Math.max(0,elapsed))*90;
+}
 export function performanceBeat(elapsed:number,duration:number,count:number){
  const span=duration/Math.max(1,count),index=Math.max(0,Math.min(count-1,Math.floor(elapsed/Math.max(.01,span)))),p=unit((elapsed-index*span)/Math.max(.01,span));
  return {index,progress:unit((p-.06)/.83),active:p>=.06&&p<.9};

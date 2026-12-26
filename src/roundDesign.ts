@@ -23,6 +23,12 @@ export function balloonEvents(count:number,order:number[],duration:number){
  const start=Math.min(1.4,duration*.22),span=Math.max(0,duration-start-1.15),sum=weights.reduce((a,b)=>a+b,0)||1;
  let pos=0;return events.map((e,i)=>{if(i)pos+=weights[i-1];return {...e,at:start+span*pos/sum};});
 }
+const SHAPES=['🔺','🔵','🟩','⭐','🔴','🟡','🔶','💜','⬢'];
+const FISH_TOTAL=[11,24,30], FISH_COUNT=[11,14,18];
+function fishTokens(r:number,pick:(a:string[])=>string,arrange:(a:string[])=>string[]){
+ const kinds=['gold','blue','puffer'],target=r===1?'blue':'puffer';
+ return arrange(r===0?Array.from({length:FISH_TOTAL[r]},()=>pick(kinds)):[...Array(FISH_COUNT[r]).fill(target),...Array.from({length:FISH_TOTAL[r]-FISH_COUNT[r]},()=>pick(kinds.filter(x=>x!==target)))]);
+}
 const cards=['A','2','3','4','5','6','7','8','9','10','J','Q','K'];
 const icons=['🍎','🍐','🍋','🍇','🍒','🍓','🍉','🍊','🥝','🍍','🥭','🍑'];
 const pattern=(r:number,kind:string):RoundDesign=>{
@@ -49,19 +55,19 @@ function build(id:Exclude<BrainGameId,'rice-thief'>,r:number):RoundDesign{
  case 'night-visitor':return logic(r,true);
  case 'who-is-it':{const outfits=['빨강','파랑','초록','노랑'];const names=['A 캐릭터','B 캐릭터','C 캐릭터','D 캐릭터'];const rows=[['빨강','별','우산'],['파랑','달','가방'],['초록','별','가방'],['노랑','달','우산']];const target=[3,0,2][r];const columns=[0,1,2];const clues=r===0?['모자 색: '+rows[target][0],'배지: '+rows[target][1]]:r===1?['모자 색: '+outfits[1]+' 아님','배지: '+rows[target][1],'소품: '+rows[target][2]]:['모자 색: '+outfits[3]+' 아님','배지: 달 아님','소품: 우산 아님'];return make(r,'단서와 일치하는 캐릭터는?','모자·배지·소품을 비교하고 제외 조건도 확인하세요.',[10,8,6][r],names[target],names.filter((_,i)=>i!==target),{tokens:rows.map(x=>x.join('|')),labels:names,clues,marks:columns,other:rows[target]});}
  case 'balloon-pop':{const count=[6,8,9][r],order=[[4,1,6,3,2],[7,2,5,8,1,6,4],[6,9,2,7,4,1,8,3]][r];return seq(r,'풍선이 터진 번호 순서는?','터지는 순서만 기억하세요. 하늘로 날아간 풍선은 제외하세요.',[9,10,11][r],order.map(String),{numbers:order,marks:[count]},'');}
- case 'count-fish':{const a=['gold','blue','puffer','blue','gold','blue','puffer','gold','blue','puffer','blue','gold','puffer','blue','gold','puffer','blue','blue'].slice(0,[9,13,18][r]);const target=['all','blue','puffer'][r];return count(r,['지나간 물고기는 모두 몇 마리?','파란 물고기는 몇 마리?','복어는 몇 마리?'][r],'움직이는 물고기를 세세요. 마지막까지 관찰하세요.',[12,13,14][r],a.filter(x=>target==='all'||x===target).length,'마리',{tokens:a});}
+ case 'count-fish':{const random=roundRandom(19,r),a=fishTokens(r,a=>a[Math.floor(random()*a.length)],a=>shuffle(a,random));const target=['all','blue','puffer'][r];return count(r,['지나간 물고기는 모두 몇 마리?','파란 물고기는 몇 마리?','복어는 몇 마리?'][r],'움직이는 물고기를 세세요. 마지막까지 관찰하세요.',[12,13,14][r],a.filter(x=>target==='all'||x===target).length,'마리',{tokens:a});}
  case 'ringtone':return pattern(r,id);
  case 'xylophone':return pattern(r,id);
- case 'number-combo':{const a=['41782','2853917','936172854'][r].split('');return seq(r,'나타난 숫자의 순서는?','숫자가 한 자리씩 공개됩니다. 순서를 기억하세요.',[10,10,10][r],a,{tokens:a},'');}
- case 'clock':{const h=[3,8,11][r],m=[25,47,55][r],format=(hour:number,min:number)=>hour+'시 '+min+'분';return make(r,'시계가 가리키는 시간은?','짧은 바늘은 시, 긴 바늘은 분입니다.',[8,6,5][r],format(h,m),[format(h===12?1:h+1,m),format(h,(m+5)%60),format(h,(m+55)%60)],{numbers:[h,m]});}
+ case 'number-combo':{const a=['41782','2853917','93617285403'][r].split('');return seq(r,'나타난 숫자의 순서는?','숫자가 한 자리씩 공개됩니다. 순서를 기억하세요.',[10,10,10][r],a,{tokens:a},'');}
+ case 'clock':{const h=[3,8,11][r],m=[25,47,55][r],format=(hour:number,min:number)=>hour+'시 '+min+'분';return make(r,'시계가 가리키는 시간은?',['짧은 바늘은 시, 긴 바늘은 분입니다.','회전하는 시계의 시간을 기억하세요. 마지막 3초에는 멈춥니다.','끝까지 회전하는 시계의 시간을 기억하세요.'][r],[8,6,5][r],format(h,m),[format(h===12?1:h+1,m),format(h,(m+5)%60),format(h,(m+55)%60)],{numbers:[h,m]});}
  case 'watermelon-seeds':{const b=[14,19,23][r],w=[6,8,7][r];return count(r,'검은 수박씨는 몇 개?','흰 씨는 제외하세요. 검은 씨만 세세요.',[8,7,6][r],b,'개',{numbers:[b,w]});}
  case 'target':{const hits=[[10,30,60],[30,60,100,10],[100,30,60,30,10]][r],total=hits.reduce((a,b)=>a+b,0);return make(r,'화살 점수의 합계는?','범례를 참고해 모든 화살의 점수를 더하세요.',[9,7,6][r],total+'점',[total-20,total+10,total+30].map(x=>x+'점'),{numbers:hits});}
  case 'fart-count':{const a=[[75,0,64,82,0,73,68,0,82,77],[80,68,0,90,72,60,0,75,68,77,0,71,82],[70,80,0,68,0,77,80,65,0,84,75,83,0,90,71,88]][r];return count(r,'방귀 소리가 몇 번 났나요?','무음 구간을 제외하고 들린 횟수만 세세요.',[10,12,14][r],a.filter(Boolean).length,'번',{audio:a});}
  case 'can-can':{const a=[['lift','kick','spin'],['wave','jump','bow'],['spin','kick','wave']][r];return seq(r,'왼쪽부터 세 캐릭터가 한 동작은?','왼쪽, 가운데, 오른쪽 캐릭터가 차례로 동작합니다.',[8,6,5][r],a.map(x=>MOTION_NAMES[x]),{motions:a});}
  case 'sprint':{const a=[[32,46,57],[47,63,78],[58,74,89]][r],target=[0,1,2][r],n=r===0?100-a[0]:r===1?200-a[0]-a[1]:a[2]-a[0];return count(r,['1번 선수의 결승선까지 남은 거리는?','1·2번 선수의 남은 거리 합은?','1·3번 선수의 기록 차이는?'][r],'100m 트랙에서 선수별 마지막 기록을 확인하세요.',[10,8,6][r],n,'m',{numbers:a,marks:[target]});}
  case 'stepping-stones':{const a=[[0,2,1,0,2,1],[2,0,3,2,1,3,0,2],[1,3,0,2,4,1,0,3,4]][r],cols=[3,4,5][r];return seq(r,'빛난 발판의 번호 순서는?','한 줄씩 빛나는 돌의 번호를 위에서 아래로 기억하세요.',[9,8,7][r],a.map(x=>String(x+1)),{numbers:a,marks:[cols]});}
- case 'dance-dance':{const a=[['disco','lift','kick','spin','bow'],['wave','kick','spin','bow','jump','disco'],['lift','spin','wave','kick','bow','disco','jump']][r];return seq(r,'종범이의 춤 동작 순서는?','차례로 펼쳐지는 동작을 기억하세요.',[11,10,9][r],a.map(x=>MOTION_NAMES[x]),{motions:a});}
- case 'shapes':{const cycle=[['🔺','🔵','🟩'],['🔴','🔵','🔵','🟡'],['🔺','⭐','🔵','⭐','🟩']][r];const length=cycle.length*2+1,a=Array.from({length},(_,i)=>cycle[i%cycle.length]),solution=cycle[length%cycle.length];return make(r,'물음표에 들어갈 도형은?','반복되는 순서에 집중하세요.',[8,6,5][r],solution,['🔺','🔵','🟩','⭐','🔴','🟡'].filter(x=>x!==solution).slice(0,3),{tokens:[...a,'?'],other:cycle});}
+ case 'dance-dance':{const a=[['disco','lift','kick'],['wave','kick','spin','bow','jump'],['lift','spin','wave','kick','bow','disco','jump']][r];return seq(r,'종범이의 춤 동작 순서는?','차례로 펼쳐지는 동작을 기억하세요.',[11,10,9][r],a.map(x=>MOTION_NAMES[x]),{motions:a});}
+ case 'shapes':{const cycle=[['🔺','🔵','🟩'],['🔴','🔵','🟩','🟡','⭐','🔶'],['🔺','⭐','🔵','💜','🟩','🟡','⬢','🔴','🔶']][r];const length=cycle.length*2+1,a=Array.from({length},(_,i)=>cycle[i%cycle.length]),solution=cycle[length%cycle.length];return make(r,'물음표에 들어갈 도형은?','반복되는 순서에 집중하세요.',[8,6,5][r],solution,SHAPES.filter(x=>x!==solution).slice(0,3),{tokens:[...a,'?'],other:cycle});}
  case 'picture-puzzle':{const a=[[2,0,3,1],[1,4,3,0,2],[3,5,1,2,0,4]][r];const correct=Array.from({length:a.length},(_,i)=>i).map(x=>String(a.indexOf(x)+1));return seq(r,'원본 그림이 되도록 조각을 배열하면?','위에서 아래로 이어지는 그림 조각 번호를 찾으세요.',11,correct,{numbers:a,marks:[r]});}
  }
 }
@@ -88,17 +94,17 @@ case 'number-combo':{const a=Array.from({length:d.tokens!.length},()=>String(int
 case 'stepping-stones':{const max=d.marks![0],a=Array.from({length:d.numbers!.length},()=>int(0,max-1));if(new Set(a).size<2)a[1]=(a[0]+1)%max;out=sequence(a.map(x=>String(x+1)),{numbers:a,marks:[max]});break;}
 case 'picture-puzzle':{const a=shuffle(Array.from({length:[4,5,6][r]},(_,i)=>i),random);out=sequence(Array.from({length:a.length},(_,i)=>i).map(x=>String(a.indexOf(x)+1)),{numbers:a,marks:[r]});break;}
 case 'spot-difference':{const pool=[...icons,'🍌','🥥','🍈','🍅'],a=shuffle(pool,random).slice(0,[9,12,12][r]),b=[...a],indices=shuffle(a.map((_,i)=>i),random).slice(0,int([3,4,5][r],[4,5,6][r]));for(const i of indices)b[i]=pick(pool.filter(x=>x!==a[i]));out=num(indices.length,'개',{tokens:a,other:b});break;}
-case 'missing-card':{const a=shuffle(cards,random).slice(0,[9,11,13][r]),k=int(0,a.length-1);out=rem(a[k],shuffle(a.filter(x=>x!==a[k]),random).slice(0,3),{tokens:a,marks:[k]});break;}
-case 'count-fish':{const a=Array.from({length:[17,24,30][r]},()=>pick(['gold','blue','puffer']));const kind=r===1?'blue':'puffer';if(r>0&&a.filter(x=>x===kind).length<2)a.splice(0,2,kind,kind);out=num(a.filter(x=>r===0||x===kind).length,'마리',{tokens:a});break;}
+case 'missing-card':{const a=shuffle(cards,random).slice(0,[6,11,13][r]),k=int(0,a.length-1);out=rem(a[k],shuffle(a.filter(x=>x!==a[k]),random).slice(0,3),{tokens:a,marks:[k]});break;}
+case 'count-fish':{const a=fishTokens(r,pick,a=>shuffle(a,random)),kind=r===1?'blue':'puffer';out=num(a.filter(x=>r===0||x===kind).length,'마리',{tokens:a});break;}
 case 'watermelon-seeds':{const b=int([13,17,21][r],[15,20,25][r]),white=int(4,Math.min(8,30-b));out=num(b,'개',{numbers:[b,white]});break;}
-case 'target':{const hits=Array.from({length:d.numbers!.length},()=>pick([10,30,60,100]));out=num(hits.reduce((a,b)=>a+b,0),'점',{numbers:hits});break;}
+case 'target':{const bands=shuffle([10,30,60,100],random),hits=shuffle([...bands.slice(0,d.numbers!.length),...Array.from({length:Math.max(0,d.numbers!.length-4)},()=>pick(bands))],random);out=num(hits.reduce((a,b)=>a+b,0),'점',{numbers:hits});break;}
 case 'fart-count':{const a=Array.from({length:[10,13,16][r]},()=>random()<.26?0:int(60,95));if(a.filter(Boolean).length<2)a.splice(0,2,70,80);out=num(a.filter(Boolean).length,'번',{audio:a});break;}
 case 'clock':{const h=int(1,12),m=int(0,59),fmt=(h:number,m:number)=>h+'시 '+m+'분';out=rem(fmt(h,m),[fmt(h===12?1:h+1,m),fmt(h,(m+1)%60),fmt(h,(m+59)%60)],{numbers:[h,m]});break;}
 case 'ringtone':case 'xylophone':{const refs=shuffle(d.references!,random),audio=pick(refs),answer=refs.indexOf(audio),labels=['1번','2번','3번','4번'];return {...d,references:refs,audio,options:labels,answer,solution:labels[answer]};}
 case 'night-visitor':case 'who-is-it':{const rows=shuffle(d.tokens!,random),target=d.other!.join('|'),solution=d.labels![rows.indexOf(target)];out=rem(solution,d.labels!.filter(x=>x!==solution),{tokens:rows,labels:d.labels,clues:d.clues,marks:d.marks,other:d.other});break;}
-case 'can-can':case 'dance-dance':{const motions=shuffle(Object.keys(MOTION_NAMES),random).slice(0,id==='can-can'?3:[5,6,7][r]);out=sequence(motions.map(x=>MOTION_NAMES[x]),{motions});break;}
+case 'can-can':case 'dance-dance':{const motions=shuffle(Object.keys(MOTION_NAMES),random).slice(0,id==='can-can'?3:[3,5,7][r]);out=sequence(motions.map(x=>MOTION_NAMES[x]),{motions});break;}
 case 'sprint':{const a=shuffle(Array.from({length:80},(_,i)=>i+15),random).slice(0,3).sort((a,b)=>a-b),n=r===0?100-a[0]:r===1?200-a[0]-a[1]:a[2]-a[0];out=num(n,'m',{numbers:a,marks:[r]});break;}
-case 'shapes':{const pool=['🔺','🔵','🟩','⭐','🔴','🟡'],cycle=shuffle(pool,random).slice(0,[3,4,5][r]),len=cycle.length*2+1,tokens=Array.from({length:len},(_,i)=>cycle[i%cycle.length]),solution=cycle[len%cycle.length];out=rem(solution,shuffle(pool.filter(x=>x!==solution),random).slice(0,3),{tokens:[...tokens,'?'],other:cycle});break;}
+case 'shapes':{const pool=r===0?SHAPES.slice(0,6):SHAPES,cycle=shuffle(pool,random).slice(0,[3,6,9][r]),len=cycle.length*2+1,tokens=Array.from({length:len},(_,i)=>cycle[i%cycle.length]),solution=cycle[len%cycle.length];out=rem(solution,shuffle(pool.filter(x=>x!==solution),random).slice(0,3),{tokens:[...tokens,'?'],other:cycle});break;}
 }
 const options=shuffle(out.options,random);return {...out,options,answer:options.indexOf(out.solution)};
 }

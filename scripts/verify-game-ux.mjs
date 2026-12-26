@@ -11,7 +11,7 @@ const same=(a,b)=>JSON.stringify(a)===JSON.stringify(b);
 const isAudio=id=>['ringtone','xylophone','fart-count'].includes(id);
 const numericIds=['spot-difference','count-fish','watermelon-seeds','target','fart-count','sprint'];
 const sequenceIds=['balloon-pop','number-combo','stepping-stones','picture-puzzle'];
-const retain=['clock','shapes','night-visitor','who-is-it'];
+const retain=['night-visitor','who-is-it'];
 function expected(id,d,r){
  const t=d.tokens||[],n=d.numbers||[],m=d.motions||[];
  switch(id){
