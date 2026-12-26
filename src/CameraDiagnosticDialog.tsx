@@ -6,7 +6,7 @@ const pathLabel={direct:'WebRTC 직접 연결',turn:'WebRTC TURN 중계',unknown
 const displayLabel={webrtc:'실시간 영상',jpeg:'저속 JPEG 영상',waiting:'영상 대기',idle:'공개 대기'};
 function turnLabel(d?:TurnDiagnostic):string{
  if(!d)return '미확인';
- const labels:Record<TurnDiagnostic['code'],string>={issued:'자격증명 발급 성공',missing_both:'Secret 2개 누락',missing_key_id:'TURN_KEY_ID 누락',missing_key_secret:'TURN_KEY_API_TOKEN 누락',invalid_key_id:'Key ID 형식 오류',provider_http:'Cloudflare 발급 API 오류',provider_timeout:'Cloudflare API 시간 초과',provider_network:'Cloudflare API 연결 오류',invalid_response:'Cloudflare 응답 형식 오류',room_http:'Playroom 발급 요청 오류',client_timeout:'Playroom 요청 시간 초과',client_network:'Playroom 요청 연결 오류',client_response:'Playroom 응답 형식 오류',unknown:'발급 상태 미확인'};
+ const labels:Record<TurnDiagnostic['code'],string>={issued:'자격증명 발급 성공',missing_both:'Secret 2개 누락',missing_key_id:'TURN_KEY_ID 누락',missing_key_secret:'TURN_KEY_API_TOKEN 누락',invalid_key_id:'Key ID 형식 오류',invalid_key_secret:'TURN Secret 형식 오류',provider_http:'Cloudflare 발급 API 오류',provider_timeout:'Cloudflare API 시간 초과',provider_network:'Cloudflare API 연결 오류',invalid_response:'Cloudflare 응답 형식 오류',room_http:'Playroom 발급 요청 오류',client_timeout:'Playroom 요청 시간 초과',client_network:'Playroom 요청 연결 오류',client_response:'Playroom 응답 형식 오류',unknown:'발급 상태 미확인'};
  const suffix=d.httpStatus===undefined?'':' (HTTP '+d.httpStatus+')';
  const hint=d.code==='provider_http'&&(d.httpStatus===401||d.httpStatus===403)?' · Key ID/Secret 확인':d.code==='provider_http'&&d.httpStatus===404?' · TURN Key ID 확인':'';
  return labels[d.code]+suffix+hint;
