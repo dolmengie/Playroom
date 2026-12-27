@@ -960,3 +960,19 @@
 .camera-diagnostic-team dl{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1.3fr);gap:4px 8px;margin:8px 0 0;font-size:12px;line-height:1.35}
 .camera-diagnostic-team dd{margin:0;font-weight:700;overflow-wrap:anywhere}
 .camera-diagnostic-dialog .game-confirm-actions button{min-height:44px}
+
+/* New 18-question show: six visible cards, no category navigation. */
+.app.brain-app.family-festival[data-ui-version] .host-game-layout .compact-game-menu.split-game-menu.planned-game-menu[data-menu-level="split"]{grid-template-columns:minmax(0,1fr)}
+.app.brain-app.family-festival[data-ui-version] .host-game-layout .planned-game-menu .planned-menu-header{display:flex;flex:none;align-items:center;justify-content:space-between;gap:6px;min-width:0;color:#254638}
+.planned-menu-header h2{margin:0;font-size:clamp(13px,3.2cqw,26px);line-height:1.15}
+.planned-menu-header span{font-size:clamp(11px,2.1cqw,16px);font-weight:750;color:#6c5638}
+.planned-progress{display:grid;grid-template-columns:repeat(6,minmax(0,1fr));gap:3px;width:clamp(66px,20%,180px);flex:none}
+.planned-progress i{height:7px;border-radius:5px;background:#d9ccaf}.planned-progress i[data-done=true]{background:#367754}
+.app.brain-app.family-festival[data-ui-version] .host-game-layout .compact-game-menu.split-game-menu.planned-game-menu[data-menu-level="split"] .brain-game-grid{grid-template-columns:repeat(2,minmax(0,1fr));grid-template-rows:repeat(3,minmax(0,1fr))}
+.app.brain-app.family-festival[data-ui-version] .host-game-layout .compact-game-menu.split-game-menu.planned-game-menu[data-menu-level="split"] .brain-game-grid>.brain-game-card[data-completed=true]{background:#e8efe5;border-color:#b4c8b0;color:#355e45;opacity:1}
+.app.brain-app.family-festival[data-ui-version] .host-game-layout .planned-game-menu .brain-game-card[data-completed=true] .menu-chevron{color:#367754;visibility:visible}
+@media(orientation:landscape){.app.brain-app.family-festival[data-ui-version] .host-game-layout .compact-game-menu.split-game-menu.planned-game-menu[data-menu-level="split"] .brain-game-grid{grid-template-columns:repeat(3,minmax(0,1fr));grid-template-rows:repeat(2,minmax(0,1fr))}}
+@media(max-width:370px) and (orientation:portrait){.app.brain-app.family-festival[data-ui-version] .host-game-layout .compact-game-menu.split-game-menu.planned-game-menu[data-menu-level="split"] .brain-game-grid>.brain-game-card{grid-template-columns:24px minmax(0,1fr);gap:4px}.app.brain-app.family-festival[data-ui-version] .host-game-layout .planned-game-menu .brain-game-card>.menu-chevron{display:none}}
+.show-round-nav button:has(.round-nav-count){flex-direction:column;gap:1px;line-height:1.1}
+.round-nav-count{font-size:clamp(10px,1.25vw,14px);font-weight:800}
+.tutorial-round-rule{font-size:clamp(10px,2.6vmin,17px);color:#365c45;font-weight:750;line-height:1.2;overflow-wrap:anywhere}

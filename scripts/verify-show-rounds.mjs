@@ -40,3 +40,29 @@ for(const pass of tests){
  assert.equal(show.announcementScore(100,false,0,{choice:null,correct:false},true),100);
  assert.equal(show.announcementScore(100,true,0,undefined,true),100);
  console.log('PASS announcement score: prior totals, missed answers, late join, legacy, release');
+
+// New rooms have a versioned 18-game plan; legacy rooms keep existing rules.
+const {AVAILABLE_GAMES}=await import('../src/brainGames.ts');
+assert.equal(show.SIX_GAME_PLAN,'six-v1');
+const plan=show.SIX_ROUNDS;
+assert.equal(plan.length,3);
+assert.ok(plan.every(r=>r.length===6));
+assert.deepEqual([...plan.flat()].sort(),AVAILABLE_GAMES.map(g=>g.id).sort());
+for(const [round,ids] of plan.entries()){
+ assert.ok(ids.some(id=>AVAILABLE_GAMES.find(g=>g.id===id).category==='청각'));
+ assert.ok(new Set(ids.map(id=>AVAILABLE_GAMES.find(g=>g.id===id).category)).size>=4);
+ for(const id of AVAILABLE_GAMES.map(g=>g.id))assert.equal(show.planAllowsGame(round,id),ids.includes(id));
+ const keys=ids.map(id=>id+':'+round);
+ assert.equal(show.planRoundCounts(keys)[round],6);
+ for(let n=0;n<6;n++)assert.equal(show.planCanAdvance(round,round+1,keys.slice(0,n)),false);
+ assert.equal(show.planCanAdvance(round,round+1,keys),round<2);
+ assert.equal(show.planCanAdvance(round,round+2,keys),false);
+}
+const allKeys=plan.flatMap((ids,r)=>ids.map(id=>id+':'+r));
+assert.equal(show.planCanFinish(2,allKeys),true);
+assert.equal(show.planCanFinish(2,allKeys.slice(0,-1)),false);
+assert.equal(show.planCanFinish(1,allKeys),false);
+assert.deepEqual(show.planRoundCounts([...allKeys,...allKeys,'can-can:0','clock:0']),[6,6,6]);
+const {briefingSeconds,BRIEFING_SECONDS}=await import('../src/briefingTimeline.ts');
+for(const round of [0,1,2])assert.equal(briefingSeconds(round,true),BRIEFING_SECONDS);
+console.log('PASS new 18-game plan: complete catalog, uniqueness, category balance, gates, progress and full briefing');

@@ -30,6 +30,8 @@
     "worker.recreation.show-rounds.scoring-and-progression",
     "worker.recreation.show-rounds.final-ranking-and-camera",
     "worker.game.show-rounds.scoring-and-progression",
-    "worker.game.show-rounds.final-ranking-and-camera"
+    "worker.game.show-rounds.final-ranking-and-camera",
+    "worker.recreation.six-game-plan",
+    "worker.game.six-game-plan"
   ]
 }

@@ -400,3 +400,37 @@ console.log('100 browser rejoin scenario checks passed.');
  }finally{globalThis.fetch=original;}
  console.log('TURN room auth: unauthorized, active host/player, concurrent cache, rotation, ended room passed.');
 }
+
+// Exercise authoritative plan persistence and every game lifecycle, both modes.
+{
+ const {SIX_GAME_PLAN,SIX_ROUNDS}=await import(load('src/showRounds.ts',{'./resultTimeline.ts':load('src/resultTimeline.ts')}));
+ for(const mode of ['recreation','game']){
+  let state=null;const storage={get:async()=>structuredClone(state),put:async(k,v)=>{state=structuredClone(v)},deleteAlarm:async()=>{},setAlarm:async()=>{}};
+  const room=await activeRoom({storage});const host={readyState:1,send:()=>{},deserializeAttachment:()=>({role:'host'})};
+  const req=(body)=>new Request('https://room.internal/create',{method:'POST',body:JSON.stringify(body)});
+  const created=await room.fetch(req({code:'123456',title:'six',mode,teamNames:['A','B'],memberRoster:['host'],hostTeam:'A',hostMembers:['host'],roundFormat:'show-rounds',roundPlan:SIX_GAME_PLAN}));
+  assert.equal(created.status,200);assert.equal(state.roundPlan,SIX_GAME_PLAN);
+  const send=(type,extra={})=>room.handleMessage(host,'host',{type,...extra});
+  const tick=async()=>{state.endsAt=Date.now()-1;await room.alarm();};
+  for(const [round,ids] of SIX_ROUNDS.entries()){
+   assert.equal(state.roundIndex,round);
+   await send('GAME_COMPLETE');assert.equal(state.finale,undefined);
+   await send('GAME_SET_ROUND',{roundIndex:round+1});assert.equal(state.roundIndex,round);
+   await send('SELECT_GAME',{gameId:SIX_ROUNDS[(round+1)%3][0]});assert.equal(state.gameId,null);
+   for(const [i,id] of ids.entries()){
+    await send('SELECT_GAME',{gameId:id});assert.equal(state.gameId,id);
+    await send('GAME_START');assert.equal(state.gamePhase,'INTRO');
+    assert.equal(room.publicState(state).introSeconds,18.5);
+    assert.ok(state.endsAt-Date.now()>17500);
+    await tick();await tick();await tick();assert.equal(state.gamePhase,'REVEALED');
+    assert.equal(room.publicState(state).roundCompleted[round],i+1);
+    await send('GAME_TEAMS_REVEAL');await send('GAME_TEAMS_CONFIRM');await send('GAME_END');
+    await send('SELECT_GAME',{gameId:id});assert.equal(state.gameId,null,'Cannot repeat a scored game');
+   }
+   if(round<2){await send('GAME_SET_ROUND',{roundIndex:round+2});assert.equal(state.roundIndex,round);await send('GAME_SET_ROUND',{roundIndex:round+1});assert.equal(state.roundIndex,round+1);}
+  }
+  assert.deepEqual(room.publicState(state).roundCompleted,[6,6,6]);assert.equal(state.scoredRounds.length,18);
+  await send('GAME_COMPLETE');assert.equal(state.finale,'camera');
+  console.log('18-game plan '+mode+': all 18 real game lifecycles, timer, gates, progress and finale verified.');
+ }
+}
