@@ -66,3 +66,37 @@ assert.deepEqual(show.planRoundCounts([...allKeys,...allKeys,'can-can:0','clock:
 const {briefingSeconds,BRIEFING_SECONDS}=await import('../src/briefingTimeline.ts');
 for(const round of [0,1,2])assert.equal(briefingSeconds(round,true),BRIEFING_SECONDS);
 console.log('PASS new 18-game plan: complete catalog, uniqueness, category balance, gates, progress and full briefing');
+
+// Random plans retain all titles and spread each category as evenly as possible.
+const plans=new Set();
+const positions=new Map(AVAILABLE_GAMES.map(g=>[g.id,new Set()]));
+for(let seed=1;seed<=200;seed++){
+ let x=Math.imul(seed,2654435761)>>>0;
+ const random=()=>{x=(Math.imul(x,1664525)+1013904223)>>>0;return x/4294967296;};
+ const rounds=show.createRandomRoundGames(AVAILABLE_GAMES,random);
+ assert.equal(rounds.length,3);
+ assert.ok(rounds.every(r=>r.length===6));
+ assert.deepEqual(rounds.flat().sort(),AVAILABLE_GAMES.map(g=>g.id).sort());
+ plans.add(JSON.stringify(rounds));
+ for(const [i,ids] of rounds.entries()){
+  for(const id of ids)positions.get(id).add(i);
+  const cats=ids.map(id=>AVAILABLE_GAMES.find(g=>g.id===id).category);
+  assert.equal(cats.filter(c=>c==='청각').length,1);
+  assert.ok(new Set(cats).size>=4);
+  for(const g of AVAILABLE_GAMES)assert.equal(show.planAllowsGame(i,g.id,rounds),ids.includes(g.id));
+ }
+ for(const cat of new Set(AVAILABLE_GAMES.map(g=>g.category))){
+  const counts=rounds.map(r=>r.filter(id=>AVAILABLE_GAMES.find(g=>g.id===id).category===cat).length);
+  assert.ok(Math.max(...counts)-Math.min(...counts)<=1);
+ }
+ const keys=rounds.flatMap((ids,r)=>ids.map(id=>id+':'+r));
+ assert.deepEqual(show.planRoundCounts(keys,rounds),[6,6,6]);
+ assert.ok(show.planCanFinish(2,keys,rounds));
+ assert.ok(!show.planCanFinish(2,keys.slice(0,-1),rounds));
+ assert.ok(!show.planCanAdvance(0,1,keys.slice(0,5),rounds));
+ assert.ok(show.planCanAdvance(0,1,keys.slice(0,6),rounds));
+}
+assert.ok(plans.size>190);
+assert.ok([...positions.values()].every(v=>v.size===3),'Every title can appear in every round');
+assert.equal(show.planCanFinish(2,[],[]),false);
+console.log('PASS 200 seeded random room plans: all titles, all rounds, category balance, score gates');

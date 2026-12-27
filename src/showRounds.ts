@@ -1,3 +1,4 @@
+import type {BrainGameId,BrainGameDefinition} from './brainGames';
 import {RESULT_DRUM_MS} from './resultTimeline.ts';
 
 /** Shared show rules; legacy rooms retain their original per-game format. */
@@ -30,15 +31,38 @@ export function announcementScore(score:number,show:boolean,round:number,result:
  return result.correct?score-LEGACY_ROUND_POINTS:score;
 }
 
-// New rooms use a versioned, curated plan. Each game appears once; each round
-// mixes visual, memory, reasoning, listening and/or physical challenges.
+// Old six-game rooms keep their curated plan. Random rooms store their own plan.
 export const SIX_GAME_PLAN='six-v1' as const;
 export const SIX_ROUNDS=[
  ['count-fish','missing-card','dance-dance','fart-count','target','night-visitor'],
  ['rice-thief','clock','stepping-stones','ringtone','sprint','watermelon-seeds'],
  ['spot-difference','number-combo','balloon-pop','shapes','picture-puzzle','xylophone'],
 ] as const;
-export function planAllowsGame(round:number,id:unknown){return SIX_ROUNDS[round]?.some(game=>game===id)??false;}
-export function planRoundCounts(scored:readonly string[]=[]):number[]{const keys=new Set(scored);return SIX_ROUNDS.map((ids,r)=>ids.filter(id=>keys.has(id+':'+r)).length);}
-export function planCanAdvance(current:number,next:unknown,scored:readonly string[]=[]){return current<2&&next===current+1&&planRoundCounts(scored)[current]===6;}
-export function planCanFinish(current:number,scored:readonly string[]=[]){return current===2&&planRoundCounts(scored).every(n=>n===6);}
+export const RANDOM_GAME_PLAN='six-random-v1' as const;
+export type RoundPlan=typeof SIX_GAME_PLAN|typeof RANDOM_GAME_PLAN;
+export type RoundGames=readonly (readonly BrainGameId[])[];
+export function isSixGamePlan(plan:unknown):plan is RoundPlan{return plan===SIX_GAME_PLAN||plan===RANDOM_GAME_PLAN;}
+export function assignedRoundGames(plan:RoundPlan|undefined,stored?:RoundGames):RoundGames{
+ return plan===SIX_GAME_PLAN?SIX_ROUNDS:plan===RANDOM_GAME_PLAN?stored??[]:[];
+}
+function shuffle<T>(items:readonly T[],random:()=>number):T[]{
+ const result=[...items];
+ for(let i=result.length-1;i>0;i--){const j=Math.floor(random()*(i+1));[result[i],result[j]]=[result[j],result[i]];}
+ return result;
+}
+// Shuffle each category independently, then distribute cyclically. Counts of
+// each category differ by at most one and each of the three rounds gets six.
+export function createRandomRoundGames(games:readonly BrainGameDefinition[],random:()=>number=Math.random):BrainGameId[][]{
+ const categories=new Map<string,BrainGameId[]>();
+ for(const game of games){const ids=categories.get(game.category)??[];ids.push(game.id);categories.set(game.category,ids);}
+ const rounds:BrainGameId[][]=[[],[],[]];
+ let cursor=0;
+ for(const ids of shuffle([...categories.values()],random)){
+  for(const id of shuffle(ids,random)){rounds[cursor%3].push(id);cursor++;}
+ }
+ return rounds.map(ids=>shuffle(ids,random));
+}
+export function planAllowsGame(round:number,id:unknown,plan:RoundGames=SIX_ROUNDS){return plan[round]?.some(game=>game===id)??false;}
+export function planRoundCounts(scored:readonly string[]=[],plan:RoundGames=SIX_ROUNDS):number[]{const keys=new Set(scored);return [0,1,2].map(r=>(plan[r]??[]).filter(id=>keys.has(id+':'+r)).length);}
+export function planCanAdvance(current:number,next:unknown,scored:readonly string[]=[],plan:RoundGames=SIX_ROUNDS){return current<2&&next===current+1&&planRoundCounts(scored,plan)[current]===6;}
+export function planCanFinish(current:number,scored:readonly string[]=[],plan:RoundGames=SIX_ROUNDS){return current===2&&planRoundCounts(scored,plan).every(n=>n===6);}
