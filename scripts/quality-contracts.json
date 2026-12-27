@@ -32,6 +32,8 @@
     "worker.game.show-rounds.scoring-and-progression",
     "worker.game.show-rounds.final-ranking-and-camera",
     "worker.recreation.six-game-plan",
-    "worker.game.six-game-plan"
+    "worker.game.six-game-plan",
+    "worker.recreation.random-six-game-plan",
+    "worker.game.random-six-game-plan"
   ]
 }

@@ -245,10 +245,11 @@ try{
    assert.deepEqual(await run('[...document.querySelectorAll(".final-rank-pill")].map(e=>e.dataset.medal||null)'),['gold','gold','bronze',null]);
    assert.equal(await run('document.querySelectorAll(".final-fireworks").length'),0,'Late reconnect must not replay celebration');
    checks+=8;
-   const planIds=[['count-fish','missing-card','dance-dance','fart-count','target','night-visitor'],['rice-thief','clock','stepping-stones','ringtone','sprint','watermelon-seeds'],['spot-difference','number-combo','balloon-pop','shapes','picture-puzzle','xylophone']];
-   for(let r=0;r<3;r++){
+   const fixedPlanIds=[['count-fish','missing-card','dance-dance','fart-count','target','night-visitor'],['rice-thief','clock','stepping-stones','ringtone','sprint','watermelon-seeds'],['spot-difference','number-combo','balloon-pop','shapes','picture-puzzle','xylophone']];
+   for(const plan of ['six-v1','six-random-v1'])for(let r=0;r<3;r++){
+    const planIds=plan==='six-v1'?fixedPlanIds:[fixedPlanIds[2],fixedPlanIds[0],fixedPlanIds[1]];
     const counts=Array.from({length:3},(_,i)=>i<r?6:i===r?2:0);
-    const planned={...show,roundPlan:'six-v1',roundIndex:r,roundCompleted:counts,scoredGames:planIds[r].slice(0,2),roundToken:'planned-'+r,scoresHidden:r===2};
+    const planned={...show,roundPlan:plan,roundGames:plan==='six-random-v1'?planIds:undefined,roundIndex:r,roundCompleted:counts,scoredGames:planIds[r].slice(0,2),roundToken:'planned-'+r,scoresHidden:r===2};
     await run('window.__emit('+JSON.stringify(planned)+')');await until('.planned-game-menu');await waitFrames();
     if(await run('!!document.querySelector(".show-round-dialog")'))await click('.show-round-dialog button');
     assert.deepEqual(await run('[...document.querySelectorAll(".planned-game-menu [data-game]")].map(x=>x.dataset.game)'),planIds[r]);
@@ -256,9 +257,9 @@ try{
     assert.ok(await run('document.querySelector(".show-complete").disabled'));
     if(r<2)assert.ok(await run('document.querySelectorAll(".show-round-nav button")['+(r+1)+'].disabled'));
     issues.push(...await check(width+'x'+height+' planned round '+(r+1),['.planned-menu-header','.planned-game-menu .brain-game-card','.show-round-nav button']));checks++;
-    await screenshot('six-game-round-'+(r+1));
+    await screenshot(plan+'-round-'+(r+1));
     if(r>0){
-     const id=r===1?'clock':'shapes',intro={...planned,gameId:id,status:'PLAYING',gamePhase:'INTRO',roundToken:'planned-intro-'+r,introSeconds:18.5,endsAt:Date.now()+14900,game:getChallenge(id,r)};
+     const id=plan==='six-v1'?(r===1?'clock':'shapes'):planIds[r][0],intro={...planned,gameId:id,status:'PLAYING',gamePhase:'INTRO',roundToken:'planned-intro-'+r,introSeconds:18.5,endsAt:Date.now()+14900,game:getChallenge(id,r)};
      await run('window.__emit('+JSON.stringify(intro)+')');await until('.tutorial-intro');await until('.tutorial-round-rule');
      assert.ok(await run('document.querySelector(".tutorial-round-rule").textContent.includes('+JSON.stringify(intro.game.instruction)+')'));
      issues.push(...await check(width+'x'+height+' planned tutorial '+(r+1),['.tutorial-intro','.tutorial-round-rule','.tutorial-visual']));checks++;

@@ -440,27 +440,42 @@ async function showRoundContracts(mode,admin){
  });
 }
 
-async function sixGameContract(mode,admin){
- await record('worker.'+mode+'.six-game-plan',async()=>{
-  const created=(await request('/api/rooms',{token:admin,body:{title:'Synthetic six-game plan',roundFormat:'show-rounds',roundPlan:'six-v1',mode,teamNames:['Host','Player'],memberRoster:['HOST','PLAYER'],...(mode==='game'?{hostTeam:'Host',hostMembers:['HOST']}:{})}})).data;
+async function sixGameContract(mode,admin,plan='six-v1'){
+ await record('worker.'+mode+(plan==='six-v1'?'.six-game-plan':'.random-six-game-plan'),async()=>{
+  const created=(await request('/api/rooms',{token:admin,body:{title:'Synthetic six-game plan',roundFormat:'show-rounds',roundPlan:plan,roundGames:[['can-can']],mode,teamNames:['Host','Player'],memberRoster:['HOST','PLAYER'],...(mode==='game'?{hostTeam:'Host',hostMembers:['HOST']}:{})}})).data;
   const path='/api/rooms/'+created.code;
   const p=(await request(path+'/join',{body:{teamName:'Player',memberNames:['PLAYER']}})).data;
   const host=await ws(created.code,created.hostToken),player=await ws(created.code,p.token);
   const initial=await host.room(r=>r.hostConnected&&r.participants.every(x=>x.connected),'six-game room ready');
-  assert.equal(initial.roundPlan,'six-v1');assert.deepEqual(initial.roundCompleted,[0,0,0]);
+  assert.equal(initial.roundPlan,plan);assert.deepEqual(initial.roundCompleted,[0,0,0]);
+  const random=plan==='six-random-v1';
+  const selected=random?initial.roundGames[0][0]:'count-fish',rejected=random?initial.roundGames[1][0]:'clock';
+  if(random){
+   const expected=['count-fish','missing-card','dance-dance','fart-count','target','night-visitor','rice-thief','clock','stepping-stones','ringtone','sprint','watermelon-seeds','spot-difference','number-combo','balloon-pop','shapes','picture-puzzle','xylophone'];
+   assert.ok(initial.roundGames.every(ids=>ids.length===6));
+   assert.deepEqual(initial.roundGames.flat().sort(),expected.sort());
+   const peer=await player.room(r=>r.roundPlan===plan,'player random assignment');
+   assert.deepEqual(peer.roundGames,initial.roundGames);
+   const details=(await request(path+'/details')).data.room;
+   assert.deepEqual(details.roundGames,initial.roundGames);
+  }
   const ping=async(client,nonce)=>{client.send('PING',{nonce});await client.wait(e=>e.type==='PONG'&&e.nonce===nonce,'six-game command barrier');};
-  player.send('SELECT_GAME',{gameId:'count-fish'});await ping(player,3001);
-  host.send('SELECT_GAME',{gameId:'clock'});host.send('GAME_SET_ROUND',{roundIndex:1});host.send('GAME_COMPLETE');await ping(host,3002);
-  const unchanged=await host.room(r=>r.roundPlan==='six-v1','initial room');
+  player.send('SELECT_GAME',{gameId:selected});await ping(player,3001);
+  host.send('SELECT_GAME',{gameId:rejected});host.send('GAME_SET_ROUND',{roundIndex:1});host.send('GAME_COMPLETE');await ping(host,3002);
+  const unchanged=await host.room(r=>r.roundPlan===plan,'initial room');
   assert.equal(unchanged.gameId,null);assert.equal((await request(path+'/details')).data.room.finale,undefined);
-  const i=host.events.length;host.send('SELECT_GAME',{gameId:'count-fish'});
-  await host.room(r=>r.gameId==='count-fish'&&r.roundIndex===0,'valid planned game',10000,i);
+  const i=host.events.length;host.send('SELECT_GAME',{gameId:selected});
+  await host.room(r=>r.gameId===selected&&r.roundIndex===0,'valid planned game',10000,i);
   const j=host.events.length;host.send('GAME_START');
   const intro=await host.room(r=>r.gamePhase==='INTRO','planned briefing',10000,j);
   assert.equal(intro.introSeconds,18.5);assert.ok(intro.endsAt-intro.serverNow>17000);
-  await player.room(r=>r.gamePhase==='INTRO'&&r.roundPlan==='six-v1','player sees planned briefing');
+  await player.room(r=>r.gamePhase==='INTRO'&&r.roundPlan===plan,'player sees planned briefing');
   const k=host.events.length;host.send('GAME_END');
   await host.room(r=>r.gameId===null&&r.gamePhase==='WAITING'&&r.roundCompleted[0]===0,'unscored cancellation',10000,k);
+  if(random){
+   const final=await host.room(r=>r.gameId===null&&r.gamePhase==='WAITING','same plan after game');
+   assert.deepEqual(final.roundGames,initial.roundGames);
+  }
   await request('/api/admin/rooms/'+created.code+'/end',{body:{},token:admin});
  });
 }
@@ -483,6 +498,7 @@ try {
   await coldRestartContracts(admin);
   await Promise.all([showRoundContracts('recreation',admin),showRoundContracts('game',admin)]);
   await Promise.all([sixGameContract('recreation',admin),sixGameContract('game',admin)]);
+  await Promise.all([sixGameContract('recreation',admin,'six-random-v1'),sixGameContract('game',admin,'six-random-v1')]);
   assert.deepEqual(results.map(x=>x.id).sort(),[...required].sort(),'all required contracts must execute exactly once');
 } catch(error) {
   console.error('Worker E2E failed:',error.message);
