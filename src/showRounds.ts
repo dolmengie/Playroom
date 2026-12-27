@@ -29,3 +29,16 @@ export function announcementScore(score:number,show:boolean,round:number,result:
  if(show)return result.eligible===true||result.choice!==null?score-scoreDelta(round,result.correct):score;
  return result.correct?score-LEGACY_ROUND_POINTS:score;
 }
+
+// New rooms use a versioned, curated plan. Each game appears once; each round
+// mixes visual, memory, reasoning, listening and/or physical challenges.
+export const SIX_GAME_PLAN='six-v1' as const;
+export const SIX_ROUNDS=[
+ ['count-fish','missing-card','dance-dance','fart-count','target','night-visitor'],
+ ['rice-thief','clock','stepping-stones','ringtone','sprint','watermelon-seeds'],
+ ['spot-difference','number-combo','balloon-pop','shapes','picture-puzzle','xylophone'],
+] as const;
+export function planAllowsGame(round:number,id:unknown){return SIX_ROUNDS[round]?.some(game=>game===id)??false;}
+export function planRoundCounts(scored:readonly string[]=[]):number[]{const keys=new Set(scored);return SIX_ROUNDS.map((ids,r)=>ids.filter(id=>keys.has(id+':'+r)).length);}
+export function planCanAdvance(current:number,next:unknown,scored:readonly string[]=[]){return current<2&&next===current+1&&planRoundCounts(scored)[current]===6;}
+export function planCanFinish(current:number,scored:readonly string[]=[]){return current===2&&planRoundCounts(scored).every(n=>n===6);}

@@ -3,7 +3,7 @@ export const EXPLAIN_SLATE_SECONDS=3;
 export const START_SLATE_SECONDS=5;
 export const DEMO_SECONDS=10.5;
 export const BRIEFING_SECONDS=EXPLAIN_SLATE_SECONDS+DEMO_SECONDS+START_SLATE_SECONDS;
-export function briefingSeconds(round:number){return round===0?BRIEFING_SECONDS:START_SLATE_SECONDS;}
+export function briefingSeconds(round:number,fullBriefing=false){return round===0||fullBriefing?BRIEFING_SECONDS:START_SLATE_SECONDS;}
 export function briefingAt(total:number,remaining:number){
  const elapsed=Math.max(0,Math.min(total,total-remaining));
  const demoDuration=Math.max(0,total-EXPLAIN_SLATE_SECONDS-START_SLATE_SECONDS);
