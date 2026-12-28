@@ -170,7 +170,13 @@ export function Character({face='neutral',costume='basic',motion='idle',prop='',
  if(motion==='cinematic-host'){const planted=ease((t-.12)/.07)*ease((.85-t)/.07);p.x*=1-planted;p.y*=1-planted;p.hipL+=(1-p.hipL)*planted;p.hipR+=(-1-p.hipR)*planted;p.kneeL*=1-planted;p.kneeR*=1-planted;ankleL=-(p.hipL+p.kneeL);ankleR=-(p.hipR+p.kneeR);follow=0;}
  if(previous&&!reduced){const blend=ease((now-start)/260);for(const k of Object.keys(p) as (keyof Pose)[])p[k]=previous.pose[k]+(p[k]-previous.pose[k])*blend;ankleL=previous.ankleL+(ankleL-previous.ankleL)*blend;ankleR=previous.ankleR+(ankleR-previous.ankleR)*blend;formal=previous.formal+(formal-previous.formal)*blend;follow=previous.follow+(follow-previous.follow)*blend;}
  lastPose.current={pose:{...p},ankleL,ankleR,formal,follow};
- const pivot=motion==='roll'?112:motion==='crawl'?124:183;transform('root','translate('+p.x+' '+p.y+') translate(80 '+pivot+') rotate('+p.r+') scale('+direction*p.sx+' '+p.sy+') translate(-80 -'+pivot+')');
+ // Keep the whole body in the frame as a dance spin crosses the horizontal.
+ const spinning=motion==='spin'&&costume==='dance';
+ if(spinning){
+  const fit=1-.29*Math.abs(Math.sin(p.r*Math.PI/180));
+  p.sx*=fit;p.sy*=fit;
+ }
+ const pivot=spinning?101:motion==='roll'?112:motion==='crawl'?124:183;transform('root','translate('+p.x+' '+p.y+') translate(80 '+pivot+') rotate('+p.r+') scale('+direction*p.sx+' '+p.sy+') translate(-80 -'+pivot+')');
  transform('torso','translate(80 164) scale('+(1+.045*formal)+' '+(1-.29*formal)+') translate(-80 -164) rotate('+p.lean+' 80 164)');transform('head',film?'translate('+(film.lookX*5)+' '+(film.lookY*3+film.breath.headY)+') rotate('+p.head+' 80 82) translate(80 82) scale('+(1-.075*Math.abs(film.lookX))+' '+(1-.035*Math.abs(film.lookY))+') translate(-80 -82)':'translate(0 '+(formal*9)+') rotate('+p.head+' 80 122)');if(film){characterSvg.current?.setAttribute('data-film-breath-in',film.breath.inhale.toFixed(3));characterSvg.current?.setAttribute('data-film-breath-out',film.breath.exhale.toFixed(3));characterSvg.current?.setAttribute('data-film-look-x',film.lookX.toFixed(3));characterSvg.current?.setAttribute('data-film-look-y',film.lookY.toFixed(3));}
  const advance=(x:number,y:number,len:number,deg:number)=>{const a=deg*Math.PI/180;return [x-len*Math.sin(a),y+len*Math.cos(a)] as const;};
  const line=(key:string,d:string)=>{limbs.current[key]?.setAttribute('d',d);limbs.current[key+'-shade']?.setAttribute('d',d);};
