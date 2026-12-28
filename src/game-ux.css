@@ -1115,39 +1115,48 @@
 .app.brain-app.family-festival[data-ui-version] .rice-thief-arena .rice-scene-callout[data-rice-cue=eat] span{background:#883217}
 @media(prefers-reduced-motion:reduce){.balloon-confetti{display:none}}
 
-/* Family show. Keep the title card, lobby and menu visually related to the theatre. */
-.app.brain-app.family-festival[data-ui-version] .cinema-stage.cinema-ready{
- background:url('/images/champagne-garland.svg') top center / min(100%,1250px) auto no-repeat,
- radial-gradient(ellipse 49% 19% at 50% 110%,#b86432a8,transparent),
- radial-gradient(ellipse at 50% 42%,#244761 0,#14263f 47%,#090e21 84%);
+/* Daylight in the foyer. The playing film has its own palette and lights. */
+.app.brain-app.family-festival[data-ui-version] :is(.cinema-stage.cinema-ready,.brain-home[data-lobby-mode]){
+ background:
+  url('/images/champagne-garland.svg') top center / min(100%,1200px) auto no-repeat,
+  radial-gradient(ellipse 62% 66% at 52% 38%,#fffef7 0%,#fffaf0cc 48%,transparent 93%),
+  radial-gradient(ellipse 78% 70% at 2% 100%,#b9eed9 0%,transparent 85%),
+  radial-gradient(ellipse 72% 86% at 100% 92%,#ffd2ad 0%,transparent 88%),
+  linear-gradient(135deg,#ffe6bd,#fff6dc 48%,#dcf7e9) #fff8e8;
 }
 .cinema-ready .welcome-frame::before,.cinema-ready .welcome-frame::after{
- content:"";position:absolute;top:0;left:0;width:19%;height:100%;pointer-events:none;
- background:linear-gradient(164deg,#4b0e20b5,transparent 60%),repeating-linear-gradient(100deg,#340e20 0%,#812438 10%,#b44946 15%,#6f1e39 23%,#300e22 29%);
+ content:"";position:absolute;top:0;left:0;width:18%;height:100%;pointer-events:none;
+ background:linear-gradient(170deg,#fff2c475,transparent 40%),repeating-linear-gradient(100deg,#fa9a71 0%,#ffbd96 9%,#fff2c9 15%,#ffcea7 22%,#fa9a71 29%);
  clip-path:polygon(0 0,100% 0,86% 8%,65% 16%,43% 25%,23% 39%,10% 51%,12% 71%,28% 100%,0 100%);
 }
 .cinema-ready .welcome-frame::after{left:auto;right:0;transform:scaleX(-1)}
-.app.brain-app.family-festival .cinema-stage.cinema-ready .luminous-atmosphere{opacity:.46}
-.app.brain-app.family-festival .cinema-stage.cinema-ready .welcome-frame{border-color:#f6c97777}
-.app.brain-app.family-festival .cinema-stage.cinema-ready :is(.welcome-caption,.welcome-ribbon,.welcome-kicker){color:#ffe0a1;text-shadow:0 1px 3px #150919}
-.app.brain-app.family-festival .cinema-stage.cinema-ready .welcome-tagline{color:#fffaf1;text-shadow:0 1px 4px #111a29}
+.app.brain-app.family-festival .cinema-stage.cinema-ready .luminous-atmosphere{opacity:.22}
+.app.brain-app.family-festival .cinema-stage.cinema-ready .welcome-frame{border-color:#c6884655}
+.app.brain-app.family-festival .cinema-stage.cinema-ready :is(.welcome-caption,.welcome-kicker,.welcome-host){color:#714321;text-shadow:none}
+.cinema-ready .welcome-kicker{
+ background:radial-gradient(ellipse min(49vw,14em) 95% at center,#fff9e9 65%,transparent);
+ text-wrap:balance;
+}
+.app.brain-app.family-festival .cinema-stage.cinema-ready .welcome-ribbon{color:#1b6256;text-shadow:none}
+.app.brain-app.family-festival .cinema-stage.cinema-ready .welcome-tagline{color:#563325;text-shadow:none}
 .app.brain-app.family-festival .cinema-stage.cinema-ready .welcome-logo{
- background:linear-gradient(160deg,#fffce7,#ffedbb 48%,#efbb74);
- box-shadow:0 4px 0 #905127,0 10px 24px #080b1c88,inset 0 0 0 3px #fff6d2,inset 0 0 0 5px #bf823f;
+ background:linear-gradient(155deg,#fffef8,#fff7da 64%,#ffe0ae);border-color:#e8ae64;
+ box-shadow:0 4px 0 #d79152,0 10px 22px #bf723d30,inset 0 0 0 3px #fffdf4,inset 0 0 0 5px #f6ce86;
 }
-.app.brain-app.family-festival .cinema-stage.cinema-ready .welcome-logo h1>span{color:#173b4b}
+.app.brain-app.family-festival .cinema-stage.cinema-ready .welcome-logo h1{color:#ad3434;text-shadow:0 2px #fff,0 4px 7px #bc714e29}
+.app.brain-app.family-festival .cinema-stage.cinema-ready .welcome-logo h1>span{color:#126457}
 .app.brain-app.family-festival .cinema-stage.cinema-ready .welcome-enter{
- background:linear-gradient(#ce4345,#a61e38);color:white;border-color:#ffde99;
- box-shadow:0 3px 0 #762133,0 5px 18px #14071280,inset 0 1px #ffffff70;
-}
-.app.brain-app.family-festival[data-ui-version] .brain-home[data-lobby-mode]{
- background:url('/images/champagne-garland.svg') top center / min(100%,1200px) auto no-repeat,radial-gradient(ellipse at 30% 45%,#25536a,#132741 52%,#0a132a)
+ background:linear-gradient(#cc4237,#b72f37);color:white;border-color:#fff2b9;
+ box-shadow:0 3px 0 #993128,0 7px 16px #c9644142,inset 0 1px #ffffff70;
 }
 .app.brain-app.family-festival[data-ui-version] .brain-home[data-lobby-mode] .home-brand{background:none}
-.app.brain-app.family-festival[data-ui-version] .brain-home[data-lobby-mode] :is(.home-brand .eyebrow,.home-brand .sub,.home-footnote,.home-promise,.jb-hero-title h1){color:#fff3d8;text-shadow:0 1px 4px #0d192f}
-.app.brain-app.family-festival[data-ui-version] .brain-home[data-lobby-mode] .jb-hero-title h1 em{color:#ffda86;text-shadow:0 2px 1px #57341f}
-.app.brain-app.family-festival[data-ui-version] .brain-home .home-grid .panel{border-color:#ebc27f;box-shadow:0 7px 22px #04132650,inset 0 0 0 2px #fffdf5}
+.app.brain-app.family-festival[data-ui-version] .brain-home[data-lobby-mode] :is(.home-brand .eyebrow,.home-brand .sub,.home-footnote,.jb-hero-title h1){color:#5c3929;text-shadow:none}
+.app.brain-app.family-festival[data-ui-version] .brain-home[data-lobby-mode] .jb-hero-title h1 em{color:#a93032;text-shadow:0 2px #fff8e9}
+.app.brain-app.family-festival[data-ui-version] .brain-home[data-lobby-mode] .home-promise :is(span,svg){color:#145b52}
+.app.brain-app.family-festival[data-ui-version] .brain-home[data-lobby-mode] .home-promise i{background:#c07442}
+.app.brain-app.family-festival[data-ui-version] .brain-home .home-grid .panel{border-color:#edc899;box-shadow:0 7px 22px #995d2821,inset 0 0 0 2px #fffdf5}
 .app.brain-app.family-festival[data-ui-version] .brain-home .home-grid .lobby-room-card{border-inline-start:4px solid #27806e}
+
 .app.brain-app.family-festival[data-ui-version] .host-game-layout .compact-game-menu.planned-game-menu .brain-game-card{position:relative;isolation:isolate;overflow:hidden}
 .app.brain-app.family-festival[data-ui-version] .planned-game-menu .brain-game-card>.stage-art{
  position:absolute;inset:0;z-index:-1;display:block;width:100%;height:100%;opacity:.82;pointer-events:none;
@@ -1156,8 +1165,6 @@
 .planned-game-menu .brain-game-card>.stage-art svg{display:block;width:100%;height:100%}
 .app.brain-app.family-festival[data-ui-version] .planned-game-menu .brain-game-card[data-completed=false]>.menu-chevron{background:#fffbee;border-radius:50%;color:#123e46}
 .app.brain-app.family-festival[data-ui-version] .planned-game-menu .brain-game-card .menu-text strong{text-shadow:0 1px 3px #fff}
-.app.brain-app.family-festival[data-ui-version] .brain-home[data-lobby-mode] .home-promise :is(span,svg){color:#fff1c4}
-.app.brain-app.family-festival[data-ui-version] .brain-home[data-lobby-mode] .home-promise i{background:#e5ab57}
 
 /* Only the first-round live sequence retains earlier values. */
 .app.brain-app.family-festival[data-ui-version] .gs-stage [data-practice-trace=true] .gs-digit-position i{
