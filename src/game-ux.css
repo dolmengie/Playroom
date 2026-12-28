@@ -830,7 +830,7 @@
 /* The question and solution share a single 600×600 photo coordinate system.
    Numbers never take space inside the completed picture. */
 .picture-puzzle{margin:0;width:100%;height:100%;min-width:0;min-height:0;box-sizing:border-box}
-.picture-puzzle-question{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:clamp(3px,1vmin,9px)}
+.picture-puzzle-question{display:grid;grid-template-rows:repeat(var(--paired-rows),minmax(0,1fr));grid-template-columns:repeat(2,minmax(0,1fr));gap:clamp(3px,1vmin,9px)}
 .picture-puzzle-piece{display:grid;grid-template-rows:minmax(0,1fr) auto;place-items:center;gap:2px;min-width:0;min-height:0;background:#fff8ef;border:1px solid #e2c69f;border-radius:8px;padding:3px;box-sizing:border-box}
 .picture-puzzle-strip{width:100%;height:100%;min-height:0;display:block;overflow:hidden}
 .picture-puzzle-piece b,.picture-puzzle-order{font-size:clamp(14px,3.5vmin,23px);font-weight:800;color:#593d2b;line-height:1.2}
@@ -849,27 +849,35 @@
 .app.brain-app.family-festival[data-ui-version] .gs-art .audio-performance>.jb-character{width:100%;height:100%;min-height:0;max-width:100%;max-height:100%;display:block}
 .app.brain-app.family-festival[data-ui-version] .gs-art .distinct-audio .gs-equalizer{height:clamp(8px,7cqh,32px);max-height:100%}
 
+/* Move the number beside the strip to make room for the actual photo. */
+@media (orientation:portrait){
+ .gs-stage[data-example="false"] .picture-puzzle-question{
+  grid-template-columns:minmax(0,1fr);
+  grid-template-rows:repeat(var(--puzzle-rows),minmax(0,1fr));
+ }
+ .gs-stage[data-example="false"] .picture-puzzle-piece{
+  grid-template-columns:auto minmax(0,1fr);
+  grid-template-rows:minmax(0,1fr);
+  gap:6px;
+ }
+ .gs-stage[data-example="false"] .picture-puzzle-piece b{grid-area:1 / 1;white-space:nowrap}
+}
+
 /* Exact source slices move within the same reserved square as the finished photo. */
 .app.brain-app .gs-art .picture-puzzle-assembly{position:absolute;inset:0;width:100%;height:100%;max-width:100%;max-height:100%;display:block}
 
 
-/* Decorative cloud deliberately follows public playback state, never sound slots. */
-.app.brain-app.family-festival[data-ui-version] .gs-art .audio-performance[data-audio-actor="fart-count"] { position: relative; }
-.app.brain-app.family-festival[data-ui-version] .gs-art .audio-performance[data-audio-actor="fart-count"][data-acting="true"]::after {
-  content: ""; position: absolute; left: 57%; top: 61%; width: 18%; aspect-ratio: 1.5;
-  pointer-events: none; border-radius: 50%;
-  background: radial-gradient(ellipse at 30% 60%, #e7efbccc 0 22%, transparent 24%), radial-gradient(ellipse at 56% 42%, #d7e4aacc 0 25%, transparent 27%), radial-gradient(ellipse at 75% 66%, #edf3d0bb 0 22%, transparent 24%);
-  animation: fart-cloud-drift 1.7s ease-out infinite;
+/* Fixed decorative cadence, independent of audible and silent slots. */
+.jb-comedy-puff{opacity:0;transform-origin:0 0}
+.audio-performance[data-acting="true"] .jb-comedy-puff{animation:fart-cloud-drift 1.63s ease-out infinite}
+@keyframes fart-cloud-drift{
+ 0%{opacity:0;transform:scale(.22)}
+ 25%{opacity:.95}
+ 100%{opacity:0;transform:translate(11px,-12px) scale(1.04)}
 }
-@keyframes fart-cloud-drift {
-  0% { opacity: 0; transform: translate(-15%, 0) scale(.45); }
-  25% { opacity: .85; }
-  100% { opacity: 0; transform: translate(55%, -20%) scale(1.2); }
+@media(prefers-reduced-motion:reduce){
+ .audio-performance[data-acting="true"] .jb-comedy-puff{animation:none;opacity:.8}
 }
-@media (prefers-reduced-motion: reduce) {
-  .app.brain-app.family-festival[data-ui-version] .gs-art .audio-performance[data-audio-actor="fart-count"][data-acting="true"]::after { animation: none; opacity: .65; }
-}
-
 
 /* Global festival progression; preserve the existing game and camera layouts. */
 .show-round-nav{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:clamp(4px,1vw,12px);flex:none;margin:0 0 5px}
@@ -976,3 +984,40 @@
 .show-round-nav button:has(.round-nav-count){flex-direction:column;gap:1px;line-height:1.1}
 .round-nav-count{font-size:clamp(10px,1.25vw,14px);font-weight:800}
 .tutorial-round-rule{font-size:clamp(10px,2.6vmin,17px);color:#365c45;font-weight:750;line-height:1.2;overflow-wrap:anywhere}
+
+/* Scene-specific light and depth stay behind the playable surface. */
+.app.brain-app.family-festival[data-ui-version] .gs-stage[data-scene-kind] .jb-backdrop{
+ opacity:.76;filter:none
+}
+.jb-backdrop:is(.jb-bg-aquarium,.jb-bg-river,.jb-bg-dance,.jb-bg-music,.jb-bg-comedy,.jb-bg-phone,.jb-bg-night,.jb-bg-control)::after{
+ content:"";position:absolute;inset:0;pointer-events:none
+}
+.jb-bg-aquarium::after{
+ background:repeating-linear-gradient(111deg,#fff4 0 3%,transparent 6% 18%),
+ linear-gradient(#78e0f36b,#228aa19e 85%,#20798bc2)
+}
+.jb-bg-river::after{
+ background:repeating-radial-gradient(ellipse 45% 15% at 50% 72%,transparent 0 22%,#e4fcf968 24%,transparent 26% 40%),linear-gradient(#a6e5e95c,#298a9bb0)
+}
+.jb-bg-dance::after{
+ background:radial-gradient(ellipse 31% 9% at 50% 92%,#fff6bd,transparent),
+ conic-gradient(from 156deg at 20% 0%,#fff9db94 0 19deg,transparent 20deg),
+ conic-gradient(from 185deg at 80% 0%,#fff9db94 0 19deg,transparent 20deg),
+ radial-gradient(ellipse at 50% 64%,#f7d9fa55,#71458ca3 69%,#40255fba)
+}
+.jb-bg-music::after{background:radial-gradient(ellipse at 50% 48%,transparent 32%,#9951b655 85%),linear-gradient(115deg,#ffbd944f,transparent 47%,#ffd07a4a)}
+.jb-bg-comedy::after{background:radial-gradient(ellipse at 50% 60%,#fff3bc66 34%,#e1744955 74%,#a53b4b99)}
+.jb-bg-phone::after{background:repeating-radial-gradient(circle at 50% 38%,transparent 0 9%,#fff9 9.3% 9.8%,transparent 10% 12%),linear-gradient(130deg,#83c2d773,transparent,#82aece63)}
+.jb-bg-control::after{background:radial-gradient(ellipse at center,#ffffffa6 28%,#74a2c678)}
+.jb-bg-night::after{background:linear-gradient(#1529538f,transparent 45%,#29284599)}
+.app.brain-app.family-festival[data-ui-version] .gs-art .gs-evidence b[data-negative="true"]{color:#7d3121;background:#fff1db;border-color:#cb8251}
+.app.brain-app.family-festival[data-ui-version] .gs-art .gs-stone.lit{background:#ffdb73;color:#382606;box-shadow:inset 0 0 0 2px #a86013,0 0 8px #fff6be}
+.app.brain-app.family-festival[data-ui-version] .gs-stage .gs-art .gs-card-designed.is-card-back{background:repeating-linear-gradient(45deg,#2b536c 0 6px,#285069 6px 12px);color:white}
+.app.brain-app.family-festival[data-ui-version] .gs-art .gs-target:not([data-count-proof="true"]) .gs-legend{background:#fffaf0ee;color:#20394d;padding:.35em .45em;border-radius:.5em;font-size:clamp(14px,4vmin,30px);line-height:1.35}
+@media(prefers-reduced-motion:no-preference){
+ .gs-art[data-phase="MEMORIZE"] .gs-card-designed.is-card-back{animation:card-turn .22s ease-out}
+ .gs-art[data-phase="MEMORIZE"] .gs-stone.lit{animation:stone-light .24s ease-out}
+ @keyframes card-turn{from{transform:perspective(500px) rotateY(80deg)}to{transform:perspective(500px) rotateY(0)}}
+ @keyframes stone-light{from{transform:scale(.9)}to{transform:scale(1)}}
+}
+@media(prefers-reduced-motion:reduce){.target-impact{display:none}}
