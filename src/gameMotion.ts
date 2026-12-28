@@ -5,8 +5,10 @@ export function swapMotion(slot:number,dest:number,progress:number,front:boolean
  const p=unit(progress),travel=soft((p-.08)/.84),cross=Math.sin(Math.PI*travel),distance=Math.abs(dest-slot);
  return {x:slot+(dest-slot)*travel,lane:(front?1:-1)*cross*(distance>1?5:3.5),scale:1+(front?.035:-.045)*cross,direction:dest<slot?-1:1,progress:unit((p-.04)/.92)};
 }
-export function raceMotion(elapsed:number,duration:number,end:number){
- const q=unit(elapsed/Math.max(1,duration*.73)),travel=q*q*(3-2*q);
+export function raceMotion(elapsed:number,duration:number,end:number,lane?:number){
+ const q=unit(elapsed/Math.max(1,duration*.73));
+ // Give each lane its own start and finish pace without changing the final reading.
+ const pace=q+(lane===undefined?0:[.46,-.36,.08][lane]??0)*q*(1-q),travel=soft(pace);
  return {position:end*travel,running:q>.015&&q<.99,progress:((elapsed*1.6)%1+1)%1};
 }
 // Scale the whole balloon timeline, including pop and escape animations.

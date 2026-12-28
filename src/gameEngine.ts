@@ -14,17 +14,20 @@ export type GameChallenge = {
   swapWindows?:[number,number][];
 };
 
-export function getChallenge(id: BrainGameId, round: number, seed?:number): GameChallenge {
+export function getChallenge(id: BrainGameId, round: number, seed?:number, version?:2): GameChallenge {
   if (id === 'rice-thief') {
     const r=Math.max(0,Math.min(2,round)),actorCount=[6,8,10][r],random=roundRandom(seed??1729,r);
     const swaps:[number,number][]=[],swapWindows:[number,number][]=[];const startSlot=Math.floor(random()*actorCount),seconds=[20,19,18][r],waves=[10,13,16][r],pairs=[2,3,4][r],span=(seconds-5.2-1)/waves;
+    // Shift adjacent boundaries together. The last beat still leaves one second to settle.
+    const edge=(i:number)=>i+(version===2&&i>0&&i<waves?(i%2?1:-1)*.07:0);
     for(let wave=0;wave<waves;wave++){
+      const beat=(f:number)=>5.2+(edge(wave)+f*(edge(wave+1)-edge(wave)))*span;
       const order=Array.from({length:actorCount},(_,i)=>i);
       for(let i=order.length-1;i>0;i--){const j=Math.floor(random()*(i+1));[order[i],order[j]]=[order[j],order[i]];}
       // Every wave has disjoint pairs. Their starts overlap with slight offsets,
       // so tracking is difficult but no character is assigned to two moves.
       for(let pair=0;pair<pairs;pair++){const a=order[pair*2],b=order[pair*2+1],offset=pair*.065+random()*.04;
-        swaps.push([a,b]);swapWindows.push([5.2+(wave+offset)*span,5.2+(wave+Math.min(.97,offset+.65+random()*.07))*span]);}
+        swaps.push([a,b]);swapWindows.push([beat(offset),beat(Math.min(.97,offset+.65+random()*.07))]);}
     }
     const roundData={startSlot,seconds,swaps};
     const slots=Array.from({length:actorCount},(_,i)=>i);
@@ -42,7 +45,7 @@ export function getChallenge(id: BrainGameId, round: number, seed?:number): Game
       swaps: roundData.swaps,
     };
   }
-  const design=getDesignedRound(id,round,seed);
+  const design=getDesignedRound(id,round,seed,version);
   if(!design)throw new Error('Unknown game: '+id);
   return design;
 }
