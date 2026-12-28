@@ -400,3 +400,26 @@
 .hero-opening .hero-comic-panel{will-change:auto}
 .hero-opening .hero-comic-panel[data-panel-active="true"]{will-change:transform,opacity}
 .hero-opening .hero-title-lockup h2{will-change:auto}
+
+/* The two banks of stage lights use the film clock. The middle stays clear
+   for the entrance, character, energy effects and game props. */
+.hero-opening .hero-cinematic-light .stage-wing{
+ inset:0 auto 0 0;width:32%;
+ opacity:calc(.28 + .65 * var(--film-entrance,0) + .4 * var(--film-presentation,0) + .6 * var(--film-orbit,0));
+ background:
+  radial-gradient(ellipse 52% 5% at 29% 79%,#ffe7a765,transparent 94%),
+  radial-gradient(ellipse 60% 22% at 20% 0%,#fff6cb8c,transparent 90%),
+  conic-gradient(from 156deg at 4% 0%,transparent,#ffebaa35 4deg,transparent 7deg 9deg,#ffcf742a 11deg,transparent 16deg 20deg,#ffdc9333 21deg,transparent 24deg);
+ mask-image:linear-gradient(to right,#000 0 58%,transparent),linear-gradient(#000 66%,transparent 90%);
+ mask-composite:intersect;
+}
+.hero-opening .hero-cinematic-light .stage-wing.right{inset:0 0 0 auto;transform:scaleX(-1)}
+.hero-opening .hero-orbit-wash{background:radial-gradient(ellipse at var(--ring-x,50%) var(--ring-y,30%),#a2e7ff55 0,#319fc846 24%,transparent 56%),radial-gradient(ellipse 45% 7% at 50% 90%,#77dbf54d,transparent)}
+.hero-opening .hero-title-backplate{background:radial-gradient(ellipse at 50% 46%,#23526b 0,#122946 39%,#070f25 74%,#030919 100%)}
+.hero-opening .hero-title-backplate::after{
+ content:"";position:absolute;inset:6% 4%;border-block:1px solid #ffdba56b;
+ opacity:var(--title-stars,0);background:
+ radial-gradient(ellipse 55% 12% at 50% 0%,#ffcc7540,transparent),
+ radial-gradient(ellipse 55% 12% at 50% 100%,#ffc16d38,transparent);
+ mask-image:linear-gradient(to right,transparent,black 28% 72%,transparent)
+}

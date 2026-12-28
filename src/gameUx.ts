@@ -107,5 +107,15 @@ export function inputGuide(id:string,spec?:{length:number;numeric?:boolean;uniqu
 export type InputSpec={length:number;min:number;max:number;unique?:boolean;numeric?:boolean};
 export function validAnswerInput(value:string,spec:InputSpec){if(!value||value.length>spec.length||(!spec.numeric&&value.length!==spec.length)||!/^\d+$/.test(value))return false;if([...value].some(v=>Number(v)<spec.min||Number(v)>spec.max))return false;return !spec.unique||new Set(value).size===value.length;}
 export function inputProgress(value:string,spec:InputSpec){return spec.numeric?(value?value+' 입력됨':'숫자를 입력하세요'):value.length+' / '+spec.length+'자리';}
+export function answerHint(id:string,value:string,spec?:InputSpec){
+ if(!spec||spec.numeric)return inputGuide(id,spec);
+ return (spec.unique?'중복 없이':'반복 가능')+' · '+inputProgress(value,spec);
+}
+export function answerAction(value:string,selected:number|null,spec?:InputSpec){
+ if(!spec)return selected===null?'하나를 골라주세요':'정답 제출하기';
+ if(validAnswerInput(value,spec))return '정답 제출하기';
+ if(spec.numeric)return '숫자를 눌러주세요';
+ return value.length<spec.length?(spec.length-value.length)+'자리 더 입력하세요':'입력한 번호를 확인하세요';
+}
 export function optionText(id:string,value:string){return ['can-can','dance-dance'].includes(id)?value.replaceAll('-',' → '):value;}
 export function displaySolution(id:string,value:string){return ['balloon-pop','number-combo'].includes(id)?value.split('').join(' · '):optionText(id,['stepping-stones','picture-puzzle'].includes(id)?value.replaceAll('-',' → '):value);}

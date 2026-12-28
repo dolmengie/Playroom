@@ -1,6 +1,7 @@
 import {ChevronRight,CheckCircle2,Eye,Brain,Zap,Search,Headphones,Activity,Image,Layers,Moon,Fish,Phone,Binary,Clock,Target,Music,Wind,Footprints,Shapes,Puzzle,PartyPopper,CakeSlice,CircleDot} from 'lucide-react';
 import {BRAIN_GAMES,AVAILABLE_GAMES} from './brainGames';
 import type {BrainGameId} from './brainGames';
+import {StageArt} from './StageArt';
 import {useRef} from 'react';
 import type {CSSProperties,ReactNode} from 'react';
 const categories=['관찰력','기억력','순발력','추리력','청각','신체'] as const;
@@ -17,7 +18,7 @@ export function GameMenu({category,selectCategory,selectGame,connected,activeGam
    <section className="menu-games-panel" aria-label={active?active.title+' 게임 준비':'이번 라운드 게임 목록'}>
     {active&&detail?<div className="menu-game-detail" key={active.id}>{detail}</div>:<>
      <header className="planned-menu-header"><div><h2>ROUND {(roundIndex??0)+1} · 게임 선택</h2><span>이번 라운드 {done}/6 · 전체 {completedTotal}/18</span></div><div className="planned-progress" role="progressbar" aria-label="이번 라운드 완료 문제" aria-valuemin={0} aria-valuemax={6} aria-valuenow={done}>{games.map(g=><i key={g.id} data-done={scoredGames.includes(g.id)}/>)}</div></header>
-     <div className="brain-game-grid" data-count={games.length}>{games.map((g,i)=>{const Icon=gameIcons[g.id],complete=scoredGames.includes(g.id);return <button data-game={g.id} data-completed={complete} key={g.id} className="brain-game-card available" disabled={!connected||busy||complete} aria-label={g.title+' · '+(complete?'완료':g.description)} title={g.description} onClick={()=>chooseGame(g.id)} style={{'--card-index':i} as CSSProperties}><span className="menu-icon"><Icon aria-hidden="true"/></span><span className="menu-text"><strong>{g.title}</strong><small>{complete?'완료':g.category}</small></span>{complete?<CheckCircle2 className="menu-chevron" aria-hidden="true"/>:<ChevronRight className="menu-chevron" aria-hidden="true"/>}</button>})}</div>
+     <div className="brain-game-grid" data-count={games.length}>{games.map((g,i)=>{const Icon=gameIcons[g.id],complete=scoredGames.includes(g.id);return <button data-game={g.id} data-completed={complete} key={g.id} className="brain-game-card available" disabled={!connected||busy||complete} aria-label={g.title+' · '+(complete?'완료':g.description)} title={g.description} onClick={()=>chooseGame(g.id)} style={{'--card-index':i} as CSSProperties}>{!complete&&<StageArt id={g.id}/>}<span className="menu-icon"><Icon aria-hidden="true"/></span><span className="menu-text"><strong>{g.title}</strong><small>{complete?'완료':g.category}</small></span>{complete?<CheckCircle2 className="menu-chevron" aria-hidden="true"/>:<ChevronRight className="menu-chevron" aria-hidden="true"/>}</button>})}</div>
      <div className="festival-menu-footer" role="status">{!connected?'연결 복구 중 · 잠시 기다려주세요':done===6?((roundIndex??0)===2?'모든 문제 완료 · 게임 완료를 선택하세요':'6문제 완료 · 다음 라운드를 선택하세요'):'도전할 게임을 선택하세요'}</div>
     </>}
    </section>

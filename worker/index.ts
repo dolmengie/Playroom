@@ -1,6 +1,6 @@
 import {mintTurnDetailed,TURN_TTL_SECONDS} from './cameraTurn';
 import { AVAILABLE_GAMES, type BrainGameId } from '../src/brainGames';
-import { getChallenge } from '../src/gameEngine';
+import { getChallenge, familyQuestionSeed } from '../src/gameEngine';
 import { getDesignedRound, directAnswer } from '../src/roundDesign';
 import { briefingSeconds } from '../src/briefingTimeline';
 import {SHOW_ROUND_FORMAT,RANDOM_GAME_PLAN,isSixGamePlan,assignedRoundGames,createRandomRoundGames,type RoundPlan,type RoundGames,planAllowsGame,planRoundCounts,planCanAdvance,planCanFinish,LEGACY_ROUND_POINTS,scoreDelta,canSetRound,scoreHidden,rankTeams,FINAL_DRUM_MS,type Finale,type RankedTeam} from '../src/showRounds';
@@ -549,7 +549,9 @@ export class RoomDurableObject {
         if(!GAME_IDS.includes(data.gameId)||isSixGamePlan(room.roundPlan)&&!planAllowsGame(room.roundIndex,data.gameId,assignedRoundGames(room.roundPlan,room.roundGames))||room.gameId!==null||room.status!=='LOBBY'||show&&room.scoredRounds?.includes(data.gameId+':'+room.roundIndex))return;
         room.gameId=data.gameId;room.eligibleTeams=undefined;if(!show)room.scoredRounds=[];room.roundToken=crypto.randomUUID();// Pin question generation on selection, including through pause, reconnect and reveal.
       room.questionVersion=room.roundPlan===RANDOM_GAME_PLAN?2:undefined;
-      room.gameSeed=crypto.getRandomValues(new Uint32Array(1))[0];room.gamePhase='WAITING';if(!show)room.roundIndex=0;room.gameAnswers={};room.status='LOBBY';room.endsAt=null;room.pausedRemaining=null;room.hostDisconnectedPause=false;await this.state.storage.deleteAlarm();
+      const draw=crypto.getRandomValues(new Uint32Array(1))[0];
+      room.gameSeed=room.questionVersion===2&&room.gameId?familyQuestionSeed(room.gameId,room.roundIndex,draw):draw;
+      room.gamePhase='WAITING';if(!show)room.roundIndex=0;room.gameAnswers={};room.status='LOBBY';room.endsAt=null;room.pausedRemaining=null;room.hostDisconnectedPause=false;await this.state.storage.deleteAlarm();
       }else if(data.type==='GAME_START'){
         if(!room.gameId||room.gamePhase!=='WAITING'||room.status!=='LOBBY')return;room.status='PLAYING';room.gamePhase='INTRO';room.gameAnswers={};room.eligibleTeams=room.participants.map(p=>p.teamId);room.endsAt=Date.now()+briefingSeconds(room.roundIndex,isSixGamePlan(room.roundPlan))*1000;await this.state.storage.setAlarm(room.endsAt);
       }else if(data.type==='GAME_AUDIO_RESTART'){
