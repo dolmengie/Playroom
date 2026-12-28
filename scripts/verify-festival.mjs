@@ -115,3 +115,30 @@ for(let r=0;r<3;r++){
 }
 assert.equal(AVAILABLE_GAMES.length,18);
 console.log('Festival: 27,000 seeded questions verified');
+
+// A newly selected family opener should be tractable without changing
+// reconstruction of earlier rounds or giving the finale extra help.
+const {familyQuestionSeed}=await import('data:text/javascript;base64,'+Buffer.from(code).toString('base64'));
+assert.equal(typeof familyQuestionSeed,'function','Filter only the draw for new family questions');
+for(const {id} of AVAILABLE_GAMES){
+ const variants=new Set();
+ for(let s=offset;s<offset+500;s++){
+  const seed=familyQuestionSeed(id,0,s);
+  assert.equal(familyQuestionSeed(id,1,s),s);
+  assert.equal(familyQuestionSeed(id,2,s),s);
+  assert.equal(seed,familyQuestionSeed(id,0,s));
+  const c=getChallenge(id,0,seed,2),d=getDesignedRound(id,0,seed,2);
+  if(id==='sprint')assert.equal(d.numbers[0]%10,0);
+  if(id==='clock')assert.equal(d.numbers[1]%15,0);
+  if(id==='count-fish')assert.ok(d.tokens.length<=11);
+  if(id==='watermelon-seeds')assert.ok(d.numbers[1]<=5);
+  if(id==='rice-thief'){
+   let slot=c.startSlot,moves=0;
+   for(const [a,b] of c.swaps){if(slot===a||slot===b){slot=slot===a?b:a;moves++;}}
+   assert.ok(moves>=3&&moves<=5);assert.equal(c.answer,slot);
+  }
+  variants.add(c.options[c.answer]);
+ }
+ assert.ok(variants.size>=2,id+' needs answer variety');
+}
+console.log('Family opener draws and unchanged later seeds verified.');

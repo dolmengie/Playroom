@@ -47,6 +47,8 @@ export function getChallenge(id: BrainGameId, round: number, seed?:number, versi
   }
   const design=getDesignedRound(id,round,seed,version);
   if(!design)throw new Error('Unknown game: '+id);
+  // Presentation copy must not affect the deterministic option shuffle.
+  if(id==='sprint')return {...design,prompt:['100m까지 1번 선수는 몇 m 더 가야 할까요?','100m까지 1번과 2번의 남은 거리 합은?','1번과 3번이 달린 거리의 차이는?'][round]??design.prompt};
   return design;
 }
 
@@ -63,7 +65,7 @@ export function answerEvidence(id:string,r:number,c:{options:string[];answer?:nu
  case 'count-fish':return (r===0?'전체':r===1?'파란 물고기':'복어')+'만 세면 '+a+'입니다.';
  case 'ringtone':return a+' 실제 전화벨이 마지막 문제 벨소리와 동일합니다.';
  case 'xylophone':return a+' 실로폰 연주와 마지막 연주의 음 높이와 순서가 같습니다.';
- case 'number-combo':return '처음부터 순서대로 입력한 숫자입니다.';
+ case 'number-combo':return t.length?t.length+'자리 · '+(t.join('').match(/.{1,3}/g)??[]).join(' / '):'나온 순서대로 확인하세요.';
  case 'clock':return '짧은 바늘은 '+n[0]+'시, 긴 바늘은 '+n[1]+'분입니다.';
  case 'watermelon-seeds':return '전체 '+(n[0]+n[1])+'개 − 흰 씨 '+n[1]+'개 = 검은 씨 '+n[0]+'개';
  case 'target':return n.join(' + ')+' = '+a;
@@ -75,4 +77,30 @@ export function answerEvidence(id:string,r:number,c:{options:string[];answer?:nu
  case 'picture-puzzle':return '원본을 위에서 아래로 복원: '+a.replaceAll('-',' → ');
  default:return '정답: '+a;
  }
+}
+
+// Select once, before the question is shown. Persist the selected v2 seed,
+// so scoring, pause/resume and previously saved rooms use the same generator.
+export function familyQuestionSeed(id:BrainGameId,round:number,seed:number):number{
+  if(round!==0||!['sprint','clock','count-fish','watermelon-seeds','rice-thief'].includes(id))return seed;
+  for(let attempt=0;attempt<256;attempt++){
+    const next=(seed+Math.imul(attempt,0x9e3779b9))>>>0;
+    if(id==='rice-thief'){
+      const c=getChallenge(id,0,next,2);
+      let slot=c.startSlot!,moves=0;
+      for(const [a,b] of c.swaps!){
+        if(slot!==a&&slot!==b)continue;
+        slot=slot===a?b:a;
+        moves++;
+      }
+      if(moves>=3&&moves<=5)return next;
+      continue;
+    }
+    const d=getDesignedRound(id,0,next,2)!;
+    if(id==='sprint'&&d.numbers![0]%10===0)return next;
+    if(id==='clock'&&d.numbers![1]%15===0)return next;
+    if(id==='count-fish'&&d.tokens!.length<=11)return next;
+    if(id==='watermelon-seeds'&&d.numbers![1]<=5)return next;
+  }
+  return seed;
 }

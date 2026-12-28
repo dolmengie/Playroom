@@ -39,7 +39,7 @@ export function WelcomeStage({enter,checkingResume=false,audioReady,audioEnabled
   <div className="welcome-composition">
    <div className="welcome-medallion" aria-hidden="true"><div className="medallion-back"/><div className="medallion-rim"/><div className="welcome-portrait"><Portrait face="neutral"/></div><span className="welcome-medal-star">✦</span></div>
    <div className="welcome-logo-wrap"><div className="welcome-logo-slot" ref={anchor}><div className="welcome-logo" role="group" aria-label="박종범의 Brain Survivor"><span className="welcome-host">박종범의</span><h1 ref={heading}>Brain<span> Survivor</span></h1><div className="welcome-logo-shine" aria-hidden="true"/></div></div>
-   <div className="welcome-ribbon"><span/> Brain Survivor <span/></div><p className="welcome-tagline">오늘의 주인공은 우리 가족!</p></div>
+   <div className="welcome-ribbon"><span/> FAMILY GAME SHOW <span/></div><p className="welcome-tagline">오늘의 주인공은 우리 가족!</p></div>
   </div>
   <div className="welcome-action"><button ref={entry} type="button" className="welcome-enter" disabled={!ready||checkingResume} onClick={startOpening}><span className="welcome-button-glint" aria-hidden="true"/><span>{checkingResume?'재접속 확인 중':waiting?'오프닝 준비 중':'입장하기'}</span><ArrowRight size={22}/></button><div className="welcome-caption"><Trophy size={14}/> 함께 웃고, 함께 도전하는 시간</div></div>
   {playing&&<HeroOpening key={playId} getAudioTime={getIntroTime} voiceEnabled={audioEnabled} voiceVolume={voiceVolume} duckVoice={duckVoice} finish={()=>{stopRef.current();finishRef.current();}}/>}
