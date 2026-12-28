@@ -985,31 +985,6 @@
 .round-nav-count{font-size:clamp(10px,1.25vw,14px);font-weight:800}
 .tutorial-round-rule{font-size:clamp(10px,2.6vmin,17px);color:#365c45;font-weight:750;line-height:1.2;overflow-wrap:anywhere}
 
-/* Scene-specific light and depth stay behind the playable surface. */
-.app.brain-app.family-festival[data-ui-version] .gs-stage[data-scene-kind] .jb-backdrop{
- opacity:.76;filter:none
-}
-.jb-backdrop:is(.jb-bg-aquarium,.jb-bg-river,.jb-bg-dance,.jb-bg-music,.jb-bg-comedy,.jb-bg-phone,.jb-bg-night,.jb-bg-control)::after{
- content:"";position:absolute;inset:0;pointer-events:none
-}
-.jb-bg-aquarium::after{
- background:repeating-linear-gradient(111deg,#fff4 0 3%,transparent 6% 18%),
- linear-gradient(#78e0f36b,#228aa19e 85%,#20798bc2)
-}
-.jb-bg-river::after{
- background:repeating-radial-gradient(ellipse 45% 15% at 50% 72%,transparent 0 22%,#e4fcf968 24%,transparent 26% 40%),linear-gradient(#a6e5e95c,#298a9bb0)
-}
-.jb-bg-dance::after{
- background:radial-gradient(ellipse 31% 9% at 50% 92%,#fff6bd,transparent),
- conic-gradient(from 156deg at 20% 0%,#fff9db94 0 19deg,transparent 20deg),
- conic-gradient(from 185deg at 80% 0%,#fff9db94 0 19deg,transparent 20deg),
- radial-gradient(ellipse at 50% 64%,#f7d9fa55,#71458ca3 69%,#40255fba)
-}
-.jb-bg-music::after{background:radial-gradient(ellipse at 50% 48%,transparent 32%,#9951b655 85%),linear-gradient(115deg,#ffbd944f,transparent 47%,#ffd07a4a)}
-.jb-bg-comedy::after{background:radial-gradient(ellipse at 50% 60%,#fff3bc66 34%,#e1744955 74%,#a53b4b99)}
-.jb-bg-phone::after{background:repeating-radial-gradient(circle at 50% 38%,transparent 0 9%,#fff9 9.3% 9.8%,transparent 10% 12%),linear-gradient(130deg,#83c2d773,transparent,#82aece63)}
-.jb-bg-control::after{background:radial-gradient(ellipse at center,#ffffffa6 28%,#74a2c678)}
-.jb-bg-night::after{background:linear-gradient(#1529538f,transparent 45%,#29284599)}
 .app.brain-app.family-festival[data-ui-version] .gs-art .gs-evidence b[data-negative="true"]{color:#7d3121;background:#fff1db;border-color:#cb8251}
 .app.brain-app.family-festival[data-ui-version] .gs-art .gs-stone.lit{background:#ffdb73;color:#382606;box-shadow:inset 0 0 0 2px #a86013,0 0 8px #fff6be}
 .app.brain-app.family-festival[data-ui-version] .gs-stage .gs-art .gs-card-designed.is-card-back{background:repeating-linear-gradient(45deg,#2b536c 0 6px,#285069 6px 12px);color:white}
@@ -1021,3 +996,121 @@
  @keyframes stone-light{from{transform:scale(.9)}to{transform:scale(1)}}
 }
 @media(prefers-reduced-motion:reduce){.target-impact{display:none}}
+
+/* The backdrop owns no input and never crosses the foreground plane. */
+.app.brain-app.family-festival[data-ui-version] :is(.gs-stage[data-scene-kind],.rice-thief-arena,.tutorial-intro)>.jb-backdrop.stage-art{
+ opacity:1;filter:none;pointer-events:none;z-index:-1;background:#1d4655
+}
+.stage-art::after{content:"";position:absolute;inset:0;background:radial-gradient(ellipse at 50% 48%,transparent 52%,#0c182c32 100%);box-shadow:inset 0 0 0 2px #ffefcb55}
+.app.brain-app.family-festival .rice-thief-arena.jb-scene :is(.rice-stage-floor,.rice-horizon){background:none;border:none;box-shadow:none}
+.app.brain-app.family-festival[data-ui-version] .gs-stage .gs-art .gs-digit{
+ color:#fffadf;text-shadow:0 .026em 0 #d39b42,0 .045em .065em #030e25,0 0 .19em #6eeafa88
+}
+.app.brain-app.family-festival[data-ui-version] .gs-stage .gs-digit-position{color:#fffdf0;text-shadow:0 1px 3px #132944}
+.app.brain-app.family-festival[data-ui-version] .gs-stage .gs-digit-position i{background:#32526e;border-color:#8aa9b3}
+.app.brain-app.family-festival[data-ui-version] .gs-stage .gs-digit-position i[data-past=true]{background:#94dcca}
+.app.brain-app.family-festival[data-ui-version] .gs-stage .gs-digit-position i[data-active=true]{background:#ffd358;box-shadow:0 0 6px #ffd252}
+.app.brain-app.family-festival[data-ui-version] .gs-art .gs-track-labels{color:#fff9e5;text-shadow:0 1px 2px #102434}
+.app.brain-app.family-festival[data-ui-version] .gs-art .gs-track{
+ background:repeating-linear-gradient(90deg,transparent 0 18.8%,#fff9 19%,transparent 19.4%),linear-gradient(#b64839,#db6946 68%,#ab3b2a);
+ box-shadow:inset 0 2px #fcab7b,inset 0 -3px #792c2a73
+}
+.app.brain-app.family-festival[data-ui-version] .gs-art .gs-track[data-lane="1"]{background-color:#932e20;background-blend-mode:normal,soft-light}
+.app.brain-app.family-festival[data-ui-version] .gs-art .gs-track-progress{height:4px;background:linear-gradient(90deg,#ffe89930,#ffef98);box-shadow:0 0 5px #fdd892}
+.app.brain-app.family-festival[data-ui-version] .gs-art .gs-stone-grid{background:#205c6b40;box-shadow:inset 0 0 18px #0b516a52}
+.app.brain-app.family-festival[data-ui-version] .gs-art .gs-stone:not(.lit){
+ color:#173844;background:linear-gradient(#e1eddb,#a7c4b9 75%,#799c9d 76%);border-color:#618a8d;
+ box-shadow:inset 0 2px #fff8,0 2px 2px #1b464965
+}
+.app.brain-app.family-festival[data-ui-version] .gs-stage .gs-art .gs-stone.lit{color:#391e0f;background:linear-gradient(#fff4bf,#ffc259 76%,#ca762f 77%);box-shadow:0 0 9px #fff480,inset 0 0 0 2px #fff3b0}
+.app.brain-app.family-festival[data-ui-version] .gs-stage .gs-art .gs-card-designed:not(.is-card-back){
+ color:#18344d;background:linear-gradient(140deg,#fffdf7 54%,#e5e4d8);border-color:#ebc987;
+ box-shadow:inset 0 0 0 2px #fffdf5,inset 0 0 0 3px #d1ad696b,0 4px 5px #0924274d
+}
+.app.brain-app.family-festival[data-ui-version] .gs-stage .gs-art .gs-card-designed.is-card-back{background:repeating-linear-gradient(45deg,#f1cc971a 0 2px,transparent 2px 9px),repeating-linear-gradient(-45deg,#f1cc971a 0 2px,transparent 2px 9px),#9b2d44;color:#fff8cc;box-shadow:inset 0 0 0 3px #f4d4a1}
+.app.brain-app.family-festival[data-ui-version] .gs-art .gs-card-designed.is-card-answer{box-shadow:inset 0 0 0 4px #ffe67c,0 0 9px #ffda67}
+.app.brain-app.family-festival[data-ui-version] .gs-art .gs-shape-grid .gs-tile:not(.gs-solved-tile){
+ color:#193b56;border-color:#e5f0fa;background:linear-gradient(135deg,#fff,#dbeaf3);
+ box-shadow:inset 0 -4px #bdcedb,inset 0 2px #fff,0 3px 6px #14304366
+}
+.app.brain-app.family-festival[data-ui-version] .gs-art .gs-shape-grid .gs-solved-tile{background:#fff1a5;box-shadow:0 0 9px #ffd780}
+.app.brain-app.family-festival[data-ui-version] .gs-art .gs-suspects>div:not([data-solved=true]){
+ border-color:#e2c69b;background:radial-gradient(ellipse at 50% 32%,#fff8dc 10%,#ecd8bb 62%,#fffaec 63%);
+ box-shadow:inset 0 0 0 3px #fff7e7,inset 0 0 0 4px #c69b62,0 4px 7px #0f1a3144
+}
+.app.brain-app.family-festival[data-ui-version] .gs-game-who-is-it .gs-suspects>div:not([data-solved=true]){background:linear-gradient(#d6f4f2,#fffaf1 70%);border-color:#96c6c7}
+.app.brain-app.family-festival[data-ui-version] .gs-art .gs-suspects>div[data-solved=true]{background:linear-gradient(#ffedb5,#d3ffdf);box-shadow:inset 0 0 0 6px #fff4ae,0 0 12px #f4d68a}
+.app.brain-app.family-festival[data-ui-version] .gs-stage .gs-art .gs-evidence b{border-radius:8px;box-shadow:0 2px 5px #10193442}
+.app.brain-app.family-festival[data-ui-version] .gs-stage .gs-art .picture-puzzle-piece{background:#fff8ef;border-color:#ffc868;box-shadow:0 2px 4px #381d1d66,inset 0 0 0 2px #f0e2cb}
+.app.brain-app.family-festival[data-ui-version] .gs-stage .gs-art .picture-puzzle-order{color:#fff6d5;text-shadow:0 1px 3px #200e08,0 0 7px #260e0b}
+.app.brain-app.family-festival[data-ui-version] .gs-art .picture-puzzle-photo-frame{background:radial-gradient(ellipse,#fff4d1,#fffcf055 55%,transparent 76%)}
+.app.brain-app.family-festival[data-ui-version] .gs-art .distinct-audio :is(.audio-kind-label,.gs-audio-label){
+ background:#122742ed;color:#fff7dc;border-radius:6px;box-shadow:0 0 0 2px #122742ed,0 2px 5px #19233b55
+}
+.app.brain-app.family-festival[data-ui-version] .gs-art .distinct-audio .gs-equalizer i{background:#ffea83;box-shadow:0 0 0 1px #533c3670}
+.app.brain-app.family-festival[data-ui-version] .gs-stage .gs-art .gs-memory{
+ color:#fff7da;text-shadow:0 2px 4px #142944;background:radial-gradient(ellipse,#16283ef5 12%,#172e49ed 58%,#142939c9);border-radius:16px
+}
+.app.brain-app.family-festival[data-ui-version] .gs-stage .gs-art :is(.gs-clock,.gs-melon,.gs-target>svg){filter:drop-shadow(0 4px 3px #1f222c45)}
+.app.brain-app.family-festival[data-ui-version] .gs-stage .gs-art :is(.gs-dancers,.audio-performance) .jb-character{filter:drop-shadow(0 3px 2px #161d3659)}
+.app.brain-app.family-festival .gs-stage .comparison-picture{background:linear-gradient(#164d47,#286d5c);box-shadow:inset 0 0 0 2px #ffdfa1;border-radius:10px}
+.app.brain-app.family-festival .gs-stage .comparison-picture figcaption{color:#fff6d2;text-shadow:0 1px 3px #0d3634}
+.app.brain-app.family-festival[data-ui-version] .gs-stage .gs-art .gs-target .gs-legend{background:#fff9eaee;color:#203c44;box-shadow:0 3px 7px #2e241d40;border-radius:8px}
+.app.brain-app.family-festival[data-ui-version] .gs-stage .gs-art .gs-target .gs-legend span{color:#162e38}
+.stage-art{container-type:size}
+.stage-art .set-round{transform-box:fill-box;transform-origin:center}
+@supports (transform:scaleY(tan(atan2(45cqw,100cqh)))){
+ .stage-art .set-round{transform:scaleY(clamp(.23,tan(atan2(45cqw,100cqh)),1.22))}
+}
+/* Keep the stage still during tracking. Show lighting follows the public phase. */
+@media(prefers-reduced-motion:no-preference){
+ .gs-stage:has(>.gs-art[data-phase="MEMORIZE"]) .set-beam{transform-origin:192px 0;animation:set-sweep 6s ease-in-out infinite alternate}
+ .gs-stage:has(>.gs-art[data-phase="MEMORIZE"]) .set-bulbs{animation:set-lights 3.8s ease-in-out infinite alternate}
+ .gs-stage:has(>.gs-art[data-phase="REVEALED"]) .stage-art::after,
+ .rice-thief-game[data-rice-phase="REVEALED"] .stage-art::after{animation:set-answer .8s ease-out}
+ @keyframes set-sweep{from{transform:rotate(-5deg)}to{transform:rotate(8deg)}}
+ @keyframes set-lights{from{opacity:.64}to{opacity:1}}
+ @keyframes set-answer{from{box-shadow:inset 0 0 0 4px #ffeab1,inset 0 0 32px #ffdc78}to{box-shadow:inset 0 0 0 2px #ffefcb55,inset 0 0 0 #ffdc7800}}
+}
+@container (orientation:portrait){
+ .app.brain-app.family-festival[data-ui-version] .gs-art .gs-card-row.gs-wrap{grid-template-columns:repeat(4,minmax(0,1fr))}
+ .app.brain-app.family-festival[data-ui-version] .gs-art .gs-card-row.gs-wrap .gs-tile{height:min(25cqw,22cqh)}
+}
+@container (orientation:portrait){
+ .stage-art .set-readout{transform-origin:500px 202px;transform:translateY(8px) scale(1.26,.56)}
+}
+.app.brain-app.family-festival[data-ui-version] .gs-stage .gs-art :is(.audio-proof,.ringtone-proof){
+ background:linear-gradient(140deg,#fff8eafa,#ffeed9f2);border-radius:14px;box-shadow:inset 0 0 0 2px #deb783;color:#253647
+}
+.app.brain-app.family-festival[data-ui-version] .gs-stage .gs-art .ringtone-proof{width:min(94%,710px);height:90%}
+.app.brain-app.family-festival[data-ui-version] .gs-stage .gs-art .ringtone-proof svg{color:#11695e}
+.app.brain-app.family-festival[data-ui-version] .gs-stage .gs-art .audio-proof-notes span i{background:linear-gradient(#f7b548,#ad4632);box-shadow:inset 0 0 0 1px #792e23}
+.app.brain-app.family-festival[data-ui-version] .gs-stage .gs-art .motion-proof-card{overflow:hidden;box-shadow:inset 0 0 0 2px #f9d9a1,0 2px 6px #180d2740}
+.app.brain-app.family-festival[data-ui-version] .gs-stage .gs-art .motion-proof-card>div{overflow:hidden}
+.app.brain-app.family-festival[data-ui-version] .gs-stage .gs-art .motion-proof-card .jb-character{max-width:100%;height:100%}
+.app.brain-app.family-festival[data-ui-version] .gs-stage .gs-art .gs-card-designed.is-card-answer:not(.is-card-back){background:linear-gradient(#ffefac,#cfedd2);box-shadow:inset 0 0 0 5px #16734e}
+/* Keep the answer tag above the winner on small displays. */
+.app.brain-app.family-festival[data-ui-version] .rice-thief-game[data-rice-phase="REVEALED"] .rice-thief-arena .rice-correct-label{
+ padding:2px 3px;line-height:1.25;box-shadow:0 1px 4px #172f4266;color:#082f26;background:#78ffd2
+}
+@container (orientation:portrait){
+ .app.brain-app.family-festival[data-ui-version] .rice-thief-game[data-rice-phase="REVEALED"] .rice-thief-arena .rice-correct-label{
+  top:auto;bottom:100%;max-width:none;letter-spacing:-.04em
+ }
+ .app.brain-app.family-festival[data-ui-version] .gs-game-number-combo .gs-art[data-phase="REVEALED"] .gs-tile-row:has(>:nth-child(7)){
+  display:grid;grid-template-columns:repeat(6,minmax(0,1fr));width:98%;gap:4px
+ }
+ .app.brain-app.family-festival[data-ui-version] .gs-game-number-combo .gs-art[data-phase="REVEALED"] .gs-tile{font-size:min(9cqw,12cqh);height:auto}
+}
+.app.brain-app.family-festival[data-ui-version] .gs-stage .gs-art .motion-proof-card>div{
+ grid-template-rows:minmax(0,1fr);grid-template-columns:minmax(0,1fr)
+}
+@container (min-aspect-ratio:3/2) and (min-height:220px){
+ .app.brain-app.family-festival[data-ui-version] .gs-stage .gs-art .motion-proof-card{width:min(12.5%,158px);height:min(82%,245px)}
+}
+.app.brain-app.family-festival[data-ui-version] .gs-stage .gs-art .motion-proof-card .jb-character{min-width:0;min-height:0}
+.app.brain-app.family-festival[data-ui-version] .rice-thief-arena .rice-scene-callout span{
+ color:#fffaeb;background:#123845;animation:none;border-color:#f1cf8f
+}
+.app.brain-app.family-festival[data-ui-version] .rice-thief-arena .rice-scene-callout[data-rice-cue=eat] span{background:#883217}
+@media(prefers-reduced-motion:reduce){.balloon-confetti{display:none}}
