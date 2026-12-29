@@ -1205,11 +1205,11 @@
 /* Personal show. Keep all proof cues behind labels and out of question time. */
 .brain-app .finale-heading strong{min-width:0;max-width:100%}
 .brain-app .finale-heading .winner-names{display:block;font:inherit;font-weight:900;line-height:1.24;overflow-wrap:anywhere;text-wrap:balance}
-.brain-app .jb-team-camera-tile .live-place{
- position:absolute;top:4px;right:4px;z-index:12;padding:.24em .62em;border:1px solid #ffdd90;
- background:#123d3bf2;color:#fff2c7;border-radius:30px;font-size:clamp(11px,1.65vmin,21px);
- font-weight:900;font-variant-numeric:tabular-nums;pointer-events:none
+.app.brain-app.family-festival[data-ui-version] .host-team-status-item .live-place{
+ display:flex;flex-wrap:wrap;column-gap:.45em;justify-content:center;max-width:100%;color:#135747!important;font-size:clamp(11px,1.65vmin,18px)!important;letter-spacing:-.03em;
+ font-weight:900;line-height:1.25;white-space:nowrap;font-variant-numeric:tabular-nums
 }
+.app.brain-app.family-festival[data-ui-version] .jb-team-camera-tile .show-score-pill{right:3px;padding:3px 4px;font-size:clamp(11px,1.7vmin,18px)}
 .brain-app :is(.jb-team-camera-tile,.player-self-camera)[data-outcome=correct]{outline:3px solid #61e7b8;outline-offset:-3px}
 .brain-app :is(.jb-team-camera-tile,.player-self-camera)[data-outcome=wrong]{outline:3px solid #ff9587;outline-offset:-3px}
 .brain-app .gs-track[data-counted=true] small{background:#fff0b9;color:#51360e;box-shadow:0 0 0 2px #e3ac53}

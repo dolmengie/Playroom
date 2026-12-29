@@ -27,12 +27,12 @@ const practice:Record<string,Tutorial[]>={
  'count-fish':[
   tutorials['count-fish'],
   {question:'파란 물고기는 몇 마리?',action:'파란 물고기가 지나갈 때만 하나씩 세세요.',answer:'2마리',scene:{tokens:['blue','gold','puffer','blue']},duration:6},
-  {question:'복어는 몇 마리?',action:'복어만 세세요. 다른 물고기는 빼세요.',answer:'2마리',scene:{tokens:['gold','puffer','blue','puffer','gold']},duration:6}
+  {question:'복어는 몇 마리?',action:'갈색에 가시가 있는 물고기를 찾아요.',answer:'2마리',scene:{tokens:['gold','puffer','blue','puffer','gold']},duration:6}
  ],
  sprint:[
   tutorials.sprint,
   {question:'1·2번 선수의 남은 거리 합은?',action:'각각 100m에서 뺀 뒤 더하세요.',answer:'70m (60 + 10)',scene:{numbers:[40,90,65],marks:[1]},duration:5},
-  {question:'1·3번 선수의 기록 차이는?',action:'3번의 기록에서 1번의 기록을 빼세요.',answer:'35m (82 − 47)',scene:{numbers:[47,60,82],marks:[2]},duration:5}
+  {question:'1·3번 선수의 기록 차이는?',action:'가운데 선수는 빼고 양쪽 기록을 보세요.',answer:'35m (82 − 47)',scene:{numbers:[47,60,82],marks:[2]},duration:5}
  ]
 };
 export function tutorialFor(id:string,round:number){return practice[id]?.[round]??tutorials[id];}
