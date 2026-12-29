@@ -100,3 +100,36 @@ assert.ok(plans.size>190);
 assert.ok([...positions.values()].every(v=>v.size===3),'Every title can appear in every round');
 assert.equal(show.planCanFinish(2,[],[]),false);
 console.log('PASS 200 seeded random room plans: all titles, all rounds, category balance, score gates');
+
+// Solo show contracts. No user records or production endpoints.
+const {getDesignedRound,roundRandom}=await import('../src/roundDesign.ts');
+const exercises=await import('../src/tutorialExamples.ts');
+for(let seed=0;seed<500;seed++){
+ const plan=show.createRandomRoundGames(AVAILABLE_GAMES,roundRandom(seed,0));
+ for(const r of [0,1,2]){
+  const clock=getDesignedRound('clock',r,seed,2);
+  const pairs=clock.options.map(v=>v.match(/\d+/g).map(Number));
+  for(const k of [0,1])for(const p of pairs)assert.equal(pairs.filter(q=>q[k]===p[k]).length,2,'Clock candidates must form a rectangle');
+  assert.equal(clock.options[clock.answer],clock.solution);
+  if(r===0&&clock.numbers[1]%15===0)assert.ok(pairs.every(p=>p[1]%15===0));
+  const count=plan[r].filter(id=>['number-combo','balloon-pop','picture-puzzle','stepping-stones'].includes(id)).length;
+  assert.ok(count===1||count===2);
+  if(!r)continue;
+  const d=getDesignedRound('dance-dance',r,seed,2),rows=d.options.map(s=>s.split('-'));
+  assert.equal(d.options[d.answer],d.solution);
+  assert.equal(rows[0].length,r===1?5:7);
+  assert.equal(rows[0].filter((_,i)=>new Set(rows.map(x=>x[i])).size===2).length,rows[0].length-1);
+  for(const row of rows)for(const [i,x] of row.entries())assert.ok([2,4].includes(rows.filter(y=>y[i]===x).length));
+ }
+}
+for(const r of [0,1,2]){
+ const f=exercises.tutorialFor('count-fish',r),s=exercises.tutorialFor('sprint',r);
+ assert.equal(parseInt(f.answer),f.scene.tokens.filter(x=>!r||x===['','blue','puffer'][r]).length);
+ const [a,b,c]=s.scene.numbers;
+ assert.equal(parseInt(s.answer),[100-a,200-a-b,c-a][r]);
+}
+assert.equal(show.validSoloSeat(['가','나'],['1번','2번'],'1번',['나']),false);
+assert.equal(show.validSoloSeat(['가','나'],['1번','2번'],'1번',['가','나']),false);
+assert.equal(show.validSoloSeat(['가','나'],['1번','2번'],'1번',['가']),true);
+assert.equal(show.validSoloSeat(['가','나'],['1번','2번'],'3번',['가']),false);
+console.log('PASS paired choices, distributed sequence load, round examples and single-player seats');

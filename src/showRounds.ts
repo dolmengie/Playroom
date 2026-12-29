@@ -60,9 +60,45 @@ export function createRandomRoundGames(games:readonly BrainGameDefinition[],rand
  for(const ids of shuffle([...categories.values()],random)){
   for(const id of shuffle(ids,random)){rounds[cursor%3].push(id);cursor++;}
  }
+ // Keep category allocations intact. For four sequence tasks, choose a
+ // feasible set of slots within each category (2 × 2 × 10 possibilities).
+ const sequence=new Set<BrainGameId>(['number-combo','balloon-pop','stepping-stones','picture-puzzle']);
+ const load=()=>rounds.map(row=>row.filter(id=>sequence.has(id)).length);
+ if(load().some(n=>n<1||n>2)){
+  const slots=rounds.flat(),indices=slots.map((_,i)=>i);
+  const distribute=(groups:BrainGameId[][]):boolean=>{
+   if(!groups.length){
+    const counts=[0,0,0];
+    slots.forEach((id,i)=>{if(sequence.has(id))counts[Math.floor(i/6)]++;});
+    return counts.every(n=>n>=1&&n<=2);
+   }
+   const [ids,...rest]=groups;
+   const places=shuffle(indices.filter(i=>ids.includes(slots[i])),random);
+   const tasks=shuffle(ids.filter(id=>sequence.has(id)),random);
+   const others=shuffle(ids.filter(id=>!sequence.has(id)),random);
+   for(let mask=1;mask<1<<places.length;mask++){
+    const chosen=places.filter((_,i)=>mask&(1<<i));
+    if(chosen.length!==tasks.length)continue;
+    let a=0,b=0;
+    for(const i of places)slots[i]=chosen.includes(i)?tasks[a++]:others[b++];
+    if(distribute(rest))return true;
+   }
+   return false;
+  };
+  const mixed=[...categories.values()].filter(ids=>ids.some(id=>sequence.has(id))&&ids.some(id=>!sequence.has(id)));
+  if(slots.length===18&&mixed.every(ids=>ids.length<=5)&&distribute(mixed))
+   return rounds.map((_,r)=>shuffle(slots.slice(r*6,r*6+6),random));
+ }
  return rounds.map(ids=>shuffle(ids,random));
 }
 export function planAllowsGame(round:number,id:unknown,plan:RoundGames=SIX_ROUNDS){return plan[round]?.some(game=>game===id)??false;}
 export function planRoundCounts(scored:readonly string[]=[],plan:RoundGames=SIX_ROUNDS):number[]{const keys=new Set(scored);return [0,1,2].map(r=>(plan[r]??[]).filter(id=>keys.has(id+':'+r)).length);}
 export function planCanAdvance(current:number,next:unknown,scored:readonly string[]=[],plan:RoundGames=SIX_ROUNDS){return current<2&&next===current+1&&planRoundCounts(scored,plan)[current]===6;}
 export function planCanFinish(current:number,scored:readonly string[]=[],plan:RoundGames=SIX_ROUNDS){return current===2&&planRoundCounts(scored,plan).every(n=>n===6);}
+
+// Public summaries use numbered seats. Names are resolved in room details.
+export function soloSeats(roster:readonly string[]){return roster.map((_,i)=>(i+1)+'번');}
+export function validSoloSeat(roster:readonly string[],seats:readonly string[],seat:string,members:readonly string[]){
+ const index=seats.indexOf(seat);
+ return index>=0&&members.length===1&&members[0]===roster[index];
+}

@@ -54,7 +54,7 @@ function build(id:Exclude<BrainGameId,'rice-thief'>,r:number):RoundDesign{
  case 'night-visitor':return logic(r,true);
  case 'who-is-it':{const outfits=['빨강','파랑','초록','노랑'];const names=['A 캐릭터','B 캐릭터','C 캐릭터','D 캐릭터'];const rows=[['빨강','별','우산'],['파랑','달','가방'],['초록','별','가방'],['노랑','달','우산']];const target=[3,0,2][r];const columns=[0,1,2];const clues=r===0?['모자 색: '+rows[target][0],'배지: '+rows[target][1]]:r===1?['모자 색: '+outfits[1]+' 아님','배지: '+rows[target][1],'소품: '+rows[target][2]]:['모자 색: '+outfits[3]+' 아님','배지: 달 아님','소품: 우산 아님'];return make(r,'단서와 일치하는 캐릭터는?','모자·배지·소품을 비교하고 제외 조건도 확인하세요.',[10,8,6][r],names[target],names.filter((_,i)=>i!==target),{tokens:rows.map(x=>x.join('|')),labels:names,clues,marks:columns,other:rows[target]});}
  case 'balloon-pop':{const count=[6,8,9][r],order=[[4,1,6,3,2],[7,2,5,8,1,6,4],[6,9,2,7,4,1,8,3]][r];return seq(r,'풍선이 터진 번호 순서는?','터지는 순서만 기억하세요. 하늘로 날아간 풍선은 제외하세요.',[9,10,11][r],order.map(String),{numbers:order,marks:[count]},'');}
- case 'count-fish':{const random=roundRandom(19,r),a=fishTokens(r,a=>a[Math.floor(random()*a.length)],a=>shuffle(a,random));const target=['all','blue','puffer'][r];return count(r,['지나간 물고기는 모두 몇 마리?','파란 물고기는 몇 마리?','복어는 몇 마리?'][r],'움직이는 물고기를 세세요. 마지막까지 관찰하세요.',[12,13,14][r],a.filter(x=>target==='all'||x===target).length,'마리',{tokens:a});}
+ case 'count-fish':{const random=roundRandom(19,r),a=fishTokens(r,a=>a[Math.floor(random()*a.length)],a=>shuffle(a,random));const target=['all','blue','puffer'][r];return count(r,['지나간 물고기는 모두 몇 마리?','파란 물고기는 몇 마리?','복어는 몇 마리?'][r],['모든 물고기를 한 번씩 세세요.','파란 물고기만 세세요.','복어만 세세요. 다른 물고기는 빼세요.'][r],[12,13,14][r],a.filter(x=>target==='all'||x===target).length,'마리',{tokens:a});}
  case 'ringtone':return pattern(r,id);
  case 'xylophone':return pattern(r,id);
  case 'number-combo':{const a=['41782','2853917','93617285403'][r].split('');return seq(r,'나타난 숫자의 순서는?','한 자리씩 기억하세요. 같은 숫자도 나온 횟수만큼 누르세요.',[10,10,10][r],a,{tokens:a},'');}
@@ -63,7 +63,7 @@ function build(id:Exclude<BrainGameId,'rice-thief'>,r:number):RoundDesign{
  case 'target':{const hits=[[10,30,60],[30,60,100,10],[100,30,60,30,10]][r],total=hits.reduce((a,b)=>a+b,0);return make(r,'화살 점수의 합계는?','범례를 참고해 모든 화살의 점수를 더하세요.',[9,7,6][r],total+'점',[total-20,total+10,total+30].map(x=>x+'점'),{numbers:hits});}
  case 'fart-count':{const a=[[75,0,64,82,0,73,68,0,82,77],[80,68,0,90,72,60,0,75,68,77,0,71,82],[70,80,0,68,0,77,80,65,0,84,75,83,0,90,71,88]][r];return count(r,'방귀 소리가 몇 번 났나요?','무음 구간을 제외하고 들린 횟수만 세세요.',[10,12,14][r],a.filter(Boolean).length,'번',{audio:a});}
  case 'can-can':{const a=[['lift','kick','spin'],['wave','jump','bow'],['spin','kick','wave']][r];return seq(r,'왼쪽부터 세 캐릭터가 한 동작은?','왼쪽, 가운데, 오른쪽 캐릭터가 차례로 동작합니다.',[8,6,5][r],a.map(x=>MOTION_NAMES[x]),{motions:a});}
- case 'sprint':{const a=[[32,46,57],[47,63,78],[58,74,89]][r],target=[0,1,2][r],n=r===0?100-a[0]:r===1?200-a[0]-a[1]:a[2]-a[0];return count(r,['1번 선수의 결승선까지 남은 거리는?','1·2번 선수의 남은 거리 합은?','1·3번 선수의 기록 차이는?'][r],'100m 트랙에서 선수별 마지막 기록을 확인하세요.',[10,8,6][r],n,'m',{numbers:a,marks:[target]});}
+ case 'sprint':{const a=[[32,46,57],[47,63,78],[58,74,89]][r],target=[0,1,2][r],n=r===0?100-a[0]:r===1?200-a[0]-a[1]:a[2]-a[0];return count(r,['1번 선수의 결승선까지 남은 거리는?','1·2번 선수의 남은 거리 합은?','1·3번 선수의 기록 차이는?'][r],['100m에서 1번 선수의 기록을 빼세요.','1번과 2번이 각각 남긴 거리를 더하세요.','3번의 기록에서 1번의 기록을 빼세요.'][r],[10,8,6][r],n,'m',{numbers:a,marks:[target]});}
  case 'stepping-stones':{const a=[[0,2,1,0,2,1],[2,0,3,2,1,3,0,2],[1,3,0,2,4,1,0,3,4]][r],cols=[3,4,5][r];return seq(r,'빛난 발판의 번호 순서는?','위에서 아래로 한 줄에 한 개씩, 빛난 번호를 기억하세요.',[9,8,7][r],a.map(x=>String(x+1)),{numbers:a,marks:[cols]});}
  case 'dance-dance':{const a=[['disco','lift','kick'],['wave','kick','spin','bow','jump'],['lift','spin','wave','kick','bow','disco','jump']][r];return seq(r,'종범이의 춤 동작 순서는?','차례로 펼쳐지는 동작을 기억하세요.',[11,10,9][r],a.map(x=>MOTION_NAMES[x]),{motions:a});}
  case 'shapes':{const cycle=[['🔺','🔵','🟩'],['🔴','🔵','🟩','🟡','⭐','🔶'],['🔺','⭐','🔵','💜','🟩','🟡','⬢','🔴','🔶']][r];const length=cycle.length*2+1,a=Array.from({length},(_,i)=>cycle[i%cycle.length]),solution=cycle[length%cycle.length];return make(r,'물음표에 들어갈 도형은?','반복되는 순서에 집중하세요.',[8,6,5][r],solution,SHAPES.filter(x=>x!==solution).slice(0,3),{tokens:[...a,'?'],other:cycle});}
@@ -136,7 +136,35 @@ case 'sprint':{const a=shuffle(Array.from({length:80},(_,i)=>i+15),random).slice
  const n=r===0?100-a[0]:r===1?200-a[0]-a[1]:a[2]-a[0];out=num(n,'m',{numbers:a,marks:[r]});break;}
 case 'shapes':{const pool=r===0?SHAPES.slice(0,6):SHAPES,cycle=shuffle(pool,random).slice(0,[3,6,9][r]),len=version===2?int(cycle.length*2-1,cycle.length*2+1):cycle.length*2+1,tokens=Array.from({length:len},(_,i)=>cycle[i%cycle.length]),solution=cycle[len%cycle.length];out=rem(solution,shuffle(pool.filter(x=>x!==solution),random).slice(0,3),{tokens:[...tokens,'?'],other:cycle});break;}
 }
-const options=shuffle(out.options,random);return {...out,options,answer:options.indexOf(out.solution)};
+// Preserve the original correct index for saved games and late submissions.
+const options=shuffle(out.options,random),answer=options.indexOf(out.solution);
+let alternatives:string[]|undefined;
+if(id==='clock'){
+ const [h,m]=out.numbers!;
+ const step=r===0?(version===2?15:5):1;
+ const otherHour=(h-1+(random()<.5?1:11))%12+1;
+ const otherMinute=(m+(random()<.5?step:60-step))%60;
+ alternatives=[h+'시 '+otherMinute+'분',otherHour+'시 '+m+'분',otherHour+'시 '+otherMinute+'분'];
+}
+if(id==='dance-dance'&&r>0){
+ // Four equally plausible orders. Even parity on three disjoint swaps
+ // makes the final round depend on six positions, including the tail.
+ const names=out.motions!.map(x=>MOTION_NAMES[x]);
+ const slots=shuffle(names.map((_,i)=>i),random);
+ alternatives=(r===1?[1,2,3]:[3,5,6]).map(mask=>{
+  const row=[...names];
+  for(let bit=0;bit<3;bit++)if(mask&(1<<bit)){
+   const i=slots[2*bit],j=slots[2*bit+1];
+   [row[i],row[j]]=[row[j],row[i]];
+  }
+  return row.join('-');
+ });
+}
+if(alternatives){
+ const rest=shuffle(alternatives,random);
+ options.forEach((_,i)=>{if(i!==answer)options[i]=rest.pop()!;});
+}
+return {...out,options,answer};
 }
 export function getDesignedRound(id:string,round:number,seed?:number,version?:2):RoundDesign|undefined{if(!DESIGNED_IDS.includes(id as typeof DESIGNED_IDS[number]))return;const r=Math.max(0,Math.min(2,round)),base=build(id as Exclude<BrainGameId,'rice-thief'>,r);return seed===undefined?base:varied(id,r,base,seed,version);}
 
