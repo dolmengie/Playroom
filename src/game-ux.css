@@ -1201,3 +1201,37 @@
  .app.brain-app.family-festival[data-ui-version][data-room-mode=game] .shared-answer-pad .balloon-answer-keys{grid-template-columns:repeat(4,minmax(0,1fr))}
  .app.brain-app.family-festival[data-ui-version][data-room-mode=game] .shared-answer-pad:has(.balloon-answer-pad) .submit{height:clamp(46px,8dvh,64px);min-height:46px}
 }
+
+/* Personal show. Keep all proof cues behind labels and out of question time. */
+.brain-app .finale-heading strong{min-width:0;max-width:100%}
+.brain-app .finale-heading .winner-names{display:block;font:inherit;font-weight:900;line-height:1.24;overflow-wrap:anywhere;text-wrap:balance}
+.app.brain-app.family-festival[data-ui-version] .host-team-status-item .live-place{
+ display:flex;flex-wrap:wrap;column-gap:.45em;justify-content:center;max-width:100%;color:#135747!important;font-size:clamp(11px,1.65vmin,18px)!important;letter-spacing:-.03em;
+ font-weight:900;line-height:1.25;white-space:nowrap;font-variant-numeric:tabular-nums
+}
+.app.brain-app.family-festival[data-ui-version] .jb-team-camera-tile .show-score-pill{right:3px;padding:3px 4px;font-size:clamp(11px,1.7vmin,18px)}
+.brain-app :is(.jb-team-camera-tile,.player-self-camera)[data-outcome=correct]{outline:3px solid #61e7b8;outline-offset:-3px}
+.brain-app :is(.jb-team-camera-tile,.player-self-camera)[data-outcome=wrong]{outline:3px solid #ff9587;outline-offset:-3px}
+.brain-app .gs-track[data-counted=true] small{background:#fff0b9;color:#51360e;box-shadow:0 0 0 2px #e3ac53}
+.brain-app .gs-track[data-counted=false]{opacity:.55}
+.brain-app .number-pad-key[aria-pressed=true]{outline:3px solid #ffd168;outline-offset:-4px}
+.brain-app .balloon-answer-key:active:not(:disabled){transform:translateY(2px);background:#ffe4b9;color:#56351c}
+.brain-app .balloon-answer-slots span[aria-current=step]{box-shadow:inset 0 -4px #e99748}
+.brain-app .stage-art:is([data-set=count-fish],[data-set=watermelon-seeds],[data-set=balloon-pop]){
+ background:linear-gradient(#fff1ce,#9fe2df)
+}
+.brain-app .stage-art::after{content:"";position:absolute;inset:0;pointer-events:none;
+ background:radial-gradient(ellipse 65% 90% at 50% 44%,transparent 60%,var(--wing-tone,#10203530))}
+.brain-app .stage-art:is([data-set=clock],[data-set=picture-puzzle],[data-set=missing-card],[data-set=shapes]){--wing-tone:#8f471a3b}
+.brain-app .stage-art:is([data-set=count-fish],[data-set=balloon-pop],[data-set=sprint],[data-set=stepping-stones]){--wing-tone:#15767d38}
+.brain-app .stage-art:is([data-set=dance-dance],[data-set=xylophone],[data-set=ringtone]){--wing-tone:#72397755}
+@keyframes solo-settle{from{opacity:.38;transform:translateY(.32em) scale(.96)}to{opacity:1;transform:none}}
+@keyframes proof-glint{from{opacity:.1;stroke-width:1}55%{opacity:1;stroke-width:5}to{opacity:1;stroke-width:3}}
+@media(prefers-reduced-motion:no-preference){
+ .brain-app :is(.motion-proof-card,.live-place,.winner-names,.balloon-recall text){animation:solo-settle .36s ease-out backwards}
+ .brain-app .winner-names{animation-duration:.67s}
+ .brain-app .clock-proof circle{animation:proof-glint .62s ease-out backwards}
+ .brain-app .clock-proof circle+circle{animation-delay:.65s}
+ .brain-app .gs-track[data-counted=true] small{animation:solo-settle .45s ease-out backwards}
+ .brain-app .gs-track[data-counted=true]:not(:first-child) small{animation-delay:.45s}
+}

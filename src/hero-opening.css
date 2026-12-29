@@ -423,3 +423,16 @@
  radial-gradient(ellipse 55% 12% at 50% 100%,#ffc16d38,transparent);
  mask-image:linear-gradient(to right,transparent,black 28% 72%,transparent)
 }
+
+/* Soft paired follow spots pivot in opposite directions on the film clock. */
+.hero-opening .hero-cinematic-light .follow-spot{
+ inset:-12% auto auto 5%; width:74%;height:128%;transform-origin:10% 0;
+ transform:rotate(var(--spot-pan)) scale(var(--spot-depth));opacity:var(--spot-level,0);
+ background:conic-gradient(from 133deg at 10% 0,transparent,#ffcf753d 9deg,#fff6cb70 14deg,#ffd78c26 19deg,transparent 26deg);
+ mask-image:linear-gradient(#fff,transparent 95%)
+}
+.hero-opening .hero-cinematic-light .follow-spot.far{
+ left:auto;right:5%;transform-origin:90% 0;transform:rotate(calc(-1 * var(--spot-pan))) scale(var(--spot-depth));
+ background:conic-gradient(from 201deg at 90% 0,transparent,#abe5ff30 8deg,#d9f8ff66 14deg,#fff8e62e 18deg,transparent 26deg)
+}
+@media(prefers-reduced-motion:reduce){.hero-opening .hero-cinematic-light .follow-spot{display:none}}
