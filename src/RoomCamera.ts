@@ -1,6 +1,6 @@
 import {useEffect,useRef,useState} from 'react';
 export type CameraStatus='connecting'|'live'|'retrying'|'unavailable'|'relay';
-import {EarlyCandidates,INITIAL_CONNECT_MS,DISCONNECT_GRACE_MS,retryDelay,createSenderQualityController} from './cameraTransport';
+import {EarlyCandidates,INITIAL_CONNECT_MS,DISCONNECT_GRACE_MS,retryDelay,createSenderQualityController,createStallMonitor,relayProfile} from './cameraTransport';
 import {createTurnResolver,normalizeTurnDiagnostic,type TurnDiagnostic} from './turnConfig';
 import {describeCamera,emptyMetrics,summarizeCameraStats,type CameraMetrics,type CameraDiagnosis} from './cameraDiagnostics';
 export {ICE_CONFIG} from './turnConfig';
@@ -14,6 +14,9 @@ export function useRoomCamera(options:Options){
  const earlyCandidates=useRef(new EarlyCandidates()),retired=useRef(new Map<string,string[]>()),streamGeneration=useRef(new WeakMap<MediaStream,string>()),connectionEpoch=useRef(0),turn=useRef(createTurnResolver()),retryAttempt=useRef(0),requested=useRef(false);
  const diagnosticPeers=useRef<Record<string,CameraDiagnosis>>({}),diagnosticInputs=useRef({states,frames});diagnosticInputs.current={states,frames};
  const [retry,setRetry]=useState(0);const [hostVideo,setHostVideo]=useState(false);
+ const cameraCount=()=>latest.current.participantIds.length+(latest.current.shared&&latest.current.role==='host'?1:0);
+ const stalls=useRef<ReturnType<typeof createStallMonitor>|null>(null);
+ useEffect(()=>{stalls.current?.resetSamples();},[options.reveal]);
  const transmit=(s:CameraSignal,id?:string)=>latest.current.send(s,id);
  const close=(p?:Peer|null)=>{if(p){p.pc.onconnectionstatechange=null;p.pc.onicecandidate=null;p.pc.ontrack=null;p.pc.onicecandidateerror=null;p.pc.close();}};
  const onSignal=(signal:CameraSignal,from?:string)=>{
@@ -21,6 +24,12 @@ export function useRoomCamera(options:Options){
   serial.current=serial.current.then(async()=>{
    const o=latest.current;if(!o.connected||o.code!==scope||o.token!==token||epoch!==connectionEpoch.current||!signal)return;
    if(o.role==='player'){
+    if(signal.type==='recover-video'){
+     const p=player.current;
+     if(!p||p.generation!==signal.generation||p.pc.connectionState!=='connected'||requested.current
+      ||!o.reveal||!o.hostConnected||document.hidden||!o.stream?.getVideoTracks().some(t=>t.enabled&&!t.muted&&t.readyState==='live'))return;
+     requested.current=true;setRetry(v=>v+1);return;
+    }
     if(signal.type==='request-offer'){const p=player.current;if(requested.current||!o.stream||signal.generation&&p?.generation!==signal.generation||p&&(['disconnected','failed'].includes(p.pc.connectionState)||Date.now()-p.startedAt<INITIAL_CONNECT_MS))return;requested.current=true;setRetry(v=>v+1);return;}
     if(signal.type==='video-visible'||signal.type==='video-hidden'){if(!signal.generation||signal.generation===player.current?.generation)setHostVideo(signal.type==='video-visible');return;}
     const p=player.current;if(!p||(signal.generation&&signal.generation!==p.generation))return;
@@ -53,6 +62,8 @@ export function useRoomCamera(options:Options){
  useEffect(()=>{
   diagnosticPeers.current={};
   if(options.role!=='host'||!options.connected)return;
+  const monitor=createStallMonitor();stalls.current=monitor;
+  document.addEventListener('visibilitychange',monitor.resetSamples);
   let stopped=false;const inflight=new Set<Peer>();
   const update=(id:string,p?:Peer)=>{
    if(stopped||host.current[id]!==p||!latest.current.participantIds.includes(id))return;
@@ -61,6 +72,7 @@ export function useRoomCamera(options:Options){
   };
   const tick=()=>{
    const ids=new Set(latest.current.participantIds);
+   monitor.retain(ids);
    for(const id of Object.keys(diagnosticPeers.current))if(!ids.has(id))delete diagnosticPeers.current[id];
    for(const id of ids){
     const p=host.current[id];update(id,p);
@@ -69,11 +81,20 @@ export function useRoomCamera(options:Options){
     Promise.resolve().then(()=>p.pc.getStats()).then(report=>{
      if(stopped||host.current[id]!==p)return;
      const d=p.diagnostics!;const rows:unknown[]=[];report.forEach(s=>rows.push(s));d.metrics=summarizeCameraStats(rows,d.metrics.counter);d.statsAvailable=true;d.statsAt=Date.now();
-    }).catch(()=>{if(!stopped&&host.current[id]===p){p.diagnostics!.metrics=emptyMetrics();p.diagnostics!.statsAvailable=false;}}).finally(()=>{inflight.delete(p);update(id,p);});
+     const o=latest.current,now=d.statsAt;
+     const eligible=o.connected&&o.hostConnected&&o.reveal&&!document.hidden&&o.participantIds.includes(id)
+      &&p.pc.connectionState==='connected'&&now-p.startedAt>=INITIAL_CONNECT_MS&&diagnosticInputs.current.states[id]!=='unavailable';
+     // A recent camera JPEG confirms the source is still producing frames.
+     const fallback=diagnosticInputs.current.frames[id];
+     const canRepair=!d.visible&&!!fallback&&now-fallback.at<2500;
+     if(monitor.sample(id,p.generation,d.metrics.counter,now,eligible,canRepair)){
+      transmit({type:'recover-video',generation:p.generation},id);
+     }
+    }).catch(()=>{if(!stopped&&host.current[id]===p){monitor.sample(id,p.generation,null,Date.now(),false,false);p.diagnostics!.metrics=emptyMetrics();p.diagnostics!.statsAvailable=false;}}).finally(()=>{inflight.delete(p);update(id,p);});
    }
    for(const p of inflight)if(!Object.values(host.current).includes(p))inflight.delete(p);
   };
-  tick();const timer=setInterval(tick,2000);return()=>{stopped=true;clearInterval(timer);diagnosticPeers.current={};};
+  tick();const timer=setInterval(tick,2000);return()=>{stopped=true;clearInterval(timer);document.removeEventListener('visibilitychange',monitor.resetSamples);stalls.current=null;diagnosticPeers.current={};};
  },[options.role,options.code,options.token,options.connected]);
 
  const ids=options.participantIds.join('|');
@@ -95,7 +116,7 @@ export function useRoomCamera(options:Options){
    const {config,diagnostic}=await turn.current.getWithDiagnostic(options.code,options.token);if(cancelled)return;
    const pc=new RTCPeerConnection(config);p={pc,generation:Date.now()+'-'+(++generation.current),pending:[],startedAt:Date.now()};player.current=p;
    const current=p;const early:RTCIceCandidateInit[]=[];let offered=false;
-   const quality=createSenderQualityController(pc,()=>!cancelled&&player.current===current&&pc.connectionState!=='closed',report=>{const rows:unknown[]=[];report.forEach(s=>rows.push(s));return summarizeCameraStats(rows).path;});
+   const quality=createSenderQualityController(pc,()=>!cancelled&&player.current===current&&pc.connectionState!=='closed',report=>{const rows:unknown[]=[];report.forEach(s=>rows.push(s));return summarizeCameraStats(rows).path;},cameraCount);
    current.quality=quality;qualityTimer=setInterval(()=>{if(pc.connectionState==='connected')void quality.refresh().catch(()=>{});},2000);
    watchdog=setTimeout(()=>{watchdog=undefined;if(!cancelled&&pc.connectionState!=='connected')reconnect();},INITIAL_CONNECT_MS);
    pc.onicecandidate=e=>{if(!e.candidate||cancelled)return;const candidate=e.candidate.toJSON();if(offered)transmit({type:'candidate',generation:current.generation,candidate});else if(early.length<64)early.push(candidate);};
@@ -109,6 +130,7 @@ export function useRoomCamera(options:Options){
  },[options.role,options.code,options.token,options.connected,options.hostConnected,options.stream,retry]);
  // Warm a local video sink once at entry. The source track remains disabled
  // outside reveal; no image is captured or sent until the current reveal is active.
+ const relay=relayProfile(!!options.shared,cameraCount());
  const relayVideo=useRef<HTMLVideoElement|null>(null);
  useEffect(()=>{if((options.role!=='player'&&!options.shared)||!options.stream)return;
   const video=document.createElement('video');video.muted=true;video.playsInline=true;video.autoplay=true;video.setAttribute('playsinline','');video.srcObject=options.stream;
@@ -119,14 +141,19 @@ export function useRoomCamera(options:Options){
  // Keep the lightweight relay running only until the host confirms actual video.
  useEffect(()=>{if((options.role!=='player'&&!options.shared)||!options.reveal||!options.connected||!options.hostConnected||!options.stream||!options.shared&&playerStatus==='live'&&hostVideo)return;
   const video=relayVideo.current;if(!video)return;let active=true,frameId=0,lastSent=0;
-  const canvas=document.createElement('canvas'),ctx=canvas.getContext('2d');const initialTime=video.currentTime;void video.play().catch(()=>{});
-  const tick=()=>{const o=latest.current;if(!active||!o.reveal||!o.connected||!o.hostConnected||document.hidden||!ctx||video.readyState<2||!video.videoWidth||video.currentTime===initialTime||!o.stream?.getVideoTracks().some(t=>t.enabled&&t.readyState==='live')||Date.now()-lastSent<(o.shared?520:180))return;
-   const ratio=Math.min(1,320/video.videoWidth,240/video.videoHeight);canvas.width=Math.max(1,Math.round(video.videoWidth*ratio));canvas.height=Math.max(1,Math.round(video.videoHeight*ratio));ctx.drawImage(video,0,0,canvas.width,canvas.height);const frame=canvas.toDataURL('image/jpeg',.55);if(frame.length<85000){latest.current.sendFrame(frame);lastSent=Date.now();}};
-  const next=()=>{if(!active)return;tick();if(typeof video.requestVideoFrameCallback==='function')frameId=video.requestVideoFrameCallback(next);};
+  const canvas=document.createElement('canvas'),ctx=canvas.getContext('2d');let lastFrameTime=video.currentTime;void video.play().catch(()=>{});
+  const tick=()=>{const o=latest.current;if(!active||!o.reveal||!o.connected||!o.hostConnected||document.hidden||!ctx||video.readyState<2||!video.videoWidth||video.currentTime===lastFrameTime||!o.stream?.getVideoTracks().some(t=>t.enabled&&!t.muted&&t.readyState==='live')||Date.now()-lastSent<relay.interval)return;
+   const ratio=Math.min(1,relay.width/video.videoWidth,relay.height/video.videoHeight);canvas.width=Math.max(1,Math.round(video.videoWidth*ratio));canvas.height=Math.max(1,Math.round(video.videoHeight*ratio));ctx.drawImage(video,0,0,canvas.width,canvas.height);const frame=canvas.toDataURL('image/jpeg',relay.quality);if(frame.length<85000){latest.current.sendFrame(frame);lastSent=Date.now();lastFrameTime=video.currentTime;}};
+  // A media clock can advance while the image is frozen. Prefer actual frames.
+  const next=()=>{if(!active)return;tick();frameId=video.requestVideoFrameCallback(next);};
+  let timer:ReturnType<typeof setInterval>|undefined;
   if(typeof video.requestVideoFrameCallback==='function')frameId=video.requestVideoFrameCallback(next);
-  video.addEventListener('loadeddata',tick);video.addEventListener('timeupdate',tick);const timer=setInterval(tick,options.shared?520:180);
+  else{
+   video.addEventListener('loadeddata',tick);video.addEventListener('timeupdate',tick);
+   timer=setInterval(tick,relay.interval);
+  }
   return()=>{active=false;clearInterval(timer);if(frameId&&typeof video.cancelVideoFrameCallback==='function')video.cancelVideoFrameCallback(frameId);video.removeEventListener('loadeddata',tick);video.removeEventListener('timeupdate',tick);};
- },[options.role,options.shared,options.reveal,options.connected,options.hostConnected,options.stream,playerStatus,hostVideo]);
+ },[options.role,options.shared,options.reveal,options.connected,options.hostConnected,options.stream,playerStatus,hostVideo,relay.interval]);
  useEffect(()=>{if(!options.reveal||!options.connected)setHostVideo(false);},[options.reveal,options.connected]);
  return {streams,states,frames,playerStatus,onSignal,onFrame,readDiagnostics:()=>({...diagnosticPeers.current}),reportVideo:(id:string,visible:boolean,stream?:MediaStream|null)=>{const gen=stream?streamGeneration.current.get(stream):undefined;if(gen&&gen===host.current[id]?.generation){const d=host.current[id].diagnostics;if(d)d.visible=visible;transmit({type:visible?'video-visible':'video-hidden',generation:gen},id);}},retry:()=>setRetry(v=>v+1)};
 }

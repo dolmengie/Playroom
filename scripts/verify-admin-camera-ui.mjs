@@ -102,6 +102,22 @@ try{
   }
   console.log('Admin UI '+width+'x'+height+': title, form and answer CTA passed');
  }
+ if(!process.env.PLAYROOM_UI_ONLY||process.env.GITHUB_ACTIONS){
+  const {build}=await import('vite');
+  const result=await build({configFile:false,logLevel:'error',define:{'process.env.NODE_ENV':'"production"'},
+   build:{write:false,lib:{entry:'scripts/camera-session-browser.jsx',formats:['iife'],name:'CameraSession'}}});
+  const code=[result].flat()[0].output.find(item=>item.type==='chunk'&&item.isEntry).code;
+  await cmd('Page.navigate',{url:'about:blank'});await until('body');
+  await run(`document.body.innerHTML='<style>video,img{width:22vw;height:27vh}</style><main></main>'`);
+  const result8=await run(code+'\nCameraSession.exercise()');
+  assert.deepEqual(result8.repairs,['p4']);
+  assert.equal(result8.offers.length,9);
+  assert.equal(result8.offers[8],'p4');
+  assert.equal(result8.connected,16);
+  assert.deepEqual(result8.rates,Array(8).fill(240000));
+  assert.equal(result8.idleFrames,0);
+  console.log('8 native WebRTC senders, 18 reveals, one targeted recovery and no idle JPEG passed');
+ }
 }finally{
  // Request a graceful browser shutdown before closing the debugging socket.
  if(ws?.readyState===1)try{ws.send(JSON.stringify({id:999999,method:'Browser.close'}));}catch{}
