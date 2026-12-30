@@ -162,3 +162,5 @@ for(let cycle=1;cycle<=10;cycle++){
 }
 assert.equal(await configureSender({getParameters:()=>({encodings:[]})},{},'turn'),false);
 let small;await configureSender({getParameters:()=>({encodings:[{}]}),setParameters:async v=>{small=v;}},{width:320,height:240},'turn');assert.equal(small.encodings[0].scaleResolutionDownBy??1,1,'Never upscale a smaller video');
+
+await import('./verify-camera-session.mjs');

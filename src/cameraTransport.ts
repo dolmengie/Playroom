@@ -25,10 +25,21 @@ export const cameraSendProfiles={
  turn:{width:480,height:360,fps:12,bitrate:300000}
 } as const;
 export type CameraQualityPath=keyof typeof cameraSendProfiles;
-export async function configureSender(sender:RTCRtpSender,settings:MediaTrackSettings,path:CameraQualityPath='direct'):Promise<boolean>{
+// A shared Wi-Fi uplink and one host decoder per tile constrain big reveals.
+const groupProfiles={
+ direct:{width:384,height:288,fps:10,bitrate:240000},
+ turn:{width:320,height:240,fps:10,bitrate:180000}
+} as const;
+const groupSize=6;
+export function relayProfile(shared:boolean,count:number){
+ return count>=groupSize
+  ? {interval:shared?800:480,width:240,height:180,quality:.48}
+  : {interval:shared?520:340,width:320,height:240,quality:.55};
+}
+export async function configureSender(sender:RTCRtpSender,settings:MediaTrackSettings,path:CameraQualityPath='direct',group=false):Promise<boolean>{
  try{
   const params=sender.getParameters();if(!params.encodings?.length)return false;
-  const profile=cameraSendProfiles[path];
+  const profile=(group?groupProfiles:cameraSendProfiles)[path];
   const scale=Math.max(1,(settings.width||640)/profile.width,(settings.height||480)/profile.height);
   for(const encoding of params.encodings){
    encoding.maxBitrate=profile.bitrate;encoding.maxFramerate=profile.fps;
@@ -43,10 +54,11 @@ export async function configureSender(sender:RTCRtpSender,settings:MediaTrackSet
 export function createSenderQualityController(
  pc:Pick<RTCPeerConnection,'connectionState'|'getStats'|'getSenders'>,
  isCurrent:()=>boolean,
- readPath:(report:RTCStatsReport)=>CameraQualityPath|'unknown'
+ readPath:(report:RTCStatsReport)=>CameraQualityPath|'unknown',
+ count:()=>number=()=>0
 ){
  let profile:CameraQualityPath='direct',running=false,queued=false,queuedForce=false;
- const applied=new WeakMap<RTCRtpSender,CameraQualityPath>();
+ const applied=new WeakMap<RTCRtpSender,string>();
  const refresh=async(force=false):Promise<void>=>{
   if(!isCurrent())return;
   if(running){queued=true;queuedForce||=force;return;}
@@ -60,12 +72,13 @@ export function createSenderQualityController(
     }catch{/* Unknown path: preserve previous profile. */}
    }
    if(!isCurrent())return;
+   const group=count()>=groupSize,key=profile+(group?'-group':'');
    for(const sender of pc.getSenders()){
     if(!isCurrent())return;
-    if(sender.track?.kind!=='video'||!force&&applied.get(sender)===profile)continue;
-    const ok=await configureSender(sender,sender.track.getSettings?.()||{},profile);
+    if(sender.track?.kind!=='video'||!force&&applied.get(sender)===key)continue;
+    const ok=await configureSender(sender,sender.track.getSettings?.()||{},profile,group);
     if(!isCurrent())return;
-    if(ok)applied.set(sender,profile);
+    if(ok)applied.set(sender,key);
    }
   }finally{
    running=false;
@@ -73,4 +86,29 @@ export function createSenderQualityController(
   }
  };
  return {refresh};
+}
+
+type DecodeCounter={id:string;timestamp:number;frames:number};
+// Require two full polling intervals with unchanged decoded frame count.
+// A replacement connection starts fresh but inherits the seat's cooldown.
+export function createStallMonitor(){
+ const samples=new Map<string,{generation:string;counter:DecodeCounter;since:number;at:number}>();
+ const requestedAt=new Map<string,number>();
+ function sample(id:string,generation:string,counter:DecodeCounter|null,now:number,eligible:boolean,canRepair:boolean){
+  if(!eligible||!counter){samples.delete(id);return false;}
+  const old=samples.get(id);
+  const continuous=old&&old.generation===generation&&old.counter.id===counter.id
+   &&old.counter.frames===counter.frames&&counter.timestamp>old.counter.timestamp
+   &&now>old.at&&now-old.at<=3500;
+  const since=continuous?old.since:now;
+  samples.set(id,{generation,counter,since,at:now});
+  if(!canRepair||now-since<4000||now-(requestedAt.get(id)??-Infinity)<30000)return false;
+  requestedAt.set(id,now);
+  return true;
+ }
+ function retain(ids:Set<string>){
+  for(const id of samples.keys())if(!ids.has(id))samples.delete(id);
+  for(const id of requestedAt.keys())if(!ids.has(id))requestedAt.delete(id);
+ }
+ return {sample,retain,resetSamples:()=>samples.clear()};
 }
