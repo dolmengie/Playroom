@@ -105,12 +105,17 @@ async function hardStopWorker(){
 const stateOf=(room,team)=>room.participants.find(p=>p.teamName===team);
 async function exercise(mode, admin) {
   const prefix='worker.'+mode;
+  const theme=mode==='game'?'classic':'new-year';
   const members=['QA_HOST','QA_ALPHA','QA_BETA'];
   const teams=['Host Team','Alpha Team','Beta Team'];
   let created, a, b, host, alpha, beta, active, originalA;
   await record(prefix+'.room-create-auth',async()=>{
     await request('/api/rooms',{body:{},status:401});
-    ({data:created}=await request('/api/rooms',{token:admin,body:{title:'Synthetic QA',mode,teamNames:teams,memberRoster:members,...(mode==='game'?{hostTeam:teams[0],hostMembers:[members[0]]}:{})}}));
+    for(const invalid of ['winter',null,['classic'],'constructor']){
+      await request('/api/rooms',{token:admin,body:{theme:invalid,teamNames:teams},status:400});
+    }
+    ({data:created}=await request('/api/rooms',{token:admin,body:{title:'Synthetic QA',theme,mode,teamNames:teams,memberRoster:members,...(mode==='game'?{hostTeam:teams[0],hostMembers:[members[0]]}:{})}}));
+    assert.equal(created.theme,theme);
     assert.match(created.code,/^\d{6}$/);assert.equal(created.mode,mode);assert.ok(created.hostToken);
   });
   const path='/api/rooms/'+created.code;
@@ -127,6 +132,8 @@ async function exercise(mode, admin) {
     const summary=(await request('/api/rooms')).data.rooms.find(r=>r.code===created.code);
     assert.ok(summary);assert.deepEqual(summary.memberRoster,[]);assert.ok(summary.participants.every(p=>!p.members.length&&p.token===undefined));
     assert.equal(summary.hostToken,undefined);
+    const detail=(await request(path+'/details')).data.room;
+    for(const room of [summary,detail,a.room,b.room,resumed.room])assert.equal(room.theme,theme);
   });
   await record(prefix+'.real-multi-client-connection',async()=>{
     await rejectSocket(created.code);
@@ -141,7 +148,10 @@ async function exercise(mode, admin) {
     const detail=(await request(path+'/details')).data.room;assert.equal(detail.gameId,null);
     for(const retired of ['can-can','who-is-it']){host.send('SELECT_GAME',{gameId:retired});const nonce=1900+retired.length;host.send('PING',{nonce});await host.wait(e=>e.type==='PONG'&&e.nonce===nonce,'host ping');assert.equal((await request(path+'/details')).data.room.gameId,null,'Retired game cannot be newly selected');}
     host.send('SELECT_GAME',{gameId:'clock'});
-    for(const client of [host,alpha,beta])await client.room(r=>r.gameId==='clock'&&r.gamePhase==='WAITING','game selected');
+    for(const client of [host,alpha,beta]){
+      const selected=await client.room(r=>r.gameId==='clock'&&r.gamePhase==='WAITING','game selected');
+      assert.equal(selected.theme,theme);
+    }
     const ix=host.events.length;host.send('GAME_START');await host.room(r=>r.gamePhase==='INTRO','round intro',10000,ix);
   });
   await record(prefix+'.host-disconnect-auto-pause-resume',async()=>{
@@ -221,7 +231,7 @@ async function exercise(mode, admin) {
 }
 async function coldRoom(mode,admin){
   const teams=['Host Team','Alpha Team','Beta Team'],members=['QA_HOST','QA_ALPHA','QA_BETA'];
-  const created=(await request('/api/rooms',{token:admin,body:{title:'Synthetic cold restart QA',mode,teamNames:teams,memberRoster:members,...(mode==='game'?{hostTeam:teams[0],hostMembers:[members[0]]}:{})}})).data;
+  const created=(await request('/api/rooms',{token:admin,body:{title:'Synthetic cold restart QA',theme:'new-year',mode,teamNames:teams,memberRoster:members,...(mode==='game'?{hostTeam:teams[0],hostMembers:[members[0]]}:{})}})).data;
   const path='/api/rooms/'+created.code;
   const a=(await request(path+'/join',{body:{teamName:teams[1],memberNames:[members[1]]}})).data;
   const b=(await request(path+'/join',{body:{teamName:teams[2],memberNames:[members[2]]}})).data;
@@ -232,6 +242,7 @@ async function coldRoom(mode,admin){
   return {mode,created,path,a,b,host,alpha,beta,teams};
 }
 function assertPreserved(room,before){
+  assert.equal(room.theme,'new-year','theme must survive restart');
   assert.equal(room.roundToken,before.roundToken,'round identity must survive restart');
   assert.equal(room.roundIndex,before.roundIndex);
   assert.equal(room.gameId,before.gameId);

@@ -65,11 +65,19 @@ const {TRACKS,holidayProfile}=await load('src/holidayDesign.ts');const {BRAIN_GA
 const routeCode=showSound.slice(showSound.indexOf('export function musicFor('),showSound.indexOf('const cueNotes:'));
 // Import the exact production function with its real profile dependency, not a duplicate implementation.
 const profileUrl='data:text/javascript;base64,'+Buffer.from(stripTypeScriptTypes(readFileSync('src/holidayDesign.ts','utf8'))).toString('base64');
-const {musicFor}=await import('data:text/javascript;base64,'+Buffer.from(stripTypeScriptTypes('import {holidayProfile} from '+JSON.stringify(profileUrl)+';'+routeCode)).toString('base64'));
+const {musicFor,themedTrack}=await import('data:text/javascript;base64,'+Buffer.from(stripTypeScriptTypes('import {holidayProfile} from '+JSON.stringify(profileUrl)+';'+routeCode)).toString('base64'));
 let routeChecks=0;for(const {id} of BRAIN_GAMES)for(const phase of ['WAITING','INTRO','MEMORIZE','ANSWERING','REVEALED','TEAM_REVEAL','TEAM_CONFIRMED'])for(const seesGame of [true,false])for(const status of ['PLAYING','PAUSED','ENDED']){
  const expected=!seesGame||status==='PAUSED'?null:status==='ENDED'||phase==='WAITING'?'holidayLobby':['TEAM_REVEAL','TEAM_CONFIRMED'].includes(phase)?'holidayShow':['ringtone','xylophone','fart-count'].includes(id)?null:holidayProfile(id).track;
  const track=musicFor('host',seesGame,id,phase,status);assert.equal(track,expected,id+' '+phase+' '+status);if(track)assert.ok(Object.hasOwn(TRACKS,track));routeChecks++;
+ assert.equal(themedTrack(track,'year-end'),expected);
+ for(const theme of ['new-year','classic']){
+  const mapped=themedTrack(track,theme);
+  if(expected===null)assert.equal(mapped,null);
+  else assert.ok(['holidaySneak','holidayDance','holidayDrama'].includes(mapped));
+ }
 }
+for(const theme of ['year-end','new-year','classic'])assert.equal(themedTrack('intro',theme),'intro');
+assert.equal(new Set(['year-end','new-year','classic'].map(t=>themedTrack('holidayLobby',t))).size,3);
 assert.equal(musicFor('welcome',false,null,undefined,undefined),'intro');assert.equal(musicFor('home',false,null,undefined,undefined),'holidayLobby');assert.equal(musicFor('join',false,null,undefined,undefined),'holidayLobby');console.log('BGM route audit: '+routeChecks+' game/phase/role/status cases plus entry stages.');
 
 const drum=readFileSync('assets/audio/result/result-drum.wav'),meta=JSON.parse(readFileSync('assets/audio/result/manifest.json','utf8')),original=readFileSync('assets/audio/result/scheffler-201211-source.mp3');assert.equal(createHash('sha256').update(drum).digest('hex'),meta.sha256);assert.equal(createHash('sha256').update(original).digest('hex'),meta.sourceSha256);assert.equal(meta.audibleSectionPreserved,true);assert.equal(meta.clipStart,2.35);assert.equal(meta.clipEnd,10);assert.equal(drum.toString('ascii',0,4),'RIFF');assert.equal(drum.readUInt32LE(40),drum.length-44);assert.equal((drum.length-44)/2/drum.readUInt32LE(24),7.65);const {RESULT_DRUM_MS,RESULT_DRUM_END_MS}=await load('src/resultTimeline.ts');assert.equal(RESULT_DRUM_MS,meta.cymbalOnsetMs);assert.ok(RESULT_DRUM_END_MS>=meta.duration*1000&&RESULT_DRUM_END_MS-meta.duration*1000<300);let peak=0,power=0;for(let i=44;i<drum.length;i+=2){const x=drum.readInt16LE(i)/32768;peak=Math.max(peak,Math.abs(x));power+=x*x;}assert.ok(peak>.1&&peak<=.951&&Math.sqrt(power/((drum.length-44)/2))>.025);console.log('Scheffler audible section verified: 7.65 seconds, bounded levels, SHA-256.');for(const cue of ['countdown','countdownLast','answerTick','answerHurry','answerFinal']){const notes=cueNotes[cue];assert.ok(notes.every(n=>n[2]>=.14));assert.ok(Math.max(...notes.map(n=>n[1]+n[2]))<1);}

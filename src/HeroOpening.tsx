@@ -37,7 +37,7 @@ function Arena(){
  <path d="M0 580L800 490L1600 580V900H0Z" fill="#111d35"/>
  </svg>;
 }
-export function HeroOpening({getAudioTime,finish,voiceEnabled,voiceVolume,duckVoice}:{getAudioTime:()=>number|null;finish:()=>void;voiceEnabled:boolean;voiceVolume:number;duckVoice:(on:boolean)=>void}){
+export function HeroOpening({special,getAudioTime,finish,voiceEnabled,voiceVolume,duckVoice}:{special:string;getAudioTime:()=>number|null;finish:()=>void;voiceEnabled:boolean;voiceVolume:number;duckVoice:(on:boolean)=>void}){
  const root=useRef<HTMLDivElement>(null),actor=useRef<HTMLDivElement>(null),world=useRef<HTMLDivElement>(null),props=useRef<(SVGGElement|null)[]>([]),fx=useRef<HTMLDivElement>(null),shadow=useRef<HTMLDivElement>(null),trails=useRef<SVGSVGElement>(null);
  const arenaSurface=useRef<SVGSVGElement>(null),arenaCamera=useRef<SVGGElement>(null);
  const ringRef=useRef<SVGSVGElement>(null),ringEllipse=useRef<SVGEllipseElement>(null);
@@ -97,6 +97,6 @@ export function HeroOpening({getAudioTime,finish,voiceEnabled,voiceVolume,duckVo
 
  <div ref={fx} className="hero-energy"/>
  <div className="hero-speed-lines"/><div className="hero-impact-glow"/><div className="hero-accent"/><div className="hero-title-core"/><HeroAudience/><div className="hero-vignette"/><div className="hero-film-bars" aria-hidden="true"><i/><i/></div>
- <div className="hero-fusion-flash" aria-hidden="true"/><div className="hero-film-title"><div className="hero-title-backplate"/><div className="hero-title-burst"/><div className="hero-final-stars">{Array.from({length:22},(_,i)=><i key={i} style={{left:(8+seed(i+201)*84)+'%',top:(10+seed(i+301)*80)+'%',animationDelay:(-seed(i+401)*1.7)+'s'}}/>)}</div><div className="hero-title-lockup"><div className="hero-title-rule hero-host-rule"/><p className="hero-host-signature"><span className="hero-host-sticker"><Portrait face="laugh" cleanFace/></span><span className="hero-host-name">박종범의</span></p><h2><span className="hero-title-first">Brain</span><span className="hero-title-second">Survivor</span></h2><div className="hero-title-rule"/><small>2026 FAMILY GAME SHOW</small></div></div>
+ <div className="hero-fusion-flash" aria-hidden="true"/><div className="hero-film-title"><div className="hero-title-backplate"/><div className="hero-title-burst"/><div className="hero-final-stars">{Array.from({length:22},(_,i)=><i key={i} style={{left:(8+seed(i+201)*84)+'%',top:(10+seed(i+301)*80)+'%',animationDelay:(-seed(i+401)*1.7)+'s'}}/>)}</div><div className="hero-title-lockup"><div className="hero-title-rule hero-host-rule"/><p className="hero-host-signature"><span className="hero-host-sticker"><Portrait face="laugh" cleanFace/></span><span className="hero-host-name">박종범의</span></p><h2><span className="hero-title-first">Brain</span><span className="hero-title-second">Survivor</span></h2><div className="hero-title-rule"/><small>{special}</small></div></div>
  </div>;
 }

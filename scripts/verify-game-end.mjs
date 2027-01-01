@@ -4,7 +4,7 @@ import {stripTypeScriptTypes} from 'node:module';
 const load=(p,replacements={})=>{let code=stripTypeScriptTypes(readFileSync(p,'utf8'));for(const [k,v] of Object.entries(replacements))code=code.replaceAll("'"+k+"'",JSON.stringify(v));return 'data:text/javascript;base64,'+Buffer.from(code).toString('base64');};
 const design=load('src/roundDesign.ts'),engine=load('src/gameEngine.ts',{'./roundDesign':design});
 const {getChallenge}=await import(engine);
-const {RoomDurableObject,default:worker}=await import(load('worker/index.ts',{'./cameraTurn':load('worker/cameraTurn.ts'),'../src/brainGames':load('src/brainGames.ts'),'../src/gameEngine':engine,'../src/roundDesign':design,'../src/briefingTimeline':load('src/briefingTimeline.ts'),'../src/showRounds':load('src/showRounds.ts',{'./resultTimeline.ts':load('src/resultTimeline.ts')})}));
+const {RoomDurableObject,default:worker}=await import(load('worker/index.ts',{'../src/roomTheme':load('src/roomTheme.ts'),'./cameraTurn':load('worker/cameraTurn.ts'),'../src/brainGames':load('src/brainGames.ts'),'../src/gameEngine':engine,'../src/roundDesign':design,'../src/briefingTimeline':load('src/briefingTimeline.ts'),'../src/showRounds':load('src/showRounds.ts',{'./resultTimeline.ts':load('src/resultTimeline.ts')})}));
 
 // These legacy unit fixtures model an already-running instance: bootstrap the
 // empty DO, await the real constructor callback, then expose the synthetic
@@ -438,3 +438,21 @@ console.log('100 browser rejoin scenario checks passed.');
   console.log('18-game plan '+plan+' '+mode+': all 18 real game lifecycles, timer, gates, progress and finale verified.');
  }
 }
+// Room themes survive restarts and are projected to both roles, including old rooms.
+for(const theme of [undefined,'year-end','new-year','classic']){
+ const expected=theme??'year-end';
+ let state;
+ const storage={get:async()=>structuredClone(state),put:async(k,v)=>{state=structuredClone(v)},deleteAlarm:async()=>{},setAlarm:async()=>{}};
+ const room=await activeRoom({storage});
+ const created=await room.fetch(new Request('https://room.internal/create',{method:'POST',body:JSON.stringify({code:'123456',title:'Theme',theme})}));
+ assert.equal((await created.json()).theme,expected,'creation theme');
+ assert.equal(state.theme,expected);
+ if(theme===undefined)delete state.theme;
+ const restarted=await initializedRoom(storage,true);
+ for(const path of ['summary','details']){
+  const response=await restarted.fetch(new Request('https://room.internal/'+path));
+  assert.equal((await response.json()).room.theme,expected,path);
+ }
+ for(const host of [true,false])assert.equal(restarted.publicState(await restarted.getState(),host).theme,expected);
+}
+console.log('Room theme projections and legacy hydration passed.');

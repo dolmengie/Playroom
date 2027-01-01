@@ -1,0 +1,112 @@
+/* These controls share a single preference. The host chooses the room's final theme. */
+.brain-app[data-theme] {
+  --event-accent:#a63443;
+  --event-ink:#613b27;
+  --event-line:#dcb57a;
+  --event-tint:#fff1d7;
+}
+.brain-app .welcome-themes {
+  display:flex; gap:2px; padding:3px; border:1px solid var(--event-line); border-radius:28px;
+  background:#fffffff2; box-shadow:0 3px 12px #49332014;
+}
+.brain-app .welcome-themes button {
+  display:flex; align-items:center; justify-content:center; gap:5px; min-height:40px;
+  padding:0 clamp(10px,3.2vw,22px); font-size:clamp(13px,2.5vmin,17px); font-weight:700;
+  border:0; border-radius:24px; color:var(--event-ink); background:transparent; box-shadow:none;
+}
+.brain-app .welcome-themes button[aria-pressed=true] {
+  background:var(--event-accent); color:white; box-shadow:0 2px 5px #46241e26;
+}
+.brain-app .room-theme-picker {
+  position:relative; flex:none; display:flex; align-items:center; margin-left:auto;
+}
+.brain-app .room-theme-picker svg {position:absolute; left:9px; pointer-events:none; color:var(--event-accent)}
+.app.brain-app .home-create-heading .room-theme-picker select {
+  color:var(--event-ink); background-color:var(--event-tint); border:1px solid var(--event-line);
+  margin:0; border-radius:12px; padding:0 5px 0 30px; height:clamp(32px,5dvh,44px);
+  font-size:clamp(13px,2.5vmin,16px); font-weight:700; width:auto; cursor:pointer;
+}
+.brain-app :is(.welcome-themes button,.room-theme-picker select):focus-visible {
+  outline:3px solid #164fa0; outline-offset:2px;
+}
+.brain-app .lobby-room-meta .room-theme-tag {
+  color:#8b2634; background:#ffebe9; border-radius:5px; padding:2px 5px; font-weight:700; white-space:nowrap;
+}
+.brain-app .room-theme-tag[data-event=new-year] {color:#91350f; background:#ffebcb}
+.brain-app .room-theme-tag[data-event=classic] {color:#125373; background:#ddf5ff}
+@media (orientation:landscape) and (max-height:520px) {
+  .brain-app .welcome-themes button {min-height:30px}
+}
+@media (max-height:640px) {
+  .app.brain-app .home-create-heading .room-theme-picker select {height:32px}
+}
+
+/* Sunrise over layered hills, or a light blue game room. The year-end
+   palette, garland and costumes remain in their original stylesheets. */
+.app.brain-app[data-theme=new-year] {
+  --event-ink:#672d30; --event-accent:#af3823; --event-line:#efa879; --event-tint:#ffebcd;
+  --event-secondary:#94405d; --event-glow:#ffba81;
+  --event-surface:
+    radial-gradient(ellipse 75% 23% at 99% 107%,#ea9585 98%,transparent 99%),
+    radial-gradient(ellipse 88% 26% at 3% 107%,#f2aa78 98%,transparent 99%),
+    radial-gradient(circle at 85% 84%,#ffa44b 0 7vmin,#ffca6755 7.2vmin 10vmin,transparent 10.2vmin),
+    linear-gradient(170deg,#ffd8c4,#fff8e6 41%,#ffe2ac 89%) #fff6e9;
+}
+.app.brain-app[data-theme=classic] {
+  --event-ink:#153f60; --event-accent:#235298; --event-line:#99ccde; --event-tint:#dff6fa;
+  --event-secondary:#076963; --event-glow:#82d5d4;
+  --event-surface:
+    radial-gradient(circle at 4% 90%,#7bdac650 0 19vmin,transparent 19.2vmin),
+    radial-gradient(circle at 99% 6%,#b5b8fe44 0 26vmin,transparent 26.2vmin),
+    radial-gradient(circle,#449ab421 1.1px,transparent 1.4px) 0 0 / 22px 22px,
+    linear-gradient(140deg,#cbeaff,#f8fdff 44%,#d6fbf2) #f2fbff;
+}
+.app.brain-app.family-festival[data-ui-version]:is([data-theme=new-year],[data-theme=classic]) {
+  --holiday-ink:var(--event-ink); --holiday-red:var(--event-accent); --holiday-border:var(--event-line);
+  background:var(--event-surface);
+  & :is(.brain-home[data-lobby-mode],.cinema-stage.cinema-ready,.host-screening) {background:var(--event-surface)}
+  & .cinema-ready .welcome-frame::before,& .cinema-ready .welcome-frame::after {
+    background:repeating-linear-gradient(100deg,var(--event-glow),var(--event-tint) 12%,var(--event-glow) 24%);
+  }
+  & .cinema-ready .welcome-kicker {background:none}
+  & .cinema-ready .welcome-logo {
+    border-color:var(--event-line); background:linear-gradient(155deg,white,var(--event-tint));
+    box-shadow:0 4px 0 var(--event-line),0 10px 22px #34466624,inset 0 0 0 3px white;
+  }
+  & :is(.cinema-ready .welcome-logo h1,.brain-home[data-lobby-mode] .jb-hero-title h1 em,.phase-slate-body h2) {
+    color:var(--event-accent); text-shadow:0 2px 0 white;
+  }
+  & :is(.cinema-ready .welcome-logo h1 span,.cinema-ready .welcome-ribbon,.brain-home[data-lobby-mode] .home-promise span) {color:var(--event-secondary)}
+  & :is(.cinema-ready .welcome-tagline,.cinema-ready .welcome-caption,.brain-home[data-lobby-mode] .home-brand h1,
+    .brain-home .home-brand .sub,.brain-home .home-footnote,.brain-home .home-brand .eyebrow,.home-create-heading h2) {color:var(--event-ink)}
+  & :is(.brain-home .home-grid .panel,.join-full-panel,.brain-main,.player-card,.game-heading,.join-flow-top,
+    .host-game-layout .brain-main:has(.compact-game-menu),.game-phase-slate,.host-screening .brain-stage) {
+    border-color:var(--event-line); background:linear-gradient(145deg,#fff 20%,var(--event-tint)); color:var(--event-ink);
+  }
+  & :is(.brain-home .hero-season,.brain-home .admin-toolbar button,.brain-home .panel-icon,.brain-home .role-tag,.brain-home .jb-hero-art) {
+    background:var(--event-tint); color:var(--event-ink); border-color:var(--event-line); box-shadow:none;
+  }
+  & .brain-home .home-grid .lobby-room-card {border-inline-start-color:var(--event-secondary)}
+  & :is(.cinema-ready .welcome-enter,.home-create>.primary,.host-actions>.primary,.primary) {
+    color:white; background:linear-gradient(160deg,var(--event-accent),var(--event-ink)); border-color:var(--event-ink);
+    box-shadow:0 3px 0 #23385538,inset 0 1px #ffffff55;
+  }
+  & :is(.stage-led-tutorial .tutorial-heading,.host-game-layout .brain-stage>.stage-question,.answer-reveal-slate,.finale-heading) {
+    background:linear-gradient(115deg,var(--event-ink),var(--event-accent),var(--event-ink));
+    color:white; box-shadow:inset 0 -2px var(--event-line);
+  }
+  & .brain-stage .answer-evidence {
+    background:linear-gradient(105deg,var(--event-tint),white,var(--event-tint)); color:var(--event-ink);
+    border-color:var(--event-line); box-shadow:inset 0 0 0 2px var(--event-line);
+  }
+  & .brain-stage .answer-evidence strong {color:var(--event-accent)}
+  /* Do not recolor hats, jerseys, or other game clues. */
+  & :is([data-holiday-hat],[data-holiday-costume=santa],[data-holiday-costume=elf]) {display:none}
+}
+.app.brain-app.family-festival[data-ui-version]:is([data-theme=new-year],[data-theme=classic]) .join-flow {
+  & :is(.join-room-kicker,.role-tag,.join-room-summary,.step-caption,.join-team-option[aria-pressed=true]) {
+    color:var(--event-ink); border-color:var(--event-line); background:var(--event-tint);
+  }
+  & .join-team-option[aria-pressed=true] {box-shadow:inset 0 0 0 2px var(--event-accent)}
+  & :is(.eyebrow,.step-caption b) {color:var(--event-accent)}
+}

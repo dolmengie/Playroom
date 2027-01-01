@@ -15,4 +15,5 @@ import './year-end-show.css';
 import './champagne-holiday.css';
 import './readable-show.css';
 import './game-ux.css';
+import './room-theme.css';
 createRoot(document.getElementById('root')!).render(<React.StrictMode><App /></React.StrictMode>);
